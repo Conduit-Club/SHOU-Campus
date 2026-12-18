@@ -100,7 +100,7 @@ GLB 以 Meshopt 无损压缩几何数据流，重复部件使用 EXT_mesh_gpu_in
 
 ## 发布
 
-站点由 Cloudflare Workers Static Assets 服务。配置只绑定 `campus.shoumc.com`，不启用 workers.dev 和预览地址。站点采用查询参数路由，缺失的模型应返回 404。构建哈希资源可长期缓存，GLB 使用 HTTP 再验证。
+站点由 Cloudflare Workers Static Assets 服务。配置只绑定 `campus.shoumc.com`，不启用 workers.dev 和预览地址。站点采用查询参数路由，缺失的模型应返回 404。构建哈希资源可长期缓存，GLB 使用 HTTP 再验证。首页使用 `Cache-Control: no-transform`，避免边缘自动注入与本站内容安全策略冲突的 [Web Analytics 脚本](https://developers.cloudflare.com/web-analytics/faq/)。
 
 在有权限的维护者环境中使用 Wrangler 官方登录，或通过安全的环境变量提供 Cloudflare 凭据。多账号时用 `CLOUDFLARE_ACCOUNT_ID` 指向目标账号。仓库不保存账号标识、令牌、浏览器配置或私钥。
 
