@@ -1,0 +1,166 @@
+import { PI, TAU, arc, cos, sin, lerp, max, tint, rng } from './geometry.js'
+import { C } from './materials.js'
+export const sides = [-1, 1]
+export const quarterTurns = [0, PI / 2, PI, PI * 1.5]
+export const oct = (r, k) => [
+  [-k, -r],
+  [k, -r],
+  [r, -k],
+  [r, k],
+  [k, r],
+  [-k, r],
+  [-r, k],
+  [-r, -k],
+]
+
+export function windows(g, x, y, z, w, h, n = 1, config = {}) {
+  const {
+    tone = C.glass,
+    frame = C.bars,
+    bar = 0.075,
+    border = 0.105,
+    sill = false,
+    transom = 0.76,
+    panes = 1,
+    warm = 0.24,
+    depth = 0.14,
+    seed = 1,
+  } = config
+  const rand = rng(33461 + Math.round((x + y + z + g.rot * 5) * 69) + seed * 577)
+  const unit = w / n
+  const B = (a, b, c, d, e, f, col = frame) => g.box('metal', a, b, c, d, e, f, col)
+  for (let i = 0; i < n; i++) {
+    const cx = x - w / 2 + unit * (i + 0.5)
+    g.box(
+      rand() < warm ? 'glassWarm' : 'glass',
+      cx,
+      y,
+      z,
+      unit + 0.006,
+      h,
+      0.075,
+      tint(tone, 0.65 + 0.55 * rand())
+    )
+    for (let j = 1; j < panes; j++) B(cx + unit * (j / panes - 0.5), y, z + 0.066, bar * 0.8, h, depth * 0.65)
+    if (i) B(cx - unit / 2, y, z + 0.075, bar, h, depth)
+  }
+  for (let k of sides) B(x + (k * w) / 2, y, z + 0.074, border, h, depth)
+  B(x, y, z + 0.074, w + border, border, depth)
+  B(x, y + h - border, z + 0.074, w + border, border, depth)
+  if (transom > 0) B(x, y + h * transom, z + 0.055, w, bar * 0.76, depth * 0.9)
+  if (sill) g.box('stone', x, y - 0.135, z + 0.07, w + 0.4, 0.14, 0.41, C.stone)
+}
+export function keyGrid(g, x, y, z, w, h, count = 3, thickness = 0.065, col = C.stone) {
+  const bar = (a, b, c, d) => g.box('metal', a, b, z, c, d, 0.13, col)
+  for (const s of sides) {
+    bar(x + (s * w) / 2, y, thickness, h)
+    bar(x, y + (s + 1) * 0.5 * (h - thickness), w, thickness)
+  }
+  const dx = w / count
+  for (let i = 0; i < count; i++) {
+    const a = x - w * 0.5 + (i + 0.5) * dx
+    bar(a + dx * 0.22, y + h * 0.28, thickness, h * 0.72)
+    bar(a, y + h * 0.28, dx * 0.44, thickness)
+    bar(a - dx * 0.22, y + h * 0.28, thickness, h * 0.35)
+    bar(a - dx * 0.37, y + h * 0.63, dx * 0.3, thickness)
+    bar(a + dx * 0.5, y, thickness, h * 0.63)
+  }
+}
+export function cornice(g, x, z, w, d, y, h = 0.48, col = C.stone) {
+  g.box('stone', x, y, z, w, h, d, col)
+  g.box('metal', x, y + h, z, w + 0.075, 0.08, d + 0.075, C.alu)
+  g.box('solid', x, y - 0.08, z, w - 0.12, 0.09, d - 0.12, C.bronze)
+}
+export function parapet(g, x, z, w, d, y, h = 0.6, col = C.stone, thickness = 0.22) {
+  for (let s of sides) {
+    g.box('stone', x, y, z + (s * (d - thickness)) / 2, w, h, thickness, col)
+    g.box('metal', x, y + h, z + (s * (d - thickness)) / 2, w + 0.075, 0.09, thickness + 0.075, C.alu)
+    g.box('stone', x + (s * (w - thickness)) / 2, y, z, thickness, h, d - 2 * thickness, col)
+    g.box('metal', x + (s * (w - thickness)) / 2, y + h, z, thickness + 0.075, 0.09, d - 2 * thickness, C.alu)
+  }
+}
+export function hip(g, x, z, w, d, y, rise, rw, rd, tone = C.tile, edges = true) {
+  const row = (a, b, h) =>
+    [
+      [-a, -b],
+      [-a, b],
+      [a, b],
+      [a, -b],
+    ].map(([l, f]) => [x + l / 2, h, z + f / 2])
+  const low = row(w, d, y),
+    hi = row(max(0.04, rw), max(0.04, rd), y + rise)
+  for (let i = 0; i < 4; i++) {
+    let j = (i + 1) % 4
+    const uv = (p) => (i % 2 ? [p[0], p[2]] : [p[2], p[0]])
+    const points = [low[i], low[j], hi[j], hi[i]]
+    g.face('roof', points, tone, points.flatMap(uv))
+    if (edges) g.beam('metal', low[i], hi[i], 0.14, 0.13, C.zinc)
+    if (edges) g.beam('metal', hi[i], hi[j], 0.16, 0.14, C.zinc)
+  }
+  g.face('roof', hi, tone)
+}
+export function skylight(g, x, z, w, d, y, h, nx = 7, nz = 7) {
+  g.box('metal', x, y, z, w + 0.32, 0.28, d + 0.32, C.alu)
+  const edge = y + 0.28,
+    top = edge + h,
+    hw = w / 2
+  for (const s of sides) {
+    const a = [x + s * hw, edge, z - d / 2],
+      b = [x + s * hw, edge, z + d / 2],
+      c = [x, top, z + d / 2],
+      e = [x, top, z - d / 2]
+    g.face('skylight', [a, b, c, e], C.blue, [0, 0, d, 0, d, hw, 0, hw])
+    for (let i = 0; i <= nz; i++) {
+      let q = z + d * (i / nz - 0.5)
+      g.beam('metal', [x + s * hw, edge, q], [x, top, q], 0.11, 0.15, C.alu)
+    }
+    for (let i = 1; i < nx; i++) {
+      const t = i / nx
+      g.box('metal', x + s * hw * t, lerp(top, edge, t) - 0.035, z, 0.065, 0.08, d, C.bars)
+    }
+    g.face(
+      'skylight',
+      [
+        [x - hw, edge, z + (s * d) / 2],
+        [x + hw, edge, z + (s * d) / 2],
+        [x, top, z + (s * d) / 2],
+      ],
+      C.blue
+    )
+  }
+  g.box('metal', x, top - 0.05, z, 0.18, 0.18, d + 0.1, C.trim)
+}
+export function moon(g, x, z, y, r, wallWidth, height, m = 'brick', tone = C.brick, door = false) {
+  const cy = y + r + 0.16
+  const circle = (a) => arc(x, cy, a, 0, TAU, 56).slice(0, -1)
+  const contour = [
+    [x - wallWidth * 0.5, y],
+    [x + wallWidth * 0.5, y],
+    [x + wallWidth * 0.5, y + height],
+    [x - wallWidth * 0.5, y + height],
+  ]
+  g.wall(m, contour, [circle(r)], z, 0.58, tone)
+  g.wall('stone', circle(r + 0.29), [circle(r - 0.015)], z + 0.29, 0.32, C.sand)
+  g.wall('solid', circle(r + 0.38), [circle(r + 0.28)], z + 0.312, 0.16, C.stone)
+  if (door) windows(g, x, y, z - 0.96, r * 2.3, 2 * r + 0.3, 4, { tone: C.teal })
+  else for (let i = 0; i < 3; i++) g.box('metal', x, y + 0.28 + i * 0.24, z, r * 2, 0.045, 0.05, C.alu)
+}
+export function plantPot(g, x, z, y, s = 1) {
+  g.cyl('solid', x, y, z, 0.25 * s, 0.55 * s, C.bronze, 10, 0.36 * s)
+  g.cyl('solid', x, y + 0.49 * s, z, 0.39 * s, 0.11 * s, C.coal, 12)
+  for (let i = 0; i < 22; i++) {
+    const a = i * 2.399,
+      t = (i % 5) * 0.12 + 0.05
+    const pt = (u, v, h) => [x + (sin(a) * u + cos(a) * v) * s, y + h * s, z + (cos(a) * u - sin(a) * v) * s]
+    g.face(
+      'leafSmall',
+      [pt(0, 0, 0.6), pt(0.29, -0.14, 1.07 + t), pt(0.82 - t, 0, 0.82 + t * 2), pt(0.32, 0.14, 1.06 + t)],
+      i % 3 ? 0x48753b : 0x779346
+    )
+  }
+}
+export function rails(g, a, b, y, high = 1.05, w = 0.05, col = C.alu, spacing = 1.6) {
+  const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / spacing))
+  for (let j = 0; j <= n; j++) g.box('metal', lerp(a[0], b[0], j / n), y, lerp(a[1], b[1], j / n), w, high, w, col)
+  for (const k of [0.32, 0.64, 1]) g.line('metal', a, b, y + high * k, k === 1 ? w : w * 0.52, w, col)
+}

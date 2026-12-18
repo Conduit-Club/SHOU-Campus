@@ -1,0 +1,2001 @@
+{
+  "checks": [
+    "campus rendered from GLB",
+    "no indoor models loaded at startup",
+    "first refinement replaces the landmark proxy",
+    "wall intersections were decoded",
+    "public credits, license and university contact",
+    "author note follows credits with both original posts",
+    "building picker works from the aerial camera",
+    "building lists only its own rooms",
+    "move down an indoor aisle",
+    "drag to turn indoors",
+    "number keys select saved GLB cameras",
+    "source page and individual reference images",
+    "HD frame in gallery",
+    "keyboard gallery paging",
+    "return to the original campus location",
+    "historic gates are searchable",
+    "unverified building has no interior action",
+    "choose searched location",
+    "room catalogue count",
+    "Chinese district numbers",
+    "abbreviated classroom search",
+    "unknown space has no default geometry",
+    "pool water blocks plan-based landing",
+    "indoor screenshot without controls",
+    "map links to the correct neighbouring library",
+    "orthographic plan",
+    "place labels",
+    "ground mode",
+    "walk to the second teaching building before entering",
+    "land on a walkable point from the balcony",
+    "locate the exterior from a room",
+    "compare real aerial with the 3D model",
+    "switch comparison viewpoint",
+    "night lighting",
+    "dependent layer control",
+    "manual quality",
+    "hide chrome",
+    "exterior snapshot",
+    "flyover begins",
+    "flyover can be interrupted",
+    "no horizontal overflow in phone credits",
+    "phone retains distant proxies",
+    "phone search field width",
+    "mobile lighting from menu",
+    "mobile full frame photo comparison",
+    "swipe in mobile gallery",
+    "quick reversal after gallery swipe",
+    "rotate from theatre and release its materials",
+    "mobile joystick available",
+    "joystick advances in a room",
+    "touch look is independent of stick",
+    "pinch zoom preserves direction",
+    "toolbar clearance at 320x609",
+    "toolbar clearance at 768x1024",
+    "toolbar clearance at 844x390",
+    "toolbar clearance at 912x650",
+    "toolbar clearance at 1024x768",
+    "toolbar clearance at 1100x844",
+    "toolbar clearance at 1440x900",
+    "direct room address fetches exactly one GLB",
+    "学术文化中心 / theatre",
+    "游泳馆 / pool",
+    "图文信息中心 / reading",
+    "水生生物科研楼 / specimens",
+    "第二教学楼 / banyanCourt",
+    "第一餐厅 / blueDiner",
+    "第四教学楼 / eastLobby",
+    "图文信息中心 / atrium",
+    "第一餐厅 / seaDiner",
+    "学生公寓 / bunk",
+    "第一教学楼 / first101",
+    "第三教学楼 / third304",
+    "学生活动中心 / student",
+    "图文信息中心 / centreWalk",
+    "图文信息中心 / service",
+    "图文信息中心 / lounge",
+    "图文信息中心 / forum",
+    "图文信息中心 / centre102",
+    "图文信息中心 / centre102New",
+    "校史馆 / history",
+    "体育馆 / gym",
+    "风雨操场 / fieldhouse",
+    "体育馆 / tableTennis",
+    "水生生物科研楼 / celebration",
+    "第一教学楼 / first1101",
+    "第二教学楼 / second2201",
+    "第二教学楼 / second2203",
+    "第二教学楼 / second2111",
+    "第三教学楼 / third106",
+    "第三教学楼 / third115",
+    "第三教学楼 / thirdPass",
+    "第四教学楼 / fourWest",
+    "第四教学楼 / fourWood",
+    "第四教学楼 / fourPass",
+    "第四教学楼 / fourLanding",
+    "第四教学楼 / fourUpper",
+    "三、四教 · 翻修组图 / studyRoom",
+    "公共教学楼 / studyBar",
+    "公共教学楼 / teachers",
+    "第四教学楼 / fourth104",
+    "第四教学楼 / fourth113",
+    "第五教学楼 / fifth",
+    "公共实验室 / publicHall",
+    "公共实验室 / publicIT",
+    "文科大楼 / computer",
+    "行政楼 / admin104",
+    "海洋科技楼 / ocean109",
+    "苏友楼 / su108",
+    "文科大楼 / human510",
+    "文科大楼 / human902",
+    "文科大楼 / human910",
+    "爱恩学院 / ai112",
+    "爱恩学院 / ai110",
+    "工程学院 / eng304",
+    "信息学院 / info306",
+    "信息学院 / info310",
+    "海洋生物资源与管理学院 / sea319",
+    "水产与生命学院 A 楼 / fish110",
+    "水产与生命学院 A 楼 / aquatic101",
+    "水产与生命学院 B 楼 / fish102",
+    "食品学院 / food106",
+    "食品学院 / food210",
+    "第一餐厅 / original",
+    "第二餐厅 / coralDiner",
+    "第二餐厅 / diningStudy",
+    "第三餐厅 / noodleBar",
+    "第二餐厅 / second",
+    "第三餐厅 / windowTable",
+    "学生公寓 · 6 至 11 小区 / newLoft",
+    "学生公寓 · 6 至 11 小区 / washCorner",
+    "学生公寓 / pale",
+    "学生公寓 / corridor",
+    "学生公寓 / laundry",
+    "第 1 小区 · 活动室 / commonOne",
+    "第 2 小区 · 活动室 / commonTwo",
+    "第 3 小区 · 活动室 / commonThree",
+    "第 6 小区 · 经梦青年空间 / commonSix",
+    "第 7 小区 · 活动室 / commonSeven",
+    "第 8 小区 · 活动室 / commonEight",
+    "第 10 小区 · 活动室 / commonTen",
+    "第 11 小区 · 活动室 / commonEleven",
+    "第 18 小区 · 17 号楼 / studioYoga",
+    "第 18 小区 · 16 号楼 / clubTable",
+    "第 4、5 小区 · 学生社区 / energyRoom",
+    "学生社区 / fullMarks",
+    "学生社区 / teaRoom",
+    "学生社区 / staffRoom",
+    "上海海事大学 · 中远图书馆 / maritime",
+    "上海海事大学 · 中远图书馆 / cosco",
+    "上海建桥学院 · 图书馆 / gench",
+    "上海电机学院 · 图书馆 / sdju",
+    "all authored camera slots exercised",
+    "indoor-only session does not require exterior assets",
+    "only the newest room wins an overlapping load",
+    "direct entry can exit into the campus",
+    "all ground locations can be selected",
+    "all corresponding ground locations have indoor access",
+    "unverified apartment and faculty buildings have no false indoor entry",
+    "aerial frame tower",
+    "aerial frame gate",
+    "aerial frame motto",
+    "aerial frame plaza",
+    "aerial frame courts",
+    "aerial frame arch",
+    "aerial frame ming",
+    "aerial frame round",
+    "aerial frame stadium",
+    "aerial frame smu",
+    "aerial frame ship",
+    "far plan uses low detail tiers",
+    "near position uses high detail and near trees",
+    "all requested outdoor layers available",
+    "WebGL-free image fallback is accessible",
+    "missing detail GLB leaves the base campus visible",
+    "no WebGL, browser or local resource errors",
+    "no external requests while browsing"
+  ],
+  "faults": [],
+  "external": [],
+  "pages": [
+    {
+      "label": "desktop",
+      "models": [
+        "/models/campus/land.glb",
+        "/models/campus/overview.glb",
+        "/models/campus/foliage.glb",
+        "/models/campus/landmark.glb",
+        "/models/campus/plaza.glb",
+        "/models/campus/bridges.glb",
+        "/models/campus/canopy.glb",
+        "/models/campus/academics.glb",
+        "/models/campus/sports.glb",
+        "/models/campus/housing.glb",
+        "/models/campus/street.glb",
+        "/models/campus/markings.glb",
+        "/models/campus/collision.glb",
+        "/models/rooms/reading.glb",
+        "/models/rooms/pool.glb",
+        "/models/rooms/banyanCourt.glb"
+      ]
+    },
+    {
+      "label": "mobile",
+      "models": [
+        "/models/campus/land.glb",
+        "/models/campus/overview.glb",
+        "/models/campus/foliage.glb",
+        "/models/campus/landmark.glb",
+        "/models/campus/plaza.glb",
+        "/models/campus/academics.glb",
+        "/models/campus/street.glb",
+        "/models/campus/bridges.glb",
+        "/models/campus/canopy.glb",
+        "/models/campus/markings.glb",
+        "/models/rooms/theatre.glb",
+        "/models/rooms/reading.glb",
+        "/models/rooms/pool.glb"
+      ]
+    },
+    {
+      "label": "all rooms",
+      "models": [
+        "/models/rooms/theatre.glb",
+        "/models/rooms/pool.glb",
+        "/models/rooms/reading.glb",
+        "/models/rooms/specimens.glb",
+        "/models/rooms/banyanCourt.glb",
+        "/models/rooms/blueDiner.glb",
+        "/models/rooms/eastLobby.glb",
+        "/models/rooms/atrium.glb",
+        "/models/rooms/seaDiner.glb",
+        "/models/rooms/bunk.glb",
+        "/models/rooms/first101.glb",
+        "/models/rooms/third304.glb",
+        "/models/rooms/student.glb",
+        "/models/rooms/centreWalk.glb",
+        "/models/rooms/service.glb",
+        "/models/rooms/lounge.glb",
+        "/models/rooms/forum.glb",
+        "/models/rooms/centre102.glb",
+        "/models/rooms/centre102New.glb",
+        "/models/rooms/history.glb",
+        "/models/rooms/gym.glb",
+        "/models/rooms/fieldhouse.glb",
+        "/models/rooms/tableTennis.glb",
+        "/models/rooms/celebration.glb",
+        "/models/rooms/first1101.glb",
+        "/models/rooms/second2201.glb",
+        "/models/rooms/second2203.glb",
+        "/models/rooms/second2111.glb",
+        "/models/rooms/third106.glb",
+        "/models/rooms/third115.glb",
+        "/models/rooms/thirdPass.glb",
+        "/models/rooms/fourWest.glb",
+        "/models/rooms/fourWood.glb",
+        "/models/rooms/fourPass.glb",
+        "/models/rooms/fourLanding.glb",
+        "/models/rooms/fourUpper.glb",
+        "/models/rooms/studyRoom.glb",
+        "/models/rooms/studyBar.glb",
+        "/models/rooms/teachers.glb",
+        "/models/rooms/fourth104.glb",
+        "/models/rooms/fourth113.glb",
+        "/models/rooms/fifth.glb",
+        "/models/rooms/publicHall.glb",
+        "/models/rooms/publicIT.glb",
+        "/models/rooms/computer.glb",
+        "/models/rooms/admin104.glb",
+        "/models/rooms/ocean109.glb",
+        "/models/rooms/su108.glb",
+        "/models/rooms/human510.glb",
+        "/models/rooms/human902.glb",
+        "/models/rooms/human910.glb",
+        "/models/rooms/ai112.glb",
+        "/models/rooms/ai110.glb",
+        "/models/rooms/eng304.glb",
+        "/models/rooms/info306.glb",
+        "/models/rooms/info310.glb",
+        "/models/rooms/sea319.glb",
+        "/models/rooms/fish110.glb",
+        "/models/rooms/aquatic101.glb",
+        "/models/rooms/fish102.glb",
+        "/models/rooms/food106.glb",
+        "/models/rooms/food210.glb",
+        "/models/rooms/original.glb",
+        "/models/rooms/coralDiner.glb",
+        "/models/rooms/diningStudy.glb",
+        "/models/rooms/noodleBar.glb",
+        "/models/rooms/second.glb",
+        "/models/rooms/windowTable.glb",
+        "/models/rooms/newLoft.glb",
+        "/models/rooms/washCorner.glb",
+        "/models/rooms/pale.glb",
+        "/models/rooms/corridor.glb",
+        "/models/rooms/laundry.glb",
+        "/models/rooms/commonOne.glb",
+        "/models/rooms/commonTwo.glb",
+        "/models/rooms/commonThree.glb",
+        "/models/rooms/commonSix.glb",
+        "/models/rooms/commonSeven.glb",
+        "/models/rooms/commonEight.glb",
+        "/models/rooms/commonTen.glb",
+        "/models/rooms/commonEleven.glb",
+        "/models/rooms/studioYoga.glb",
+        "/models/rooms/clubTable.glb",
+        "/models/rooms/energyRoom.glb",
+        "/models/rooms/fullMarks.glb",
+        "/models/rooms/teaRoom.glb",
+        "/models/rooms/staffRoom.glb",
+        "/models/rooms/maritime.glb",
+        "/models/rooms/cosco.glb",
+        "/models/rooms/gench.glb",
+        "/models/rooms/sdju.glb",
+        "/models/rooms/pool.glb",
+        "/models/rooms/theatre.glb",
+        "/models/rooms/reading.glb",
+        "/models/campus/land.glb",
+        "/models/campus/overview.glb",
+        "/models/campus/foliage.glb",
+        "/models/campus/landmark.glb",
+        "/models/campus/plaza.glb",
+        "/models/campus/academics.glb"
+      ]
+    },
+    {
+      "label": "all places",
+      "models": [
+        "/models/campus/land.glb",
+        "/models/campus/overview.glb",
+        "/models/campus/foliage.glb",
+        "/models/campus/collision.glb",
+        "/models/campus/landmark.glb",
+        "/models/campus/street.glb",
+        "/models/campus/plaza.glb",
+        "/models/campus/bridges.glb",
+        "/models/campus/canopy.glb",
+        "/models/campus/academics.glb",
+        "/models/campus/markings.glb",
+        "/models/campus/landmark.glb",
+        "/models/campus/housing.glb",
+        "/models/campus/landmark.glb",
+        "/models/campus/sports.glb",
+        "/models/campus/district.glb",
+        "/models/campus/plaza.glb",
+        "/models/campus/landmark.glb",
+        "/models/campus/sports.glb",
+        "/models/campus/landmark.glb",
+        "/models/campus/housing.glb",
+        "/models/campus/landmark.glb",
+        "/models/campus/housing.glb",
+        "/models/campus/sports.glb",
+        "/models/campus/district.glb",
+        "/models/campus/blocks.glb",
+        "/models/campus/landmark.glb",
+        "/models/campus/sports.glb",
+        "/models/campus/bridges.glb",
+        "/models/campus/housing.glb",
+        "/models/campus/housing.glb",
+        "/models/campus/housing.glb",
+        "/models/campus/housing.glb",
+        "/models/campus/sports.glb",
+        "/models/campus/landmark.glb",
+        "/models/campus/housing.glb",
+        "/models/campus/district.glb",
+        "/models/campus/landmark.glb",
+        "/models/campus/housing.glb",
+        "/models/campus/district.glb",
+        "/models/campus/sports.glb",
+        "/models/campus/housing.glb",
+        "/models/campus/landmark.glb",
+        "/models/campus/district.glb",
+        "/models/campus/sports.glb",
+        "/models/campus/landmark.glb",
+        "/models/campus/landmark.glb",
+        "/models/campus/sports.glb",
+        "/models/campus/landmark.glb",
+        "/models/campus/housing.glb",
+        "/models/campus/district.glb",
+        "/models/campus/landmark.glb",
+        "/models/campus/sports.glb",
+        "/models/campus/housing.glb",
+        "/models/campus/landmark.glb",
+        "/models/campus/district.glb",
+        "/models/campus/blocks.glb",
+        "/models/campus/bridges.glb",
+        "/models/campus/landmark.glb",
+        "/models/campus/academics.glb"
+      ]
+    }
+  ],
+  "pass": true,
+  "rooms": [
+    {
+      "id": "theatre",
+      "valid": true,
+      "cameras": 4,
+      "moved": 4,
+      "errors": 0,
+      "geometries": 38,
+      "textures": 7
+    },
+    {
+      "id": "pool",
+      "valid": true,
+      "cameras": 3,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 33,
+      "textures": 15
+    },
+    {
+      "id": "reading",
+      "valid": true,
+      "cameras": 3,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 23,
+      "textures": 13
+    },
+    {
+      "id": "specimens",
+      "valid": true,
+      "cameras": 3,
+      "moved": 3,
+      "errors": 0,
+      "geometries": 24,
+      "textures": 7
+    },
+    {
+      "id": "banyanCourt",
+      "valid": true,
+      "cameras": 4,
+      "moved": 3,
+      "errors": 0,
+      "geometries": 28,
+      "textures": 7
+    },
+    {
+      "id": "blueDiner",
+      "valid": true,
+      "cameras": 2,
+      "moved": 1,
+      "errors": 0,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "id": "eastLobby",
+      "valid": true,
+      "cameras": 3,
+      "moved": 3,
+      "errors": 0,
+      "geometries": 22,
+      "textures": 7
+    },
+    {
+      "id": "atrium",
+      "valid": true,
+      "cameras": 3,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 32,
+      "textures": 9
+    },
+    {
+      "id": "seaDiner",
+      "valid": true,
+      "cameras": 3,
+      "moved": 3,
+      "errors": 0,
+      "geometries": 22,
+      "textures": 8
+    },
+    {
+      "id": "bunk",
+      "valid": true,
+      "cameras": 3,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 14,
+      "textures": 7
+    },
+    {
+      "id": "first101",
+      "valid": true,
+      "cameras": 3,
+      "moved": 3,
+      "errors": 0,
+      "geometries": 28,
+      "textures": 7
+    },
+    {
+      "id": "third304",
+      "valid": true,
+      "cameras": 3,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 23,
+      "textures": 9
+    },
+    {
+      "id": "student",
+      "valid": true,
+      "cameras": 3,
+      "moved": 3,
+      "errors": 0,
+      "geometries": 29,
+      "textures": 7
+    },
+    {
+      "id": "centreWalk",
+      "valid": true,
+      "cameras": 2,
+      "moved": 1,
+      "errors": 0,
+      "geometries": 22,
+      "textures": 14
+    },
+    {
+      "id": "service",
+      "valid": true,
+      "cameras": 2,
+      "moved": 1,
+      "errors": 0,
+      "geometries": 28,
+      "textures": 7
+    },
+    {
+      "id": "lounge",
+      "valid": true,
+      "cameras": 2,
+      "moved": 1,
+      "errors": 0,
+      "geometries": 18,
+      "textures": 13
+    },
+    {
+      "id": "forum",
+      "valid": true,
+      "cameras": 3,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 31,
+      "textures": 7
+    },
+    {
+      "id": "centre102",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 25,
+      "textures": 7
+    },
+    {
+      "id": "centre102New",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 23,
+      "textures": 7
+    },
+    {
+      "id": "history",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 11,
+      "textures": 9
+    },
+    {
+      "id": "gym",
+      "valid": true,
+      "cameras": 3,
+      "moved": 3,
+      "errors": 0,
+      "geometries": 17,
+      "textures": 6
+    },
+    {
+      "id": "fieldhouse",
+      "valid": true,
+      "cameras": 3,
+      "moved": 3,
+      "errors": 0,
+      "geometries": 12,
+      "textures": 5
+    },
+    {
+      "id": "tableTennis",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 12,
+      "textures": 4
+    },
+    {
+      "id": "celebration",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 19,
+      "textures": 8
+    },
+    {
+      "id": "first1101",
+      "valid": true,
+      "cameras": 3,
+      "moved": 3,
+      "errors": 0,
+      "geometries": 22,
+      "textures": 9
+    },
+    {
+      "id": "second2201",
+      "valid": true,
+      "cameras": 3,
+      "moved": 3,
+      "errors": 0,
+      "geometries": 22,
+      "textures": 9
+    },
+    {
+      "id": "second2203",
+      "valid": true,
+      "cameras": 3,
+      "moved": 3,
+      "errors": 0,
+      "geometries": 22,
+      "textures": 9
+    },
+    {
+      "id": "second2111",
+      "valid": true,
+      "cameras": 2,
+      "moved": 1,
+      "errors": 0,
+      "geometries": 13,
+      "textures": 7
+    },
+    {
+      "id": "third106",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 21,
+      "textures": 9
+    },
+    {
+      "id": "third115",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 19,
+      "textures": 8
+    },
+    {
+      "id": "thirdPass",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 15,
+      "textures": 7
+    },
+    {
+      "id": "fourWest",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 24,
+      "textures": 8
+    },
+    {
+      "id": "fourWood",
+      "valid": true,
+      "cameras": 2,
+      "moved": 1,
+      "errors": 0,
+      "geometries": 23,
+      "textures": 8
+    },
+    {
+      "id": "fourPass",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 15,
+      "textures": 7
+    },
+    {
+      "id": "fourLanding",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 16,
+      "textures": 8
+    },
+    {
+      "id": "fourUpper",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 12,
+      "textures": 6
+    },
+    {
+      "id": "studyRoom",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 14,
+      "textures": 8
+    },
+    {
+      "id": "studyBar",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 15,
+      "textures": 8
+    },
+    {
+      "id": "teachers",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 17,
+      "textures": 8
+    },
+    {
+      "id": "fourth104",
+      "valid": true,
+      "cameras": 3,
+      "moved": 3,
+      "errors": 0,
+      "geometries": 14,
+      "textures": 7
+    },
+    {
+      "id": "fourth113",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 21,
+      "textures": 9
+    },
+    {
+      "id": "fifth",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 12,
+      "textures": 6
+    },
+    {
+      "id": "publicHall",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 11,
+      "textures": 6
+    },
+    {
+      "id": "publicIT",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 12,
+      "textures": 7
+    },
+    {
+      "id": "computer",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 15,
+      "textures": 7
+    },
+    {
+      "id": "admin104",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 28,
+      "textures": 8
+    },
+    {
+      "id": "ocean109",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 28,
+      "textures": 8
+    },
+    {
+      "id": "su108",
+      "valid": true,
+      "cameras": 2,
+      "moved": 1,
+      "errors": 0,
+      "geometries": 23,
+      "textures": 7
+    },
+    {
+      "id": "human510",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 27,
+      "textures": 8
+    },
+    {
+      "id": "human902",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 25,
+      "textures": 8
+    },
+    {
+      "id": "human910",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 22,
+      "textures": 6
+    },
+    {
+      "id": "ai112",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 27,
+      "textures": 8
+    },
+    {
+      "id": "ai110",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 23,
+      "textures": 7
+    },
+    {
+      "id": "eng304",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 24,
+      "textures": 7
+    },
+    {
+      "id": "info306",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 28,
+      "textures": 8
+    },
+    {
+      "id": "info310",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 26,
+      "textures": 7
+    },
+    {
+      "id": "sea319",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 23,
+      "textures": 7
+    },
+    {
+      "id": "fish110",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 23,
+      "textures": 7
+    },
+    {
+      "id": "aquatic101",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 19,
+      "textures": 7
+    },
+    {
+      "id": "fish102",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 25,
+      "textures": 7
+    },
+    {
+      "id": "food106",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 21,
+      "textures": 7
+    },
+    {
+      "id": "food210",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 25,
+      "textures": 8
+    },
+    {
+      "id": "original",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 20,
+      "textures": 8
+    },
+    {
+      "id": "coralDiner",
+      "valid": true,
+      "cameras": 3,
+      "moved": 3,
+      "errors": 0,
+      "geometries": 19,
+      "textures": 5
+    },
+    {
+      "id": "diningStudy",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 13,
+      "textures": 8
+    },
+    {
+      "id": "noodleBar",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 10,
+      "textures": 5
+    },
+    {
+      "id": "second",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 15,
+      "textures": 6
+    },
+    {
+      "id": "windowTable",
+      "valid": true,
+      "cameras": 1,
+      "moved": 1,
+      "errors": 0,
+      "geometries": 9,
+      "textures": 5
+    },
+    {
+      "id": "newLoft",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 10,
+      "textures": 6
+    },
+    {
+      "id": "washCorner",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 15,
+      "textures": 5
+    },
+    {
+      "id": "pale",
+      "valid": true,
+      "cameras": 3,
+      "moved": 3,
+      "errors": 0,
+      "geometries": 14,
+      "textures": 7
+    },
+    {
+      "id": "corridor",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 11,
+      "textures": 6
+    },
+    {
+      "id": "laundry",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 13,
+      "textures": 6
+    },
+    {
+      "id": "commonOne",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 15,
+      "textures": 7
+    },
+    {
+      "id": "commonTwo",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 13,
+      "textures": 7
+    },
+    {
+      "id": "commonThree",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 14,
+      "textures": 6
+    },
+    {
+      "id": "commonSix",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 13,
+      "textures": 6
+    },
+    {
+      "id": "commonSeven",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 21,
+      "textures": 7
+    },
+    {
+      "id": "commonEight",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 14,
+      "textures": 6
+    },
+    {
+      "id": "commonTen",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 15,
+      "textures": 6
+    },
+    {
+      "id": "commonEleven",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 18,
+      "textures": 7
+    },
+    {
+      "id": "studioYoga",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 18,
+      "textures": 7
+    },
+    {
+      "id": "clubTable",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 17,
+      "textures": 6
+    },
+    {
+      "id": "energyRoom",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 17,
+      "textures": 6
+    },
+    {
+      "id": "fullMarks",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 17,
+      "textures": 7
+    },
+    {
+      "id": "teaRoom",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 14,
+      "textures": 8
+    },
+    {
+      "id": "staffRoom",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 16,
+      "textures": 8
+    },
+    {
+      "id": "maritime",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 12,
+      "textures": 7
+    },
+    {
+      "id": "cosco",
+      "valid": true,
+      "cameras": 2,
+      "moved": 1,
+      "errors": 0,
+      "geometries": 14,
+      "textures": 7
+    },
+    {
+      "id": "gench",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 10,
+      "textures": 6
+    },
+    {
+      "id": "sdju",
+      "valid": true,
+      "cameras": 2,
+      "moved": 2,
+      "errors": 0,
+      "geometries": 14,
+      "textures": 7
+    }
+  ],
+  "ground": [
+    [
+      "heart",
+      "heart",
+      "heart",
+      true,
+      0
+    ],
+    [
+      "all",
+      "all",
+      null,
+      true,
+      0
+    ],
+    [
+      "gate",
+      "gate",
+      null,
+      true,
+      0
+    ],
+    [
+      "ming",
+      "ming",
+      null,
+      true,
+      0
+    ],
+    [
+      "class",
+      "class",
+      null,
+      true,
+      0
+    ],
+    [
+      "east",
+      "east",
+      null,
+      true,
+      0
+    ],
+    [
+      "living",
+      "living",
+      null,
+      true,
+      0
+    ],
+    [
+      "south",
+      "south",
+      null,
+      true,
+      0
+    ],
+    [
+      "hall",
+      "hall",
+      "hall",
+      true,
+      0
+    ],
+    [
+      "north",
+      "north",
+      "north",
+      true,
+      0
+    ],
+    [
+      "west",
+      "west",
+      null,
+      true,
+      0
+    ],
+    [
+      "region",
+      "region",
+      null,
+      true,
+      0
+    ],
+    [
+      "smu",
+      "smu",
+      "smu",
+      true,
+      0
+    ],
+    [
+      "plaza",
+      "plaza",
+      null,
+      true,
+      0
+    ],
+    [
+      "motto",
+      "motto",
+      null,
+      true,
+      0
+    ],
+    [
+      "entrance",
+      "entrance",
+      "heart",
+      true,
+      0
+    ],
+    [
+      "archive",
+      "archive",
+      "archive",
+      true,
+      0
+    ],
+    [
+      "isle",
+      "isle",
+      null,
+      true,
+      0
+    ],
+    [
+      "arch",
+      "arch",
+      null,
+      true,
+      0
+    ],
+    [
+      "ban",
+      "ban",
+      null,
+      true,
+      0
+    ],
+    [
+      "jing",
+      "jing",
+      null,
+      true,
+      0
+    ],
+    [
+      "admin",
+      "admin",
+      "admin",
+      true,
+      0
+    ],
+    [
+      "gym",
+      "gym",
+      "gym",
+      true,
+      0
+    ],
+    [
+      "sports",
+      "sports",
+      null,
+      true,
+      0
+    ],
+    [
+      "basket",
+      "basket",
+      null,
+      true,
+      0
+    ],
+    [
+      "pear",
+      "pear",
+      null,
+      true,
+      0
+    ],
+    [
+      "shared",
+      "shared",
+      null,
+      true,
+      0
+    ],
+    [
+      "garden",
+      "garden",
+      null,
+      true,
+      0
+    ],
+    [
+      "new",
+      "new",
+      null,
+      true,
+      0
+    ],
+    [
+      "marine",
+      "marine",
+      "marine",
+      true,
+      0
+    ],
+    [
+      "lifeB",
+      "lifeB",
+      null,
+      true,
+      0
+    ],
+    [
+      "wharf",
+      "wharf",
+      null,
+      true,
+      0
+    ],
+    [
+      "ship",
+      "ship",
+      null,
+      true,
+      0
+    ],
+    [
+      "junction",
+      "junction",
+      null,
+      true,
+      0
+    ],
+    [
+      "gench",
+      "gench",
+      "gench",
+      true,
+      0
+    ],
+    [
+      "sdju",
+      "sdju",
+      "sdju",
+      true,
+      0
+    ],
+    [
+      "cityEast",
+      "cityEast",
+      null,
+      true,
+      0
+    ],
+    [
+      "b2",
+      "b2",
+      "b160",
+      true,
+      0
+    ],
+    [
+      "b4",
+      "b4",
+      "b4",
+      true,
+      0
+    ],
+    [
+      "b5",
+      "b5",
+      "b5",
+      true,
+      0
+    ],
+    [
+      "b6",
+      "b6",
+      "b6",
+      true,
+      0
+    ],
+    [
+      "b7",
+      "b7",
+      null,
+      true,
+      0
+    ],
+    [
+      "b8",
+      "b8",
+      null,
+      true,
+      0
+    ],
+    [
+      "b13",
+      "b13",
+      "b13",
+      true,
+      0
+    ],
+    [
+      "b14",
+      "b14",
+      "b14",
+      true,
+      0
+    ],
+    [
+      "b15",
+      "b15",
+      "b15",
+      true,
+      0
+    ],
+    [
+      "b16",
+      "b16",
+      "b16",
+      true,
+      0
+    ],
+    [
+      "b17",
+      "b17",
+      "b17",
+      true,
+      0
+    ],
+    [
+      "b19",
+      "b19",
+      "b19",
+      true,
+      0
+    ],
+    [
+      "b20",
+      "b20",
+      null,
+      true,
+      0
+    ],
+    [
+      "b21",
+      "b21",
+      null,
+      true,
+      0
+    ],
+    [
+      "b23",
+      "b23",
+      "b23",
+      true,
+      0
+    ],
+    [
+      "b24",
+      "b24",
+      null,
+      true,
+      0
+    ],
+    [
+      "b25",
+      "b25",
+      null,
+      true,
+      0
+    ],
+    [
+      "b26",
+      "b26",
+      null,
+      true,
+      0
+    ],
+    [
+      "b30",
+      "b30",
+      "b30",
+      true,
+      0
+    ],
+    [
+      "b32",
+      "b32",
+      "b32",
+      true,
+      0
+    ],
+    [
+      "b33",
+      "b33",
+      "b33",
+      true,
+      0
+    ],
+    [
+      "b34",
+      "b34",
+      "b34",
+      true,
+      0
+    ],
+    [
+      "b35",
+      "b35",
+      null,
+      true,
+      0
+    ],
+    [
+      "b36",
+      "b36",
+      "b36",
+      true,
+      0
+    ],
+    [
+      "b37",
+      "b37",
+      null,
+      true,
+      0
+    ],
+    [
+      "b38",
+      "b38",
+      null,
+      true,
+      0
+    ],
+    [
+      "b41",
+      "b41",
+      "b41",
+      true,
+      0
+    ],
+    [
+      "b42",
+      "b42",
+      null,
+      true,
+      0
+    ],
+    [
+      "b43",
+      "b43",
+      null,
+      true,
+      0
+    ],
+    [
+      "b46",
+      "b46",
+      null,
+      true,
+      0
+    ],
+    [
+      "b56",
+      "b56",
+      null,
+      true,
+      0
+    ],
+    [
+      "b57",
+      "b57",
+      null,
+      true,
+      0
+    ],
+    [
+      "b60",
+      "b60",
+      null,
+      true,
+      0
+    ],
+    [
+      "b68",
+      "b68",
+      null,
+      true,
+      0
+    ],
+    [
+      "b75",
+      "b75",
+      null,
+      true,
+      0
+    ],
+    [
+      "b82",
+      "b82",
+      null,
+      true,
+      0
+    ],
+    [
+      "b90",
+      "b90",
+      null,
+      true,
+      0
+    ],
+    [
+      "b98",
+      "b98",
+      null,
+      true,
+      0
+    ],
+    [
+      "b106",
+      "b106",
+      null,
+      true,
+      0
+    ],
+    [
+      "b114",
+      "b114",
+      null,
+      true,
+      0
+    ],
+    [
+      "b127",
+      "b127",
+      null,
+      true,
+      0
+    ],
+    [
+      "b140",
+      "b140",
+      null,
+      true,
+      0
+    ],
+    [
+      "b141",
+      "b141",
+      null,
+      true,
+      0
+    ],
+    [
+      "b160",
+      "b160",
+      "b160",
+      true,
+      0
+    ],
+    [
+      "b161",
+      "b161",
+      null,
+      true,
+      0
+    ],
+    [
+      "b162",
+      "b162",
+      null,
+      true,
+      0
+    ],
+    [
+      "b163",
+      "b163",
+      null,
+      true,
+      0
+    ],
+    [
+      "b164",
+      "b164",
+      null,
+      true,
+      0
+    ],
+    [
+      "b166",
+      "b166",
+      null,
+      true,
+      0
+    ],
+    [
+      "b169",
+      "b169",
+      null,
+      true,
+      0
+    ],
+    [
+      "bridge-xuan",
+      "bridge-xuan",
+      null,
+      true,
+      0
+    ],
+    [
+      "bridge-jimei",
+      "bridge-jimei",
+      null,
+      true,
+      0
+    ],
+    [
+      "bridge-xiu",
+      "bridge-xiu",
+      null,
+      true,
+      0
+    ],
+    [
+      "bridge-chao-a",
+      "bridge-chao-a",
+      null,
+      true,
+      0
+    ],
+    [
+      "bridge-chao-b",
+      "bridge-chao-b",
+      null,
+      true,
+      0
+    ],
+    [
+      "bridge-ting",
+      "bridge-ting",
+      null,
+      true,
+      0
+    ],
+    [
+      "bridge-yue",
+      "bridge-yue",
+      null,
+      true,
+      0
+    ],
+    [
+      "bridge-ta",
+      "bridge-ta",
+      null,
+      true,
+      0
+    ],
+    [
+      "bridge-mu",
+      "bridge-mu",
+      null,
+      true,
+      0
+    ],
+    [
+      "bridge-west",
+      "bridge-west",
+      null,
+      true,
+      0
+    ],
+    [
+      "two",
+      "two",
+      null,
+      true,
+      0
+    ],
+    [
+      "three",
+      "three",
+      null,
+      true,
+      0
+    ],
+    [
+      "four",
+      "four",
+      null,
+      true,
+      0
+    ],
+    [
+      "five",
+      "five",
+      null,
+      true,
+      0
+    ],
+    [
+      "aine",
+      "aine",
+      "aine",
+      true,
+      0
+    ],
+    [
+      "c5",
+      "c5",
+      "c5",
+      true,
+      0
+    ],
+    [
+      "it",
+      "it",
+      "it",
+      true,
+      0
+    ],
+    [
+      "c6",
+      "c6",
+      null,
+      true,
+      0
+    ],
+    [
+      "heritage1",
+      "heritage1",
+      null,
+      true,
+      0
+    ],
+    [
+      "heritage2",
+      "heritage2",
+      null,
+      true,
+      0
+    ],
+    [
+      "heritage3",
+      "heritage3",
+      null,
+      true,
+      0
+    ],
+    [
+      "heritage4",
+      "heritage4",
+      null,
+      true,
+      0
+    ],
+    [
+      "heritage5",
+      "heritage5",
+      null,
+      true,
+      0
+    ],
+    [
+      "heritage6",
+      "heritage6",
+      null,
+      true,
+      0
+    ],
+    [
+      "heritage7",
+      "heritage7",
+      null,
+      true,
+      0
+    ]
+  ]
+}

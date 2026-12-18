@@ -1,0 +1,232 @@
+import * as T from 'three'
+import { Build, cos, sin, len, mix2, atan2, tint, rng, inside } from './geometry.js'
+import { canvas, texture } from './materials.js'
+import atlas from '../assets/atlas.json' with { type: 'json' }
+export { atlas }
+export const groups = Object.fromEntries(atlas.buildings.map((b) => [b.id, b]))
+export const shape = (x, z, w, d, a = 0) =>
+  [
+    [-1, -1],
+    [-1, 1],
+    [1, 1],
+    [1, -1],
+  ].map(([s, t]) => [
+    x + ((s * w) / 2) * cos(a) + ((t * d) / 2) * sin(a),
+    z - ((s * w) / 2) * sin(a) + ((t * d) / 2) * cos(a),
+  ])
+export function bounds(poly) {
+  let xmin = Infinity,
+    xmax = -Infinity,
+    zmin = Infinity,
+    zmax = -Infinity
+  for (const [x, z] of poly) {
+    xmin = Math.min(x, xmin)
+    zmin = Math.min(z, zmin)
+    xmax = Math.max(x, xmax)
+    zmax = Math.max(z, zmax)
+  }
+  return { xmin, xmax, zmin, zmax, x: (xmin + xmax) / 2, z: (zmin + zmax) / 2, w: xmax - xmin, d: zmax - zmin }
+}
+export function polyHit([x, z], p) {
+  return inside([x, z], p[0]) && !p.slice(1).some((r) => inside([x, z], r))
+}
+export function span(g, p, q, fn) {
+  const l = len(p, q)
+  if (l < 0.02) return
+  g.frame(...mix2(p, q, 0.5), atan2(p[1] - q[1], q[0] - p[0]), () => fn(l))
+}
+export function flat(g, m, ps, y, c) {
+  for (const [ring, ...holes] of ps) if (ring.length >= 3) g.surface(m, ring, y, c, holes)
+}
+// Instances are stored by material and city sector. The draw count is independent of
+// the number of spandrels, sills and window mullions. Batch tints are in linear space.
+export class Kit extends Build {
+  constructor(mats, sector = 500) {
+    super(mats)
+    this.sector = sector
+    this.kits = new Map()
+    this.boxCount = 0
+    this.inset = ''
+  }
+  unit(mat, x, y, z, w, h, d, c = 0xffffff, a = 0) {
+    if (Math.min(w, h, d) < 1e-4) return
+    const [X, Y, Z] = this.world(x, y + h * 0.5, z)
+    const key = mat + '|' + Math.floor((X + 160) / this.sector) + '|' + Math.floor((Z + 160) / this.sector)
+    let group = this.kits.get(key)
+    if (!group) {
+      group = { mat, dim: [], rgb: [], parts: [] }
+      this.kits.set(key, group)
+    }
+    group.dim.push(X, Y, Z, w, h, d, a + this.rot)
+    group.rgb.push(c)
+    group.parts.push(this.part)
+    this.boxCount++
+  }
+  trim(...args) {
+    this.unit('trim', ...args)
+  }
+  pane(...args) {
+    this.unit('pane', ...args)
+  }
+  finish(name) {
+    const root = super.finish(name)
+    const pos = new T.Vector3(),
+      scl = new T.Vector3(),
+      mat4 = new T.Matrix4(),
+      q = new T.Quaternion()
+    const vup = new T.Vector3(0, 1, 0),
+      color = new T.Color()
+    const geom = new T.BoxGeometry(1, 1, 1)
+    for (const { mat, dim, rgb, parts } of this.kits.values()) {
+      const m = new T.InstancedMesh(geom, this.mats[mat], rgb.length)
+      for (let i = 0; i < rgb.length; i++) {
+        const j = i * 7
+        q.setFromAxisAngle(vup, dim[j + 6])
+        mat4.compose(pos.fromArray(dim, j), q, scl.fromArray(dim, j + 3))
+        m.setMatrixAt(i, mat4)
+        m.setColorAt(i, typeof rgb[i] === 'number' ? color.set(rgb[i]) : color.fromArray(rgb[i]))
+      }
+      m.partNames = parts
+      m.name = name + ' · ' + this.mats[mat].name
+      m.receiveShadow = true
+      m.castShadow = !m.material.userData.noShadow
+      m.computeBoundingSphere()
+      root.add(m)
+    }
+    root.userData.instances = this.boxCount
+    this.kits.clear()
+    return root
+  }
+}
+export function makeSurfaceMats(mats) {
+  const basic = (name, opt) => new T.MeshStandardMaterial({ name, roughness: 0.89, ...opt })
+  mats.trim = basic('线脚与柱梁')
+  mats.pane = basic('深灰窗框', { roughness: 0.26, metalness: 0.14 })
+  mats.hot = basic('暖色窗灯', { emissive: 0xffb465, emissiveIntensity: 0, roughness: 0.4 })
+  mats.illuminated = basic('街灯与标识', { emissive: 0xffe1a1, emissiveIntensity: 0.08 })
+  mats.windowGlass = basic('明亮玻璃', { roughness: 0.26, metalness: 0.2, vertexColors: true, side: T.DoubleSide })
+  mats.shadow = basic('挑檐阴影', { vertexColors: true, side: T.DoubleSide })
+  mats.paving = basic('压花混凝土', { map: mats.pave.map, vertexColors: true })
+  mats.lawn = basic('校园草地', { map: mats.grass.map, vertexColors: true })
+  mats.bank = basic('岸壁', { vertexColors: true, side: T.DoubleSide })
+  mats.soil = basic('河岸与地块', { vertexColors: true })
+  mats.asphalt = basic('沥青', { vertexColors: true, map: mats.concrete.map })
+  mats.paint = basic('交通标线', { vertexColors: true, side: T.DoubleSide })
+  mats.turf = basic('草场', { vertexColors: true, map: mats.grass.map })
+  for (const k of ['paving', 'lawn', 'asphalt', 'soil', 'turf', 'paint']) mats[k].userData.noShadow = true
+  mats.pane.userData.noShadow = true
+  mats.hot.userData.noShadow = true
+}
+export function subdivision(g, mat, ps, y0, y1, c, nx, ny, holes = []) {
+  const walls = [ps, ...holes]
+  for (const [j, contour] of walls.entries()) {
+    const cw = T.ShapeUtils.isClockWise(contour.map((p) => new T.Vector2(...p)))
+    const loop = cw === (j === 0) ? [...contour].reverse() : contour
+    for (let i = 0; i < loop.length; i++) {
+      const p = loop[i],
+        q = loop[(i + 1) % loop.length],
+        w = len(p, q)
+      let u = nx ? Math.max(1, Math.round(w / nx)) : w,
+        v = ny || y1 - y0
+      const t = Math.abs((i * 3 + j * 5) % 8)
+      const tintC = Array.isArray(c) ? c : tint(c, 0.96 + 0.008 * t)
+      g.face(
+        mat,
+        [
+          [q[0], y0, q[1]],
+          [p[0], y0, p[1]],
+          [p[0], y1, p[1]],
+          [q[0], y1, q[1]],
+        ],
+        tintC,
+        [t, 0, t + u, 0, t + u, v, t, v]
+      )
+    }
+  }
+}
+// Prepaint architectural modules in the browser. Emission uses a separate, sparse room mask.
+export function facade(mats, key, type) {
+  const rand = rng(1286 + type * 74),
+    W = 1280,
+    H = 768,
+    b = canvas(W, H),
+    e = canvas(W, H)
+  const draw = (g, c, x, y, w, h) => {
+    g.fillStyle = c
+    g.fillRect(x, y, w, h)
+  }
+  draw(e, 'black', 0, 0, W, H)
+  const stucco = ['#cdc6bb', '#958e86', '#e4dece', '#c4c3bd', '#c8c7c1', '#ebe3d5', '#c9c9c5'][type]
+  draw(b, stucco, 0, 0, W, H)
+  for (let x = 0; x < W; x += 160)
+    for (let y = 0; y < H; y += 192) {
+      const bright = rand(),
+        vertical = type === 2 || type === 4
+      draw(b, 'rgba(44,39,32,' + (0.01 + rand() * 0.07) + ')', x, y, 160, 192)
+      if (type === 1 || type === 3 || type === 5) {
+        for (let j = 0; j < 32; j++) {
+          draw(b, 'rgba(48,39,36,.14)', x, y + 6 * j, 160, 1)
+          for (let i = 0; i < 8; i++) draw(b, 'rgba(50,47,39,.1)', x + i * 22 + (j % 2 ? 9 : 0), y + j * 6, 1, 6)
+        }
+      }
+      const l = x + (type === 1 ? 25 : vertical ? 21 : 16),
+        top = y + (vertical ? 12 : 25),
+        w = 160 - 2 * (l - x),
+        h = vertical ? 152 : 116
+      let g = b.createLinearGradient(l, y, l, y + 192)
+      g.addColorStop(0, 'rgba(30,34,42,.38)')
+      g.addColorStop(0.3, 'rgba(60,53,40,0)')
+      draw(b, g, x, y, 160, 192)
+      draw(b, '#3d4243', l - 5, top - 5, w + 10, h + 10)
+      draw(b, '#a1a19d', l - 3, top - 3, w + 6, h + 6)
+      draw(b, '#253036', l, top, w, h)
+      for (let i = 0; i < 3; i++) {
+        const xx = l + (i * w) / 3 + 3,
+          disp = w / 3 - 5,
+          cl = (rand() - 0.5) * 14
+        const tint = (k) => Math.round(k + cl + bright * 22)
+        g = b.createLinearGradient(xx, top, xx, top + h)
+        g.addColorStop(0, 'rgb(' + [tint(64), tint(82), tint(98)].join(',') + ')')
+        g.addColorStop(0.69, 'rgb(' + [tint(28), tint(44), tint(54)].join(',') + ')')
+        g.addColorStop(1, 'rgb(' + [tint(45), tint(59), tint(60)].join(',') + ')')
+        draw(b, g, xx, top + 3, disp, h - 7)
+        const blind = h * (0.06 + rand() * 0.54)
+        if (rand() < 0.6) draw(b, 'rgba(214,201,178,.35)', xx, top + 5, disp, blind)
+        draw(b, '#282d31', xx, top + h * 0.32, disp, 3)
+        draw(b, '#c1c3bd', xx, top + h * 0.32 + 3, disp, 1)
+        if (bright > 0.46) {
+          const val = Math.round(65 + 155 * bright + rand() * 30)
+          const color = 'rgb(' + [val, val * 0.84, val * 0.67].map(Math.round).join(',') + ')'
+          draw(e, color, xx, top + 3, disp, h * 0.31)
+          draw(e, color, xx, top + 5 + h * 0.32, disp, h * 0.62)
+        }
+      }
+      draw(b, '#685e53', l - 6, top + h + 9, w + 12, 4)
+      draw(b, '#e8decb', l - 7, top + h + 4, w + 14, 6)
+      if (type === 2 || type === 3) {
+        draw(b, 'rgba(43,40,36,.53)', x, y + 139, 160, 33)
+        draw(b, '#dddbcd', x, y + 145, 160, 23)
+        draw(b, '#afab9f', x, y + 168, 160, 3)
+        for (let i = 0; i < 15; i++) draw(b, '#444744', x + i * 11, y + 104, 2, 40)
+        draw(b, '#3c4446', x, y + 103, 160, 4)
+      }
+      if (type === 1 || type === 5) {
+        draw(b, 'rgba(58,53,46,.34)', x + 8, y, 6, 192)
+        draw(b, '#d6cab8', x, y, 7, 192)
+        draw(b, '#73665a', x + 7, y, 1, 192)
+      }
+    }
+  const tex = texture(b, 8, 4),
+    emission = texture(e, 8, 4)
+  const mat = new T.MeshStandardMaterial({
+    name: key,
+    map: tex,
+    emissiveMap: emission,
+    emissive: 0xffad5e,
+    emissiveIntensity: 0,
+    roughness: 0.76,
+    vertexColors: true,
+  })
+  mat.userData.windowMap = true
+  return (mats[key] = mat)
+}

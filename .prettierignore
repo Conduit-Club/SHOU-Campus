@@ -1,0 +1,8 @@
+public/
+tmp/
+docs/previews/
+reports/
+**/assets/*.json
+**/content/*.json
+pnpm-lock.yaml
+pixi.lock

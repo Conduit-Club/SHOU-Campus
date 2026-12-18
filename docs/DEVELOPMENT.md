@@ -1,0 +1,112 @@
+# SHOU Campus 开发指南
+
+## 环境
+
+用 Pixi 管理工具链，用 pnpm 管理 Node 依赖。项目根目录包含两个锁文件。浏览网站不要求安装这些工具。
+
+```sh
+pixi install --locked
+pixi run setup
+pixi run dev
+```
+
+工作区锁定 Windows x64、Linux x64 和 Apple Silicon。当前版本在 Windows x64 验证。浏览器渲染需要 WebGL 2。自动化验证和重新导出需要本机的 Chrome、Edge 或兼容的 Chromium。也可设置 `CHROME_PATH` 指定浏览器可执行文件。无头浏览器在独立环境中运行，不使用个人浏览器资料。
+
+- 添加前端依赖可运行 `pixi run pnpm add <包名>`。仅开发时使用的工具加 `-D`，一同提交 package.json 和 pnpm-lock.yaml。
+- Python 用于一次性素材核查与清理，在 [scratch](../scratch/README.md) 编写。执行 `pixi run python scratch/check.py` 即可使用当前项目的解释器及 Pillow。需要共享的 Python 依赖通过 `pixi add` 加入工作区。
+- 修改用户可见文字时，项目署名、相关文章和个人感想集中在 [about.ts](../src/content/about.ts)。没有必要重新导出模型。
+
+## 目录
+
+```text
+SHOU-Campus/
+├─ pixi.toml · pixi.lock               工具链、平台和顶层任务
+├─ package.json · pnpm-lock.yaml       React、Three.js、测试及构建依赖
+├─ src/
+│  ├─ app/                             React 入口、键盘、面板和地址参数
+│  ├─ components/                      按钮和摇杆
+│  ├─ content/                         地点、图片依据与项目信息
+│  ├─ features/explore/                检索、地图、相册和证据说明
+│  ├─ features/viewer/                 模式、工具栏、设置和关于
+│  ├─ engine/assets/                    GLB 读取、材质和资源释放
+│  ├─ engine/navigation/                相机、拾取、步行与桥面
+│  ├─ engine/rendering/                 渲染、光照、LOD 和画质控制
+│  ├─ engine/rooms/                     室内行走、相机、反射和俯视
+│  └─ styles/                          主界面、面板和响应式样式
+├─ public/
+│  ├─ models/campus/                   15 份室外分层 GLB，含碰撞线
+│  ├─ models/rooms/                    91 份可独立载入的室内 GLB
+│  ├─ navigation/                       拾取、步行与图层使用的平面轮廓
+│  └─ media/                            天空、缩略图、历史抽帧及室内渲染图
+├─ tools/bake/                          建模参数、离线生成器和压缩流程
+├─ tools/shared/                        测试用本地服务器和浏览器
+├─ tests/                               交互回归、移动端模拟和性能采样
+├─ scratch/                             临时 Python 工作区
+├─ docs/ · reports/                     资料、图集与校验结果
+└─ wrangler.jsonc                       Cloudflare 静态资源和自定义域名
+```
+
+## 模型和运行时
+
+网页仅请求 GLB 模型。输入的校园平面数据、生成脚本和运行时场景隔离。React 管理离散交互状态，Three.js 的相机和动画在引擎内部更新。导航数据按米制近似，X 向东，Y 向上，Z 向南。室内使用各自的局部坐标。
+
+**首屏**先显示地表、校园远景和远景植被。三者约 5.74 MB，不含 JS、天空、导航图层等。图文信息中心、学院楼、运动场、桥梁和街区按相机位置渐进加载。细节层解码完毕后才隐藏同名远景，加载失败时保留原有轮廓。俯视缩远后重新使用远景层，手机会回收不在使用的细节区。
+
+**植被和生活设施**以 GPU 实例存储。树冠、树干和车辆由距离筛选器切换细节。渲染与墙体截线分离，切换 LOD 不会改变门廊和步行通道的位置。移动时降低部分后处理开销，停稳后恢复。自动画质按空闲时的刷新间隔校准。不同设备的表现以实际帧时间为准。
+
+**进入室内**只加载对应房间。切换时取消未完成的旧请求，释放已退出场景的几何、贴图、阴影和镜面缓冲。直接打开房间链接可跳过室外场景，返回时再加载校园。
+
+### 修改室外
+
+[authoring](../tools/bake/authoring/) 保存程序化源码。建筑调整主要在 blocks.js、library.js、tower.js、podium.js 和 sports.js 中完成。桥梁使用 bridges.js，地面使用 terrain.js。点位源文件是 [places.js](../tools/bake/authoring/places.js)，输出的 src/content/places.json 由生成器维护。
+
+```sh
+pixi run bake campus
+pixi run audit-models
+```
+
+外部布局变化会同时影响远景、遮蔽图、碰撞和导航数据，完成修改后应全量导出室外分区。导出只依赖仓库中的输入，不连接原 MC 服务器。
+
+### 新增或修改室内
+
+1. 先确认楼名、拍摄场景和时间。在 [rooms.json](../src/content/rooms.json) 中登记稳定的场景编号、参考页、图序、可见特征和未确定事项。仅有小区名或房间样本时保留 `place: null`。缺图的空间留空。
+2. 修改 [室内生成器](../tools/bake/authoring/interior/)，在其 index.js 注册同名构造器。用 `g.place` 定义视角，`g.block` 标记障碍，分层空间应配置可行走的高度。新增场景需要相应的图片和缩略图。
+3. 在项目根目录执行下列命令。只改一个房间时可指定其编号，批量改动可用 `pixi run bake rooms`，全场景使用 `pixi run bake`。
+
+```sh
+pixi run bake rooms/theatre
+pixi run render rooms/theatre
+pixi run catalog
+pixi run test
+```
+
+GLB 以 Meshopt 无损压缩几何数据流，重复部件使用 EXT_mesh_gpu_instancing，图像在文件内压缩。使用其他编辑器前请确认其支持 EXT_meshopt_compression 及实例扩展。室内文件含透视相机与根节点 extras，记录观察点、边界、障碍、接触阴影、局部灯光、地面采样和可选挑台信息。修改完导出器，请使用浏览器回读验证。不同平台的字体、图像编码和图形驱动可能导致结果存在差异。
+
+## 验证
+
+| 命令 | 检查内容 |
+| --- | --- |
+| `pixi run check` | TypeScript 和 ESLint |
+| `pixi run build` | 校验并生成 dist 静态目录 |
+| `pixi run preview` | 从 dist 启动本地预览 |
+| `pixi run audit-models` | GLB 文件头、自包含性、Meshopt 解码、相机与实例数量、glTF Validator、文件 SHA-256 |
+| `pixi run test` | 构建与模型校验，再用浏览器逐房、逐机位、逐地点检查，覆盖手机横竖屏、资源加载失败和无 WebGL 图册 |
+| `pixi run render` | 从正式构建中的 GLB 生成图册和缩略图。接受 rooms、rooms/pool、stops、stops/heart 或 cover。更新后再次构建以带入最新图片。 |
+| `pixi run record` | 完整回归并更新 docs/previews 和 reports/browser.json |
+| `pixi run bench` | 重新构建，测量参考刷新间隔、首帧、各场景帧耗时和实际请求体积 |
+| `pixi run notices` | 按锁定的运行时依赖更新第三方软件声明 |
+
+使用 `?diagnostics=1` 仅在本地调试时读取 `window.campusDiagnostics.inspect()`，观察渲染分辨率、已加载图层、代理、实例数和帧统计。不会上传遥测数据。浏览器自动化使用模拟触屏，不能代替实体手机长时间测试。
+
+## 发布
+
+站点由 Cloudflare Workers Static Assets 服务。配置只绑定 `campus.shoumc.com`，不启用 workers.dev 和预览地址。站点采用查询参数路由，缺失的模型应返回 404。构建哈希资源可长期缓存，GLB 使用 HTTP 再验证。
+
+在有权限的维护者环境中使用 Wrangler 官方登录，或通过安全的环境变量提供 Cloudflare 凭据。多账号时用 `CLOUDFLARE_ACCOUNT_ID` 指向目标账号。仓库不保存账号标识、令牌、浏览器配置或私钥。
+
+```sh
+pixi run deploy-check
+pixi run deploy
+```
+
+前者仅预检，后者构建并发布到正式域名。推送 GitHub 不会自动触发部署。请在确认目标账号和域名后再执行正式发布。

@@ -1,0 +1,525 @@
+import * as T from 'three'
+import { Build, arc, tint, PI, TAU, D, rng, spaced, offset, cos, sin, len } from './geometry.js'
+import { Kit, atlas, bounds, polyHit, shape } from './fabric.js'
+import { C } from './materials.js'
+import { sides } from './details.js'
+import { gates } from './heritage.js'
+import { wet } from './terrain.js'
+import { heightOnBridge } from './bridges.js'
+
+const metal = 0x333b42,
+  black = 0x212123
+// All dimensions in local metres. Chamfered lofts keep the outline of a vehicle at oblique angles.
+function car(g, c, hatch, compact, rand) {
+  const w = compact ? 0.86 : 0.923,
+    d = compact ? 2.08 : 2.34,
+    height = hatch ? 1.62 : 1.446
+  const belt = hatch ? 1.037 : 0.932
+  const row = (y, a, f, b, r) => [
+    [-a + r, y, -b],
+    [a - r, y, -b],
+    [a, y, -b + r],
+    [a, y, f - r],
+    [a - r, y, f],
+    [-a + r, y, f],
+    [-a, y, f - r],
+    [-a, y, -b + r],
+  ]
+  function connect(base, top, key, color, pillars = false) {
+    for (let i = 0; i < 8; i++) {
+      let j = (i + 1) % 8
+      const frame = pillars && i % 2
+      g.face(frame ? 'metal' : key, [base[j], base[i], top[i], top[j]], frame ? c : color)
+    }
+  }
+  const body0 = row(0.21, w - 0.09, d - 0.11, d - 0.155, 0.29),
+    body1 = row(0.38, w, d, d - 0.04, 0.24)
+  const body2 = row(0.75, w, d - 0.04, d - 0.09, 0.27),
+    bonnet = row(belt, w - 0.063, d - 0.29, d - 0.17, 0.35)
+  const lower = row(belt + 0.007, w - 0.08, d - 0.96, d - (hatch ? 0.27 : 0.64), 0.183)
+  const upper = row(height - 0.052, w - 0.216, d - 1.83, d - (hatch ? 0.59 : 1.36), 0.178)
+  const roof = row(height, w - 0.28, d - 1.95, d - (hatch ? 0.72 : 1.42), 0.18)
+  const cap = (contour, col, y) =>
+    g.surface(
+      'metal',
+      contour.map(([x, _, z]) => [x, z]),
+      y,
+      col
+    )
+  connect(body0, body1, 'solid', tint(c, 0.56))
+  connect(body1, body2, 'metal', c)
+  connect(body2, bonnet, 'metal', tint(c, 1.08))
+  cap(bonnet, c, belt)
+  connect(lower, upper, 'skylight', 0x1f323e, true)
+  connect(upper, roof, 'metal', c)
+  cap(roof, c, height)
+  const center = -0.245
+  for (const s of sides) {
+    g.beam(
+      'metal',
+      [s * (w - 0.074), belt, center],
+      [s * (w - 0.21), height - 0.043, center - 0.086],
+      0.087,
+      0.073,
+      black
+    )
+    g.box('metal', s * (w + 0.055), belt + 0.012, d - 1.3, 0.174, 0.11, 0.211, c)
+    g.box('solid', s * (w + 0.008), 0.318, 0, 0.024, 0.058, d * 1.89 - 0.47, black)
+    for (const t of sides) {
+      const z = t * (d - 0.89)
+      g.frame(s * (w - 0.042), z, (s * PI) / 2, () => {
+        const disk = (radius, depth, zz, col, n) =>
+          g.wall('solid', arc(0, 0.32, radius, 0, TAU, n).slice(0, -1), [], zz, depth, col)
+        disk(0.323, 0.147, 0, black, 14)
+        disk(0.202, 0.035, 0.08, 0xb6babc, 10)
+        disk(0.112, 0.025, 0.104, 0x566069, 7)
+      })
+      g.box('metal', s * w, 0.721, center + (t > 0 ? 0.23 : -1.02), 0.034, 0.039, 0.178, 0xbfbdbc)
+    }
+    g.box('solid', s * 0.543, 0.56, d - 0.085, 0.364, 0.142, 0.164, 0xfff3e4)
+    g.box('solid', s * 0.548, 0.607, 0.097 - d, 0.425, 0.151, 0.137, 0x9c211a)
+    g.box('solid', 0, 0.379, s * (d - 0.047), 0.461, 0.14, 0.115, 0x325789)
+  }
+  g.box('solid', 0, 0.562, d - 0.034, 0.703, 0.096, 0.05, black)
+  if (rand() > 0.45) g.box('skylight', 0, height + 0.007, center, 1.034, 0.012, 0.763, 0x243139)
+}
+function bicycle(g, tone) {
+  for (const z of [-0.534, 0.534])
+    g.frame(0, z, PI / 2, () => {
+      const a = arc(0, 0.325, 0.324, 0, TAU, 16).slice(0, -1),
+        b = arc(0, 0.325, 0.282, 0, TAU, 16).slice(0, -1)
+      g.wall('metal', a, [b], 0, 0.044, black)
+      for (let i = 0; i < 4; i++) g.beam('metal', [...a[i * 2], 0], [...a[i * 2 + 8], 0], 0.009, 0.009, C.alu)
+    })
+  const bar = (a, b, c = tone, w = 0.044) => g.beam('metal', [0, ...a], [0, ...b], w, w, c)
+  const seat = [0.844, -0.212],
+    pedal = [0.302, -0.019],
+    stem = [0.805, 0.351]
+  bar([0.32, -0.53], seat)
+  bar([0.32, -0.53], pedal)
+  bar(seat, pedal)
+  bar([0.66, -0.14], stem)
+  bar(stem, pedal)
+  bar([0.32, 0.53], [1.036, 0.28], metal)
+  g.box('metal', 0, 1.023, 0.26, 0.574, 0.034, 0.042, metal)
+  g.box('solid', 0, 0.844, -0.24, 0.19, 0.065, 0.266, black)
+  g.box('metal', 0, 0.684, -0.595, 0.178, 0.028, 0.386, metal)
+  g.box('metal', 0, 0.851, 0.548, 0.327, 0.222, 0.273, 0x6f746f)
+}
+function seat(g) {
+  for (const s of sides) {
+    g.box('solid', s * 0.762, 0.08, 0, 0.11, 0.403, 0.556, metal)
+    g.beam('metal', [s * 0.77, 0.4, -0.241], [s * 0.77, 0.953, -0.36], 0.049, 0.052, metal)
+  }
+  for (let j = -2; j <= 2; j++) g.box('solid', 0, 0.476, j * 0.121, 2.07, 0.075, 0.105, 0x9c6644)
+  for (let j = 0; j < 3; j++) g.box('solid', 0, 0.61 + 0.131 * j, -0.252 - j * 0.028, 2.07, 0.116, 0.05, 0xa36b41)
+}
+
+function bank(mats, src, instances, name) {
+  const g = new Build(mats)
+  src(g)
+  const sub = g.finish(name)
+  const result = new T.Group()
+  result.name = name
+  const matrix = new T.Matrix4(),
+    axis = new T.Vector3(0, 1, 0),
+    pos = new T.Vector3(),
+    scl = new T.Vector3(),
+    q = new T.Quaternion()
+  sub.traverse((m) => {
+    if (!m.isMesh || instances.length === 0) return
+    const mesh = new T.InstancedMesh(m.geometry, m.material, instances.length)
+    for (let j = 0; j < instances.length; j++) {
+      const [x, z, yaw, y = 0.08, k = 1] = instances[j]
+      matrix.compose(pos.set(x, y, z), q.setFromAxisAngle(axis, yaw), scl.setScalar(k))
+      mesh.setMatrixAt(j, matrix)
+    }
+    mesh.castShadow = true
+    mesh.receiveShadow = true
+    mesh.name = name + ' · ' + m.material.name
+    mesh.computeBoundingSphere()
+    result.add(mesh)
+  })
+  return result
+}
+function pedestrian(g, coat, hair, skirt) {
+  const skin = 0xb88768,
+    pants = skirt ? coat : 0x353c46
+  for (const s of sides) {
+    const f = s * 0.19
+    g.beam('solid', [s * 0.108, 0.94, 0], [s * 0.115, 0.49, f * 0.51 + 0.06], 0.143, 0.17, pants)
+    g.beam('solid', [s * 0.115, 0.49, f * 0.51 + 0.06], [s * 0.13, 0.11, f], 0.112, 0.126, skirt ? skin : pants)
+    g.box('solid', s * 0.13, 0.03, f + 0.032, 0.132, 0.1, 0.25, 0x494542)
+    g.beam('solid', [s * 0.186, 1.35, 0], [s * 0.225, 1.12, -f * 0.7], 0.118, 0.128, coat)
+    g.beam('solid', [s * 0.225, 1.12, -f * 0.7], [s * 0.226, 0.882, 0.056 - f], 0.082, 0.09, skin)
+  }
+  g.cyl('solid', 0, 0.84, 0, 0.197, 0.57, coat, 8, 0.216)
+  if (skirt) g.cyl('solid', 0, 0.57, 0, 0.26, 0.41, coat, 8, 0.166)
+  g.cyl('solid', 0, 1.41, 0, 0.082, 0.086, skin, 7)
+  g.cyl('solid', 0, 1.48, 0.023, 0.101, 0.194, skin, 8, 0.126)
+  g.cyl('solid', 0, 1.64, 0.01, 0.133, 0.102, hair, 8, 0.097)
+  g.box('solid', 0, 1.51, -0.058, 0.194, 0.17, 0.115, hair)
+  if (!skirt) g.box('solid', 0, 0.93, -0.194, 0.32, 0.395, 0.195, 0x434451)
+}
+function bus(g, c) {
+  g.box('solid', 0, 0.31, 0, 2.42, 2.7, 10.9, 0xe7e5d9)
+  g.box('solid', 0, 0.45, 0, 2.48, 0.7, 10.96, c)
+  g.box('solid', 0, 1.27, 0, 2.463, 1.41, 10.96, 0x243641)
+  for (const s of sides) {
+    g.box('metal', 1.241 * s, 1.18, 0, 0.029, 0.09, 10.87, 0xb7b6ad)
+    g.box('solid', 0, 2.68, 5.51 * s, 1.94, 0.26, 0.07, 0x252428)
+    for (let j = -4; j <= 4; j++) g.box('metal', s * 1.246, 1.27, j * 1.16, 0.028, 1.42, 0.083, 0x303639)
+    for (let j of sides)
+      g.frame(1.16 * s, 3.31 * j, (s * PI) / 2, () =>
+        g.wall('solid', arc(0, 0.503, 0.5, 0, TAU, 13).slice(0, -1), [], 0.0, 0.265, black)
+      )
+  }
+  g.box('solid', 0, 3.01, -1.61, 1.74, 0.3, 3.64, 0xc2c1b8)
+}
+function streetlamp(g) {
+  g.cyl('metal', 0, 0.035, 0, 0.147, 0.78, 0x383e43, 8, 0.112)
+  g.cyl('metal', 0, 0.81, 0, 0.092, 6.1, 0x64686b, 7, 0.065)
+  g.beam('metal', [0, 6.12, 0], [0, 7.15, 1.46], 0.106, 0.108, 0x64686b)
+  g.box('solid', 0, 7.1, 1.68, 0.38, 0.142, 1.19, 0x777e80)
+  g.box('light', 0, 7, 1.74, 0.35, 0.109, 0.98, 0xfbf4e6)
+}
+const roofs = atlas.buildings
+  .filter((b) => b.id !== 12)
+  .flatMap((b) => b.geo.map((pg) => ({ pg, ...bounds(pg[0]) })))
+function clear(x, z, d = 0) {
+  if (Math.abs(x + z - 43) < 31 && Math.abs(x - z - 751) < 85) return false
+  if (
+    Math.hypot(x - 594, z - 201) < 34 ||
+    Math.hypot(x - 329, z + 286) < 23 ||
+    wet(x, z) ||
+    heightOnBridge(x, z) !== null
+  )
+    return false
+  if (
+    roofs.some(
+      (p) =>
+        x > p.xmin - d && x < p.xmax + d && z > p.zmin - d && z < p.zmax + d && (d > 0 || polyHit([x, z], p.pg))
+    )
+  )
+    return false
+  return true
+}
+// Use the same positions for the detailed model and its long-range proxy.  A
+// two-box silhouette is sufficient at the scale of the whole school.
+function pool(mats) {
+  const root = new T.Group()
+  function place(src, records, name, reach = 140, coarse = null) {
+    if (records.length === 0) return
+
+    for (let j = 0; j < (coarse ? 2 : 1); j++) {
+      const set = bank(mats, j === 0 ? src : coarse, records, name)
+      root.add(set)
+      for (let mesh of set.children) {
+        mesh.userData.lod = { family: 'street', level: j === 0 ? 1 : 0, reach }
+      }
+    }
+  }
+  return { place, root }
+}
+
+export function streetLife(world) {
+  const { mats } = world,
+    root = new T.Group(),
+    g = new Kit(mats, 890),
+    r = rng(3718)
+  const cars = Array.from({ length: 10 }, () => []),
+    cycles = [],
+    benches = [],
+    people = Array.from({ length: 6 }, () => []),
+    busStops = [],
+    streetlights = [],
+    lamps = []
+  const pick = (a) => a[Math.floor(r() * a.length)]
+  const parked = []
+  function add(x, z, a) {
+    if (!clear(x, z) || parked.some(([u, v]) => (x - u) ** 2 + (z - v) ** 2 < 5.16)) return
+    parked.push([x, z])
+    pick(cars).push([x, z, a, 0.078, 0.96 + r() * 0.076])
+  }
+  function lot(x, z, n, rot, dual = false) {
+    g.frame(x, z, rot * D, () => {
+      const width = 2.62 * n,
+        depth = dual ? 16 : 6.3
+      g.surface('asphalt', shape(0, 0, width + 0.8, depth), 0.069, 0x99938b)
+      for (let s of dual ? sides : [1]) {
+        const pos = dual ? 5.25 * s : 0
+        for (let j = 0; j <= n; j++) {
+          const u = (j - n / 2) * 2.62
+          g.surface('paint', shape(u, pos, 0.088, 5.1), 0.078, 0xeee4cf)
+          if (j === n) continue
+          g.surface('paint', shape(u + 1.31, pos + 2.5 * s, 2.56, 0.079), 0.078, ivory)
+          if (r() < 0.73) {
+            let [xx, _, zz] = g.world(u + 1.31 + r() * 0.11, 0, pos + r() * 0.15)
+            add(xx, zz, g.rot + (s > 0 ? 0 : PI) + (r() < 0.16 ? PI : 0) + (r() - 0.5) * 0.062)
+          }
+        }
+      }
+    })
+  }
+  const ivory = 0xf7eedc
+  // The forecourt and lake side parking are taken from the original reference view.
+  for (const a of [
+    [-46, -41, 18, 90, true],
+    [-46, 52, 15, 90, true],
+    [-18, 70, 11, 0],
+    [21, 62, 9, 0],
+    [257, 217, 9, 45],
+    [320, 203, 18, 45],
+    [347, 175, 15, 45],
+    [375, 134, 14, 45],
+    [68, -397, 20, 15],
+    [195, -454, 19, 90, true],
+    [235, -407, 15, -23],
+    [308, -339, 10, 45],
+    [372, -107, 11, 45],
+    [-186, -105, 16, 0],
+    [-97, -105, 13, 0],
+    [4, -105, 11, 0],
+    [-75, -281, 20, 0],
+    [-166, -231, 14, 0],
+    [-218, 204, 16, 45],
+    [-218, 169, 8, 0],
+    [-89, 286, 13, 0],
+    [0, 286, 17, 0],
+    [119, 198, 16, 0],
+    [357, 16, 10, 45],
+    [316, 124, 19, 45],
+    [503, 73, 16, -45],
+    [580, 132, 12, -45],
+    [-315, 404, 9, 90],
+    [219, 397, 16, 0],
+    [142, 306, 14, 0],
+    [-78, 307, 18, 0],
+    [6, 584, 10, 0],
+    [-113, -360, 17, 0],
+    [-276, -295, 14, 0],
+    [-20, -354, 16, 0],
+    [74, -538, 9, 20],
+    [216, -487, 14, 0],
+  ])
+    lot(...a)
+  function hedge(x, z, w, d, c = 0x587036, y = 0.7, a = 0) {
+    g.trim(x, 0.05, z, w, y, d, c, a)
+    g.trim(x, y + 0.049, z, w * 0.996, 0.13, d * 0.96, tint(c, 1.14), a)
+  }
+  for (const [x, z, a, count] of [
+    [-94, 395, 0, 5],
+    [127, 394, 0, 6],
+    [214, 390, 0, 4],
+    [-61, 469, 0, 6],
+    [-120, 564, 90, 5],
+    [214, 506, 0, 3],
+    [-94, -90, 0, 2],
+    [-24, -27, 0, 3],
+    [-17, 143, 0, 5],
+    [118, -188, 30, 2],
+    [-277, -338, 0, 4],
+    [48, 244, 90, 6],
+    [136, 121, 45, 4],
+  ]) {
+    const w = count * 2.8
+    g.frame(x, z, a * D, () => {
+      g.trim(0, 2.2, 0, w, 0.17, 3.11, 0x337568)
+      for (let i = 0; i <= count; i++) {
+        const u = (i - count * 0.5) * 2.8
+        g.trim(u, 0.045, -1, 0.096, 2.24, 0.082, 0x5b6962)
+        g.trim(u, 2.37, 0, 0.066, 0.038, 3.09, 0x91b4ab)
+      }
+      for (let j = 0; j < count * 4; j++) {
+        const [px, _, pz] = g.world((j + 0.5 - count * 2) * 0.68, 0, 0.1 + r() * 0.27)
+        if (r() < 0.8 && clear(px, pz)) cycles.push([px, pz, g.rot + (r() - 0.5) * 0.27, 0.081])
+      }
+    })
+  }
+  const cover = []
+  for (const [id, name, type, w, p, local, deck] of atlas.roads) {
+    if (deck) continue
+    if (['city', 'road', 'ring'].includes(type)) {
+      const far = !local
+      if (far && !['沪城环路', '橄榄路', '上元路', '水华路', '海港大道'].includes(name)) continue
+      for (const s of sides) {
+        spaced(
+          offset(p, s * (w * 0.5 + 0.91)),
+          far ? 39 : 28,
+          ([x, z], angle) => {
+            if (Math.abs(x) > 1470 || Math.abs(z) > 1360 || !clear(x, z)) return
+            if (cover.some((q) => len(q, [x, z]) < 9)) return
+            cover.push([x, z])
+            const yaw = angle + (s * PI) / 2
+            streetlights.push([x, z, yaw, 0.059, far ? 1.22 : 0.92])
+            lamps.push([x + sin(yaw) * 1.65, z + cos(yaw) * 1.65, far ? 8.65 : 6.57])
+            if (!far && r() < 0.52)
+              pick(people).push([
+                x + 0.51 * cos(yaw),
+                z - 0.51 * sin(yaw),
+                angle + PI * (r() < 0.5),
+                0.09,
+                0.95 + r() * 0.09,
+              ])
+          },
+          5
+        )
+        spaced(
+          offset(p, s * w * 0.244),
+          far ? 41 : 33,
+          ([x, z], angle) => {
+            if (Math.abs(x) > 1410 || Math.abs(z) > 1450 || r() > (far ? 0.69 : 0.31) || !clear(x, z)) return
+            add(x, z, angle + (s > 0 ? PI : 0))
+          },
+          15
+        )
+      }
+    }
+    if (local && type === 'path' && Math.abs(id) > 2000) {
+      spaced(
+        p,
+        36,
+        ([x, z], a) => {
+          if (r() > 0.48 || !clear(x, z)) return
+          pick(people).push([x, z, a, 0.072, 0.95 + r() * 0.09])
+          if (r() < 0.23) pick(people).push([x + 0.8 * cos(a), z - 0.8 * sin(a), a, 0.072, 0.92 + r() * 0.12])
+        },
+        10
+      )
+    }
+  }
+  for (let s of sides) {
+    spaced(
+      offset(atlas.axis, s * 7),
+      17.4,
+      ([x, z], a) => {
+        if (!clear(x, z)) return
+        const yaw = a + PI * 0.5 * s
+        g.trim(x, 0.05, z, 0.115, 4.1, 0.115, 0x373c3d)
+        g.trim(x, 3.86, z, 1.62, 0.12, 0.128, 0x555658, yaw)
+        for (let i of sides)
+          g.unit('illuminated', x + i * 0.62 * cos(yaw), 3.99, z - i * 0.62 * sin(yaw), 0.25, 0.41, 0.25, 0xfbf6e9)
+        lamps.push([x, z, 4.24])
+        if (r() < 0.39) benches.push([x + sin(a) * 3, z + cos(a) * 3, yaw, 0.09])
+        if (r() > 0.43) pick(people).push([x - 3 * cos(a), z + 3 * sin(a), a + (r() - 0.5) * 0.55, 0.102])
+      },
+      7.21
+    )
+  }
+  for (const [x, z, a] of [
+    [-62, 28, 1.8],
+    [-71, 54, 1.23],
+    [-72, 115, -1],
+    [-199, 15, -1.43],
+    [100, -141, 1.7],
+    [21, -90, 0.5],
+    [-222, 562, 0.73],
+    [-177, 680, 1.3],
+    [102, 413, 0.63],
+  ]) {
+    if (clear(x, z)) benches.push([x, z, a, 0.08])
+  }
+  for (let i = 0; i < 36; i++) {
+    const x = 13 + r() * 94,
+      z = -74 + r() * 70
+    if (clear(x, z)) pick(people).push([x, z, r() * TAU, 0.12, 0.92 + r() * 0.16])
+  }
+  // Buffers and low planting soften the joint between the rendered court and brick wings.
+  for (const [x, z, a, w, d] of [
+    [-35, 60, 0, 3, 25],
+    [-61, 59, 0, 3, 17],
+    [9, 73, 0, 37, 1],
+    [-25, -68, 0, 28, 1.2],
+    [66, 18, 43, 17, 1.6],
+    [-88, 153, 0, 32, 1.3],
+    [2, 185, 0, 46, 2.1],
+    [-58, 196, 0, 32, 1],
+    [-88, 193, 0, 44, 1.4],
+    [-172, -99, 0, 45, 2],
+    [-71, -99, 0, 28, 2],
+    [147, 193, 0, 34, 1.6],
+    [233, 136, 45, 83, 1.7],
+    [310, 59, 45, 114, 2],
+    [51, -424, 16, 30, 1.4],
+  ])
+    hedge(x, z, w, d, 0x587136, 0.66, a * D)
+  // Shared bus bays, bike stands and the student plaza stage.
+  for (const [x, z, yaw] of [
+    [689, 127, 45],
+    [672, 144, 45],
+    [-438, -327, 43],
+    [500, -389, -24],
+  ]) {
+    g.frame(x, z, yaw * D, () => {
+      g.trim(0, 2.98, 0, 9.89, 0.24, 2.71, 0x626b73)
+      g.pane(0, 1, -0.66, 9.36, 1.94, 0.12, 0x738b8f)
+      for (let k = -1; k <= 1; k++) g.trim(4.45 * k, 0.06, -0.51, 0.13, 3, 0.15, 0x515159)
+      const [px, _, pz] = g.world(0, 0, 3.5)
+      busStops.push([px, pz, g.rot + PI * 0.5, 0.073])
+    })
+  }
+  g.trim(173, 0.08, 418, 5.8, 0.74, 12.7, 0x913e30)
+  g.trim(175, 0.82, 418, 0.64, 5.8, 9.3, 0xe1dacc)
+  g.pane(174.56, 1.06, 418, 0.34, 5.15, 8.92, 0x22262b)
+  for (let s of sides) for (let i = 0; i < 5; i++) hedge(82 + i * 18, 418 + s * 12, 13.5, 1.8, 0x61753a, 0.63)
+  root.name = '校园生活'
+  root.add(g.finish('停车带、花坛、灯座与站台'))
+  const props = pool(mats)
+  root.add(props.root)
+  const paints = [
+    0xe1e3e1, 0xffffff, 0xc5cacb, 0x983839, 0x38445a, 0x282c2f, 0x92979c, 0xd5d0c4, 0x445564, 0xe9ebe7,
+  ]
+  cars.forEach((a, i) =>
+    props.place(
+      (g) => car(g, paints[i], i % 3 === 0, i % 2 === 0, r),
+      a,
+      '车辆',
+      145,
+      (g) => {
+        g.box('solid', 0, 0.13, 0, 1.79, 0.83, 4.34, paints[i])
+        g.box('solid', 0, 0.96, -0.21, 1.61, 0.44, 2.65, 0x33424c)
+        g.box('solid', 0, 1.4, -0.21, 1.53, 0.11, 2.49, paints[i])
+      }
+    )
+  )
+  root.add(bank(mats, (g) => bus(g, 0x428a8e), busStops, '公交车'))
+  props.place(streetlamp, streetlights, '道路照明', 213, (g) => {
+    g.box('solid', 0, 0, 0, 0.154, 7.02, 0.154, 0x636560)
+    g.box('light', 0, 6.95, 0.96, 0.24, 0.22, 2.05, 0xfbf4e6)
+  })
+  props.place(seat, benches, '路椅', 132)
+  props.place(
+    (g) => bicycle(g, 0x307e89),
+    cycles,
+    '校园自行车',
+    82,
+    (g) => g.box('solid', 0, 0.18, 0, 0.32, 0.73, 1.58, 0x456466)
+  )
+  for (let group of people) {
+    for (let i = group.length - 1; i >= 0; i--) {
+      const [x, z] = group[i]
+      if (gates.some(([u, v]) => Math.hypot(x - u, z - v) < 7.13) || !clear(x, z)) group.splice(i, 1)
+    }
+  }
+  const outfits = [0x475569, 0xb6afa5, 0xd7b558, 0x855347, 0x557991, 0xe4dfc8]
+  people.forEach((a, i) =>
+    props.place(
+      (g) => pedestrian(g, outfits[i], 0x362a25, i % 4 === 0),
+      a,
+      '行人',
+      105,
+      (g) => {
+        g.box('solid', 0, 0.08, 0, 0.33, 0.84, 0.25, 0x373f44)
+        g.box('solid', 0, 0.92, 0, 0.41, 0.72, 0.37, outfits[i])
+      }
+    )
+  )
+
+  return {
+    root,
+    lamps,
+
+    parked,
+    count: { cars: parked.length, bicycles: cycles.length, people: people.flat().length, lamps: lamps.length },
+  }
+}

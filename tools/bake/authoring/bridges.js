@@ -1,0 +1,330 @@
+import { PI, TAU, max, abs, cos, sin, lerp, rng, Build } from './geometry.js'
+import { C } from './materials.js'
+import { sides } from './details.js'
+import { planterFoliage } from './trees.js'
+
+const flatArch = (x, l, r) => r * Math.pow(max(0, 1 - (x / l) ** 2), 1.4)
+import data from '../assets/atlas.json' with { type: 'json' }
+export const bridges = data.bridges.map(([id, name, x, z, angle, length, width, lift]) => ({
+  id,
+  name,
+  x,
+  z,
+  yaw: (angle * PI) / 180,
+  length,
+  width,
+  lift,
+  spans:
+    id === 'yuan'
+      ? [
+          [-9.14, 3.97, 2.78],
+          [0, 4.78, 3.54],
+          [9.14, 3.97, 2.78],
+        ]
+      : null,
+}))
+// The central flight starts after a level apron, with two smooth ramps at its edges.
+// Use a common profile for the walking surface, pier faces and parapets.
+const stair = { outer: 16.69, inner: 5.07, count: 18, halfWidth: 2.14, low: 0.292, high: 3.082 }
+const run = (stair.outer - stair.inner) / stair.count
+const rise = (stair.high - stair.low) / stair.count
+function deck(b, x, lateral = Infinity) {
+  const a = abs(x),
+    L = b.length / 2
+  if (b.id !== 'yuan') return 0.11 + flatArch(x, L, b.lift)
+  const { outer, inner, low, high, halfWidth } = stair
+  if (a >= outer) return lerp(low, 0.11, (a - outer) / (L - outer))
+  if (a <= inner) return high + (0.11 + b.lift - high) * (1 - (a / inner) ** 2)
+  const t = (outer - a) / run
+  return low + rise * (abs(lateral) < halfWidth ? Math.floor(t) + 0.5 : t)
+}
+export const boardwalkShift = (x) => (x < -1.78 ? 1.34 : x > 1.78 ? -1.34 : 0)
+export const bridgeHalfWidth = (bridge, x) => bridge.width / 2 + (bridge.id === 'ban' && abs(x) <= 1.78 ? 1.34 : 0)
+export const bridgeCenter = (bridge, x) => (bridge.id === 'ban' ? boardwalkShift(x) : 0)
+export function heightOnBridge(x, z) {
+  for (const b of bridges) {
+    const dx = x - b.x,
+      dz = z - b.z
+    const a = dx * cos(b.yaw) - dz * sin(b.yaw),
+      v = dx * sin(b.yaw) + dz * cos(b.yaw)
+    if (abs(a) < b.length / 2 + 0.18 && abs(v - bridgeCenter(b, a)) < bridgeHalfWidth(b, a) + 0.2)
+      return deck(b, a, v)
+  }
+  return null
+}
+function archDeck(g, b, h) {
+  const L = b.length / 2,
+    W = b.width / 2
+  const { outer, inner, count, halfWidth: w, low } = stair
+  const slab = (a, c, z, width, depth, offset, col, mat = 'pave') => {
+    g.beam(mat, [a, h(a) + offset, z], [c, h(c) + offset, z], width, depth, col)
+  }
+  // Side ramps cover the full span. Pale granite on the landings and treads.
+  const intervals = [
+    -L,
+    -outer,
+    -inner,
+    ...Array.from({ length: 9 }, (_, i) => inner * ((i + 1) * 0.2 - 1)),
+    inner,
+    outer,
+    L,
+  ]
+  for (let i = 1; i < intervals.length; i++) {
+    const a = intervals[i - 1],
+      c = intervals[i],
+      mid = abs((a + c) * 0.5)
+    slab(a, c, 0, W * 2, 0.385, -0.374, 0x92928e, 'concrete')
+    if (mid < inner || mid > outer) slab(a, c, 0, w * 2, 0.228, -0.111, 0xd8d6cb)
+    for (const s of sides) slab(a, c, s * (W + w) * 0.5, W - w, 0.222, -0.11, 0x92928f, 'concrete')
+  }
+  for (const s of sides) {
+    for (let i = 0; i < count; i++) {
+      const x = s * (outer - (i + 0.5) * run),
+        y = low + rise * (i + 0.5)
+      g.box('stone', x, y - 0.271, 0, run + 0.003, 0.271, w * 2, 0xc8c6be)
+      g.box('solid', x + s * (run / 2 - 0.039), y - 0.019, 0, 0.085, 0.026, w * 2, 0xe1e0d6)
+      g.box('solid', x + s * (run / 2 + 0.006), y - 0.114, 0, 0.013, 0.077, w * 2, 0x81817b)
+    }
+    slab(s * 1.22, s * 1.52, 0, w * 2, 0.051, -0.012, 0x959490, 'stone')
+    for (const side of sides) {
+      const z = side * (W - 0.26)
+      for (let j = 0; j < 4; j++) g.box('metal', s * (L + j * 0.94), 0.07, z, 0.084, 1.06, 0.084, C.alu)
+      for (let y of [0.44, 0.71, 1.1]) g.box('metal', s * (L + 1.41), y, z, 2.88, 0.056, 0.067, C.alu)
+    }
+  }
+}
+
+function planters(g, b, h) {
+  const r = rng(772)
+  g.mats.planterSpray = planterFoliage()
+  for (const s of sides)
+    for (let i = -1; i <= 1; i++) {
+      const x = i * 8.48,
+        z = s * (b.width / 2 - 0.887),
+        base = h(x)
+      g.cyl('stone', x, base, z, 0.47, 0.68, 0xcc9970, 14, 0.674)
+      g.cyl('stone', x, base + 0.67, z, 0.72, 0.124, C.sand, 14, 0.68)
+      g.cyl('solid', x, base + 0.793, z, 0.643, 0.04, 0x604438, 14)
+      const pt = (i, j) => {
+        const a = (TAU * i) / 16,
+          t = (j * PI) / 14 - 0.21
+        return [x + sin(a) * 0.851 * cos(t), base + 1.015 + sin(t) * 0.727, z + cos(a) * 0.75 * cos(t)]
+      }
+      for (let j = 0; j < 8; j++)
+        for (let k = 0; k < 16; k++) {
+          const col = j < 2 ? 0x4b5f32 : r() < 0.3 ? 0x9a3d29 : r() < 0.5 ? 0x662619 : 0x923423
+          g.face('leafSmall', [pt(k, j), pt(k + 1, j), pt(k + 1, j + 1), pt(k, j + 1)], col)
+        }
+      for (let j = 0; j < 172; j++) {
+        const a = j * 2.39996323,
+          t = Math.asin(((j + 0.41) / 172) * 1.19 - 0.19)
+        const c = cos(a),
+          v = sin(a),
+          p = cos(t),
+          q = sin(t),
+          roll = TAU * r(),
+          f = 0.85 + 0.29 * r(),
+          sz = 0.277 + 0.15 * r()
+        const corner = (u, w) => {
+          const l = (u * cos(roll) - w * sin(roll)) * sz,
+            k = (u * sin(roll) + w * cos(roll)) * sz
+          return [
+            x + v * (p * 0.91 * f - q * k) + c * l,
+            base + 1.047 + q * 0.792 * f + p * k,
+            z + c * (p * 0.85 * f - q * k) - v * l,
+          ]
+        }
+        const normal = [v * p, q, c * p],
+          col = q < 0.07 && r() < 0.67 ? 0x55713b : r() < 0.21 ? 0xff7555 : r() < 0.5 ? 0xd54436 : 0x972b1d
+        g.face(
+          'planterSpray',
+          [corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)],
+          col,
+          [0, 0, 1, 0, 1, 1, 0, 1],
+          [normal, normal, normal, normal]
+        )
+      }
+    }
+}
+
+function woodenBridge(g, b, h) {
+  const L = b.length / 2,
+    W = b.width / 2,
+    c = 0x564037
+  const section = (l, r, center, w) => {
+    const n = Math.ceil((r - l) / 0.28)
+    for (let i = 0; i < n; i++) {
+      const a = lerp(l, r, i / n),
+        t = lerp(l, r, (i + 1) / n)
+      g.box(
+        'solid',
+        (a + t) * 0.5,
+        h((a + t) * 0.5) - 0.128,
+        center,
+        t - a - 0.009,
+        0.129,
+        w * 2,
+        i % 3 ? 0x816354 : 0x765b4c
+      )
+    }
+    for (const s of sides) {
+      const z = center + s * (w - 0.11)
+      const from = [l, h(l) - 0.218, z],
+        to = [r, h(r) - 0.218, z]
+      g.beam('solid', from, to, 0.24, 0.27, c)
+      const count = Math.ceil((r - l) / 3.05)
+      for (let i = 0; i <= count; i++) {
+        const x = lerp(l, r, i / count)
+        g.box('solid', x, -2.23, z, 0.213, 2.28 + h(x), 0.213, c)
+      }
+    }
+  }
+  const rail = (a, z, d, v) => {
+    const n = Math.ceil(Math.hypot(a - d, z - v) / 2.07)
+    for (let i = 0; i <= n; i++) {
+      const x = lerp(a, d, i / n),
+        u = lerp(z, v, i / n)
+      g.box('solid', x, h(x) - 0.035, u, 0.147, 1.031, 0.147, c)
+      g.box('solid', x, h(x) + 0.955, u, 0.186, 0.109, 0.186, 0x6b5042)
+      if (i === n) break
+      const tx = lerp(a, d, (i + 1) / n),
+        tz = lerp(z, v, (i + 1) / n)
+      for (const y of [0.2, 0.9]) g.beam('solid', [x, h(x) + y, u], [tx, h(tx) + y, tz], 0.124, 0.125, c)
+      for (let j = 1; j <= 6; j++) {
+        const dx = lerp(x, tx, j / 7)
+        g.box('solid', dx, h(dx) + 0.17, lerp(u, tz, j / 7), 0.056, 0.75, 0.056, c)
+      }
+    }
+  }
+  const A = 1.78,
+    Z = 1.34
+  section(-L, -A, Z, W)
+  section(A, L, -Z, W)
+  section(-A, A, 0, W + Z)
+  for (let s of sides) {
+    rail(-L * s, s * (W + Z - 0.09), A * s, s * (W + Z - 0.09))
+    rail(A * s, s * (W + Z - 0.09), A * s, s * (W - Z - 0.09))
+    rail(A * s, s * (W - Z - 0.09), L * s, s * (W - Z - 0.09))
+  }
+}
+function bridge(g, b) {
+  const L = b.length / 2,
+    W = b.width / 2
+  const h = (x) => deck(b, x)
+  const masonry = b.spans ? 0x90918c : 0xa29b90,
+    cap = b.spans ? 0xbebfb4 : 0xd6cbb9
+  if (b.id === 'ban') return woodenBridge(g, b, h)
+  if (b.id === 'yuan') archDeck(g, b, h)
+  if (b.id === 'xuan') planters(g, b, h)
+  // The intrados and the voussoirs follow true elliptical arches, leaving the openings empty.
+  if (b.spans) {
+    const rim = [[-L, -1.86]]
+    for (const [cx, rx, ry] of b.spans)
+      for (let j = 0; j <= 32; j++) {
+        const t = (j * PI) / 32
+        rim.push([cx - rx * cos(t), -1.57 + ry * sin(t)])
+      }
+    rim.push([L, -1.86])
+    for (let i = 44; i >= 0; i--) {
+      let x = lerp(-L, L, i / 44)
+      rim.push([x, h(x) - 0.28])
+    }
+    g.wall('pavers', rim, [], 0, b.width - 0.29, masonry)
+    for (const [cx, rx, ry] of b.spans) {
+      const v = (t, j, f) => [cx - (rx + f) * cos(t), -1.57 + (ry + f) * sin(t), j]
+      for (let j = 0; j < 25; j++) {
+        const t = (PI * j) / 25 + 0.002,
+          q = (PI * (j + 1)) / 25 - 0.002
+        for (const s of sides) {
+          const r = s * (W - 0.085)
+          const stone = [v(t, r, 0), v(q, r, 0), v(q, r, 0.33), v(t, r, 0.33)]
+          g.face('stone', s === 1 ? stone : stone.reverse(), j === 12 ? C.trim : cap)
+          const end = [v(t, r, 0.33), v(q, r, 0.33), v(q, r - s * 0.25, 0.33), v(t, r - s * 0.25, 0.33)]
+          g.face('stone', s === 1 ? end : end.reverse(), cap)
+        }
+      }
+    }
+  } else {
+    const points = b.id === 'xuan' ? [-L / 3, L / 3] : [-L * 0.55, 0, L * 0.55]
+    for (const x of points) {
+      for (let s of [-1, 0, 1]) {
+        g.cyl('stone', x, -2.4, s * W * 0.72, 0.48, h(x) + 2.12, masonry, 12, 0.43)
+        g.cyl('concrete', x, -0.85, s * W * 0.72, 0.67, 0.49, C.base, 12, 0.94)
+      }
+      g.box('concrete', x, h(x) - 1.03, 0, 1.48, 0.54, 2 * W - 0.38, C.base)
+    }
+    for (const s of sides) g.box('pavers', s * (L - 1.25), -2, 0, 2.57, 2.09, 2 * W + 0.62, C.base)
+  }
+  const n = b.id === 'yuan' ? 24 : b.id === 'xuan' ? 20 : 18
+  const pt = (x, z, y = 0) => [x, h(x) + y, z]
+  const edge = (p, q, z, w, d, y, col, m = 'stone') => g.beam(m, pt(p, z, y), pt(q, z, y), w, d, col)
+  for (let j = 0; j < n; j++) {
+    const p = lerp(-L, L, j / n),
+      q = lerp(-L, L, (j + 1) / n)
+    if (!b.spans) edge(p, q, 0, W * 2, 0.48, -0.246, b.id === 'jimei' ? 0xaaa7a2 : 0xbcb3a1, 'pave')
+    for (let s of sides) {
+      const z = s * (W - 0.14)
+      edge(p, q, z, 0.48, 0.33, -0.27, cap)
+      edge(p, q, z, 0.53, 0.11, -0.073, 0xbeb8ac)
+      if (b.spans) {
+        edge(p, q, z, 0.18, 0.47, 0.44, 0xadaea5)
+        // Low stone relief on each balustrade panel.
+        for (const sign of sides) {
+          const line = z + 0.1 * sign,
+            mid = (p + q) * 0.5,
+            base = h(mid) + 0.45
+          const point = (x, y) => [mid + x, base + y + h(mid + x) - h(mid), line]
+          const diamond = [
+            [-0.31, 0],
+            [0, 0.17],
+            [0.31, 0],
+            [0, -0.17],
+          ]
+          for (let k = 0; k < 4; k++)
+            g.beam('stone', point(...diamond[k]), point(...diamond[(k + 1) % 4]), 0.034, 0.028, cap)
+          for (const direction of sides)
+            g.beam('stone', point(0.31 * direction, 0), point(0.58 * direction, 0), 0.035, 0.04, cap)
+        }
+        edge(p, q, z, 0.245, 0.14, 0.19, cap)
+        edge(p, q, z, 0.26, 0.139, 0.705, cap)
+        edge(p, q, z, 0.21, 0.115, 0.938, cap)
+      } else {
+        if (b.id === 'xuan') {
+          for (let k = 1; k < 8; k++) {
+            const x = lerp(p, q, k / 8)
+            g.box('metal', x, h(x) + 0.18, z, 0.028, 0.86, 0.034, 0x766a50)
+          }
+        }
+        edge(p, q, z, 0.116, 0.135, 1.065, b.id === 'jimei' ? 0x955434 : cap, 'metal')
+        for (let k = 1; k <= 3; k++) edge(p, q, z, 0.06, 0.055, k * 0.241, 0x898c88, 'metal')
+        edge(p, q, z, 0.18, 0.14, 0.1, C.alu)
+        if (b.id === 'xuan') edge(p, q, s * 3.615, 1.87, 0.056, 0.01, j % 2 ? C.lightPave : C.stone, 'pavers')
+      }
+    }
+  }
+  for (let j = 0; j <= n; j++) {
+    const x = lerp(-L, L, j / n),
+      y = h(x)
+    for (let s of sides) {
+      const z = s * (W - 0.14),
+        terminal = j === 0 || j === n
+      if (b.spans || terminal) {
+        let w = terminal ? 0.68 : 0.34,
+          hh = terminal ? 1.36 : 1.13
+        g.box('stone', x, y - 0.046, z, w, hh, w, cap)
+        g.box('stone', x, y + hh - 0.22, z, w + 0.051, 0.091, w + 0.051, C.stone)
+        g.box('stone', x, y + hh - 0.027, z, w + 0.069, 0.11, w + 0.069, cap)
+        g.cyl('stone', x, y + hh + 0.08, z, w * 0.54, 0.075, cap, 4, w * 0.31)
+      } else {
+        g.box('metal', x, y, z, 0.114, 1.11, 0.112, C.alu)
+        if (j % 3 === 0 || b.id === 'xuan' || b.id === 'jimei')
+          g.box('stone', x, y - 0.06, z, 0.225, 1.25, 0.246, b.id === 'jimei' ? 0x888980 : C.sand)
+      }
+    }
+  }
+}
+export function makeBridges(mats) {
+  const b = new Build(mats)
+  for (const item of bridges) b.group(item.name, () => b.frame(item.x, item.z, item.yaw, () => bridge(b, item)))
+  return b.finish('桥梁')
+}

@@ -1,0 +1,2644 @@
+{
+  "rooms": [
+    {
+      "id": "theatre",
+      "place": "hall",
+      "building": "学术文化中心",
+      "title": "海剧场 · 观众厅",
+      "group": "场馆",
+      "year": "2024",
+      "scope": "局部复原",
+      "basis": "深蓝座席、木扶手、扇形阶梯和挑台参照校方内景。舞台使用自绘的待机图案，座位排数为估计。",
+      "photos": [
+        {
+          "ref": "theater",
+          "figures": [
+            2
+          ]
+        },
+        {
+          "ref": "theater2",
+          "figures": [
+            3,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pool",
+      "place": "b30",
+      "building": "游泳馆",
+      "title": "八道标准泳池",
+      "group": "场馆",
+      "year": "2024–2026",
+      "scope": "局部复原",
+      "basis": "校方标明池长 50 米、宽 21 米、共 8 道。钢网架、高窗、分道浮子与起跳台以建成后的比赛照片为主。",
+      "photos": [
+        {
+          "ref": "swim1",
+          "figures": [
+            1,
+            2,
+            3,
+            5
+          ]
+        },
+        {
+          "ref": "pool4",
+          "figures": [
+            5
+          ]
+        },
+        {
+          "ref": "sports2",
+          "figures": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reading",
+      "place": "heart",
+      "building": "图文信息中心",
+      "title": "图书馆 · 阅览区",
+      "group": "图文",
+      "year": "2020",
+      "scope": "局部复原",
+      "basis": "中央通道、木桌椅、方柱与窗侧卷帘依据借阅室照片。桌椅和灯盘数量为估计。",
+      "photos": [
+        {
+          "ref": "shelf2",
+          "figures": [
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "specimens",
+      "place": "marine",
+      "building": "水生生物科研楼",
+      "title": "一楼 · 抹香鲸标本厅",
+      "group": "场馆",
+      "year": "2026",
+      "scope": "局部复原",
+      "basis": "参考一层展厅中的吊挂标本、支架骨骼、白色回廊和弧形顶灯。骨架是可见外形的艺术化近似。",
+      "photos": [
+        {
+          "ref": "fish3",
+          "figures": [
+            6
+          ]
+        },
+        {
+          "ref": "museum5",
+          "figures": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "banyanCourt",
+      "place": "b13",
+      "building": "第二教学楼",
+      "title": "双榕树中庭",
+      "group": "教学",
+      "year": "2023–2025",
+      "scope": "局部复原",
+      "basis": "2023 年图文明确指出二教有两棵榕树。弧形回廊、玻璃顶棚、白色栏杆和树池坐凳依据翻修后照片，树冠形态与间距为估计。",
+      "photos": [
+        {
+          "ref": "reviewlook",
+          "figures": [
+            16,
+            17,
+            18,
+            19
+          ]
+        },
+        {
+          "ref": "renew12",
+          "figures": [
+            2,
+            8,
+            9,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "id": "blueDiner",
+      "place": "b17",
+      "building": "第一餐厅",
+      "title": "蓝椅与气泡吊顶",
+      "group": "生活",
+      "year": "2023",
+      "scope": "局部复原",
+      "basis": "参照明确标为第一食堂的照片，复原白色圆盘、锥形吊灯、蓝白餐椅和靠窗餐桌。不推定楼层。",
+      "photos": [
+        {
+          "ref": "reviewlook",
+          "figures": [
+            34,
+            35
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eastLobby",
+      "place": "b19",
+      "building": "第四教学楼",
+      "title": "东侧门厅",
+      "group": "教学",
+      "year": "2025 改造",
+      "scope": "局部复原",
+      "basis": "前后对比图标明四教东侧大厅。保留玻璃墙、石色地面嵌线、楼梯与木色格栅，梯段止于画面可见范围。",
+      "photos": [
+        {
+          "ref": "renew34",
+          "figures": [
+            21,
+            22
+          ]
+        },
+        {
+          "ref": "renew12",
+          "figures": [
+            21
+          ]
+        }
+      ]
+    },
+    {
+      "id": "atrium",
+      "place": "heart",
+      "building": "图文信息中心",
+      "title": "图书馆 · 入口中庭",
+      "group": "图文",
+      "year": "2023–2026",
+      "scope": "局部复原",
+      "basis": "依入口照片重建放射形天窗、两侧长幅画框、白色圆柱与闸机。画幅使用程序绘制的山景，不复制原画。",
+      "photos": [
+        {
+          "ref": "reviewlook",
+          "figures": [
+            14,
+            15
+          ]
+        },
+        {
+          "ref": "lib1",
+          "figures": [
+            1,
+            2
+          ]
+        },
+        {
+          "ref": "lib0",
+          "figures": [
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seaDiner",
+      "place": "b17",
+      "building": "第一餐厅",
+      "title": "波浪吊顶与卡座",
+      "group": "生活",
+      "year": "2022 改造",
+      "scope": "改造风格样本",
+      "basis": "第一与第三餐厅的改造报道共用组图，第一餐厅另有波浪与气泡的文字记录。展示这组设计细节，不据此分配楼层。",
+      "photos": [
+        {
+          "ref": "dining1",
+          "figures": [
+            14,
+            15,
+            16,
+            17
+          ]
+        },
+        {
+          "ref": "reviewlook",
+          "figures": [
+            35
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bunk",
+      "place": null,
+      "building": "学生公寓",
+      "title": "四人间 · 木色家具",
+      "group": "生活",
+      "year": "2022",
+      "scope": "独立户型样本",
+      "basis": "家具、爬梯、风扇和阳台门依据后勤处样板照。床板约 0.9 × 2 米。未确认具体楼栋。",
+      "photos": [
+        {
+          "ref": "rm0",
+          "figures": [
+            2,
+            5,
+            6,
+            7
+          ]
+        }
+      ]
+    },
+    {
+      "id": "first101",
+      "place": "b14",
+      "building": "第一教学楼",
+      "title": "101 · 双幕阶梯教室",
+      "group": "教学",
+      "year": "2026",
+      "scope": "局部复原",
+      "basis": "校方 1 月活动报道写作第一教学楼 101。根据正面和侧后方照片还原木饰面、双幕、悬挂显示器、长条灯和浅绿色座席。",
+      "photos": [
+        {
+          "ref": "new1",
+          "figures": [
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "third304",
+      "place": "b23",
+      "building": "第三教学楼",
+      "title": "304 教室",
+      "group": "教学",
+      "year": "2019",
+      "scope": "历史样本",
+      "basis": "根据前后两向画面复原木纹桌排、吊扇、侧窗和分体式黑板。 记录 2025 年大修前的样貌。",
+      "photos": [
+        {
+          "ref": "lec24",
+          "figures": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "student",
+      "place": "b6",
+      "building": "学生活动中心",
+      "title": "大学生活动中心报告厅",
+      "group": "场馆",
+      "year": "2023–2025",
+      "scope": "局部复原",
+      "basis": "报告厅两侧浅木饰面、红蓝舞台帷幕、顶棚灯槽和红黑排椅来自两次校内活动。",
+      "photos": [
+        {
+          "ref": "stuc2",
+          "figures": [
+            1
+          ]
+        },
+        {
+          "ref": "stuc3",
+          "figures": [
+            1,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "centreWalk",
+      "place": "heart",
+      "building": "图文信息中心",
+      "title": "迎新长厅 · 方柱与回廊",
+      "group": "图文",
+      "year": "2026",
+      "scope": "大厅片段",
+      "basis": "迎新组图可见吊灯、深色方柱、地面嵌线、木门与二层玻璃栏板。临时展台和迎新物料不保留。只呈现可见空间，不推定与图书馆入口之间的通路。",
+      "photos": [
+        {
+          "ref": "lib3",
+          "figures": [
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "service",
+      "place": "heart",
+      "building": "图文信息中心",
+      "title": "图书馆 · 总服务台",
+      "group": "图文",
+      "year": "2020–2026",
+      "scope": "局部复原",
+      "basis": "入口闸机、石材边框、木质背板、服务台与环形吊顶。标识为程序绘制的简化示意。",
+      "photos": [
+        {
+          "ref": "shelf2",
+          "figures": [
+            8
+          ]
+        },
+        {
+          "ref": "lib0",
+          "figures": [
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lounge",
+      "place": "heart",
+      "building": "图文信息中心",
+      "title": "图书馆 · 新书陈列",
+      "group": "图文",
+      "year": "2020",
+      "scope": "局部复原",
+      "basis": "按照片复原沿墙低柜、交错弧形座凳和书脊色块。画框内为抽象装饰。",
+      "photos": [
+        {
+          "ref": "shelf2",
+          "figures": [
+            7
+          ]
+        }
+      ]
+    },
+    {
+      "id": "forum",
+      "place": "heart",
+      "building": "图文信息中心",
+      "title": "104 报告厅",
+      "group": "图文",
+      "year": "2019–2021",
+      "scope": "局部复原",
+      "basis": "参照正面与侧面照片中的红棕木墙、投影主屏、侧屏和浅蓝地毯。",
+      "photos": [
+        {
+          "ref": "aula0",
+          "figures": [
+            1
+          ]
+        },
+        {
+          "ref": "aula3",
+          "figures": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "centre102",
+      "place": "heart",
+      "building": "图文信息中心",
+      "title": "102 会议室 · 改造前",
+      "group": "图文",
+      "year": "2015",
+      "scope": "历史样本",
+      "basis": "根据座谈会照片搭建中部绿植槽、深色长桌、木质背景墙和方形顶灯。",
+      "photos": [
+        {
+          "ref": "aula1",
+          "figures": [
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "centre102New",
+      "place": "heart",
+      "building": "图文信息中心",
+      "title": "102 会议室 · 活动桌排",
+      "group": "图文",
+      "year": "2019 改造",
+      "scope": "局部复原",
+      "basis": "按 2019 年暑期修整后的照片还原条桌排布、深色座椅和方形灯区。保留照片中的布置，不据此确定后来的座位方向。",
+      "photos": [
+        {
+          "ref": "d14",
+          "figures": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "place": "archive",
+      "building": "校史馆",
+      "title": "校址沿革 · 展墙转角",
+      "group": "图文",
+      "year": "2023",
+      "scope": "展墙片段",
+      "basis": "仅呈现参观照片可见的两面展墙、历史图版和时间轴的版式。人物和档案图文留白。",
+      "photos": [
+        {
+          "ref": "civil3",
+          "figures": [
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gym",
+      "place": "gym",
+      "building": "体育馆",
+      "title": "308 篮球馆",
+      "group": "场馆",
+      "year": "2025",
+      "scope": "局部复原",
+      "basis": "运动木地板、深色窄窗、绿色球架和网架顶棚源于联赛实拍，房号按体育部用房表。",
+      "photos": [
+        {
+          "ref": "gym2",
+          "figures": [
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fieldhouse",
+      "place": "b160",
+      "building": "风雨操场",
+      "title": "羽毛球场地",
+      "group": "场馆",
+      "year": "2017–2026",
+      "scope": "局部复原",
+      "basis": "迎新与两次羽毛球比赛实拍可见绿地胶、红色间隔带、深色立柱、斜撑和垂吊灯具。用四片相邻球场呈现这一段，不代表场馆总数。",
+      "photos": [
+        {
+          "ref": "badm5",
+          "figures": [
+            1
+          ]
+        },
+        {
+          "ref": "badm6",
+          "figures": [
+            1,
+            2
+          ]
+        },
+        {
+          "ref": "badm10",
+          "figures": [
+            2,
+            5,
+            7
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tableTennis",
+      "place": "gym",
+      "building": "体育馆",
+      "title": "109 乒乓球室",
+      "group": "场馆",
+      "year": "2025",
+      "scope": "局部复原",
+      "basis": "以新生杯照片中的红色地胶、蓝色围板、长条灯与平行球台为准，球台数量为估计。",
+      "photos": [
+        {
+          "ref": "gymb0",
+          "figures": [
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "celebration",
+      "place": "marine",
+      "building": "水生生物科研楼",
+      "title": "六楼 · 新春团拜会",
+      "group": "场馆",
+      "year": "2026 活动",
+      "scope": "活动场景",
+      "basis": "展现一月活动照片中的二层回廊、桌椅和灯笼。红色布置为活动期间的陈设。",
+      "photos": [
+        {
+          "ref": "fish1",
+          "figures": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "first1101",
+      "place": "b14",
+      "building": "第一教学楼",
+      "title": "1101 教室",
+      "group": "教学",
+      "year": "2018",
+      "scope": "历史样本",
+      "basis": "根据讲座现场复原浅色连排座位、吊装投影、黑板及窗帘。 记录 2025 年大修前的样貌。",
+      "photos": [
+        {
+          "ref": "lec0",
+          "figures": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "second2201",
+      "place": "b13",
+      "building": "第二教学楼",
+      "title": "2201 阶梯教室",
+      "group": "教学",
+      "year": "2016",
+      "scope": "历史样本",
+      "basis": "参考前方和后排的视角，保留阶梯、窗帘、浅色挡板及外露的座椅支架。 记录 2025 年大修前的样貌。",
+      "photos": [
+        {
+          "ref": "c23",
+          "figures": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "second2203",
+      "place": "b13",
+      "building": "第二教学楼",
+      "title": "2203 教室",
+      "group": "教学",
+      "year": "2016",
+      "scope": "历史样本",
+      "basis": "按该教室的讲座照片表现高窗、向后升高的座席、黑板与幕布。 记录 2025 年大修前的样貌。",
+      "photos": [
+        {
+          "ref": "c213",
+          "figures": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "second2111",
+      "place": "b13",
+      "building": "第二教学楼",
+      "title": "2111 · 讲台",
+      "group": "教学",
+      "year": "2017",
+      "scope": "讲台片段",
+      "basis": "照片以黑板、壁扇及讲桌为主。未推演后方座椅。 记录 2025 年大修前的样貌。",
+      "photos": [
+        {
+          "ref": "c24",
+          "figures": [
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "third106",
+      "place": "b23",
+      "building": "第三教学楼",
+      "title": "106 · 教室前区",
+      "group": "教学",
+      "year": "2019",
+      "scope": "前区片段",
+      "basis": "侧向与正面照片中的投影幕、黑板、方格吊顶和前排。 记录 2025 年大修前的样貌。",
+      "photos": [
+        {
+          "ref": "lec23",
+          "figures": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "third115",
+      "place": "b23",
+      "building": "第三教学楼",
+      "title": "115 · 教室前区",
+      "group": "教学",
+      "year": "2019",
+      "scope": "前区片段",
+      "basis": "可见讲台、滑动黑板、投影、墙钟和部分前排。 记录 2025 年大修前的样貌。",
+      "photos": [
+        {
+          "ref": "lec21",
+          "figures": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thirdPass",
+      "place": "b23",
+      "building": "第三教学楼",
+      "title": "一层 · 木格栅走廊",
+      "group": "教学",
+      "year": "2025 改造",
+      "scope": "走廊片段",
+      "basis": "按三教一层前后对照图中可辨认的 3104 门牌、上部气窗、木格栅墙裙与顶灯建模。走廊两端按照片截取，其他房号不补。",
+      "photos": [
+        {
+          "ref": "renew34",
+          "figures": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fourWest",
+      "place": "b19",
+      "building": "第四教学楼",
+      "title": "四层西侧 · 智慧教室",
+      "group": "教学",
+      "year": "2025 改造",
+      "scope": "局部复原",
+      "basis": "改造前后成对照片标记四层西侧。保留一体屏、白板、浅木单桌和蓝白座椅，不推测房号。",
+      "photos": [
+        {
+          "ref": "renew34",
+          "figures": [
+            19,
+            20,
+            31
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fourWood",
+      "place": "b19",
+      "building": "第四教学楼",
+      "title": "三层东侧 · 木质桌排",
+      "group": "教学",
+      "year": "2025 改造",
+      "scope": "局部复原",
+      "basis": "对照图标记四教三层东侧。按翻修后的图搭建绿板、木纹桌排、吊顶、空调和蓝灰色窗帘。",
+      "photos": [
+        {
+          "ref": "renew34",
+          "figures": [
+            17,
+            18
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fourPass",
+      "place": "b19",
+      "building": "第四教学楼",
+      "title": "一层 · 走廊高窗",
+      "group": "教学",
+      "year": "2025 改造",
+      "scope": "走廊片段",
+      "basis": "按四教一层走廊照片复原浅色墙裙、4103 门牌、高窗与连续灯带。没有按门牌填充房间。",
+      "photos": [
+        {
+          "ref": "renew34",
+          "figures": [
+            4,
+            35
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fourLanding",
+      "place": "b19",
+      "building": "第四教学楼",
+      "title": "三层 · 楼层过厅",
+      "group": "教学",
+      "year": "2025 改造",
+      "scope": "走廊片段",
+      "basis": "参照四教三层过厅和远处的休息席，只复原照片可见的门框、窗、墙裙和短段通道。",
+      "photos": [
+        {
+          "ref": "renew34",
+          "figures": [
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fourUpper",
+      "place": "b19",
+      "building": "第四教学楼",
+      "title": "四层 · 玻璃连廊",
+      "group": "教学",
+      "year": "2025 改造",
+      "scope": "走廊片段",
+      "basis": "四教四层走廊原图中两侧均有深色落地窗和白色短栏杆，柱间距与长度为估计。",
+      "photos": [
+        {
+          "ref": "renew34",
+          "figures": [
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "id": "studyRoom",
+      "place": null,
+      "building": "三、四教 · 翻修组图",
+      "title": "学生研习室",
+      "group": "教学",
+      "year": "2025 改造",
+      "scope": "独立样本",
+      "basis": "组图中可见长桌、折叠椅、侧窗与空调。未辨明是第三或第四教学楼，单列一室。",
+      "photos": [
+        {
+          "ref": "renew34",
+          "figures": [
+            26
+          ]
+        }
+      ]
+    },
+    {
+      "id": "studyBar",
+      "place": null,
+      "building": "公共教学楼",
+      "title": "走廊开放阅读区",
+      "group": "教学",
+      "year": "2025 改造",
+      "scope": "独立样本",
+      "basis": "按改造后照片搭建临窗阅读台、高脚椅、圆凳和木饰立柱。组图无法指向具体楼号。",
+      "photos": [
+        {
+          "ref": "renew34",
+          "figures": [
+            33
+          ]
+        },
+        {
+          "ref": "renew12",
+          "figures": [
+            17
+          ]
+        }
+      ]
+    },
+    {
+      "id": "teachers",
+      "place": null,
+      "building": "公共教学楼",
+      "title": "教师休息室",
+      "group": "教学",
+      "year": "2025 改造",
+      "scope": "独立样本",
+      "basis": "依据一张休息室照片还原壁柜、茶几、沙发和窗侧桌椅。具体楼号不详。",
+      "photos": [
+        {
+          "ref": "renew12",
+          "figures": [
+            18
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fourth104",
+      "place": "b19",
+      "building": "第四教学楼",
+      "title": "104 · 教室座席",
+      "group": "教学",
+      "year": "2017",
+      "scope": "座席片段",
+      "basis": "依据从前排望向后方的照片布置浅色桌面、灰色靠背和侧窗，未补正面讲台。 记录 2025 年大修前的样貌。",
+      "photos": [
+        {
+          "ref": "c43",
+          "figures": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fourth113",
+      "place": "b19",
+      "building": "第四教学楼",
+      "title": "113 · 教室前区",
+      "group": "教学",
+      "year": "2011",
+      "scope": "前区片段",
+      "basis": "历史照片能辨认出吊扇、吊装投影、屏幕和前排。 记录 2025 年大修前的样貌。",
+      "photos": [
+        {
+          "ref": "c48",
+          "figures": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fifth",
+      "place": "c5",
+      "building": "第五教学楼",
+      "title": "教学墙",
+      "group": "教学",
+      "year": "2025",
+      "scope": "讲台片段",
+      "basis": "校内教学竞赛组图只支持复原中央屏、两侧绿板和讲台，房号不详。",
+      "photos": [
+        {
+          "ref": "five1",
+          "figures": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "publicHall",
+      "place": "b15",
+      "building": "公共实验室",
+      "title": "工作台与墙柜",
+      "group": "教学",
+      "year": "2008",
+      "scope": "历史样本",
+      "basis": "启用前资料中的柜体、工作台及条形吊灯，无后续设备和实验内容。",
+      "photos": [
+        {
+          "ref": "farm1",
+          "figures": [
+            2,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "publicIT",
+      "place": "b15",
+      "building": "公共实验室",
+      "title": "公共机房 · 空机位",
+      "group": "教学",
+      "year": "2008",
+      "scope": "历史样本",
+      "basis": "按学校网络布线完成时的照片还原隔板和桌排。设备尚未上桌。",
+      "photos": [
+        {
+          "ref": "farm1",
+          "figures": [
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "computer",
+      "place": "b41",
+      "building": "文科大楼",
+      "title": "经管教学中心 · 机房",
+      "group": "教学",
+      "year": "资料页",
+      "scope": "空间样本",
+      "basis": "按学院实验教学中心照片还原成排电脑桌、显示器和卷帘。未指定是哪一间机房。",
+      "photos": [
+        {
+          "ref": "human13",
+          "figures": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "admin104",
+      "place": "admin",
+      "building": "行政楼",
+      "title": "104 会议室",
+      "group": "会议",
+      "year": "2016–2024",
+      "scope": "局部复原",
+      "basis": "两篇报道明确指向行政楼 104。采用后一次集中学习照片中的窗帘、木桌和下拉幕布。",
+      "photos": [
+        {
+          "ref": "admin1",
+          "figures": [
+            2
+          ]
+        },
+        {
+          "ref": "admin2",
+          "figures": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ocean109",
+      "place": "north",
+      "building": "海洋科技楼",
+      "title": "109 会议厅",
+      "group": "会议",
+      "year": "2021–2022",
+      "scope": "局部复原",
+      "basis": "参考会场多排长桌、分格吊顶、落地窗和前墙显示屏。",
+      "photos": [
+        {
+          "ref": "science1",
+          "figures": [
+            1,
+            2
+          ]
+        },
+        {
+          "ref": "lab2",
+          "figures": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "su108",
+      "place": "b5",
+      "building": "苏友楼",
+      "title": "108 会议室",
+      "group": "会议",
+      "year": "2023–2025",
+      "scope": "局部复原",
+      "basis": "侧窗、条木墙、围合长桌及上方时钟均有不同角度照片。",
+      "photos": [
+        {
+          "ref": "student1",
+          "figures": [
+            1
+          ]
+        },
+        {
+          "ref": "student3",
+          "figures": [
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "human510",
+      "place": "b41",
+      "building": "文科大楼",
+      "title": "B510 研讨室",
+      "group": "会议",
+      "year": "2025",
+      "scope": "局部复原",
+      "basis": "蓝灰卷帘、红棕色桌面和壁挂大屏来自培训现场。",
+      "photos": [
+        {
+          "ref": "human5",
+          "figures": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "human902",
+      "place": "b41",
+      "building": "文科大楼",
+      "title": "B902 会议室",
+      "group": "会议",
+      "year": "2024",
+      "scope": "局部复原",
+      "basis": "还原照片可见的讨论席、浅木饰墙、半落卷帘和吸顶风口。",
+      "photos": [
+        {
+          "ref": "human1",
+          "figures": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "human910",
+      "place": "b41",
+      "building": "文科大楼",
+      "title": "B910 会议室",
+      "group": "会议",
+      "year": "2025",
+      "scope": "局部复原",
+      "basis": "以讲座现场可见的中央大屏、音箱、侧讲台及会议桌为依据。",
+      "photos": [
+        {
+          "ref": "rooms0",
+          "figures": [
+            1,
+            2
+          ]
+        },
+        {
+          "ref": "rooms2",
+          "figures": [
+            1,
+            2
+          ]
+        },
+        {
+          "ref": "human11",
+          "figures": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ai112",
+      "place": "aine",
+      "building": "爱恩学院",
+      "title": "112 会议室",
+      "group": "会议",
+      "year": "2021",
+      "scope": "局部复原",
+      "basis": "深色会议桌、浅色椅背、吊灯与两侧不同高度的窗。",
+      "photos": [
+        {
+          "ref": "aien2",
+          "figures": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ai110",
+      "place": "aine",
+      "building": "爱恩学院",
+      "title": "B110 会议室",
+      "group": "会议",
+      "year": "2026",
+      "scope": "局部复原",
+      "basis": "长桌、白色座椅、纵向黑色风槽及蓝色大屏来自签约会场组图。",
+      "photos": [
+        {
+          "ref": "aien3",
+          "figures": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eng304",
+      "place": null,
+      "building": "工程学院",
+      "title": "304 会议室",
+      "group": "会议",
+      "year": "2025",
+      "scope": "独立房间",
+      "basis": "两篇报道确认了学院和房号，未标明 A、B 楼归属，保留独立房间。",
+      "photos": [
+        {
+          "ref": "lab3",
+          "figures": [
+            1
+          ]
+        },
+        {
+          "ref": "engroom0",
+          "figures": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "info306",
+      "place": "it",
+      "building": "信息学院",
+      "title": "306 会议室",
+      "group": "会议",
+      "year": "2017",
+      "scope": "历史样本",
+      "basis": "采用咨询委员会成立时的内景。保留浅色长桌、投影和深色窗帘。",
+      "photos": [
+        {
+          "ref": "county3",
+          "figures": [
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "info310",
+      "place": "it",
+      "building": "信息学院",
+      "title": "C310 会议室",
+      "group": "会议",
+      "year": "2024",
+      "scope": "局部复原",
+      "basis": "按本科教学工作会议照片布置浅色悬臂座椅、长桌、侧窗和格栅顶。",
+      "photos": [
+        {
+          "ref": "county7",
+          "figures": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sea319",
+      "place": "b36",
+      "building": "海洋生物资源与管理学院",
+      "title": "A319 会议室",
+      "group": "会议",
+      "year": "2025–2026",
+      "scope": "局部复原",
+      "basis": "浅木桌、灰色遮光帘、中间的绿植和横向灯带。",
+      "photos": [
+        {
+          "ref": "sea0",
+          "figures": [
+            1,
+            2
+          ]
+        },
+        {
+          "ref": "sea2",
+          "figures": [
+            1
+          ]
+        },
+        {
+          "ref": "sea3",
+          "figures": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fish110",
+      "place": "b33",
+      "building": "水产与生命学院 A 楼",
+      "title": "A110 会议室",
+      "group": "会议",
+      "year": "2025",
+      "scope": "局部复原",
+      "basis": "吊顶暗槽、中央屏与围合座席来自学生座谈会。",
+      "photos": [
+        {
+          "ref": "fishery2",
+          "figures": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aquatic101",
+      "place": "b33",
+      "building": "水产与生命学院 A 楼",
+      "title": "A101 · 报告前区",
+      "group": "会议",
+      "year": "2025",
+      "scope": "前区片段",
+      "basis": "按学院述职评议现场复原前方大屏、前排桌椅与风口，仅展示照片可见部分。",
+      "photos": [
+        {
+          "ref": "fishery3",
+          "figures": [
+            1,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fish102",
+      "place": "b34",
+      "building": "水产与生命学院 B 楼",
+      "title": "B102 会议室",
+      "group": "会议",
+      "year": "2018",
+      "scope": "历史样本",
+      "basis": "依据上午座谈会的木墙、深色座椅和投影幕。下午另一个房间的照片未混用。",
+      "photos": [
+        {
+          "ref": "fishery1",
+          "figures": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "food106",
+      "place": "b32",
+      "building": "食品学院",
+      "title": "A106 · 前方报告席",
+      "group": "会议",
+      "year": "2026",
+      "scope": "前区片段",
+      "basis": "参考正面讲台、横向屏幕与前排橙色靠背。",
+      "photos": [
+        {
+          "ref": "fd0",
+          "figures": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "food210",
+      "place": "b32",
+      "building": "食品学院",
+      "title": "A210 会议室",
+      "group": "会议",
+      "year": "2019",
+      "scope": "历史样本",
+      "basis": "按旧照片中的蓝帘、深色桌排、曲线吊顶与木制讲台复原。",
+      "photos": [
+        {
+          "ref": "fd1",
+          "figures": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "original",
+      "place": "b17",
+      "building": "第一餐厅",
+      "title": "开业时的餐厅",
+      "group": "生活",
+      "year": "2008",
+      "scope": "历史样本",
+      "basis": "开业日实拍的黄椅、白桌、立柱和点餐窗口。与改造后的内景分开。",
+      "photos": [
+        {
+          "ref": "dine0",
+          "figures": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "coralDiner",
+      "place": "b16",
+      "building": "第二餐厅",
+      "title": "珊瑚色与白色就餐区",
+      "group": "生活",
+      "year": "2021 改造",
+      "scope": "局部复原",
+      "basis": "根据第二餐厅改造照片，复原珊瑚色和白色餐椅、蓝色柱面与明装灯具。另有绿色座位照片，因相对位置不明未拼入。",
+      "photos": [
+        {
+          "ref": "renewfood",
+          "figures": [
+            8,
+            9
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diningStudy",
+      "place": "b16",
+      "building": "第二餐厅",
+      "title": "阅读长桌与高脚椅",
+      "group": "生活",
+      "year": "2021 改造",
+      "scope": "窗边片段",
+      "basis": "独立学习区照片中的长桌、木地面和黑色高脚椅。未延伸到玻璃后的空间。",
+      "photos": [
+        {
+          "ref": "renewfood",
+          "figures": [
+            18
+          ]
+        }
+      ]
+    },
+    {
+      "id": "noodleBar",
+      "place": "b4",
+      "building": "第三餐厅",
+      "title": "一楼 · 面档与西点窗口",
+      "group": "生活",
+      "year": "2019",
+      "scope": "窗口片段",
+      "basis": "照片可见黑色格栅顶、灯箱、玻璃隔板及台面。菜名和价格用无文字的版面表示。",
+      "photos": [
+        {
+          "ref": "d14",
+          "figures": [
+            13
+          ]
+        }
+      ]
+    },
+    {
+      "id": "second",
+      "place": "b16",
+      "building": "第二餐厅",
+      "title": "二楼 · 新春联欢",
+      "group": "生活",
+      "year": "2025 活动",
+      "scope": "活动场景",
+      "basis": "依据联欢活动的现场照片复原红椅圆桌、顶棚和红绸。桌椅为当时的活动布置。",
+      "photos": [
+        {
+          "ref": "d25",
+          "figures": [
+            1,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "windowTable",
+      "place": "b4",
+      "building": "第三餐厅",
+      "title": "二楼 · 窗边圆桌",
+      "group": "生活",
+      "year": "2022",
+      "scope": "窗边片段",
+      "basis": "只有一桌就餐的局部照片，按窗框、圆桌与座椅建模，未延伸到其他区域。",
+      "photos": [
+        {
+          "ref": "dinner0",
+          "figures": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "newLoft",
+      "place": null,
+      "building": "学生公寓 · 6 至 11 小区",
+      "title": "蓝白床柜与床帘架",
+      "group": "生活",
+      "year": "2026 改造",
+      "scope": "独立样本",
+      "basis": "秋季回迁照片可辨认出蓝色护板、上铺帘架、爬梯和桌下柜。只表现床位之间的局部，未确定单栋和完整户型。",
+      "photos": [
+        {
+          "ref": "renewroom",
+          "figures": [
+            4,
+            7,
+            11,
+            12,
+            14,
+            15
+          ]
+        }
+      ]
+    },
+    {
+      "id": "washCorner",
+      "place": null,
+      "building": "学生公寓 · 6 至 11 小区",
+      "title": "临窗洗漱区",
+      "group": "生活",
+      "year": "2026 改造",
+      "scope": "独立样本",
+      "basis": "按回迁照片表现蓝色小砖、临窗长水槽和洗衣机，止于照片尽头的隔断，未确认楼号。",
+      "photos": [
+        {
+          "ref": "renewroom",
+          "figures": [
+            13
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pale",
+      "place": null,
+      "building": "学生公寓",
+      "title": "四人间 · 浅色家具",
+      "group": "生活",
+      "year": "2022",
+      "scope": "独立户型样本",
+      "basis": "学校展示的浅色上床下桌型与同类房型示意图。未分配楼号。",
+      "photos": [
+        {
+          "ref": "rm0",
+          "figures": [
+            2,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "corridor",
+      "place": null,
+      "building": "学生公寓",
+      "title": "门廊与楼梯",
+      "group": "生活",
+      "year": "2022",
+      "scope": "独立户型样本",
+      "basis": "依据门廊实拍表现蓝色墙裙、深色门框与扶手，截在可见梯段。",
+      "photos": [
+        {
+          "ref": "rm0",
+          "figures": [
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "laundry",
+      "place": null,
+      "building": "学生公寓",
+      "title": "一楼 · 洗衣房",
+      "group": "生活",
+      "year": "2022",
+      "scope": "独立户型样本",
+      "basis": "临窗单排洗衣机及对面的叠放式烘干机，依据后勤实拍。",
+      "photos": [
+        {
+          "ref": "rm0",
+          "figures": [
+            8,
+            9
+          ]
+        }
+      ]
+    },
+    {
+      "id": "commonOne",
+      "place": null,
+      "building": "第 1 小区 · 活动室",
+      "title": "百叶窗与长桌",
+      "group": "社区",
+      "year": "2024",
+      "scope": "社区样本",
+      "basis": "按信息学院实习分享会实拍表现浅木长桌、不同颜色座椅、蓝色百叶和格栅。无法定位单栋。",
+      "photos": [
+        {
+          "ref": "roomone0",
+          "figures": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "commonTwo",
+      "place": null,
+      "building": "第 2 小区 · 活动室",
+      "title": "讨论桌与格栅",
+      "group": "社区",
+      "year": "2023",
+      "scope": "社区样本",
+      "basis": "按工程学院两场活动照片中的竖木格栅、大桌和高窗建模，不复原临时活动的物品。",
+      "photos": [
+        {
+          "ref": "club3",
+          "figures": [
+            1
+          ]
+        },
+        {
+          "ref": "club2",
+          "figures": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "commonThree",
+      "place": null,
+      "building": "第 3 小区 · 活动室",
+      "title": "投影与照片墙",
+      "group": "社区",
+      "year": "2025",
+      "scope": "社区样本",
+      "basis": "多个角度可见投影屏幕、蓝色展板、低柜、吊扇和两列活动桌。按交流会布置，照片墙仅保留色块。",
+      "photos": [
+        {
+          "ref": "comm0",
+          "figures": [
+            1
+          ]
+        },
+        {
+          "ref": "comm2",
+          "figures": [
+            1
+          ]
+        },
+        {
+          "ref": "comm7",
+          "figures": [
+            1
+          ]
+        },
+        {
+          "ref": "comm9",
+          "figures": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "commonSix",
+      "place": null,
+      "building": "第 6 小区 · 经梦青年空间",
+      "title": "弧形拼接桌",
+      "group": "社区",
+      "year": "2024",
+      "scope": "社区样本",
+      "basis": "以劳动与文创活动中可见的拼接桌、坐椅、窗和吊灯为依据。桌面弧度和分段数量为估计。",
+      "photos": [
+        {
+          "ref": "resLife1",
+          "figures": [
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "commonSeven",
+      "place": null,
+      "building": "第 7 小区 · 活动室",
+      "title": "弧形吊顶与研讨席",
+      "group": "社区",
+      "year": "2026",
+      "scope": "社区样本",
+      "basis": "分区报道正文标明与会人员移步第七小区。结合师生交流会的反向视角，保留木色吊顶、灰帘、照片墙和红椅。",
+      "photos": [
+        {
+          "ref": "comm4",
+          "figures": [
+            1
+          ]
+        },
+        {
+          "ref": "club7",
+          "figures": [
+            2
+          ]
+        },
+        {
+          "ref": "resLife7",
+          "figures": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "commonEight",
+      "place": null,
+      "building": "第 8 小区 · 活动室",
+      "title": "白色拼桌与临窗座位",
+      "group": "社区",
+      "year": "2024–2025",
+      "scope": "社区样本",
+      "basis": "外国语学院活动现场与后续园区组图中均可见浅色拼桌、玻璃窗、挂屏和吊灯。未按学生寝室分配。",
+      "photos": [
+        {
+          "ref": "resLife5",
+          "figures": [
+            1
+          ]
+        },
+        {
+          "ref": "resLife0",
+          "figures": [
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "id": "commonTen",
+      "place": null,
+      "building": "第 10 小区 · 活动室",
+      "title": "交流桌与展示板",
+      "group": "社区",
+      "year": "2025",
+      "scope": "社区样本",
+      "basis": "按教学服务活动照片中的浅色会议桌、蓝色展板和大屏建模。不补展板文字。",
+      "photos": [
+        {
+          "ref": "community2",
+          "figures": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "commonEleven",
+      "place": null,
+      "building": "第 11 小区 · 活动室",
+      "title": "分享会 · 窗侧席位",
+      "group": "社区",
+      "year": "2025",
+      "scope": "活动场景",
+      "basis": "按经验分享会现场呈现窗边座席、投影屏和侧向长桌。后方不可见区域未布置。",
+      "photos": [
+        {
+          "ref": "community1",
+          "figures": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "studioYoga",
+      "place": null,
+      "building": "第 18 小区 · 17 号楼",
+      "title": "瑜伽身心平衡室",
+      "group": "社区",
+      "year": "2026",
+      "scope": "未配准样本",
+      "basis": "图注明确标明楼号。根据交叉灯带、深色裸顶、紫蓝垫与独立隔墙建模。室外底图尚未可靠定位该楼。",
+      "photos": [
+        {
+          "ref": "resLife7",
+          "figures": [
+            22
+          ]
+        }
+      ]
+    },
+    {
+      "id": "clubTable",
+      "place": null,
+      "building": "第 18 小区 · 16 号楼",
+      "title": "乒乓球俱乐部",
+      "group": "社区",
+      "year": "2026",
+      "scope": "未配准样本",
+      "basis": "图注明确标明楼号。依据照片中的蓝紫色球台、黄墙和交叉灯带。未将这一空间套用到体育馆，现有地图未定位该楼。",
+      "photos": [
+        {
+          "ref": "resLife7",
+          "figures": [
+            23
+          ]
+        }
+      ]
+    },
+    {
+      "id": "energyRoom",
+      "place": null,
+      "building": "第 4、5 小区 · 学生社区",
+      "title": "海洋能量站",
+      "group": "社区",
+      "year": "2026",
+      "scope": "社区样本",
+      "basis": "镜面、蓝橙色墙裙、固定健身车与小哑铃取自海洋能量站照片，只表现靠窗片段。",
+      "photos": [
+        {
+          "ref": "resLife7",
+          "figures": [
+            20
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fullMarks",
+      "place": null,
+      "building": "学生社区",
+      "title": "满分自习室",
+      "group": "社区",
+      "year": "2026",
+      "scope": "独立样本",
+      "basis": "参考隔板桌、临墙座席、洞洞板和空调。报道涉及不同小区，照片没有更细的地址。",
+      "photos": [
+        {
+          "ref": "resLife7",
+          "figures": [
+            18
+          ]
+        }
+      ]
+    },
+    {
+      "id": "teaRoom",
+      "place": null,
+      "building": "学生社区",
+      "title": "海心物语谈心谈话室",
+      "group": "社区",
+      "year": "2026",
+      "scope": "独立样本",
+      "basis": "开放图文中的原木沙发、茶几、六边形墙饰和落地窗。未推定楼号。",
+      "photos": [
+        {
+          "ref": "resLife7",
+          "figures": [
+            19
+          ]
+        }
+      ]
+    },
+    {
+      "id": "staffRoom",
+      "place": null,
+      "building": "学生社区",
+      "title": "住楼辅导员谈心室",
+      "group": "社区",
+      "year": "2026",
+      "scope": "独立样本",
+      "basis": "按照片中的吧台、高脚椅、圆桌、橙色弧背椅与落地灯建模，未确认所在楼。",
+      "photos": [
+        {
+          "ref": "resLife7",
+          "figures": [
+            21
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maritime",
+      "place": "smu",
+      "building": "上海海事大学 · 中远图书馆",
+      "title": "入口门厅",
+      "group": "周边",
+      "year": "2023",
+      "scope": "局部复原",
+      "basis": "校方相册中的通高玻璃、圆柱、深色天花和光洁地面。",
+      "photos": [
+        {
+          "ref": "zhong1",
+          "figures": [
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cosco",
+      "place": "smu",
+      "building": "上海海事大学 · 中远图书馆",
+      "title": "临窗阅览室",
+      "group": "周边",
+      "year": "2023",
+      "scope": "局部复原",
+      "basis": "临窗白色桌排、桌上隔板、暗红座面和另一侧的书架。",
+      "photos": [
+        {
+          "ref": "searead",
+          "figures": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gench",
+      "place": "gench",
+      "building": "上海建桥学院 · 图书馆",
+      "title": "开架书库",
+      "group": "周边",
+      "year": "2026",
+      "scope": "局部复原",
+      "basis": "按学校图书馆介绍页的开架书库还原木色端板、灰色层架和白色通道。",
+      "photos": [
+        {
+          "ref": "gench4",
+          "figures": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sdju",
+      "place": "sdju",
+      "building": "上海电机学院 · 图书馆",
+      "title": "环形书柱",
+      "group": "周边",
+      "year": "2025",
+      "scope": "局部复原",
+      "basis": "新馆试运行资料中的环形书架、讨论桌、发光圆顶和黑色网格吊顶。",
+      "photos": [
+        {
+          "ref": "dian1",
+          "figures": [
+            4,
+            7,
+            8
+          ]
+        }
+      ]
+    }
+  ],
+  "sources": {
+    "theater": {
+      "url": "https://edf.shou.edu.cn/2024/0319/c8986a327496/page.htm",
+      "title": "上海海洋大学学术文化中心冠名邀请公告",
+      "images": {
+        "2": "https://edf.shou.edu.cn/_upload/article/images/46/16/c37a27f7463895a3bab20047691a/edfe535f-734a-41b9-958b-39bc2c3ec36a.png"
+      }
+    },
+    "theater2": {
+      "url": "https://news.sina.com.cn/zx/gj/2024-04-21/doc-inasqxpt1919946.shtml",
+      "title": "上海海洋大学学术文化中心启用 临港又添文化新地标|上海海洋大学_新浪新闻",
+      "images": {
+        "3": "https://k.sinaimg.cn/n/spider20240421/214/w2048h1366/20240421/bc2e-e11d0e3f5ac723e89025740c06e2e4be.jpg/w700d1q75cms.jpg?by=cms_fixed_width",
+        "4": "https://k.sinaimg.cn/n/spider20240421/214/w2048h1366/20240421/1717-f49325a1775e9bf19698d34191cf712f.jpg/w700d1q75cms.jpg?by=cms_fixed_width"
+      }
+    },
+    "swim1": {
+      "url": "https://tyb.shou.edu.cn/2025/1126/c8854a348591/page.htm",
+      "title": "2025 年上海海洋大学运动会游泳团体赛暨技能达标赛圆满落幕",
+      "images": {
+        "1": "https://tyb.shou.edu.cn/_upload/article/images/5a/ff/9b559640443fba80b96f6aa3c64f/ab5f1f16-8b1a-4c49-9e96-cc16fa9e8a2b.jpg",
+        "2": "https://tyb.shou.edu.cn/_upload/article/images/5a/ff/9b559640443fba80b96f6aa3c64f/c15516a8-9933-4421-9632-3ba536a44024.jpg",
+        "3": "https://tyb.shou.edu.cn/_upload/article/images/5a/ff/9b559640443fba80b96f6aa3c64f/bbaf9c6b-80a4-493b-8332-2f8008056865.jpg",
+        "5": "https://tyb.shou.edu.cn/_upload/article/images/5a/ff/9b559640443fba80b96f6aa3c64f/05fd87a5-4fd7-4383-bf20-b63f03cb1194.jpg"
+      }
+    },
+    "pool4": {
+      "url": "https://www.sina.cn/news/detail/5329748710129892.html",
+      "title": "探访上海海大游泳馆_新浪新闻",
+      "images": {
+        "5": "https://wx3.sinaimg.cn/middle/74e8beedgy1ifwq8r2nlmj22xs27fhdu.jpg"
+      }
+    },
+    "sports2": {
+      "url": "https://edf.shou.edu.cn/2024/0320/c8986a327541/page.htm",
+      "title": "上海海洋大学游泳馆冠名邀请公告",
+      "images": {
+        "1": "https://edf.shou.edu.cn/_upload/article/images/f7/31/39048aee4242a8047711ddd1fa03/4509f69f-747a-4a27-a1de-2f06428a3382.png"
+      }
+    },
+    "shelf2": {
+      "url": "https://edf.shou.edu.cn/2020/0424/c8985a268275/page.htm",
+      "title": "致敬70年——行进中的上海海洋大学：70年栉风沐雨，图书馆藏资源底蕴深厚",
+      "images": {
+        "6": "https://edf.shou.edu.cn/_upload/article/images/0f/45/07dfd4444728b6b0080d40d1783c/98192b67-dd3b-4762-b317-15ce94d53548.jpg",
+        "8": "https://edf.shou.edu.cn/_upload/article/images/0f/45/07dfd4444728b6b0080d40d1783c/e4065d1b-30eb-4209-822c-cf5d5befac5f.jpg",
+        "7": "https://edf.shou.edu.cn/_upload/article/images/0f/45/07dfd4444728b6b0080d40d1783c/f689d95b-dafe-4f96-8dcb-e054e883c0c5.jpg"
+      }
+    },
+    "fish3": {
+      "url": "https://dwgk.shou.edu.cn/2026/0521/c17907a352883/page.htm",
+      "title": "“渔梦长江 生态华章”科普讲座暨长江十年禁渔摄影展在上海海洋大学举行",
+      "images": {
+        "6": "https://dwgk.shou.edu.cn/_upload/article/images/3f/3b/e6a988de45bf8afa798f3acf9bdf/2cc155c7-529f-47d3-9d45-065f64dc7944.jpg"
+      }
+    },
+    "museum5": {
+      "url": "https://bwg.shou.edu.cn/2026/0521/c15557a352891/page.htm",
+      "title": "学校举办第25届市社科普及周主题活动",
+      "images": {
+        "2": "https://bwg.shou.edu.cn/_upload/article/images/a7/46/ebc46fc9461b9d37375cd58f9221/04e3fdb9-d040-43aa-ac41-d588a077f2ac.jpg"
+      }
+    },
+    "reviewlook": {
+      "url": "https://www.thepaper.cn/newsDetail_forward_22682693",
+      "title": "LOOK | 上海海洋大学，一座自带海风的学校",
+      "images": {
+        "16": "https://imagepphcloud.thepaper.cn/pph/image/247/175/281.jpg",
+        "17": "https://imagepphcloud.thepaper.cn/pph/image/247/175/288.jpg",
+        "18": "https://imagepphcloud.thepaper.cn/pph/image/247/175/293.jpg",
+        "19": "https://imagepphcloud.thepaper.cn/pph/image/247/175/298.jpg",
+        "34": "https://imagepphcloud.thepaper.cn/pph/image/247/175/332.jpg",
+        "35": "https://imagepphcloud.thepaper.cn/pph/image/247/175/333.jpg",
+        "14": "https://imagepphcloud.thepaper.cn/pph/image/247/175/270.jpg",
+        "15": "https://imagepphcloud.thepaper.cn/pph/image/247/175/274.jpg"
+      }
+    },
+    "renew12": {
+      "url": "https://m.thepaper.cn/newsDetail_forward_32045349",
+      "title": "从从容容游刃有余！您的期待，如约而至！在焕然一新的教学楼里遇见最美教室",
+      "images": {
+        "2": "https://imgpai.thepaper.cn/pphimage/20251126/b577e6d6-6508-4614-ae35-b0dd03df60f2.jpg",
+        "8": "https://imgpai.thepaper.cn/pphimage/20251126/2ac8592c-fb02-4ecf-924d-0d649690355a.jpg",
+        "9": "https://imgpai.thepaper.cn/pphimage/20251126/bcc6cfd6-fed1-464f-9a58-813da9bab093.jpg",
+        "10": "https://imgpai.thepaper.cn/pphimage/20251126/73a185ea-6199-481c-8fec-427ff277eec0.jpg",
+        "21": "https://imgpai.thepaper.cn/pphimage/20251126/ad9f97c6-ef2b-4885-943e-9d4be522ed53.jpg",
+        "17": "https://imgpai.thepaper.cn/pphimage/20251126/72db4b62-2321-4a1e-8b9d-094a8df7f5c6.jpg",
+        "18": "https://imgpai.thepaper.cn/pphimage/20251126/c01d28de-433c-426b-a56f-47b51a323f7f.jpg"
+      }
+    },
+    "renew34": {
+      "url": "https://www.thepaper.cn/newsDetail_forward_31514376",
+      "title": "第三、第四教学楼正式亮相，这些温暖故事值得每一个海大人铭记",
+      "images": {
+        "21": "https://imagepphcloud.thepaper.cn/pph/image/356/860/290.jpg",
+        "22": "https://imagepphcloud.thepaper.cn/pph/image/356/860/293.jpg",
+        "2": "https://imagepphcloud.thepaper.cn/pph/image/356/860/253.jpg",
+        "19": "https://imagepphcloud.thepaper.cn/pph/image/356/860/281.jpg",
+        "20": "https://imagepphcloud.thepaper.cn/pph/image/356/860/284.jpg",
+        "31": "https://imagepphcloud.thepaper.cn/pph/image/356/860/312.jpg",
+        "17": "https://imagepphcloud.thepaper.cn/pph/image/356/860/276.jpg",
+        "18": "https://imagepphcloud.thepaper.cn/pph/image/356/860/277.jpg",
+        "4": "https://imagepphcloud.thepaper.cn/pph/image/356/860/256.jpg",
+        "35": "https://imagepphcloud.thepaper.cn/pph/image/356/860/324.jpg",
+        "6": "https://imagepphcloud.thepaper.cn/pph/image/356/860/259.jpg",
+        "8": "https://imagepphcloud.thepaper.cn/pph/image/356/860/262.jpg",
+        "26": "https://imagepphcloud.thepaper.cn/pph/image/356/860/302.jpg",
+        "33": "https://imagepphcloud.thepaper.cn/pph/image/356/860/317.jpg"
+      }
+    },
+    "lib1": {
+      "url": "https://www.shou.edu.cn/2026/1029/c147a356847/page.htm",
+      "title": "“海洋筑梦・兰台流韵”主题展揭幕 临港五校校史演讲大赛开赛",
+      "images": {
+        "1": "https://www.shou.edu.cn/_upload/article/images/7a/21/21d99cd34b1bacffff5f49eedbe5/a0d8b1d7-4a2c-4d1c-93da-90c87a7eaf7b.jpg",
+        "2": "https://www.shou.edu.cn/_upload/article/images/7a/21/21d99cd34b1bacffff5f49eedbe5/6c60483a-e386-4582-a692-d6ed0297baae.jpg"
+      }
+    },
+    "lib0": {
+      "url": "https://xcb.shou.edu.cn/2026/0415/c6885a351938/page.htm",
+      "title": "书香润海大 阅读启新程——上海海洋大学第十九届“读书・文化”节开幕",
+      "images": {
+        "10": "https://xcb.shou.edu.cn/_upload/article/images/25/40/b14ce26f48488f4f5078cd686d6f/80fbf976-2f18-4b35-bd74-77aff075fc8f.jpg",
+        "5": "https://xcb.shou.edu.cn/_upload/article/images/25/40/b14ce26f48488f4f5078cd686d6f/68917208-ad45-4cdc-bc52-733bb96b9f22.jpg"
+      }
+    },
+    "dining1": {
+      "url": "https://sghexport.shobserver.com/html/baijiahao/2023/07/13/1073236.html",
+      "title": "优化育人环境 构建品质校园！这些市属公办高校食堂旧貌换新颜",
+      "images": {
+        "14": "https://sghimages.shobserver.com/img/catch/2023/07/13/a0a44086-10b1-4fa2-a14b-1dacdea9dd4a.jpg",
+        "15": "https://sghimages.shobserver.com/img/catch/2023/07/13/cb96ff04-4bbd-41e3-8c02-e22762100116.jpg",
+        "16": "https://sghimages.shobserver.com/img/catch/2023/07/13/bac365ed-8e85-4e4f-8be0-f6e7d60a771c.jpg",
+        "17": "https://sghimages.shobserver.com/img/catch/2023/07/13/89b1d81a-d10a-442e-a728-79d472a93213.jpg"
+      }
+    },
+    "rm0": {
+      "url": "https://hqc.shou.edu.cn/2022/0519/c9765a307253/page.htm",
+      "title": "学生公寓及相关设施介绍",
+      "images": {
+        "2": "https://hqc.shou.edu.cn/_upload/article/images/81/3a/84cfef624ad0924c1001f6fcf006/df4515a8-5953-4f8c-a87c-3c006f21757f.jpg",
+        "5": "https://hqc.shou.edu.cn/_upload/article/images/81/3a/84cfef624ad0924c1001f6fcf006/b97b4285-bfa7-4aac-94ef-b0596126ba86.png",
+        "6": "https://hqc.shou.edu.cn/_upload/article/images/81/3a/84cfef624ad0924c1001f6fcf006/41f51f63-b5ee-4749-b7f9-16e9058ca71b.jpg",
+        "7": "https://hqc.shou.edu.cn/_upload/article/images/81/3a/84cfef624ad0924c1001f6fcf006/c506de5e-f1fa-4791-9060-2f43c3d84f54.jpg",
+        "3": "https://hqc.shou.edu.cn/_upload/article/images/81/3a/84cfef624ad0924c1001f6fcf006/ef67d96e-a73e-49c2-88e4-5e68bac2efd9.jpg",
+        "8": "https://hqc.shou.edu.cn/_upload/article/images/81/3a/84cfef624ad0924c1001f6fcf006/2dd671fd-0cdc-443e-9c47-a626d4e676d3.jpg",
+        "9": "https://hqc.shou.edu.cn/_upload/article/images/81/3a/84cfef624ad0924c1001f6fcf006/23930d2c-5483-4e84-a7df-d99493fde352.jpg"
+      }
+    },
+    "new1": {
+      "url": "https://hyxy.shou.edu.cn/2026/0126/c7379a350216/page.htm",
+      "title": "紧绷安全弦 平安度寒假——海资学院开展寒假留校学生安全专题培训",
+      "images": {
+        "1": "https://hyxy.shou.edu.cn/_upload/article/images/06/76/ef3a77284c03aca79dc99c80921a/6836d873-9d58-49b9-ba19-33be51480a38.jpg",
+        "2": "https://hyxy.shou.edu.cn/_upload/article/images/06/76/ef3a77284c03aca79dc99c80921a/498e501a-7254-40be-9765-f65a2c5ec163.jpg",
+        "3": "https://hyxy.shou.edu.cn/_upload/article/images/06/76/ef3a77284c03aca79dc99c80921a/2b871210-c211-4825-9622-650be0a2b4d9.jpg"
+      }
+    },
+    "lec24": {
+      "url": "https://sthj.shou.edu.cn/2019/1102/c8790a259519/page.htm",
+      "title": "不忘初心、牢记使命丨海洋生态与环境学院何文辉为学生作水生态修复行业现状报告",
+      "images": {
+        "1": "https://sthj.shou.edu.cn/_upload/article/images/c4/d2/1b78706d4e40a5f0ebac192afeff/7d180336-7c4b-49e7-b491-19ba562fe069.jpg",
+        "2": "https://sthj.shou.edu.cn/_upload/article/images/c4/d2/1b78706d4e40a5f0ebac192afeff/49bae0a6-4d8b-49fd-be41-572a77129edd.jpg"
+      }
+    },
+    "stuc2": {
+      "url": "https://www.shou.edu.cn/2023/1201/c147a324544/page.htm",
+      "title": "思想政治理论课“超级大课堂”举办",
+      "images": {
+        "1": "https://www.shou.edu.cn/_upload/article/images/54/97/82dcd5da4ea5bdffe9bee38eb624/bfb498ea-67e9-4680-b979-f9945c7e362e.jpg"
+      }
+    },
+    "stuc3": {
+      "url": "https://sthj.shou.edu.cn/2025/1218/c16846a349616/page.htm",
+      "title": "潮起深蓝 逐梦新程 —— 海科学院迎新晚会落幕",
+      "images": {
+        "1": "https://sthj.shou.edu.cn/_upload/article/images/eb/c8/b0f7971a40bda8113ee9e978ff63/927d4d14-9641-48d3-b452-f563459358d7.jpg",
+        "4": "https://sthj.shou.edu.cn/_upload/article/images/eb/c8/b0f7971a40bda8113ee9e978ff63/a2c26f68-dbe4-40c7-8004-faebcd8bb384.jpg"
+      }
+    },
+    "lib3": {
+      "url": "https://bzdw.shou.edu.cn/2026/0917/c17802a355487/page.htm",
+      "title": "党员先锋护航迎新 书香服务温暖新生 ——图书馆迎新活动暨保障和直属部门第二党支部主题党日活动顺利举行",
+      "images": {
+        "1": "https://bzdw.shou.edu.cn/_upload/article/images/20/1a/cb243e0542568c05eac28af5a180/c9b4b1fe-fde0-47ee-bb4b-0d6cea3e0390.png",
+        "2": "https://bzdw.shou.edu.cn/_upload/article/images/20/1a/cb243e0542568c05eac28af5a180/d3a56377-b456-414b-a101-2e9ca7e49de7.png",
+        "3": "https://bzdw.shou.edu.cn/_upload/article/images/20/1a/cb243e0542568c05eac28af5a180/1f6b75ec-02c1-4117-811b-8c4cb62f370e.png"
+      }
+    },
+    "aula0": {
+      "url": "https://jmxy.shou.edu.cn/2021/0107/c827a283415/page.htm",
+      "title": "经济管理学院生涯规划讲座顺利举行",
+      "images": {
+        "1": "https://jmxy.shou.edu.cn/_upload/article/images/2d/2d/234520224879b04697a753cc8852/f0824928-baf0-42d8-8ba4-17371c63c574.jpg"
+      }
+    },
+    "aula3": {
+      "url": "https://xxxy.shou.edu.cn/2019/1128/c6612a261272/page.psp",
+      "title": "“人工智能+”名家讲坛系列讲座（二）：用“AI”让复杂的世界更简单",
+      "images": {
+        "1": "https://xxxy.shou.edu.cn/_upload/article/images/49/e4/24b807e24218ad5b48dbb2c0a7c7/0ae6603d-08bb-40b6-bb66-f3dc20e7ee04.png"
+      }
+    },
+    "aula1": {
+      "url": "https://hyxy.shou.edu.cn/2015/0601/c7379a199334/page.htm",
+      "title": "上海海洋大学远洋渔业30周年座谈会暨中国远洋渔业数据中心揭牌仪式顺利举行",
+      "images": {
+        "1": "https://hyxy.shou.edu.cn/_upload/article/images/d0/21/dfffcb4c492580120cc85e66c92e/4bb32361-2c8a-4c45-9fb0-ba3f78190897.jpg",
+        "2": "https://hyxy.shou.edu.cn/_upload/article/images/d0/21/dfffcb4c492580120cc85e66c92e/43b1b382-2a39-4573-b6f9-38bdce319a35.jpg",
+        "3": "https://hyxy.shou.edu.cn/_upload/article/images/d0/21/dfffcb4c492580120cc85e66c92e/1ae548f0-9431-43c1-be4c-a9cce7648daa.jpg"
+      }
+    },
+    "d14": {
+      "url": "https://m.thepaper.cn/baijiahao_4272103",
+      "title": "1.5餐开业？洗衣房有了烘干机？定点垃圾分类回收站？速看海大新变化！",
+      "images": {
+        "2": "https://image.thepaper.cn/www/image/28/568/768.jpg",
+        "13": "https://image.thepaper.cn/www/image/28/568/933.jpg"
+      },
+      "articleFigures": {
+        "2": "图文102会议室",
+        "13": "三餐一楼的面档"
+      }
+    },
+    "civil3": {
+      "url": "https://sthj.shou.edu.cn/2023/0322/c16731a315003/page.htm",
+      "title": "三全育人 | 品海大历史 创崭新未来：海洋生态与环境学院开展新生“品读海大”活动",
+      "images": {
+        "3": "https://sthj.shou.edu.cn/_upload/article/images/0b/84/137717f24d48858d11795fcfbaae/5c3fe5cc-cde6-4bc3-8400-0e4b48a3fcc8.jpg"
+      }
+    },
+    "gym2": {
+      "url": "https://tyb.shou.edu.cn/2025/1222/c16216a349433/page.htm",
+      "title": "2025年上海海洋大学“海塔杯”篮球联赛圆满收官",
+      "images": {
+        "1": "https://tyb.shou.edu.cn/_upload/article/images/d4/0c/adffce60479791b945389badad2e/b9448135-ca1c-4f0f-80db-f405bb7295ec.jpg",
+        "2": "https://tyb.shou.edu.cn/_upload/article/images/d4/0c/adffce60479791b945389badad2e/eade7708-9c26-4268-80de-823bb76cab62.jpg",
+        "3": "https://tyb.shou.edu.cn/_upload/article/images/d4/0c/adffce60479791b945389badad2e/0501bf11-39df-4b25-8ee6-827f4dd9a1c4.jpg"
+      }
+    },
+    "badm5": {
+      "url": "https://tyb.shou.edu.cn/2026/0114/c16216a349933/page.htm",
+      "title": "2025-2026学年上海海洋大学羽毛球技能达标赛（秋季学期）顺利举办",
+      "images": {
+        "1": "https://tyb.shou.edu.cn/_upload/article/images/6a/fa/e8bc3c3047969afc73a511edb323/58474559-56fc-4ea2-af35-82eeab16443a.jpg"
+      }
+    },
+    "badm6": {
+      "url": "https://tyb.shou.edu.cn/2025/1204/c8854a348995/page.htm",
+      "title": "2025年上海海洋大学运动会羽毛球赛圆满落幕",
+      "images": {
+        "1": "https://tyb.shou.edu.cn/_upload/article/images/3b/ca/7d49af28407985d7467c33eb2c85/b6db2921-cb48-4ca5-ad26-5fdf460ade81.jpg",
+        "2": "https://tyb.shou.edu.cn/_upload/article/images/3b/ca/7d49af28407985d7467c33eb2c85/1346726d-cfc8-40a3-b5b3-3945c415f091.jpg"
+      }
+    },
+    "badm10": {
+      "url": "https://www.shou.edu.cn/2017/0910/c147a211208/page.htm",
+      "title": "我校喜迎4200余名中外新生",
+      "images": {
+        "2": "https://www.shou.edu.cn/_upload/article/images/70/8d/c1cce99e4113b185f9d6c7aad9c2/c3e037de-5096-4d1b-8ef2-7f15f1858ff2.jpg",
+        "5": "https://www.shou.edu.cn/_upload/article/images/70/8d/c1cce99e4113b185f9d6c7aad9c2/16bccc35-79e5-4a6c-adb4-fc2dfd6eda71.jpg",
+        "7": "https://www.shou.edu.cn/_upload/article/images/70/8d/c1cce99e4113b185f9d6c7aad9c2/2fb3622b-cbcb-4c6c-aa78-dce99e61454b.jpg"
+      }
+    },
+    "gymb0": {
+      "url": "https://tyb.shou.edu.cn/2025/1025/c16216a347351/page.htm",
+      "title": "2025-2026学年上海海洋大学新生杯乒乓球赛顺利举办",
+      "images": {
+        "1": "https://tyb.shou.edu.cn/_upload/article/images/eb/ff/e3529ba44cb29d2d8e8e0f874927/aaaa003c-7b57-4465-a835-39fc9d244844.jpg",
+        "2": "https://tyb.shou.edu.cn/_upload/article/images/eb/ff/e3529ba44cb29d2d8e8e0f874927/6c61bcdc-7812-4d36-8249-2da67ed1214b.jpg",
+        "3": "https://tyb.shou.edu.cn/_upload/article/images/eb/ff/e3529ba44cb29d2d8e8e0f874927/00e376fc-92ea-412f-9356-6c7f3d76eb57.jpg",
+        "4": "https://tyb.shou.edu.cn/_upload/article/images/eb/ff/e3529ba44cb29d2d8e8e0f874927/af6647cc-f5e3-4bb4-8d9a-4f86b9f2c205.jpg"
+      }
+    },
+    "fish1": {
+      "url": "https://xxgk.shou.edu.cn/2026/0201/c7877a350389/page.htm",
+      "title": "上海海洋大学举行2026年新春团拜会",
+      "images": {
+        "1": "https://xxgk.shou.edu.cn/_upload/article/images/ae/d6/5796cfa047de8f1c40f43c4a99b5/aa671589-d649-4d3b-ba8e-7d4c77440631.jpg"
+      }
+    },
+    "lec0": {
+      "url": "https://jmxy.shou.edu.cn/_t37/2018/1026/c827a230478/page.htm",
+      "title": "经济管理学院开展“ ‘缘’来是你——人际关系与交往艺术”主题讲座",
+      "images": {
+        "1": "https://jmxy.shou.edu.cn/_upload/article/images/16/14/48f248484018b19cd802ed87c0e9/6d4b4238-d621-4623-b0f5-3ad1846c1d59.jpg"
+      }
+    },
+    "c23": {
+      "url": "https://ien.shou.edu.cn/2016/1207/c2202a203342/page.htm",
+      "title": "永葆长征精神，再创伟大征程——记爱恩学院2015级信息管理与信息系统专业形势与政策课",
+      "images": {
+        "1": "https://ien.shou.edu.cn/_upload/article/images/08/3c/0f5e5a074106bba3c790bb16975c/80c18e47-636e-4049-9ca0-64ce0f64ad7f.jpg",
+        "2": "https://ien.shou.edu.cn/_upload/article/images/08/3c/0f5e5a074106bba3c790bb16975c/535fbc3c-b607-481f-b1b4-b915793d71c3.jpg"
+      }
+    },
+    "c213": {
+      "url": "https://ien.shou.edu.cn/2016/1102/c2202a200911/page.htm",
+      "title": "走进市场营销专业——记爱恩学院2016级市场营销专业介绍形势政策课",
+      "images": {
+        "1": "https://ien.shou.edu.cn/_upload/article/images/e9/f1/53db025142ffa730a2b397c25281/ff197d42-f9a7-4026-81eb-ac8f37ace53d.jpg",
+        "2": "https://ien.shou.edu.cn/_upload/article/images/e9/f1/53db025142ffa730a2b397c25281/ef464a73-a07b-461d-9353-32131f2ae61c.jpg"
+      }
+    },
+    "c24": {
+      "url": "https://hyxy.shou.edu.cn/_t623/2017/1218/c7379a216953/page.psp",
+      "title": "2017级双一流创新培育班班会",
+      "images": {
+        "1": "https://hyxy.shou.edu.cn/_upload/article/images/6a/25/c8168f104240a670a3b98e977a8d/0eda9475-f7f4-4aea-939b-c3eb26be8493.jpg",
+        "2": "https://hyxy.shou.edu.cn/_upload/article/images/6a/25/c8168f104240a670a3b98e977a8d/87e7fdfd-7d0d-4353-894c-a621d90b55fc.jpg",
+        "3": "https://hyxy.shou.edu.cn/_upload/article/images/6a/25/c8168f104240a670a3b98e977a8d/bfc10cf4-adcb-45a1-9f39-7a229bc3786b.jpg"
+      }
+    },
+    "lec23": {
+      "url": "https://sthj.shou.edu.cn/sfzx/2020/0425/c18279a293607/page.htm",
+      "title": "海洋生态与环境学院举办2019级新生科创赛事主题宣讲",
+      "images": {
+        "1": "https://sthj.shou.edu.cn/_upload/article/images/1a/9e/dd6c88f7429cb93adcd3c054e7df/ba71b2ec-4a9c-4188-a460-2fdd72fb4e29.jpg",
+        "2": "https://sthj.shou.edu.cn/_upload/article/images/1a/9e/dd6c88f7429cb93adcd3c054e7df/c84ae2c7-d393-4c42-8f98-efa8839103e4.jpg"
+      }
+    },
+    "lec21": {
+      "url": "https://sthj.shou.edu.cn/2019/1120/c16808a290877/page.htm",
+      "title": "给00后讲讲共和国 ——海洋生态与环境学院特邀杰出校友为新生做主题演讲",
+      "images": {
+        "1": "https://sthj.shou.edu.cn/_upload/article/images/9f/d3/2af7b85f4c1e8a7663dd845bee96/90809ad4-de78-4538-ade6-08e5d9e5a606.jpg",
+        "2": "https://sthj.shou.edu.cn/_upload/article/images/9f/d3/2af7b85f4c1e8a7663dd845bee96/4c0db79b-9e41-4821-8614-c585798bbf54.jpg"
+      }
+    },
+    "c43": {
+      "url": "https://xxxy.shou.edu.cn/2017/0315/c6681a212848/page.psp",
+      "title": "信息学院召开2018年专业培养方案修订全体教职员工会议",
+      "images": {
+        "1": "https://xxxy.shou.edu.cn/_upload/article/images/f4/4a/f0c3d76344329d325ed8880d2551/53ec056a-ba5c-4b56-89f5-7c57892bb6d5.jpg"
+      }
+    },
+    "c48": {
+      "url": "https://www.shou.edu.cn/2011/0527/c147a25384/page.htm",
+      "title": "我校消防安全培训班圆满结束",
+      "images": {
+        "1": "https://www.shou.edu.cn/_upload/article/da/3c/4ee9117e44eda33c613b8794fd07/faf9789c-ab1c-4668-a7ac-f9dba4443782.jpg"
+      }
+    },
+    "five1": {
+      "url": "https://jwc.shou.edu.cn/2025/0719/c11210a345335/page.htm",
+      "title": "学校举办第七届上海高校青年教师教学竞赛选拔赛",
+      "images": {
+        "1": "https://jwc.shou.edu.cn/_upload/article/images/67/a6/f77b00eb4639a5351d457c2a053b/559d7ebe-c8ea-4abb-a95c-a73ba285a328.png"
+      }
+    },
+    "farm1": {
+      "url": "https://www.shou.edu.cn/2008/0911/c147a30923/page.psp",
+      "title": "“走进新校区”系列报道之公共实验楼",
+      "images": {
+        "2": "https://www.shou.edu.cn/_upload/article/af/00/f8a89ca14cdf94a928c32204f820/343bad96-bd56-4462-ae99-f06772ee0b37.jpg",
+        "4": "https://www.shou.edu.cn/_upload/article/af/00/f8a89ca14cdf94a928c32204f820/3ed4c276-d7e5-45e2-a4d7-5b53bb16cfdf.jpg",
+        "3": "https://www.shou.edu.cn/_upload/article/af/00/f8a89ca14cdf94a928c32204f820/e5160a83-d84b-489e-a3a8-8f2d39573ed1.jpg"
+      }
+    },
+    "human13": {
+      "url": "https://jmxy.shou.edu.cn/2013/0412/c847a134447/page.htm",
+      "title": "中心专业实验室",
+      "images": {
+        "1": "https://jmxy.shou.edu.cn/_upload/article/6f/d7/9a246f0640eaa3c9dd937e7c8a03/5cdec50d-589d-449e-b624-7d5f2abc900f.jpg"
+      }
+    },
+    "admin1": {
+      "url": "https://tzb.shou.edu.cn/2024/0219/c9488a326307/page.htm",
+      "title": "民革上海海洋大学支部举行学习贯彻习近平总书记考察上海重要讲话精神活动",
+      "images": {
+        "2": "https://tzb.shou.edu.cn/_upload/article/images/e4/6c/5021facf425d98883610508cb21f/1197dca0-f5b0-4790-bb0b-d0212f5d597a.jpg"
+      }
+    },
+    "admin2": {
+      "url": "https://www.shou.edu.cn/2016/1230/c147a204685/page.htm",
+      "title": "上海市学习贯彻全国高校思想政治工作会议精神临港区域高校调研会在我校举行",
+      "images": {
+        "1": "https://www.shou.edu.cn/_upload/article/images/9c/95/bff8220d417491b6276d69d5503a/54f79498-066c-4570-ae2d-ce4e3c749f6a.jpg",
+        "2": "https://www.shou.edu.cn/_upload/article/images/9c/95/bff8220d417491b6276d69d5503a/592b5861-3f47-4eb5-bbe4-99f410736e8f.jpg"
+      }
+    },
+    "science1": {
+      "url": "https://xxxy.shou.edu.cn/2022/0228/c6738a300856/page.psp",
+      "title": "“喜迎二十大 庆建校110周年”信息学院系列活动 WAIC 2022 上海人工智能开发者大会分会场活动在上海海洋大学举行",
+      "images": {
+        "1": "https://xxxy.shou.edu.cn/_upload/article/images/a1/81/ce28c6844fda958a350210d098d1/2a99b1a6-72c0-4c7e-81ae-b70b5331e1d6.png",
+        "2": "https://xxxy.shou.edu.cn/_upload/article/images/a1/81/ce28c6844fda958a350210d098d1/d5bef35e-c727-42ec-9670-c63a64d44bb7.jpg"
+      }
+    },
+    "lab2": {
+      "url": "https://gcxy.shou.edu.cn/_t1277/2021/1230/c11247a299850/page.htm",
+      "title": "工程学院召开人才培养方案雇主调研研讨会",
+      "images": {
+        "1": "https://gcxy.shou.edu.cn/_upload/article/images/c0/63/f4997444467e949078f571a795d9/0f80d057-efa5-4dcd-b65f-def41521e595.png"
+      }
+    },
+    "student1": {
+      "url": "https://my.shou.edu.cn/2025/0308/c10896a338542/page.htm",
+      "title": "马克思主义学院召开“大思政课”建设工作推进会",
+      "images": {
+        "1": "https://my.shou.edu.cn/_upload/article/images/c4/df/f062513441c0b51fa5f74646ce29/65b8eef6-c8b3-4a6b-bf05-60ab78d1a869.png"
+      }
+    },
+    "student3": {
+      "url": "https://my.shou.edu.cn/2023/1121/c11163a324172/page.htm",
+      "title": "马克思主义学院研究生担任辅导员助理启动仪式顺利举行",
+      "images": {
+        "1": "https://my.shou.edu.cn/_upload/article/images/30/fa/3d1bbcfd415699b9b6b98f72547e/32ff1862-5cc4-4b3f-a5e6-7898323735e6.jpg",
+        "2": "https://my.shou.edu.cn/_upload/article/images/30/fa/3d1bbcfd415699b9b6b98f72547e/0a435ed5-168e-4fb9-9010-b50b20ccb233.jpg",
+        "3": "https://my.shou.edu.cn/_upload/article/images/30/fa/3d1bbcfd415699b9b6b98f72547e/0c4e5332-cc2a-4304-9710-40c050ebb3dd.jpg"
+      }
+    },
+    "human5": {
+      "url": "https://jmxy.shou.edu.cn/2025/1125/c17375a348562/page.htm",
+      "title": "上海海洋大学经管学院开展智慧教学 AI 实战培训",
+      "images": {
+        "1": "https://jmxy.shou.edu.cn/_upload/article/images/79/5f/dc2145d74d5ab3e67f9c580c51b8/b03676ae-f072-4b5c-9dc1-040d03734670.jpg"
+      }
+    },
+    "human1": {
+      "url": "https://wyxy.shou.edu.cn/2024/0606/c13445a331731/page.htm",
+      "title": "外国语学院举办“近代日本在华文化活动”的学术报告",
+      "images": {
+        "1": "https://wyxy.shou.edu.cn/_upload/article/images/5b/d7/c433c5c44181971f3e454dcf21ef/f1ac28cc-6dc4-4b99-a211-b1917110c9b6.jpg"
+      }
+    },
+    "rooms0": {
+      "url": "https://dwgk.shou.edu.cn/2025/1111/c17903a348083/page.htm",
+      "title": "译学为导 译术为要：谢旭升教授谈如何精准讲好中国故事",
+      "images": {
+        "1": "https://dwgk.shou.edu.cn/_upload/article/images/6c/df/f7732deb452cae9eb6d90cf37208/844bd349-0d83-4123-994c-516b17fe1e5f.jpg",
+        "2": "https://dwgk.shou.edu.cn/_upload/article/images/6c/df/f7732deb452cae9eb6d90cf37208/67df22d5-1ae9-475e-a3fb-1a7ca5538e6a.jpg"
+      }
+    },
+    "rooms2": {
+      "url": "https://wyxy.shou.edu.cn/2025/1029/c13443a347652/page.htm",
+      "title": "外国语学院举办文化认同赋能东北亚合作专题讲座",
+      "images": {
+        "1": "https://wyxy.shou.edu.cn/_upload/article/images/c7/fb/26ff882840818fc50024999c0019/eba28197-2022-4d6e-ae0f-fcf1a17a9420.png",
+        "2": "https://wyxy.shou.edu.cn/_upload/article/images/c7/fb/26ff882840818fc50024999c0019/73702c0f-3317-45e4-835c-515bf55b0a13.png"
+      }
+    },
+    "human11": {
+      "url": "https://wyxy.shou.edu.cn/2025/1029/c13443a347651/page.htm",
+      "title": "外国语学院举办国家级翻译项目选题与立项专题讲座",
+      "images": {
+        "1": "https://wyxy.shou.edu.cn/_upload/article/images/25/f3/506b5f4647c58079fbf877b8ca31/285fba47-28c6-412c-a6f7-83547a844e80.png"
+      }
+    },
+    "aien2": {
+      "url": "https://ien.shou.edu.cn/2021/0319/c18172a286053/page.htm",
+      "title": "【三全育人·爱恩行动（实践育人）】| 爱恩学院举行校企合作签约仪式",
+      "images": {
+        "1": "https://ien.shou.edu.cn/_upload/article/images/04/a3/cd0ec6f140b7936628e2fb1cbb65/7c169278-c90a-41bf-8b96-f185e74ee97c.jpg",
+        "2": "https://ien.shou.edu.cn/_upload/article/images/04/a3/cd0ec6f140b7936628e2fb1cbb65/5e21080a-b0f2-422a-b5f0-a1021b91fb41.jpg"
+      }
+    },
+    "aien3": {
+      "url": "https://ien.shou.edu.cn/_t1954/2026/1126/c2202a357833/page.htm",
+      "title": "【访企拓岗・产教融合系列报道】党建引领聚合力，校企协同促育人｜爱恩学院举办校企合作洽谈会暨党建共建签约仪式",
+      "images": {
+        "1": "https://ien.shou.edu.cn/_upload/article/images/d1/55/9b2c0b0642a898486df55675df5b/597dfcbf-ab20-40ea-9331-2627788a7cee.png"
+      }
+    },
+    "lab3": {
+      "url": "https://gcxy.shou.edu.cn/_t1277/2025/0930/c11247a346636/page.htm",
+      "title": "工程学院召开2026年国家自然科学基金申报启动会议",
+      "images": {
+        "1": "https://gcxy.shou.edu.cn/_upload/article/images/ab/c1/4ba2e6824dee90838f1da75a911f/b71effd5-a898-4a2c-8b13-6a6fa3e028cf.png"
+      }
+    },
+    "engroom0": {
+      "url": "https://gcxy.shou.edu.cn/_t1277/2025/1028/c11247a347534/page.htm",
+      "title": "英国普利茅斯大学Lars Johanning教授应邀为工程学院师生作学术报告",
+      "images": {
+        "1": "https://gcxy.shou.edu.cn/_upload/article/images/51/b9/31f8d99040a0bfbf3593df6f43f9/9e297307-7142-47fd-b2c9-867b230ae75f.png"
+      }
+    },
+    "county3": {
+      "url": "https://xxxy.shou.edu.cn/2020/0416/c15334a267441/page.psp",
+      "title": "“上海海洋大学信息学院教学咨询委员会”正式成立",
+      "images": {
+        "1": "https://xxxy.shou.edu.cn/_upload/article/images/a5/15/6693b03d42149b7eb0bb99391ef3/0d516fd1-ee0e-40d3-b207-ab63f20f5e9f.png",
+        "2": "https://xxxy.shou.edu.cn/_upload/article/images/a5/15/6693b03d42149b7eb0bb99391ef3/7b466251-fcbc-4e07-9928-00d6e32357f4.png",
+        "3": "https://xxxy.shou.edu.cn/_upload/article/images/a5/15/6693b03d42149b7eb0bb99391ef3/bd3577b0-a041-458b-a34a-4c8993b5ec4b.png",
+        "4": "https://xxxy.shou.edu.cn/_upload/article/images/a5/15/6693b03d42149b7eb0bb99391ef3/7cb318f3-c4b5-45fb-8bdb-239fcae3a6b7.png"
+      }
+    },
+    "county7": {
+      "url": "https://hyxx.shou.edu.cn/2024/1211/c15175a336753/page.psp",
+      "title": "信息学院召开2024-2025秋季学期本科教育教学联席会议",
+      "images": {
+        "1": "https://hyxx.shou.edu.cn/_upload/article/images/78/1a/0d75f7ad4689af295db03ae542ac/60c31957-a419-4f6c-ac1b-d2b6f21486a9.jpg"
+      }
+    },
+    "sea0": {
+      "url": "https://hyxy.shou.edu.cn/2026/0608/c7379a353328/page.htm",
+      "title": "海资学院举行远洋渔业企业产学研主题研讨会",
+      "images": {
+        "1": "https://hyxy.shou.edu.cn/_upload/article/images/b9/06/e7bea3154eedbb504a87cb5d3a95/111154b6-7c42-4933-84dd-d6ddb665eaf5.jpg",
+        "2": "https://hyxy.shou.edu.cn/_upload/article/images/b9/06/e7bea3154eedbb504a87cb5d3a95/c35fc8e5-51c8-448f-a3f4-a57c903d6c48.jpg"
+      }
+    },
+    "sea2": {
+      "url": "https://hyxy.shou.edu.cn/_t1313/2026/0316/c7379a351034/page.htm",
+      "title": "学院党委召开中心组专题学习会：以正确政绩观引领学院高质量发展",
+      "images": {
+        "1": "https://hyxy.shou.edu.cn/_upload/article/images/99/2c/3115f75449dd91918f644e847e32/80f9bd7f-af80-430e-95be-1a85a554f848.jpg"
+      }
+    },
+    "sea3": {
+      "url": "https://hyxy.shou.edu.cn/2026/1112/c7379a357377/page.htm",
+      "title": "海资学院召开2026年博士后座谈会暨基金项目申报动员会",
+      "images": {
+        "1": "https://hyxy.shou.edu.cn/_upload/article/images/0e/2a/3b795bf844f8b44bddac250b8d4c/02cf81cf-bfee-47d5-931a-867e65802126.jpg"
+      }
+    },
+    "fishery2": {
+      "url": "https://smxy.shou.edu.cn/2025/1020/c2024a347177/page.htm",
+      "title": "水产与生命学院召开本科学生专题座谈会",
+      "images": {
+        "1": "https://smxy.shou.edu.cn/_upload/article/images/4a/6b/4bea53294b07b4eaf60f61c49aaf/d6dda9eb-4d41-41ce-a932-3e3331193511.png"
+      }
+    },
+    "fishery3": {
+      "url": "https://dwgk.shou.edu.cn/2026/0106/c17903a349727/page.htm",
+      "title": "水产与生命学院党委召开2025年度党支部书记年度工作述职评议会",
+      "images": {
+        "1": "https://dwgk.shou.edu.cn/_upload/article/images/15/13/d31f4db94e54af5d66773e4457b8/355ac6d0-150b-43f9-9ae5-0b9ead0573c2.jpg",
+        "4": "https://dwgk.shou.edu.cn/_upload/article/images/15/13/d31f4db94e54af5d66773e4457b8/3214e454-1cfa-41da-8977-6e19f9e57c6a.jpg"
+      }
+    },
+    "fishery1": {
+      "url": "https://sckx.shou.edu.cn/2018/1220/c9222a238510/page.htm",
+      "title": "水产与生命学院与华大基因开展产学研合作交流",
+      "images": {
+        "1": "https://sckx.shou.edu.cn/_upload/article/images/b5/a8/666310b14f178ed77cf71bf05684/bae07b81-589b-4491-97f6-ead5d26e59bd.png"
+      }
+    },
+    "fd0": {
+      "url": "https://spxy.shou.edu.cn/2026/0922/c8598a355634/page.htm",
+      "title": "食品学院召开新学期工作会议暨教职工政治理论学习",
+      "images": {
+        "1": "https://spxy.shou.edu.cn/_upload/article/images/22/bf/a2a55d0547dab42b7102d3e01e8c/f4978ab0-914f-42d0-a72c-a574d57af216.png",
+        "2": "https://spxy.shou.edu.cn/_upload/article/images/22/bf/a2a55d0547dab42b7102d3e01e8c/1ec41daa-2d9b-4ba6-a633-d88f46201d96.png"
+      }
+    },
+    "fd1": {
+      "url": "https://spxy.shou.edu.cn/2019/0918/c8598a252152/page.htm",
+      "title": "食品学院党委召开本年度第三次党务工作坊活动",
+      "images": {
+        "1": "https://spxy.shou.edu.cn/_upload/article/images/57/3d/f8ed80e8470685196f9eae464502/bdc00b57-da5a-4ad0-97f1-50c0d8ce252e.png"
+      }
+    },
+    "dine0": {
+      "url": "https://www.shou.edu.cn/2008/0829/c153a124950/page.htm",
+      "title": "新校区第一餐厅隆重开业",
+      "images": {
+        "4": "https://www.shou.edu.cn/_upload/article/e6/93/3985202a4d94adc3db380edd80db/aa57467c-13ef-4c78-85da-843e4ee9715d.jpg"
+      }
+    },
+    "renewfood": {
+      "url": "https://m.thepaper.cn/newsDetail_forward_14596853",
+      "title": "马卡龙色系智慧食堂 全新宿舍外立面 新老海大人你们准备好了嘛？",
+      "images": {
+        "8": "https://imagepphcloud.thepaper.cn/pph/image/154/861/911.jpg",
+        "9": "https://imagepphcloud.thepaper.cn/pph/image/154/861/915.jpg",
+        "18": "https://imagepphcloud.thepaper.cn/pph/image/154/861/968.jpg"
+      }
+    },
+    "d25": {
+      "url": "https://www.shou.edu.cn/2025/0122/c147a337702/page.htm",
+      "title": "高校年夜饭：开蚌取珍珠、书写春联、漆扇制作，传统年味“潮”起来",
+      "images": {
+        "1": "https://www.shou.edu.cn/_upload/article/images/92/a6/fda0a01d4de59dec9d8122851d8e/f33b65ea-5be9-46e4-a6e6-b07a67c632e5.jpg",
+        "3": "https://www.shou.edu.cn/_upload/article/images/92/a6/fda0a01d4de59dec9d8122851d8e/ac3891c3-bbd9-4880-a36d-a995922ecfda.jpg"
+      }
+    },
+    "dinner0": {
+      "url": "https://sthj.shou.edu.cn/2022/1205/c16731a312831/page.htm",
+      "title": "三全育人 | 共进晚餐 共话成长：海洋生态与环境学院举行院长与新生共进晚餐活动",
+      "images": {
+        "1": "https://sthj.shou.edu.cn/_upload/article/images/36/5b/d61a07ca4018af10fb19ddbdc920/dc63364c-be86-474c-a805-1caeb98bad0e.jpg"
+      }
+    },
+    "renewroom": {
+      "url": "https://rsrc.shou.edu.cn/2026/1012/c9343a356035/page.htm",
+      "title": "错峰回迁平稳有序 暖心服务尽显担当 学生回迁新宿舍工作井然有序",
+      "images": {
+        "4": "https://rsrc.shou.edu.cn/_upload/article/images/49/71/fb31cf424e4983c437f660e8e232/b340f400-f0a7-440f-846a-67702fa8f4de.png",
+        "7": "https://rsrc.shou.edu.cn/_upload/article/images/49/71/fb31cf424e4983c437f660e8e232/62417467-cfab-4c4f-9da6-0c8e04351694.png",
+        "11": "https://rsrc.shou.edu.cn/_upload/article/images/49/71/fb31cf424e4983c437f660e8e232/638b7e64-4020-4890-a00a-faf57fcd4de6.png",
+        "12": "https://rsrc.shou.edu.cn/_upload/article/images/49/71/fb31cf424e4983c437f660e8e232/e11db77e-315f-406c-aaed-631a6cbcce99.png",
+        "14": "https://rsrc.shou.edu.cn/_upload/article/images/49/71/fb31cf424e4983c437f660e8e232/2ae6796b-626f-4a22-9c13-b09fbc73a1b7.png",
+        "15": "https://rsrc.shou.edu.cn/_upload/article/images/49/71/fb31cf424e4983c437f660e8e232/855e1e97-1616-4799-b663-3d427caf5821.png",
+        "13": "https://rsrc.shou.edu.cn/_upload/article/images/49/71/fb31cf424e4983c437f660e8e232/8ab0baaa-d0b5-45d2-8f04-fd5250bb8c8f.png"
+      }
+    },
+    "roomone0": {
+      "url": "https://xxxy.shou.edu.cn/2024/0715/c6681a332547/page.psp",
+      "title": "人生不“社”限，“职”引向未来——信息学院暑期实习经验分享会",
+      "images": {
+        "1": "https://xxxy.shou.edu.cn/_upload/article/images/9d/d4/dbc8ea1a42c48aefde3efc263437/79544b96-4c6f-40d6-90d8-aaf7546fde1c.jpg"
+      }
+    },
+    "club3": {
+      "url": "https://gcxy.shou.edu.cn/2023/1128/c11846a324483/page.htm",
+      "title": "工程学院举办毕业生考研交流会",
+      "images": {
+        "1": "https://gcxy.shou.edu.cn/_upload/article/images/de/2c/d5b9a2ef474593b18fa3fbd5bdb3/c43b6812-a7cb-4737-86ea-9ccf95b1350d.jpg"
+      }
+    },
+    "club2": {
+      "url": "https://gcxy.shou.edu.cn/2023/0412/c11247a315949/page.htm",
+      "title": "工程学院科创装置艺术坊开坊",
+      "images": {
+        "1": "https://gcxy.shou.edu.cn/_upload/article/images/a6/0c/d61b4594442c89280da80151e8e9/32b7e978-3224-48a6-94b9-ed793bb9ce18.png"
+      }
+    },
+    "comm0": {
+      "url": "https://hkxy.shou.edu.cn/2025/1209/c16731a349093/page.htm",
+      "title": "海科学院举办“海洋青年说”活动",
+      "images": {
+        "1": "https://hkxy.shou.edu.cn/_upload/article/images/a0/9a/dc55a4dd441e9b65a7294ba2d14b/66b35393-f310-4f23-9fa7-43d789856872.jpg"
+      }
+    },
+    "comm2": {
+      "url": "https://sthj.shou.edu.cn/_t1947/2025/0319/c16846a339069/page.htm",
+      "title": "学生发展中心举办学生工作技巧培训交流会",
+      "images": {
+        "1": "https://sthj.shou.edu.cn/_upload/article/images/8e/95/0304c3f24876af5f0e71a2a86f47/bd544978-61fe-471c-907d-0d3aa4bb22dd.jpg"
+      }
+    },
+    "comm7": {
+      "url": "https://sthj.shou.edu.cn/_t1958/2025/0214/c16846a338537/page.htm",
+      "title": "送温暖 促学习 话成长——海科学院举办寒假留校生慰问系列活动",
+      "images": {
+        "1": "https://sthj.shou.edu.cn/_upload/article/images/07/0e/262c0a2141618eb683aeb92d1b5b/d12a786f-0557-46df-8760-3e0b10b868f0.jpg"
+      }
+    },
+    "comm9": {
+      "url": "https://sthj.shou.edu.cn/2025/0508/c16731a340643/page.htm",
+      "title": "海科学院举行防诈反诈工作交流会",
+      "images": {
+        "1": "https://sthj.shou.edu.cn/_upload/article/images/0b/a7/864be51043b9a4180fde9a228d43/8c8a7703-265c-4419-8bd0-82951d188e13.jpg",
+        "2": "https://sthj.shou.edu.cn/_upload/article/images/0b/a7/864be51043b9a4180fde9a228d43/0617355d-f614-4367-b90a-2f3b0e18bc7f.jpg"
+      }
+    },
+    "resLife1": {
+      "url": "https://jmxy.shou.edu.cn/2024/1012/c17375a334244/page.htm",
+      "title": "经济管理学院举行一站式学生社区“感悟劳动之美——文化创意与劳动”展示活动",
+      "images": {
+        "1": "https://jmxy.shou.edu.cn/_upload/article/images/b7/ca/5a0d773443c3bd2fdc289d004be6/125bc377-1680-4402-8e51-c01d45998048.jpg",
+        "2": "https://jmxy.shou.edu.cn/_upload/article/images/b7/ca/5a0d773443c3bd2fdc289d004be6/bcab8d61-9d63-4488-845f-3508263b89da.jpg",
+        "3": "https://jmxy.shou.edu.cn/_upload/article/images/b7/ca/5a0d773443c3bd2fdc289d004be6/53c37c29-b1bf-4f68-b371-d1743f7a6014.jpg"
+      }
+    },
+    "comm4": {
+      "url": "https://xxgk.shou.edu.cn/2026/1208/c7877a371819/page.htm",
+      "title": "学校召开“我与校领导有约”师生面对面交流会",
+      "images": {
+        "1": "https://xxgk.shou.edu.cn/_upload/article/images/df/73/4cef06d44bea8f6dec2d0d1e28fa/87f1588f-ea4a-4aca-8d7a-61dc181de23d.jpg"
+      }
+    },
+    "club7": {
+      "url": "https://hyxy.shou.edu.cn/2026/0325/c7379a351364/page.htm",
+      "title": "红色先锋港扬帆 蓝色成长舍启航——海资学院生活园区第二、第八小区党支部成立仪式举行",
+      "images": {
+        "2": "https://hyxy.shou.edu.cn/_upload/article/images/9a/59/c3b2bd004b6b884c245a40757776/c22d22ac-2ac4-4412-9614-74a02694584b.jpg"
+      }
+    },
+    "resLife7": {
+      "url": "https://xcb.shou.edu.cn/2026/0107/c17858a349738/page.htm",
+      "title": "学生生活园区获评A等级",
+      "images": {
+        "2": "https://xcb.shou.edu.cn/_upload/article/images/8b/09/5e618b334d8c90feb8ab220608f2/f15f16c3-6b9f-423a-9d2b-afd0e1872cf7.png",
+        "22": "https://xcb.shou.edu.cn/_upload/article/images/8b/09/5e618b334d8c90feb8ab220608f2/38173fba-bbc4-4481-8374-1c3d0adf319d.png",
+        "23": "https://xcb.shou.edu.cn/_upload/article/images/8b/09/5e618b334d8c90feb8ab220608f2/dc6e8d78-a880-4f70-b168-a2b9dad1610a.png",
+        "20": "https://xcb.shou.edu.cn/_upload/article/images/8b/09/5e618b334d8c90feb8ab220608f2/5065f914-5fa8-40a1-b97f-de6cf543fbe7.png",
+        "18": "https://xcb.shou.edu.cn/_upload/article/images/8b/09/5e618b334d8c90feb8ab220608f2/65261535-bf85-4086-865f-f73b15a89a88.png",
+        "19": "https://xcb.shou.edu.cn/_upload/article/images/8b/09/5e618b334d8c90feb8ab220608f2/04fd71b3-a770-4c39-a11c-472988a491a2.png",
+        "21": "https://xcb.shou.edu.cn/_upload/article/images/8b/09/5e618b334d8c90feb8ab220608f2/05735bf3-5683-4020-b7d5-a6dd82b93b8e.png"
+      }
+    },
+    "resLife5": {
+      "url": "https://wyxy.shou.edu.cn/2024/1030/c13443a335069/page.htm",
+      "title": "外国语学院举办“一站式”生涯指导进社区活动",
+      "images": {
+        "1": "https://wyxy.shou.edu.cn/_upload/article/images/31/54/da47f8fe44b394e20db267a8102d/5c2d5be1-ff24-47a2-b9dc-933250e8662f.png"
+      }
+    },
+    "resLife0": {
+      "url": "https://xcb.shou.edu.cn/2025/1125/c17860a348539/page.htm",
+      "title": "上海海洋大学学风建设 “聚力计划” 解锁成长新体验",
+      "images": {
+        "10": "https://xcb.shou.edu.cn/_upload/article/images/b5/37/7a7cd6a84bf48aa006fd4df85b20/bcde37b1-756e-4988-8137-9b36b1ecf483.jpg"
+      }
+    },
+    "community2": {
+      "url": "https://xjzx.shou.edu.cn/2025/0528/c12940a341161/page.htm",
+      "title": "学思想见行动 服务育人进社区",
+      "images": {
+        "1": "https://xjzx.shou.edu.cn/_upload/article/images/96/65/389402f54087bc5ae39f2a1e168d/b6f023ad-2c76-4b62-99e4-d436f4d7cdb4.jpg"
+      }
+    },
+    "community1": {
+      "url": "https://spxy.shou.edu.cn/2025/0430/c8598a340505/page.htm",
+      "title": "上海海洋大学食品学院举办2025年西部计划报考经验分享会",
+      "images": {
+        "1": "https://spxy.shou.edu.cn/_upload/article/images/fb/e9/b954032c4c939b7d1f88041fd3fa/fbd5b8dd-9e33-4fb6-aad1-0448bbd59df1.jpg"
+      }
+    },
+    "zhong1": {
+      "url": "https://scm.shmtu.edu.cn/photo/2023/1010/c10541a217045/page.htm",
+      "title": "临港校区中远图书馆大厅特写（拍摄者：张小兰老师）",
+      "images": {
+        "1": "https://scm.shmtu.edu.cn/_upload/article/images/cc/76/e622360441609ba649c76148f03e/333e39b2-01ea-4903-bcca-81c52d55d764.jpg",
+        "2": "https://scm.shmtu.edu.cn/_upload/article/images/cc/76/e622360441609ba649c76148f03e/c03edc3d-dd70-47c0-9487-a643df62319e.jpg",
+        "3": "https://scm.shmtu.edu.cn/_upload/article/images/cc/76/e622360441609ba649c76148f03e/5ea6190c-4733-44ea-8a96-de616a30b305.jpg"
+      }
+    },
+    "searead": {
+      "url": "https://scm.shmtu.edu.cn/photo/2023/1010/c10541a217021/page.htm",
+      "title": "临港图书馆阅览室内景（拍摄者：张小兰老师）",
+      "images": {
+        "1": "https://scm.shmtu.edu.cn/_upload/article/images/f5/86/d8dab1934efc81a88c9b87208d30/96a70496-ff86-4456-8244-3b5c6f4b615d.jpg"
+      }
+    },
+    "gench4": {
+      "url": "https://www.gench.edu.cn/_s9/2026/0507/c13345a182024/page.psp",
+      "title": "图书馆（SJQU Library）",
+      "images": {
+        "2": "https://www.gench.edu.cn/_upload/article/images/a2/71/8462f0d04734b3bdf0cb4b0e4e8e/141edc9c-fba8-4563-a304-19d9a8530ee2.jpg"
+      }
+    },
+    "dian1": {
+      "url": "https://news.sdju.edu.cn/2025/0911/c469a144595/page.htm",
+      "title": "焕新升级，智慧启航 临港校区图书馆完成大修开馆试运行",
+      "images": {
+        "4": "https://news.sdju.edu.cn/_upload/article/images/dc/04/8337d99943e891f574df04d675d0/5185fe1b-b0f2-4900-9895-ffbf4d355919.jpg",
+        "7": "https://news.sdju.edu.cn/_upload/article/images/dc/04/8337d99943e891f574df04d675d0/46278d64-69db-46fe-b708-e4c256d8b760.jpg",
+        "8": "https://news.sdju.edu.cn/_upload/article/images/dc/04/8337d99943e891f574df04d675d0/2d37ae2b-0b47-4049-8e44-02092d1613b7.jpg"
+      }
+    }
+  }
+}

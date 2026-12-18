@@ -1,0 +1,63 @@
+{
+  "name": "shou-campus",
+  "private": true,
+  "description": "上海海洋大学临港校区三维漫游 · SHOU Campus",
+  "author": "Moeary + gpt6.3astra persistent",
+  "license": "CC-BY-NC-4.0",
+  "homepage": "https://campus.shoumc.com",
+  "repository": "github:Conduit-Club/SHOU-Campus",
+  "version": "1.0.0",
+  "type": "module",
+  "packageManager": "pnpm@10.33.2",
+  "engines": {
+    "node": ">=24 <25",
+    "pnpm": "10.33.2"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "pnpm check && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "check": "tsc --noEmit && eslint src tools tests --max-warnings=0",
+    "format": "prettier --write src tools tests *.ts *.html *.json *.js",
+    "test": "node tests/smoke.mjs",
+    "test:record": "node tests/smoke.mjs --record",
+    "catalog": "node tools/catalog.mjs",
+    "notices": "node tools/notices.mjs",
+    "render": "node tools/render.mjs",
+    "bench": "node tests/performance.mjs",
+    "deploy:check": "wrangler deploy --dry-run",
+    "deploy": "wrangler deploy",
+    "bake": "node tools/bake/index.mjs",
+    "audit:models": "node tools/audit-models.mjs"
+  },
+  "dependencies": {
+    "lucide-react": "^0.577.0",
+    "meshoptimizer": "^1.0.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@gltf-transform/core": "^4.3.0",
+    "@gltf-transform/extensions": "^4.3.0",
+    "@gltf-transform/functions": "^4.3.0",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/three": "^0.180.0",
+    "@vitejs/plugin-react": "^5.1.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.0.0",
+    "globals": "^16.5.0",
+    "gltf-validator": "2.0.0-dev.3.10",
+    "playwright-core": "1.66.0",
+    "prettier": "^3.8.0",
+    "sharp": "^0.35.6",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.56.0",
+    "vite": "^7.3.6",
+    "wrangler": "^4.176.0"
+  }
+}

@@ -1,0 +1,55 @@
+# 资料、精度与权利说明
+
+取材截至 2026 年 12 月。目标是复原校园外部空间、相邻街区的空间关系，以及有照片资料的室内片段。选择 2026 年 6 月校方图作为分区与命名基准，用历史航拍识别外观，通过统一的本地坐标连接道路、水面与建筑。不同时间的资料存在差异。
+
+## 数据依据
+
+| 资料 | 在模型中的用途 |
+| --- | --- |
+| 上海海洋大学后勤管理处[校园总平图](https://hqc.shou.edu.cn/2024/0822/c9765a333088/page.htm)与[2026 年 6 月版原图](https://hqc.shou.edu.cn/_upload/article/files/a6/34/2e41dbe340938c9b8ee128742bef/fa342ba5-aa2c-4603-a9aa-2f86265ce0ec.pdf) | 校内道路、各教学楼、学院楼、宿舍分区、新建项目、门桥及名称。程序提取矢量曲线，通过同名控制点拟合局部变换。工程保留六条用于补充或校正外形的线环。 |
+| [校方校园地图](https://www.shou.edu.cn/xydt/list.htm) | 校核道路走向、总图关系与图文信息中心旧工程。总图与地理北向有不同排版，先对齐再比较。 |
+| [图文信息中心建设介绍](https://www.shou.edu.cn/2008/1005/c147a30791/page.psp)、[海大之桥](https://dag.shou.edu.cn/2024/0709/c18254a332422/page.htm) | 主塔 12 层、顶边 60 米，裙楼及明湖周边桥型。塔顶设备估算后最高约 64 米。 |
+| [三期工程介绍](https://sh2j.scg.com.cn/scg_ej_xwzx_mtjj/2024-07-19/Detail_236054.htm)、[校方学术文化中心资料](https://edf.shou.edu.cn/2024/0319/c8986a327496/page.htm)、[海剧场启用照片](https://news.sina.com.cn/zx/gj/2024-04-21/doc-inasqxpt1919946.shtml) | 文科大楼高翼按九层处理。学术文化中心为两层公共建筑，以圆厅、展开的两侧翼楼与弧面玻璃入口表现主形。 |
+| [临港校区四期工程立项与效果图](https://www.shou.edu.cn/_t4/2023/0505/c147a316891/page.htm) | 西岸信息工程大楼、水生生物科研楼、部分学生公寓及配套建筑的外观参考。效果图与建成状态可能不同。 |
+| [朝海大道雕塑群图册](https://bwg.shou.edu.cn/chdddsq/list.htm)、[历史长廊介绍](https://www.shou.edu.cn/2012/1015/c153a120986/page.htm)、[中国渔政206](https://bwg.shou.edu.cn/zgyz206/list.htm) | 七道门的历史顺序、门洞样式、校名，代表性石刻与器物。渔政船的甲板、侧舷、上层建筑及泊位另参照用户航拍。雕塑只选择部分复原。 |
+| [上海海事大学校园图库](https://scm.shmtu.edu.cn/photo/p10896c10541/list6.psp)、[中远图书馆东侧](https://scm.shmtu.edu.cn/photo/2023/1107/c10541a218217/page.htm)、[上海建桥学院校园介绍](https://www.gench.edu.cn/xy_12720/list.htm) | 智慧湖与图书馆体量、邻校屋面与墙体色调。校外建筑主要作为场景背景。 |
+| © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，经 [Geofabrik 上海数据](https://download.geofabrik.de/asia/china/shanghai/) | 校区边界、道路中心线、河湖和建筑轮廓、地块、邻校。使用 2026 年 12 月 17 日数据快照，校区边界来自 [OSM 538422231](https://www.openstreetmap.org/way/538422231)。 |
+
+公开照片与总图仅用于核对空间和形体，未把照片纹理烘焙到建筑上。立面、草坪、窗格、标牌和树叶由代码生成。天空沿用原工程的 [Kloofendal 38d Partly Cloudy Puresky](https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky) 和 [Kloppenheim 01 Puresky](https://polyhaven.com/a/kloppenheim_01_puresky)，来自 Poly Haven，采用 CC0。它们只表示光照与天气氛围。
+
+### 室内依据
+
+[室内逐项索引](INTERIORS.md) 将 91 个场景与参考图、拍摄范围、模型、机位逐项对应。[机器可读清单](../src/content/rooms.json) 保留 91 个公开页面和 194 条独立图片记录。其中 192 张提供直接链接，2019 年校园改造报道的两条图片地址访问不稳定，在网页中改为链接原文相关段落并列明采集时图序。外部图片后续能否打开取决于原站。
+
+| 参照资料 | 处理方式 |
+| --- | --- |
+| [海剧场](https://edf.shou.edu.cn/2024/0319/c8986a327496/page.htm)、[游泳馆资料](https://edf.shou.edu.cn/2024/0320/c8986a327541/page.htm)、[校运动会游泳照片](https://tyb.shou.edu.cn/2025/1126/c8854a348591/page.htm)、[风雨操场](https://tyb.shou.edu.cn/2025/1204/c8854a348995/page.htm) | 参照蓝色座席、挑台、钢架和运动场地。泳池采用校方公布的 50 × 21 米、8 赛道。座位排数和风雨操场可见区域的场地数量为估算。 |
+| [图书馆](https://edf.shou.edu.cn/2020/0424/c8985a268275/page.htm)、[校园实拍](https://www.thepaper.cn/newsDetail_forward_22682693)、[抹香鲸展厅](https://dwgk.shou.edu.cn/2026/0521/c17907a352883/page.htm) | 根据照片区分图书馆入口的扇形天窗与另一段方柱长厅。两棵榕树保留在二教中庭。鲸标本与骨架按视觉轮廓造型。 |
+| [公共教学楼翻修安排](https://zzb.shou.edu.cn/2025/0620/c1626a342095/page.htm)、[三教和四教交付实拍](https://www.thepaper.cn/newsDetail_forward_31514376)、[教学楼新貌](https://m.thepaper.cn/newsDetail_forward_32045349)、[一教活动](https://hyxy.shou.edu.cn/2026/0126/c7379a350216/page.htm) | 按图注、门牌和活动报道识别楼层和房间。翻修前后的桌排、吊顶和窗帘分别建模。无法确认楼号的阅读区与教师休息室单列。 |
+| [餐厅改造报道](https://www.why.com.cn/wx/article/2022/10/09/16653073981227670897.html)、[第一、第三餐厅组图](https://sghexport.shobserver.com/html/baijiahao/2023/07/13/1073236.html)、[第二餐厅](https://m.thepaper.cn/newsDetail_forward_14596853)、[校园改造记录](https://m.thepaper.cn/baijiahao_4272103) | 一餐的波浪吊顶样本结合文字与改造合辑，不推定楼层。二餐日常就餐区与临时年夜饭陈设分列。窗口价目不填。 |
+| [公寓设施](https://hqc.shou.edu.cn/2022/0519/c9765a307253/page.htm)、[宿舍回迁](https://rsrc.shou.edu.cn/2026/1012/c9343a356035/page.htm)、[学生社区](https://xcb.shou.edu.cn/2026/0107/c17858a349738/page.htm) | 2022 年床位样本与 2026 年第 6 至 11 小区回迁照片分列。第 18 小区的俱乐部和瑜伽室有楼号，但缺少与底图一致的楼体定位，保留为独立样本。小区活动室不复制到每一幢公寓。 |
+| [上海海事大学](https://scm.shmtu.edu.cn/photo/2023/1010/c10541a217045/page.htm)、[上海建桥学院](https://www.gench.edu.cn/_s9/2026/0507/c13345a182024/page.psp)、[上海电机学院](https://news.sdju.edu.cn/2025/0911/c469a144595/page.htm) | 只对能和周边图书馆对应的门厅、阅览室、书库和环形书柱进行局部复原。 |
+
+室内的墙柱、书架、课桌椅、照明、标本与家具均以 Three.js 生成。除明确的文字尺寸外，内景比例按局部参照物和透视关系估算。天花、未入镜边界、遮光帘和窗外绿化有简化。室内照片不嵌入网页和 GLB，只有作为来源的公开链接。未依据未经确认的楼层位置拼接内外空间。
+
+## 历史资料
+
+- 早期 MC 展示服存档用作地表布局、桥位和未完工区域的交叉参照。公开工程不包含存档、玩家文件、服务端配置或账户数据。
+- 11 组实景对照使用项目提供的历史航拍抽帧。机位按地面特征与画面控制点拟合，拍摄时间、位置、屋顶和植物状态可能存在差异。原片不随项目分发。可在 [航拍机位](../tools/bake/assets/frames.json) 查看相对来源标识与帧序。
+- 旧版程序化模型在保留图文信息中心、校园布局、楼体与局部内景的基础上重新导出。外部建筑和室内片段使用不同坐标原点。某栋楼出现在地图上，不表示有整层室内平面图。
+- 模型用于视觉展示。步行边界、房间尺度、灯光、景观与陈设都有近似处理。实际通行、无障碍条件与场地使用信息以校方公布的内容为准。
+
+## 许可与商用
+
+制作署名为 **Moeary + gpt6.3astra persistent**。制作者有权许可的原创内容采用 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hans)。非商业分享与改编请注明来源、署名、许可链接和修改情况，详见 [LICENSE](../LICENSE)。
+
+**商业使用必须事先联系[上海海洋大学](https://www.shou.edu.cn/)，并另行取得相关权利人的许可。** 项目维护者无法代替学校授权校名、标识或其他校方权益。联系校方不代表自动获准使用。项目由爱好者制作，非校方官方发布。
+
+| 内容 | 权利与来源 |
+| --- | --- |
+| 地理数据 | © [OpenStreetMap 贡献者](https://www.openstreetmap.org/copyright)。源自 Geofabrik 上海快照的地理数据及相应衍生数据库按 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供。[建模数据](../tools/bake/assets/atlas.json) 与 [导航用轮廓](../public/navigation/footprints.json) 可直接取得。使用这些数据时请保留署名和数据库许可。 |
+| 天空 | Poly Haven 的两幅全景天空，按 [CC0](https://creativecommons.org/publicdomain/zero/1.0/) 提供，作品链接见上文。 |
+| 外部照片、校名与标志 | 各归原权利人。网页的船帆与波浪图形是本项目的导航图标。来源文章及参考照片链接用于说明建模依据，未按本项目许可转授。 |
+| 运行依赖 | React、React DOM、Scheduler、Three.js、Lucide React、Meshoptimizer 的许可见 [第三方声明](../public/THIRD_PARTY_NOTICES.txt)。构建依赖沿用各自软件包的许可。 |
+
+提供素材时请确认自己有权公开并授权相应用途，删除定位元数据并遮挡人脸、证件、门禁信息和私人用品。无需提交带有个人数据的原始视频、存档或服务器目录。

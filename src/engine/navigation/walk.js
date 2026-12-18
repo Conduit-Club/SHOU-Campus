@@ -1,0 +1,204 @@
+import * as T from 'three'
+import { bounds, polyHit, clamp, cos, sin } from '../math.js'
+import { bridgeProfiles } from './bridges.js'
+
+// Intersections are exported as a separate line primitive, independent of render LOD.
+function collider() {
+  const cells = new Map(),
+    size = 8
+  const key = (x, z) => Math.floor(z / size) * 4096 + Math.floor(x / size)
+  let count = 0
+  function segment(x, z, a, b) {
+    const dx = a - x,
+      dz = b - z,
+      d2 = dx * dx + dz * dz
+    if (d2 < 1e-8) return
+    const seg = [x, z, dx, dz, d2]
+    count++
+    const padding = 0.45
+    for (
+      let j = Math.floor((Math.min(z, b) - padding) / size);
+      j <= Math.floor((Math.max(z, b) + padding) / size);
+      j++
+    ) {
+      for (
+        let i = Math.floor((Math.min(x, a) - padding) / size);
+        i <= Math.floor((Math.max(x, a) + padding) / size);
+        i++
+      ) {
+        const idx = j * 4096 + i
+        if (!cells.has(idx)) cells.set(idx, [])
+        cells.get(idx).push(seg)
+      }
+    }
+  }
+  function clash(x, z, r = 0.34) {
+    const segs = cells.get(key(x, z))
+    if (!segs) return false
+    for (const [a, b, dx, dz, d2] of segs) {
+      const u = x - a,
+        v = z - b,
+        k = clamp((u * dx + v * dz) / d2, 0, 1)
+      if ((u - k * dx) ** 2 + (v - k * dz) ** 2 < r * r) return true
+    }
+    return false
+  }
+  return {
+    clash,
+    segment,
+    get count() {
+      return count
+    },
+  }
+}
+export function createWalker(world) {
+  const atlas = world.layout
+  const { bridges, bridgeHalfWidth, bridgeCenter, heightOnBridge } = bridgeProfiles(atlas)
+  let block
+  const regions = atlas.water.map((pg) => ({ pg, ...bounds(pg[0]) }))
+  const wet = (x, z) => regions.some((b) => inPoly(x, z, b))
+  const borders = atlas.buildings
+    .filter((b) => ![12, 18].includes(b.id))
+    .flatMap((b) => b.geo.map((pg) => ({ pg, ...bounds(pg[0]) })))
+  const approximate = new Set(atlas.assumed.map((b) => b[0]))
+  const fringe = atlas.town
+    .concat(atlas.assumed)
+    .flatMap(([id, h, k, ps]) => ps.map((pg) => ({ id, pg, ...bounds(pg[0]), inferred: approximate.has(id) })))
+  const path = atlas.deck.map((pg) => ({ pg, ...bounds(pg[0]) }))
+  const inPoly = (x, z, b) => x > b.xmin && x < b.xmax && z > b.zmin && z < b.zmax && polyHit([x, z], b.pg)
+
+  let pos = new T.Vector3(92, 1.7, -52),
+    yaw = 0,
+    pitch = 0
+  const dir = new T.Vector3(),
+    aim = new T.Vector3()
+  const options = world.options,
+    bump = new Map()
+  function addDisc(x, z, r, kind) {
+    const k = Math.floor(x / 8) + 4096 * Math.floor(z / 8)
+    if (!bump.has(k)) bump.set(k, [])
+    bump.get(k).push([x, z, r * r, kind])
+  }
+  function setObstacles(records, layer) {
+    for (const [x, z, r] of records) addDisc(x, z, r, layer)
+  }
+  function loadEdges(position) {
+    block = collider()
+    for (let i = 0; i < position.count; i += 2)
+      block.segment(position.getX(i), position.getZ(i), position.getX(i + 1), position.getZ(i + 1))
+  }
+  function deck(x, z) {
+    for (let b of bridges) {
+      const X = x - b.x,
+        Z = z - b.z
+      if (Math.abs(X) > 36 || Math.abs(Z) > 36) continue
+      const u = X * cos(b.yaw) - Z * sin(b.yaw),
+        v = X * sin(b.yaw) + Z * cos(b.yaw)
+      if (Math.abs(u) > b.length / 2 + 0.03) continue
+      const w = bridgeHalfWidth(b, u) - Math.abs(v - bridgeCenter(b, u))
+      if (w >= 0.39) return heightOnBridge(x, z) ?? 0.12
+      if (w > -0.29) return -1
+    }
+    return null
+  }
+  function at(x, z, entry = false) {
+    if (x < -1550 || x > 1700 || z < -1400 || z > 1710) return null
+    const floor = deck(x, z)
+    if (floor !== null) return floor < 0 ? null : floor
+    if (
+      wet(x, z) &&
+      !path.some((b) => inPoly(x, z, b)) &&
+      Math.hypot(x - 92, z + 52) > 37 &&
+      Math.hypot(x - 154, z + 112) > 20 &&
+      Math.hypot(x + 96, z - 705) > 12.5
+    )
+      return null
+    if (block?.clash(x, z)) return null
+    if ((entry || !block) && borders.some((b) => inPoly(x, z, b))) return null
+    if (options.city && fringe.some((p) => (!p.inferred || options.extra) && inPoly(x, z, p))) return null
+    const code = Math.floor(x / 8) + 4096 * Math.floor(z / 8)
+    for (let j = -1; j <= 1; j++)
+      for (let k = -1; k <= 1; k++) {
+        const a = bump.get(code + 4096 * j + k)
+        if (a && a.some(([u, v, r, key]) => options[key] && (x - u) ** 2 + (z - v) ** 2 < r)) return null
+      }
+    // The fan of steps under the entrance and the rear porch have their own elevations.
+    let dx = x - 17.7,
+      dz = z - 14.95,
+      r = Math.hypot(dx, dz)
+    if (dx > 0 && dz < 0 && r < 30.4 && r > 23 && Math.abs(Math.atan2(-dz, dx) - Math.PI * 0.25) < 0.59)
+      return 0.1 + clamp((30.38 - r) / 2.94, 0, 1) * 0.953
+    if (x < -72 && x > -79 && Math.abs(z - 5.38) < 11) return 0.39
+    return 0.083
+  }
+  function teleport(x, z, u, v, elevation = 3.1) {
+    let y = at(x, z, true)
+    if (y === null) {
+      outer: for (let radius = 0.6; radius < 120; radius += 1) {
+        for (let j = 0; j < 48; j++) {
+          const X = x + Math.sin(j * 0.13) * radius,
+            Z = z + Math.cos(j * 0.13) * radius
+          const level = at(X, Z, true)
+          if (level !== null) {
+            x = X
+            z = Z
+            y = level
+            break outer
+          }
+        }
+      }
+    }
+    if (y === null) return false
+    pos.set(x, y + 1.68, z)
+    yaw = Math.atan2(u - x, z - v)
+    pitch = clamp(Math.atan2(elevation - pos.y, Math.hypot(u - x, v - z)), 0.05, 1.02)
+    return true
+  }
+  function turn(a, b) {
+    yaw += a
+    pitch = clamp(pitch + b, -1.34, 1.38)
+  }
+  function north() {
+    yaw = 0
+  }
+  function move(vx, vz, delta) {
+    const steps = Math.max(1, Math.ceil(delta / 0.16)),
+      mag = Math.max(1, Math.hypot(vx, vz))
+    const step = delta / steps / mag
+    const dx = (vx * cos(yaw) + vz * sin(yaw)) * step,
+      dz = (vx * sin(yaw) - vz * cos(yaw)) * step
+    for (let i = 0; i < steps; i++) {
+      let h = at(pos.x + dx, pos.z + dz)
+      if (h !== null) {
+        pos.x += dx
+        pos.z += dz
+      } else if (dx && (h = at(pos.x + dx, pos.z)) !== null) pos.x += dx
+      else if (dz && (h = at(pos.x, pos.z + dz)) !== null) pos.z += dz
+      if (typeof h === 'number') pos.y += (h + 1.68 - pos.y) * 0.45
+    }
+  }
+  function apply(cam) {
+    cam.position.copy(pos)
+    dir.set(sin(yaw) * cos(pitch), sin(pitch), -cos(yaw) * cos(pitch))
+    aim.copy(pos).addScaledVector(dir, 13)
+    cam.lookAt(aim)
+    return aim
+  }
+  return {
+    setObstacles,
+    loadEdges,
+    teleport,
+    turn,
+    north,
+    move,
+    apply,
+    at,
+    pos,
+    get yaw() {
+      return yaw
+    },
+    get count() {
+      return block?.count || 0
+    },
+  }
+}

@@ -1,0 +1,150 @@
+import { overview } from '../overview.js'
+import { heritage } from './heritage.js'
+import { landmarks } from './landmarks.js'
+import { nearby } from './neighbors.js'
+import * as T from 'three'
+
+import { streetLife } from './street.js'
+
+import { makeLibrary } from './library.js'
+import { atlas, makeSurfaceMats, facade } from './fabric.js'
+import { makeBridges } from './bridges.js'
+
+import { makeInstitutes, makeLiving, makeContext } from './blocks.js'
+import { makeSports } from './sports.js'
+import { makeGrove } from './trees.js'
+import { makeCommons, makeTerrain, shadeGround } from './terrain.js'
+import { Build, PI, spaced } from './geometry.js'
+
+function siteBoundary() {
+  const line = new T.MeshBasicMaterial({
+    vertexColors: true,
+    side: T.DoubleSide,
+    transparent: true,
+    opacity: 0.9,
+    toneMapped: false,
+    depthWrite: false,
+  })
+  line.userData.noShadow = true
+  line.name = '校区边界参考线'
+  const g = new Build({ line })
+  const pts = atlas.boundary.slice(0, -1)
+  g.strip('line', pts, 4.2, 0.38, 0x164e59, true)
+  spaced(
+    atlas.boundary,
+    14.6,
+    ([x, z], a) =>
+      g.frame(x, z, a, () => {
+        g.face(
+          'line',
+          [
+            [-1.09, 0.41, 4.7],
+            [1.09, 0.41, 4.7],
+            [1.09, 0.41, -4.7],
+            [-1.09, 0.41, -4.7],
+          ],
+          0xf4f6b8
+        )
+      }),
+    5
+  )
+  const result = g.finish('校区范围示意')
+  result.userData.role = 'boundary'
+  return result
+}
+
+import { materials } from './materials.js'
+export function campus() {
+  const mats = materials()
+  makeSurfaceMats(mats)
+
+  for (const [i, name] of [
+    'cityBays',
+    'brickBays',
+    'paleBalcony',
+    'brickDorm',
+    'stoneBays',
+    'shops',
+    'cityLight',
+  ].entries())
+    facade(mats, name, i)
+
+  const ground = makeTerrain(mats)
+  const water = new T.Mesh(
+    new T.PlaneGeometry(5150, 5050),
+    new T.MeshStandardMaterial({ color: 0x276d7d, roughness: 0.24 })
+  )
+  water.name = '湖面'
+  water.userData.role = 'water'
+  water.position.y = -1.22
+  water.rotation.x = -Math.PI / 2
+
+  const bridges = makeBridges(mats)
+  const plaza = makeCommons(mats)
+  plaza.add(landmarks(mats), heritage(mats))
+
+  const library = makeLibrary(mats)
+  library.rotation.y = -PI / 2
+  library.position.set(5, 0.01, 26)
+
+  const institutes = makeInstitutes(mats),
+    living = makeLiving(mats)
+  const sports = makeSports(mats)
+
+  const city = makeContext(mats, atlas.town),
+    extra = makeContext(mats, atlas.assumed, true)
+  city.add(nearby(mats))
+
+  const forest = makeGrove(atlas.trees)
+
+  const life = streetLife({ mats }),
+    lights = life.lamps,
+    props = life.root
+
+  const pools = [...lights]
+  for (let [x, z, r, n] of [
+    [92, -52, 28, 15],
+    [154, -112, 13, 8],
+    [-126, 741, 53.5, 27],
+    [322, -288, 14, 6],
+    [397, -354, 21, 6],
+  ]) {
+    for (let j = 0; j < n; j++) {
+      const a = (j * Math.PI * 2) / n
+      pools.push([x + r * Math.sin(a), z + r * Math.cos(a), 1])
+    }
+  }
+  pools.push([35, -3], [22, -31], [10, -43], [-4, -56], [-40, -63], [-58, 15], [-41, 23], [19, 60])
+
+  const boundary = siteBoundary()
+  const crowns = new T.Group(),
+    detail = new T.Group()
+  for (const mesh of [...forest.children]) {
+    ;(mesh.userData.lod.level === 0 ? crowns : detail).add(mesh)
+  }
+  const stripes = ground.getObjectByName('城区路面标线')
+  ground.remove(stripes)
+  const parts = {
+    land: [ground, water, boundary],
+    markings: [stripes],
+    landmark: [library],
+    bridges: [bridges],
+    plaza: [plaza],
+    academics: [institutes],
+    housing: [living],
+    sports: [sports],
+    district: [city],
+    blocks: [extra],
+    foliage: [crowns],
+    canopy: [detail],
+    street: [props],
+  }
+  parts.overview = [overview(parts)]
+  return {
+    mats,
+    life,
+    shadow: shadeGround(pools),
+    parts,
+    collision: [library, institutes, living, sports, plaza],
+  }
+}

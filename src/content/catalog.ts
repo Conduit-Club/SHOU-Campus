@@ -1,0 +1,105 @@
+import index from './places.json'
+import interiors from './rooms.json'
+
+export type Place = {
+  id: string
+  title: string
+  short: string
+  pin: number[]
+  walk: number[]
+  pose: number[]
+  words?: string
+  photo?: string
+  external?: boolean
+}
+export type Room = (typeof interiors.rooms)[number]
+export type Photo = (typeof index.photos)[number]
+export type Reference = {
+  url: string
+  title: string
+  images: Record<string, string>
+  articleFigures?: Record<string, string>
+}
+export const initial = 'heart'
+export const places: Place[] = index.places
+export const photos = index.photos
+export const byId = Object.fromEntries(places.map((p) => [p.id, p])) as Record<string, Place>
+export const pins = index.pins.map((id) => byId[id])
+export const highlights = index.highlights.map((id) => byId[id])
+export const rooms = interiors.rooms
+export const sources = interiors.sources as Record<string, Reference>
+export const roomById = new Map(rooms.map((r) => [r.id, r]))
+export const locationRooms = new Map<string, Room[]>()
+for (const r of rooms)
+  if (r.place) {
+    const collection = locationRooms.get(r.place) ?? []
+    collection.push(r)
+    locationRooms.set(r.place, collection)
+  }
+export const roomsAt = (id: string | null) =>
+  id ? (locationRooms.get(id === 'entrance' ? 'heart' : id) ?? []) : []
+export const isPlace = (id: string | null): id is string => !!id && Object.hasOwn(byId, id)
+export const displayTitle = (p: Place) => (p.id === 'entrance' ? p.short : p.title)
+export const category = (p: Place) => {
+  if (p.external) return '周边'
+  if (/校门|号门|湖|岛|桥|路|门 · |公园|船|广场|观景|果园|堤|示范园/.test(p.title)) return '景观'
+  if (/球场|体育|运动|操场|游泳|活动中心|文化中心|校史/.test(p.title)) return '场馆'
+  if (/宿舍|生活|公寓|小区|餐厅|快递|共享/.test(p.title)) return '生活'
+  return '教学'
+}
+const cn = '零一二三四五六七八九'
+function normalize(s: string) {
+  return s
+    .toLowerCase()
+    .replace(/[\s·第号室]/g, '')
+    .replace(/十([一二三四五六七八九])?/g, (_, n) => String(n ? 10 + cn.indexOf(n) : 10))
+    .replace(/[一二三四五六七八九]/g, (n) => String(cn.indexOf(n)))
+}
+function aliases(s: string) {
+  return s
+    .replace('教学楼', '教')
+    .replace('学生公寓', '寝室宿舍')
+    .replace('餐厅', '餐食堂')
+    .replace('学术文化中心', '海剧场剧院礼堂')
+    .replace('图文信息中心', '图文中心图书馆')
+}
+const placeText = new Map(
+  places.map((p) => [
+    p.id,
+    normalize([p.title, p.words, p.short, aliases(p.title), p.title.replace('餐厅', '食堂')].join('|')),
+  ])
+)
+const roomText = new Map(
+  rooms.map((p) => [
+    p.id,
+    normalize(
+      [
+        p.title,
+        p.building,
+        p.year,
+        p.scope,
+        p.group,
+        aliases(p.building),
+        p.building.replace('餐厅', '食堂'),
+        p.id === 'specimens' ? '鲸鱼' : p.id === 'banyanCourt' ? '榕树天井' : '',
+      ].join('|')
+    ),
+  ])
+)
+export function matchesPlace(p: Place, q: string) {
+  return !!placeText.get(p.id)?.includes(normalize(q))
+}
+export function matchesRoom(p: Room, q: string) {
+  return !!roomText.get(p.id)?.includes(normalize(q))
+}
+export const imageAt = (ref: Reference, index: number) => {
+  const caption = ref.articleFigures?.[index]
+  return caption ? ref.url + '#:~:text=' + encodeURIComponent(caption) : ref.images[index]
+}
+export const stopImage = (id: string) => asset('media/stops/tile-' + id + '.jpg')
+export const roomImage = (id: string, full = false) =>
+  asset('media/' + (full ? 'interiors/' : 'rooms/') + id + '.jpg')
+export const photoImage = (id: string) => asset('media/frames/' + id + '.jpg')
+export function asset(path: string) {
+  return new URL(import.meta.env.BASE_URL + path, document.baseURI).href
+}

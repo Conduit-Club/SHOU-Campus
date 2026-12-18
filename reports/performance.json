@@ -1,0 +1,550 @@
+{
+  "note": "Local Chromium hardware path. The phone profile emulates screen size, device pixel ratio and touch on the same host. It is not a physical phone.",
+  "scenarios": [
+    {
+      "profile": {
+        "label": "desktop",
+        "w": 1440,
+        "h": 900,
+        "mobile": false,
+        "dpr": 1
+      },
+      "nativeMs": 31.2,
+      "startup": {
+        "webgl": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x000013C0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "firstRenderMs": 780,
+        "requests": [
+          {
+            "path": "/models/campus/land.glb",
+            "bytes": 1730772,
+            "finished": 145
+          },
+          {
+            "path": "/models/campus/foliage.glb",
+            "bytes": 1216076,
+            "finished": 143
+          },
+          {
+            "path": "/models/campus/overview.glb",
+            "bytes": 2794276,
+            "finished": 157
+          },
+          {
+            "path": "/models/campus/landmark.glb",
+            "bytes": 3168248,
+            "finished": 824
+          },
+          {
+            "path": "/models/campus/plaza.glb",
+            "bytes": 3906352,
+            "finished": 827
+          },
+          {
+            "path": "/models/campus/bridges.glb",
+            "bytes": 3227852,
+            "finished": 1700
+          },
+          {
+            "path": "/models/campus/canopy.glb",
+            "bytes": 2387868,
+            "finished": 1702
+          },
+          {
+            "path": "/models/campus/sports.glb",
+            "bytes": 1087168,
+            "finished": 1752
+          },
+          {
+            "path": "/models/campus/academics.glb",
+            "bytes": 3110012,
+            "finished": 1806
+          },
+          {
+            "path": "/models/campus/housing.glb",
+            "bytes": 2078740,
+            "finished": 1854
+          },
+          {
+            "path": "/models/campus/street.glb",
+            "bytes": 633064,
+            "finished": 1851
+          },
+          {
+            "path": "/models/campus/markings.glb",
+            "bytes": 924304,
+            "finished": 1983
+          },
+          {
+            "path": "/models/campus/collision.glb",
+            "bytes": 577436,
+            "finished": 1983
+          }
+        ],
+        "modelsBytes": 26842168,
+        "initial": {
+          "models": [
+            "foliage",
+            "overview",
+            "land",
+            "landmark",
+            "plaza",
+            "canopy",
+            "bridges",
+            "academics",
+            "sports",
+            "street",
+            "housing",
+            "markings"
+          ],
+          "active": [
+            "foliage",
+            "overview",
+            "land",
+            "landmark",
+            "plaza",
+            "canopy",
+            "bridges",
+            "academics",
+            "sports",
+            "street",
+            "housing",
+            "markings"
+          ],
+          "proxies": [
+            "district",
+            "blocks"
+          ],
+          "pending": [],
+          "missing": [],
+          "tiers": [
+            39080,
+            3356,
+            0
+          ],
+          "wallSegments": 66941
+        }
+      },
+      "idleRendersIn1100ms": 12,
+      "shots": [
+        {
+          "id": "orbit",
+          "calibratedFrameBudgetMs": 31.1,
+          "frames": 100,
+          "durationMs": 3109,
+          "drawCalls": 376,
+          "triangles": 1238481,
+          "tiers": [
+            2
+          ],
+          "renderSize": [
+            1440,
+            900
+          ],
+          "memory": {
+            "geometries": 450,
+            "textures": 90
+          },
+          "active": [
+            "foliage",
+            "overview",
+            "land",
+            "landmark",
+            "plaza",
+            "canopy",
+            "bridges",
+            "academics",
+            "sports",
+            "street",
+            "housing",
+            "markings"
+          ],
+          "proxy": [
+            "district",
+            "blocks"
+          ],
+          "fps": 32.2,
+          "medianMs": 31.3,
+          "p95Ms": 31.6,
+          "maxMs": 31.7,
+          "framesOver50ms": 0
+        },
+        {
+          "id": "walk",
+          "calibratedFrameBudgetMs": 31.1,
+          "frames": 100,
+          "durationMs": 3109,
+          "drawCalls": 363,
+          "triangles": 1326573,
+          "tiers": [
+            2
+          ],
+          "renderSize": [
+            1440,
+            900
+          ],
+          "memory": {
+            "geometries": 497,
+            "textures": 91
+          },
+          "active": [
+            "foliage",
+            "overview",
+            "land",
+            "landmark",
+            "plaza",
+            "canopy",
+            "bridges",
+            "academics",
+            "sports",
+            "street",
+            "housing",
+            "markings"
+          ],
+          "proxy": [
+            "district",
+            "blocks"
+          ],
+          "fps": 32.2,
+          "medianMs": 31.3,
+          "p95Ms": 31.6,
+          "maxMs": 31.7,
+          "framesOver50ms": 0
+        },
+        {
+          "id": "indoor",
+          "calibratedFrameBudgetMs": 31.1,
+          "frames": 76,
+          "durationMs": 2366,
+          "drawCalls": 32,
+          "triangles": 62876,
+          "tiers": [
+            2
+          ],
+          "renderSize": [
+            1440,
+            900
+          ],
+          "memory": {
+            "geometries": 530,
+            "textures": 106
+          },
+          "active": [
+            "foliage",
+            "overview",
+            "land",
+            "landmark",
+            "plaza",
+            "canopy",
+            "bridges",
+            "academics",
+            "sports",
+            "street",
+            "housing",
+            "markings"
+          ],
+          "proxy": [
+            "district",
+            "blocks"
+          ],
+          "fps": 32.1,
+          "medianMs": 31.2,
+          "p95Ms": 31.7,
+          "maxMs": 31.8,
+          "framesOver50ms": 0
+        },
+        {
+          "id": "tour",
+          "calibratedFrameBudgetMs": 31.1,
+          "frames": 116,
+          "durationMs": 3606,
+          "drawCalls": 933,
+          "triangles": 2339858,
+          "tiers": [
+            2
+          ],
+          "renderSize": [
+            1440,
+            900
+          ],
+          "memory": {
+            "geometries": 573,
+            "textures": 97
+          },
+          "active": [
+            "foliage",
+            "overview",
+            "land",
+            "landmark",
+            "plaza",
+            "canopy",
+            "bridges",
+            "academics",
+            "sports",
+            "street",
+            "housing",
+            "markings"
+          ],
+          "proxy": [
+            "district",
+            "blocks"
+          ],
+          "fps": 32.2,
+          "medianMs": 31.2,
+          "p95Ms": 31.7,
+          "maxMs": 32.1,
+          "framesOver50ms": 0
+        }
+      ],
+      "errors": []
+    },
+    {
+      "profile": {
+        "label": "mobile-emulation",
+        "w": 390,
+        "h": 844,
+        "mobile": true,
+        "dpr": 2.75
+      },
+      "nativeMs": 31.3,
+      "startup": {
+        "webgl": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x000013C0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "firstRenderMs": 658,
+        "requests": [
+          {
+            "path": "/models/campus/land.glb",
+            "bytes": 1730772,
+            "finished": 82
+          },
+          {
+            "path": "/models/campus/overview.glb",
+            "bytes": 2794276,
+            "finished": 96
+          },
+          {
+            "path": "/models/campus/foliage.glb",
+            "bytes": 1216076,
+            "finished": 80
+          },
+          {
+            "path": "/models/campus/landmark.glb",
+            "bytes": 3168248,
+            "finished": 697
+          },
+          {
+            "path": "/models/campus/plaza.glb",
+            "bytes": 3906352,
+            "finished": 1341
+          },
+          {
+            "path": "/models/campus/academics.glb",
+            "bytes": 3110012,
+            "finished": 1527
+          }
+        ],
+        "modelsBytes": 15925736,
+        "initial": {
+          "models": [
+            "overview",
+            "foliage",
+            "land",
+            "landmark",
+            "plaza",
+            "academics"
+          ],
+          "active": [
+            "overview",
+            "foliage",
+            "land",
+            "landmark",
+            "plaza",
+            "academics"
+          ],
+          "proxies": [
+            "bridges",
+            "sports",
+            "housing",
+            "district",
+            "blocks"
+          ],
+          "pending": [],
+          "missing": [],
+          "tiers": [
+            38330,
+            0,
+            0
+          ],
+          "wallSegments": 0
+        }
+      },
+      "idleRendersIn1100ms": 0,
+      "shots": [
+        {
+          "id": "orbit",
+          "calibratedFrameBudgetMs": 31.1,
+          "frames": 100,
+          "durationMs": 3115,
+          "drawCalls": 197,
+          "triangles": 709475,
+          "tiers": [
+            1
+          ],
+          "renderSize": [
+            507,
+            1097
+          ],
+          "memory": {
+            "geometries": 280,
+            "textures": 67
+          },
+          "active": [
+            "overview",
+            "foliage",
+            "land",
+            "landmark",
+            "plaza",
+            "academics"
+          ],
+          "proxy": [
+            "bridges",
+            "sports",
+            "housing",
+            "district",
+            "blocks"
+          ],
+          "fps": 32.1,
+          "medianMs": 31.2,
+          "p95Ms": 31.6,
+          "maxMs": 31.8,
+          "framesOver50ms": 0
+        },
+        {
+          "id": "walk",
+          "calibratedFrameBudgetMs": 31.1,
+          "frames": 100,
+          "durationMs": 3113,
+          "drawCalls": 200,
+          "triangles": 936605,
+          "tiers": [
+            1
+          ],
+          "renderSize": [
+            507,
+            1097
+          ],
+          "memory": {
+            "geometries": 346,
+            "textures": 75
+          },
+          "active": [
+            "overview",
+            "foliage",
+            "land",
+            "landmark",
+            "plaza",
+            "academics",
+            "street",
+            "bridges",
+            "canopy",
+            "markings"
+          ],
+          "proxy": [
+            "sports",
+            "housing",
+            "district",
+            "blocks"
+          ],
+          "fps": 32.1,
+          "medianMs": 31.2,
+          "p95Ms": 31.6,
+          "maxMs": 31.7,
+          "framesOver50ms": 0
+        },
+        {
+          "id": "indoor",
+          "calibratedFrameBudgetMs": 31.1,
+          "frames": 76,
+          "durationMs": 2373,
+          "drawCalls": 28,
+          "triangles": 62862,
+          "tiers": [
+            1
+          ],
+          "renderSize": [
+            507,
+            1097
+          ],
+          "memory": {
+            "geometries": 375,
+            "textures": 86
+          },
+          "active": [
+            "overview",
+            "foliage",
+            "land",
+            "landmark",
+            "plaza",
+            "academics",
+            "street",
+            "bridges",
+            "canopy",
+            "markings"
+          ],
+          "proxy": [
+            "sports",
+            "housing",
+            "district",
+            "blocks"
+          ],
+          "fps": 32,
+          "medianMs": 31.2,
+          "p95Ms": 31.6,
+          "maxMs": 31.8,
+          "framesOver50ms": 0
+        },
+        {
+          "id": "tour",
+          "calibratedFrameBudgetMs": 31.2,
+          "frames": 115,
+          "durationMs": 3607,
+          "drawCalls": 640,
+          "triangles": 1793330,
+          "tiers": [
+            1
+          ],
+          "renderSize": [
+            507,
+            1097
+          ],
+          "memory": {
+            "geometries": 399,
+            "textures": 77
+          },
+          "active": [
+            "overview",
+            "foliage",
+            "land",
+            "landmark",
+            "plaza",
+            "academics",
+            "street",
+            "bridges",
+            "canopy",
+            "markings"
+          ],
+          "proxy": [
+            "sports",
+            "housing",
+            "district",
+            "blocks"
+          ],
+          "fps": 31.9,
+          "medianMs": 31.3,
+          "p95Ms": 31.7,
+          "maxMs": 62.7,
+          "framesOver50ms": 1
+        }
+      ],
+      "errors": []
+    }
+  ]
+}
