@@ -5,6 +5,7 @@ import { rng, TAU } from './geometry.js'
 // The shop leases change. Use a small atlas of display windows and generic
 // pictograms, with no tenant names or logos baked into the frontage.
 const signs = ['#2e555c', '#975c49', '#665a4e', '#436558', '#934737', '#585f67']
+const categories = ['咖啡', '小吃', '书店', '便利店', '图文', '茶饮']
 const tints = signs.map((color) => parseInt(color.slice(1), 16))
 const glow = ['#b7976f', '#cba27b', '#c1b494', '#b2b295', '#c7a38a', '#a9b7ba']
 const ink = ['#eed398', '#af674c', '#b29e7b', '#5f806c', '#a39596', '#758ba3']
@@ -61,7 +62,7 @@ function pictogram(ctx, k) {
 }
 
 export function displayMaterial(mats) {
-  const ctx = canvas(size * 6, size * 3)
+  const ctx = canvas(size * 6, size * 4)
   const rand = rng(397)
   for (let i = 0; i < 6; i++) {
     ctx.save()
@@ -69,6 +70,17 @@ export function displayMaterial(mats) {
     ctx.fillStyle = signs[i]
     ctx.fillRect(0, 0, size, size)
     pictogram(ctx, i)
+    ctx.save()
+    ctx.translate(0, 3 * size)
+    ctx.fillStyle = signs[i]
+    ctx.fillRect(0, 0, size, size)
+    ctx.fillStyle = '#fff2d6'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.font = 'bold 80px "Microsoft YaHei", sans-serif'
+    ctx.scale(1, 2)
+    ctx.fillText(categories[i], size / 2, size * 0.27, size - 16)
+    ctx.restore()
     for (const k of [1, 2]) {
       ctx.translate(0, size)
       const light = ctx.createLinearGradient(0, 0, 0, size)
@@ -151,8 +163,8 @@ export function displayMaterial(mats) {
 function display(g, k, row, x, y, z, w, h) {
   const a = (k + 0.035) / 6,
     b = (k + 0.965) / 6,
-    c = 1 - (row + 0.965) / 3,
-    d = 1 - (row + 0.035) / 3
+    c = 1 - (row + 0.965) / 4,
+    d = 1 - (row + 0.035) / 4
   g.face(
     'display',
     [
@@ -194,13 +206,25 @@ export function storefront(g, width, index) {
   g.trim(x, 0.54, 0.26, windowWidth, 0.062, 0.41, 0xc6bea8)
 }
 
-export function shopSign(g, width, index) {
+export function shopSign(g, width, index, upper = false) {
   const k = index % 6,
     tint = tints[k]
+  if (upper) {
+    g.trim(0, 0, 0.24, width, 0.74, 0.32, tint)
+    display(g, k, 3, 0, 0.091, 0.418, Math.min(width - 0.28, 1.49), 0.58)
+    for (const s of [-1, 1]) g.trim(s * width * 0.32, 0.35, 0.43, width * 0.19, 0.032, 0.04, 0xdad9c4)
+    return
+  }
   g.trim(0, 2.95, 0.23, width, 0.83, 0.44, tint)
-  display(g, k, 0, 0, 3.005, 0.47, 0.78, 0.72)
+  const caption = width > 3.21 && index % 4 !== 0
+  const labelWidth = k === 3 ? 1.79 : 1.38
+  display(g, k, 0, caption ? -labelWidth / 2 - 0.05 : 0, 3.005, 0.47, 0.78, 0.72)
+  if (caption) display(g, k, 3, 0.42, 3.056, 0.47, labelWidth, 0.61)
   for (const s of [-1, 1]) {
-    g.trim(s * (width / 4 + 0.22), 3.347, 0.46, width / 2 - 0.82, 0.026, 0.034, 0xe7ddc0)
+    if (!caption) g.trim(s * (width / 4 + 0.22), 3.347, 0.46, width / 2 - 0.82, 0.026, 0.034, 0xe7ddc0)
+    g.trim(s * (width / 2 - 0.44), 3.86, 0.49, 0.081, 0.085, 0.57, 0x453f36)
+    g.trim(s * (width / 2 - 0.44), 3.8, 0.74, 0.31, 0.15, 0.19, 0x383838)
+    g.unit('illuminated', s * (width / 2 - 0.44), 3.76, 0.75, 0.25, 0.046, 0.11, 0xf7ead2)
     g.trim(s * (width / 2 - 0.086), 2.93, 0.23, 0.13, 0.87, 0.46, 0x514131)
   }
   g.unit('illuminated', 0, 2.924, 0.21, width - 0.32, 0.034, 0.089, 0xffedca)

@@ -3,7 +3,7 @@ import { shape, span, subdivision } from './fabric.js'
 import { signMaterial, sign } from './materials.js'
 import { course, edges, parapet, splitRoof, planter } from './architecture.js'
 import { displayMaterial, shopSign, storefront } from './shop-windows.js'
-import { streetFrame, toStreet, edgeOfRoad as edge0, bays } from './shangyuan-plan.js'
+import { streetFrame, arcadeBays, retailPlan, edgeOfRoad as edge0, bays } from './shangyuan-plan.js'
 
 const ivory = 0xeadbc7,
   chalk = 0xece7db,
@@ -11,79 +11,133 @@ const ivory = 0xeadbc7,
   ink = 0x3b4244
 const sides = [-1, 1]
 const heights = [4.22, 7.92, 11.62]
-// Follow the surveyed folds. The ground floor retreats behind the dark
-// structural piers. The upper windows stay on the street wall.
-const fronts = {
-  51: [8, 7, 6, 5, 4, 3],
-  52: [9, 8, 7, 6],
-  53: [9, 8, 7, 6],
-  54: [13, 12],
-}
-function arcade(g, front, recessed, id) {
+const gallery = (id, j) => (id === 52 ? j > 0 : id === 53 ? j < 2 : id === 51 && j === 2)
+// Upper galleries return around the inward corners of the two central
+// shopping courts. Over the display windows the occupied wall steps
+// forward again. Keep the grey brick spandrels behind the stone piers.
+function arcade(g, { front, recessed, stairs }, id) {
+  let y = 0.083
+  for (const { outline, top } of stairs) {
+    g.prism('stone', outline, y, top - y, 0x8e877e, 'paving', top > 0.46 ? 0xc7bcaf : 0xb5ab9e)
+    y = top
+  }
   edges(
     g,
     front,
     (l, j) => {
-      const bays = Math.max(1, Math.round(l / 5.4)),
+      const bays = arcadeBays(front, j),
         bay = l / bays
-      g.trim(0, 0.095, -0.78, l, 0.11, 2.4, 0xb6b1a9)
-      g.trim(0, 3.61, -0.66, l, 0.52, 2.31, 0xa9a291)
-      g.trim(0, 4.1, 0, l, 0.32, 0.72, chalk)
-      for (const y of heights) {
-        g.trim(0, y - 0.14, 0.22, l, 0.1, 0.23, bronze)
-        g.trim(0, y, 0.19, l, 0.096, 0.27, chalk)
+      const open = gallery(id, j)
+      const gable = (id === 52 && j === 0) || (id === 53 && j === 2)
+      g.trim(0, 3.88, -0.85, l, 0.31, 2.93, 0xbcb4a8)
+      for (const level of heights) {
+        g.trim(0, level - 0.2, 0.08, l, 0.24, 0.74, chalk)
+        g.trim(0, level - 0.34, 0.26, l, 0.14, 0.26, 0x938a7d)
       }
       for (let i = 0; i < bays; i++) {
         const x = ((i + 0.5) / bays - 0.5) * l,
-          w = bay - 0.71
-        g.frame(x, 0, 0, () => shopSign(g, bay - 0.49, i + 2 * j + id))
-        for (let floor = 0; floor < 2; floor++) {
-          const y = heights[floor] + 0.91
-          g.trim(x, y - 0.87, 0, w + 0.23, 3.53, 0.23, ivory)
-          g.pane(x, y, 0.154, w, 2.11, 0.097, ink)
-          for (const s of sides) {
-            g.unit(
-              (j * 3 + i + floor + id) % 9 === 0 ? 'hot' : 'pane',
-              x + (s * w) / 4,
-              y + 0.11,
-              0.21,
-              w / 2 - 0.131,
-              1.91,
-              0.067,
-              s < 0 ? 0x53626a : 0x4d6066
-            )
-            g.trim(x + (s * w) / 4, y + 0.12, 0.25, 0.059, 1.86, 0.05, 0x3f4140)
+          w = bay - 0.67,
+          k = i + 2 * j + id
+        g.frame(x, 0, 0, () => shopSign(g, bay - 0.49, k), 0.2)
+        if (k % 2 === 0) g.unit('illuminated', x, 3.83, -1.11, 1.59, 0.072, 0.24, 0xffeed5)
+        for (let f = 0; f < 2; f++) {
+          const h = heights[f]
+          if (open) {
+            g.trim(x, h, 0, w + 0.25, 0.86, 0.31, f ? 0xb6b3aa : 0x9c9a93)
+            g.trim(x, h + 0.86, 0, w + 0.3, 0.15, 0.54, ivory)
+            if (!f && k % 3 !== 0) g.frame(x, 0, 0, () => shopSign(g, w + 0.08, k + 2, true), h + 0.04)
+            for (const s of sides) g.trim(x + s * 0.37 * w, h + 1.03, 0, 0.046, 0.17, 0.046, ink)
+            g.trim(x, h + 1.19, 0, w + 0.3, 0.055, 0.073, ink)
+            g.trim(x, h + 3.22, -1.11, w + 0.42, 0.17, 0.21, 0x988e7c)
+            continue
           }
-          g.trim(x, y + 1.44, 0.251, w, 0.071, 0.054, 0x333639)
-          g.trim(x, y - 0.12, 0.21, w + 0.09, 0.125, 0.32, chalk)
+          // The gabled ends have a taller, narrow window group and a pale
+          // frame. The hotel wing has smaller punched openings.
+          const end = gable && (id === 52 ? i === 0 : i === bays - 1)
+          const glazing = w * (end ? 0.69 : id === 51 ? 0.79 : 0.94)
+          const sill = h + (end ? 0.43 : 0.83),
+            height = end ? 2.8 : 2.31
+          g.trim(x, h, -0.14, w + 0.39, 3.48, 0.38, end ? chalk : ivory)
+          g.pane(x, sill, 0.1, glazing, height, 0.16, ink)
+          const panes = end ? 3 : 4,
+            pitch = glazing / panes
+          for (let p = 0; p < panes; p++) {
+            const u = x + (p + 0.5 - panes / 2) * pitch
+            g.unit(
+              (k + f + p) % 14 === 0 ? 'hot' : 'pane',
+              u,
+              sill + 0.08,
+              0.203,
+              pitch - 0.081,
+              height - 0.16,
+              0.058,
+              (i + j + p) % 3 ? 0x52646e : 0x3a515a
+            )
+            if (p) g.trim(u - pitch / 2, sill, 0.231, 0.084, height, 0.12, ink)
+          }
+          g.trim(x, sill + height * 0.71, 0.242, glazing, 0.074, 0.125, ink)
+          g.trim(x, sill - 0.122, 0.19, glazing + 0.13, 0.13, 0.44, chalk)
+          if (f === 1 && id !== 51 && !end && k % 3 === 1)
+            g.frame(x, 0, 0, () => shopSign(g, w + 0.08, k + 4, true), h + 0.02)
         }
-        if ((i + j) % 2 === 0) g.unit('illuminated', x, 3.52, -0.53, 1.56, 0.078, 0.21, 0xe5dfca)
       }
       for (let i = 0; i <= bays; i++) {
         if (j > 0 && i === 0) continue
         const x = (i / bays - 0.5) * l
-        g.trim(x, 0.14, 0.04, 0.49, 11.52, 1.02, bronze)
-        g.trim(x, 0.22, 0.58, 0.21, 11.42, 0.105, 0x443733)
-        g.trim(x, 0.105, 0.11, 0.62, 0.29, 1.13, 0x756e63)
-        g.trim(x, 11.46, 0.13, 0.62, 0.36, 1.14, bronze)
+        g.trim(x, 0.45, 0.045, 0.6, 11.21, 1.01, 0xd9cdb8)
+        g.trim(x, 0.49, 0.08, 0.73, 0.74, 1.13, 0x887e72)
+        g.trim(x, 1.2, 0.11, 0.79, 0.14, 1.13, 0xb5aa9a)
+        g.trim(x, 4.29, 0.58, 0.17, 7.17, 0.126, 0xafa18f)
+        for (const level of heights) g.trim(x, level - 0.17, 0.12, 0.79, 0.32, 1.14, chalk)
       }
     },
     false
   )
+  // Close each end of a projected upper storey once, including diagonal mitres.
+  front.forEach((p, j) => {
+    const left = j > 0 && !gallery(id, j - 1)
+    const right = j < front.length - 1 && !gallery(id, j)
+    if (left !== right) span(g, p, recessed[j], (l) => g.trim(0, 4.15, 0, l, 7.4, 0.18, ivory))
+  })
   edges(
     g,
     recessed,
     (l, j) => {
-      const n = Math.round(len(front[j], front[j + 1]) / 5.4) || 1
+      const n = arcadeBays(front, j)
       for (let i = 0; i < n; i++)
-        g.frame(((i + 0.5) / n - 0.5) * l, 0, 0, () => {
-          const k = i + 2 * j + id
-          storefront(g, l / n - 0.14, k)
-        })
+        g.frame(((i + 0.5) / n - 0.5) * l, 0, 0, () => storefront(g, l / n - 0.14, i + 2 * j + id), 0.27)
     },
     false
   )
 }
+// Recessed entrances on both sides of the central passage, between
+// the corner columns and the rear service stairs.
+function shopReturn(g, ground, id) {
+  const left = id === 52
+  const a = left ? ground[6] : ground[9],
+    b = left ? ground[5] : ground[0]
+  const c = mix2(a, b, 7.74 / len(a, b))
+  span(g, ...(left ? [a, c] : [c, a]), (l) => {
+    for (const s of sides) {
+      const x = (s * l) / 4
+      g.frame(x, 0, 0, () => storefront(g, l / 2 - 0.24, id + s), -0.09)
+      for (const h of heights.slice(0, 2)) {
+        g.trim(x, h - 0.14, 0.012, l / 2, 3.75, 0.19, ivory)
+        g.pane(x, h + 0.58, 0.16, 3.12, 2.47, 0.19, ink)
+        for (const k of [-1, 0, 1]) g.trim(x + k * 0.78, h + 0.58, 0.28, 0.074, 2.47, 0.082, bronze)
+        g.trim(x, h + 2.38, 0.28, 3.12, 0.082, 0.09, bronze)
+        g.trim(x, h + 0.45, 0.21, 3.25, 0.13, 0.43, chalk)
+      }
+      g.trim(s * (l / 2 - 0.1), 0.17, 0.12, 0.34, 11.47, 0.48, ivory)
+      g.trim(x, 3.67, 0.62, 0.12, 0.15, 1.32, bronze)
+      g.unit('illuminated', x, 3.33, 0.8, 1.12, 0.052, 0.15, 0xfff2dc)
+    }
+    for (const h of heights) g.trim(0, h - 0.24, 0.18, l, 0.28, 0.47, chalk)
+    g.trim(0, 3.21, 0.12, l, 0.54, 0.24, bronze)
+    g.trim(0, 3.39, 0.75, l, 0.16, 1.7, 0x484443)
+  })
+}
+
 function endTower(g, x, z, s) {
   // Paired square stair heads and the two low flat rear courts flank
   // the north-west passage between buildings 52 and 53.
@@ -99,16 +153,18 @@ function endTower(g, x, z, s) {
         for (let k = -3; k <= 3; k++) g.pane(k * 1.21, y, 0, 0.58, 0.65, 0.23, 0x4c4742)
       g.trim(0, 0.08, 0, 10.15, 0.42, 0.33, bronze)
     })
+    // The small flat roof belongs above the front gallery. Extending its
+    // walls down to the pavement would block the through route below.
     g.frame(0, 13, 0, () => {
-      g.box('stone', 0, 0.055, 0, 5.77, 13.63, 5.61, ivory)
+      g.box('stone', 0, 11.65, 0, 5.77, 2.04, 5.61, ivory)
       const rim = shape(0, 0, 5.63, 5.47)
       g.surface('roof', rim, 13.7, 0x596066)
       parapet(g, rim, 13.7, chalk, 0.24, 0.49)
       for (let k = 0; k < 4; k++)
         g.frame(0, 0, (PI * k) / 2, () => {
-          g.trim(0, 10.54, 2.8, 5.8, 0.27, 0.38, chalk)
-          g.pane(0, 11.18, 2.81, 3.86, 1.57, 0.21, 0x413d38)
-          for (let i = -3; i <= 3; i++) g.trim(i * 0.53, 11.21, 2.94, 0.065, 1.56, 0.09, 0x705647)
+          g.trim(0, 11.69, 2.8, 5.8, 0.24, 0.38, chalk)
+          g.pane(0, 12.12, 2.81, 3.86, 0.99, 0.21, 0x413d38)
+          for (let i = -3; i <= 3; i++) g.trim(i * 0.53, 12.12, 2.94, 0.065, 1, 0.09, 0x705647)
           g.trim(0, 13.43, 2.83, 6.01, 0.26, 0.49, ivory)
         })
     })
@@ -136,13 +192,16 @@ function head(g) {
       })
     g.cyl('roof', 0, 11.84, 0, 8.22, 0.14, 0x696866, 48)
     g.ring('stone', 0, 0, 7.98, 8.35, 0, TAU, 11.98, 0.63, chalk, 48)
-    g.ring('skylight', 0, 0, 0, 5.72, 0, TAU, 12, 0.17, 0x587080, 48)
-    for (let j = -3; j <= 3; j++)
-      g.trim(j * 1.39, 12.14, 0, 0.096, 0.18, Math.sqrt(5.71 ** 2 - (j * 1.39) ** 2) * 2, 0xaeadab)
+    g.cyl('roof', 0, 12, 0, 7.87, 0.09, 0x514e49, 48)
+    g.ring('stone', 0, 0, 7.88, 8.42, 0, TAU, 12.61, 0.13, ivory, 48)
     g.frame(0, 0, 0.38, () => {
       g.trim(0, 3.41, 8.28, 6.08, 1.31, 0.49, 0x494137)
       sign(g, 'sharedName', 0, 3.56, 8.554, 3.72, 1.04)
       g.trim(0, 3.34, 8.88, 6.48, 0.17, 2.02, 0x978a7a)
+      g.pane(0, 0.21, 8.29, 4.78, 2.98, 0.24, 0x364950)
+      for (let j = -2; j <= 2; j++) g.trim(j * 1.16, 0.18, 8.43, 0.095, 3.06, 0.13, 0x92887b)
+      for (const s of sides) g.trim(s * 0.13, 1.04, 8.57, 0.05, 0.74, 0.063, ivory)
+      g.trim(0, 2.66, 8.43, 4.78, 0.13, 0.18, 0xb3a48f)
     })
   })
 }
@@ -198,7 +257,10 @@ function roof(g, id, front) {
           ridge = [(s * w) / 2, y + 2.35, 0]
         g.face('tile', [e0, e1, ridge, [(-s * w) / 2, y + 2.35, 0]], 0x48484b)
         g.trim(0, y - 0.235, s * d, w, 0.32, 0.23, ivory)
-        g.face('brick', [[(s * w) / 2, y, s * d], [(s * w) / 2, y, -s * d], ridge], 0x684940)
+        g.face('brick', [[(s * w) / 2, y, s * d], [(s * w) / 2, y, -s * d], ridge], 0xe4d9c5)
+        g.trim(s * (w / 2 + 0.016), y + 0.47, 0, 0.12, 0.75, 1.2, ink)
+        for (let k = 0; k < 5; k++)
+          g.trim(s * (w / 2 + 0.097), y + 0.5 + k * 0.146, 0, 0.09, 0.055, 1.14, 0x837766)
         for (const t of sides) g.beam('metal', [(s * w) / 2, y, t * d], ridge, 0.18, 0.16, bronze)
       }
       g.trim(0, y + 2.3, 0, w, 0.13, 0.23, 0x625a54)
@@ -214,18 +276,17 @@ export function sharedBuildings(g, buildings) {
   g.frame(...streetFrame, () => {
     for (const b of buildings.filter((b) => b.kind === 'retail')) {
       const id = b.id,
-        ring = b.geo[0][0].map(toStreet)
-      const front = fronts[id].map((i) => ring[i]),
-        recessed = offset(front, -1.78)
-      const ground = ring.map((p, i) => recessed[fronts[id].indexOf(i)] ?? p)
+        plan = retailPlan(b)
+      const { ring, front, ground } = plan
       g.group('上元路 · 共享区' + (id - 50) + '号楼', () => {
         subdivision(g, 'shops', ground, 0.11, 4.19, 0xe9ded0, 4.94, 1)
-        g.surface('concrete', ring, 4.19, 0xbeb7a9, [], true)
-        subdivision(g, 'cityLight', ring, 4.19, 11.76, 0xfff3de, 4.23, 2)
-        g.surface('roof', ring, 11.76, 0xcac2ae)
+        subdivision(g, 'cityLight', ground, 4.19, 11.76, 0xdbd4c0, 4.23, 2)
+        for (const level of heights) g.prism('concrete', ring, level - 0.24, 0.24, 0xbcb2a2, 'paving', 0xb9b5a9)
+        g.surface('roof', ring, 11.76, 0xa19b8d)
         course(g, ring, 11.44, 0.42, 0.39, chalk)
         course(g, ground, 0.08, 0.42, 0.34, 0x736154)
-        arcade(g, front, recessed, id)
+        arcade(g, plan, id)
+        if (id === 52 || id === 53) shopReturn(g, ground, id)
         roof(g, id, front)
         if (id === 54) head(g)
       })
@@ -339,21 +400,21 @@ function promenade(g) {
       g.trim(x, 0.39, z - 0.67, 0.91, 0.25 + 0.094 * Math.sin(j), 0.83, j % 7 < 4 ? 0x963f35 : 0x70773e)
     }
   })
-  // Two long planted strips and a shallow turquoise-edged court.
+  // Two long planted strips and a cut-corner forecourt with inset paving.
   for (const v of [-15.06, -21.02]) {
     g.trim(-177, 0.09, v, 42.31, 0.21, 3.91, 0xb5b2a2)
     g.trim(-177, 0.31, v, 41.96, 0.089, 3.58, 0x71814d)
     for (let j = 0; j <= 15; j++) g.trim(-197.5 + j * 2.72, 0.39, v, 0.094, 0.021, 3.51, 0xb4b096)
   }
-  const pool = [
+  const court = [
     [-139.2, -18.71],
     [-120.4, -16.52],
     [-117.1, -20.45],
     [-118.1, -24.32],
     [-138, -24.46],
   ]
-  g.prism('stone', pool, 0.093, 0.23, 0xa3a49c, 'pave', 0xcac4b3)
-  course(g, pool, 0.24, 0.14, 0.37, 0xdadacf)
+  g.surface('pave', court, 0.108, 0xb2ad9e)
+  course(g, court, 0.09, 0.031, 0.37, 0xdadacf)
   for (const path of [
     [
       [-132, -23.7],
@@ -369,8 +430,13 @@ function promenade(g) {
       [-123.03, -23.51],
     ],
   ]) {
-    g.strip('windowGlass', path, 0.87, 0.354, 0x6ab9c1)
+    g.strip('paint', path, 0.87, 0.119, 0x778b88)
   }
+  for (const [x, z] of [
+    [-134.32, -21.46],
+    [-121.86, -20.87],
+  ])
+    planter(g, x, z, 3.31, 2.15)
   for (const v of [-1, 1])
     g.strip(
       'paint',

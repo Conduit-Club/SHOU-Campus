@@ -479,6 +479,19 @@ export function streetLife(world) {
       add(...fromStreet([u, edgeOfRoad(u) - 2.72]), streetFrame[2] - Math.atan2(2.21, 5.01), 0.096)
     }
   }
+  // Short rows on the shop side of the footpath leave the staircase and
+  // both ends of the central passage accessible.
+  for (const [u, v, n] of [
+    [-222, -19.7, 4],
+    [-90, -19.9, 5],
+    [-14, -21.14, 4],
+    [31, -22.23, 5],
+  ]) {
+    for (let i = 0; i < n; i++) {
+      const [x, z] = fromStreet([u + i * 0.92, v + 0.09 * Math.cos(i * 4)])
+      if (clear(x, z)) cycles.push([x, z, streetFrame[2] + 0.25 + Math.sin(i * 8) * 0.17, 0.086])
+    }
+  }
   for (const [u, v] of [
     [-211, -24],
     [-143, -23],

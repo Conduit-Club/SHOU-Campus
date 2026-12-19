@@ -9,6 +9,8 @@ import { createWalker } from '../src/engine/navigation/walk.js'
 import { polyHit } from '../src/engine/math.js'
 import { thirdGate, northFootway } from '../tools/bake/authoring/north-courts.js'
 import { sitePoint } from '../tools/bake/authoring/research-plan.js'
+import { retailPlan, fromStreet, arcadeBays } from '../tools/bake/authoring/shangyuan-plan.js'
+import { offset, mix2, len } from '../tools/bake/authoring/geometry.js'
 import {
   athletics,
   trackClearance,
@@ -169,7 +171,38 @@ function pass(x, z, key) {
   assert(Number.isFinite(y), key + ' blocked at ' + [x, z].map((n) => n.toFixed(2)))
   return y
 }
+// Cross every shop threshold from the pavement, then follow the arcade
+// behind the colonnade around the corners of all four buildings.
+function shopWalks() {
+  const shops = atlas.buildings.filter((b) => b.kind === 'retail')
+  assert.equal(shops.length, 4)
+  for (const b of shops) {
+    const { front } = retailPlan(b)
+    const label = 'Shangyuan arcade ' + b.id
+    for (const [depth, height] of [
+      [1.45, 0.219],
+      [1.04, 0.355],
+      [0.67, 0.491],
+      [-1.31, 0.491],
+    ]) {
+      const path = offset(front, depth)
+      for (let j = 0; j < path.length - 1; j++) {
+        const a = path[j],
+          q = path[j + 1],
+          d = len(a, q)
+        const n = depth < 0 ? Math.ceil(d / 0.2) : arcadeBays(front, j)
+        for (let i = 0; i < n; i++) {
+          const t = (i + 0.5) / n
+          if (depth < 0 && ((j === 0 && t * d < 1.2) || (j === path.length - 2 && (1 - t) * d < 1.2))) continue
+          assert.equal(pass(...fromStreet(mix2(a, q, t)), label), height, label)
+        }
+      }
+    }
+  }
+  for (let v = -13; v >= -50; v -= 0.25) pass(...fromStreet([-70.12, v]), 'Arcade passage')
+}
 function passages() {
+  shopWalks()
   for (const u of [-4.32, 0, 4.32])
     for (let v = -9; v <= 14; v += 0.2) pass(...sitePoint(thirdGate, u, v), 'Gate 3 approach')
   for (const [id, , , , path] of atlas.roads) {

@@ -59,7 +59,10 @@ export function createWalker(world) {
   const wet = (x, z) => regions.some((b) => inPoly(x, z, b))
   const borders = atlas.buildings
     .filter((b) => b.id !== 18 && !(b.base > 2))
-    .flatMap((b) => b.geo.map((pg) => ({ pg, ...bounds(pg[0]) })))
+    .flatMap((b) => (b.groundGeo ?? b.geo).map((pg) => ({ pg, ...bounds(pg[0]) })))
+  const landings = atlas.buildings.flatMap((b) =>
+    (b.landings ?? []).map(([top, outline]) => ({ top, pg: [outline], ...bounds(outline) }))
+  )
   const approximate = new Set(atlas.assumed.map((b) => b[0]))
   const fringe = atlas.town
     .concat(atlas.assumed)
@@ -152,6 +155,7 @@ export function createWalker(world) {
     // A flight is modelled as stacked boxes. Select the highest tread
     // beneath the visitor, including the slanted dining hall entrances.
     let height = 0.083
+    for (const landing of landings) if (inPoly(x, z, landing)) height = Math.max(height, landing.top)
     for (const step of treads) {
       const dx = x - step.x,
         dz = z - step.z

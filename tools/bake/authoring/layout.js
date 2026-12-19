@@ -1,7 +1,7 @@
 import source from '../assets/atlas.json' with { type: 'json' }
 import { PI, arc, cos, sin, smooth } from './geometry.js'
 import { firstPlan, secondPlan, bridgeOutline } from './first-plan.js'
-import { toStreet } from './shangyuan-plan.js'
+import { retailFootprint, toStreet } from './shangyuan-plan.js'
 import { researchSites, information, sitePoint, academicDrive } from './research-plan.js'
 import {
   clearNorthBed,
@@ -324,7 +324,7 @@ const buildings = source.buildings.map((b) => {
     return { ...b, geo: [[body], [auditorium]], h: 19.35, heights: [13.96, 19.35] }
   }
   if (b.id === 31) return { ...b, ...theatrePlan() }
-  if (b.kind === 'retail') return { ...b, h: 14.05 }
+  if (b.kind === 'retail') return retailFootprint(b)
   return residence(b)
 })
 // B11 (compound 14) is present on the campus plan but missing in the OSM snapshot.
