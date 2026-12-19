@@ -296,6 +296,30 @@ function theatrePlan() {
 export const lobby = arc(298.5, 291.8, 15.38, 0.41, -1.11, 12)
 export const auditorium = shape(286.1, 257.8, 41.6, 24.7, PI / 4)
 
+// At Hucheng Ring Road, the two short pavilion roofs mark the gate
+// line. The old road centrelines split well before this point.
+export const gateOne = { x: 408.58, z: -367.95, yaw: (3 * PI) / 4, pavilion: 17.83, w: 10.16, d: 5.86 }
+// Stations [distance from the gate, lateral offset, half width] follow
+// the splay on either side and join the existing approach at each end.
+export const mainDrive = [
+  [-52, -1.26, 4.32],
+  [-43, -1.48, 7.43],
+  [-33, -1.1, 10.72],
+  [-26, -0.57, 12.49],
+  [-17, -0.38, 13.04],
+  [-3, 0, 15.67],
+  [3, 0, 16.26],
+  [8.4, -0.34, 14.02],
+  [16.38, -1.03, 10.96],
+  [24.6, -1.56, 7.03],
+  [28.97, -1.68, 5.82],
+  [39.2, -1.89, 5.42],
+  [55.4, -2.16, 3.59],
+]
+export const driveOutline = (extra = 0) => {
+  const edge = (s) => mainDrive.map(([v, u, r]) => [u + s * (r + extra), v])
+  return [...edge(-1), ...edge(1).reverse()]
+}
 // The normal of each gate points out of campus. Gate 4 has a single
 // rectangular guard room on the sports hall side of the drive.
 export const sideGates = {
@@ -615,6 +639,22 @@ for (const [x, z, n, step, height] of [
       trees.push([u, v, i % 3 === 1 ? 4 : 0, height + (i % 3) * 0.34])
   }
 }
+// Short shrubs on the raised median leave a clear view of the inscription.
+for (let j = 0; j < 9; j++) {
+  const v = -2.96 - 2.63 * j
+  trees.push([...sitePoint(gateOne, 0, v), 3, 2.15 + 0.16 * (j % 3)])
+  for (const s of [-1, 1]) trees.push([...sitePoint(gateOne, 2.39 * s, v), 6, 1.14 + (j % 2) * 0.27])
+}
+for (const s of [-1, 1]) {
+  for (let i = 0; i < 3; i++) trees.push([...sitePoint(gateOne, s * 17.49, -10.42 - i * 6.76), 0, 7.84 + 0.45 * i])
+  for (let i = 0; i < 7; i++) trees.push([...sitePoint(gateOne, s * (19.44 + i * 1.46), 4.02), 3, 1.21])
+}
+// A deeper belt of trees borders the lawn opposite administration.
+for (let i = 0; i < 6; i++) {
+  const v = 9.8 + i * 5.86
+  trees.push([...sitePoint(gateOne, -21.72 + Math.min(i, 3) * 1.24, v), 0, 8.75 + (i % 3)])
+  trees.push([...sitePoint(gateOne, -28.55 + Math.min(i, 3) * 1.16, v - 1.66), 1, 7.52 + (i % 2) * 2.34])
+}
 // The tree belts flank the gate and trace the two outside bends. Keep the
 // trunks behind the paving and leave a clear view through the crossing.
 for (const s of [-1, 1]) {
@@ -659,6 +699,19 @@ for (const key of ['minor', 'lip'])
 // Replace the aprons of the temporary site offices with the occupied parcels.
 surfaces.plaza = surfaces.plaza.map((polygon) => {
   const b = bounds(polygon[0])
+  // Retain the inner promenade but taper the apron as it meets the
+  // approach road. The old rectangular ends ran across the lawns.
+  const p = polygon[0]
+  const start = sitePoint(gateOne, 17.95, -23.6)
+  if (p.length === 21 && Math.hypot(p[3][0] - start[0], p[3][1] - start[1]) < 0.08) {
+    const edge = (s) =>
+      mainDrive
+        .filter(([v]) => v >= -17 && v <= 39.2)
+        .map(([v, u, r]) => sitePoint(gateOne, u + s * (r + 2.18), v))
+    return [
+      [...p.slice(0, 4), ...edge(1), ...edge(-1).reverse(), sitePoint(gateOne, -17.95, -23.6), ...p.slice(11)],
+    ]
+  }
   if (Math.hypot(b.x + 76.7, b.z + 481.7) < 1)
     return [
       [

@@ -8,6 +8,7 @@ import { streetLife } from './street.js'
 
 import { makeLibrary } from './library.js'
 import { atlas, makeSurfaceMats, facade } from './fabric.js'
+import { gateOne } from './layout.js'
 import { makeBridges } from './bridges.js'
 
 import { makeInstitutes, makeLiving, makeContext } from './blocks.js'
@@ -107,7 +108,7 @@ export function campus() {
     [154, -112, 13, 8],
     [-126, 741, 53.5, 27],
     [322, -288, 14, 6],
-    [397, -354, 21, 6],
+    [gateOne.x, gateOne.z, 16.9, 6],
   ]) {
     for (let j = 0; j < n; j++) {
       const a = (j * Math.PI * 2) / n

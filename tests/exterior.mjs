@@ -23,6 +23,7 @@ import {
   fromJunction,
   toJunction,
   gateSix,
+  gateOne,
   sideGates,
   sideCrossings,
   theatreLot,
@@ -235,6 +236,8 @@ function shopWalks() {
 }
 function passages() {
   shopWalks()
+  for (const u of [-8.86, -7.42, 7.42, 8.86])
+    for (let v = -19; v <= 14; v += 0.2) pass(...sitePoint(gateOne, u, v), 'Main gate drive')
   for (const s of [-1, 0, 1]) {
     for (let v = -17; v <= 28; v += 0.22) pass(...sitePoint(galleryFive, s * 3.94, v), 'Building 5 to Jing Lake')
     for (let u = -12; u < 15; u += 0.22) pass(...sitePoint(rearLink, u, s * 2.45), 'AIEN rear passage')
@@ -506,6 +509,19 @@ assert(points(plaza, /六号门 · .* · asphalt/).every(([, y]) => y < 0.15))
 // a label cannot satisfy these survey checks.
 const project = ([x, , z]) => toJunction(x, z)
 const gateRoof = bounds(points(academics, /校门 6 · roof$/).map(project))
+const mainGateRoof = points(academics, /沪城环路 · 一号门 · roof$/).map(([x, , z]) => [
+  (gateOne.x - x + (gateOne.z - z)) * Math.SQRT1_2,
+  (x - gateOne.x + (gateOne.z - z)) * Math.SQRT1_2,
+])
+for (const s of [-1, 1]) {
+  const b = bounds(mainGateRoof.filter(([u]) => u * s > 0))
+  assert(
+    Math.abs(b.x - s * 17.83) < 0.05 && Math.abs(b.z) < 0.05 && Math.abs(b.d - 5.86) < 0.05,
+    'Gate 1 pavilion'
+  )
+}
+const inscription = bounds(points(academics, /沪城环路 · 一号门 · campusName/).map(([x, , z]) => [x, z]))
+assert(Math.hypot(inscription.x - 409.84, inscription.z + 369.21) < 0.15, 'Gate 1 wall')
 const zebra = points(plaza, /六号门 · 四向人行横道 · paint$/).map(project)
 const approach = bounds(zebra.filter(([, v]) => v < -20))
 const exitDistance = approach.zmin - gateRoof.z

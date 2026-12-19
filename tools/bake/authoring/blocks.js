@@ -3,6 +3,7 @@ import { signMaterial, sign } from './materials.js'
 import { Kit, atlas, bounds, shape, span, subdivision, polyHit } from './fabric.js'
 import { theatreSite, theatreWing, theatreCourt, theatreHall } from './layout.js'
 import { sixthGate } from './gate-six.js'
+import { firstGate } from './gate-one.js'
 import { minorEntrances } from './side-gates.js'
 import { researchBuildings } from './research.js'
 import { administration } from './administration.js'
@@ -331,84 +332,7 @@ function gateway(g) {
   signMaterial(g.mats, 'campusName', '上海海洋大学', '#28272a', 'KaiTi, STKaiti, serif', 38, 'normal')
   signMaterial(g.mats, 'gateInk', '上海海洋大学', '#342d28', 'KaiTi, STKaiti, serif', 65)
   sixthGate(g)
-  g.group('沪城环路 · 一号门', () => {
-    g.frame(397, -354, 135 * D, () => {
-      g.box('pavers', 0, 0.015, 0, 69, 0.078, 40, 0xa09788)
-      g.box('road', 0, 0.05, -8, 34, 0.07, 70, 0x747371)
-      g.box('road', 0, 0.051, 22, 31, 0.075, 19, 0x747371)
-      for (const s of sides) {
-        g.frame(22.8 * s, -0.3, 0, () => {
-          g.box('brick', 0, 0.1, 0, 8.6, 4.22, 9.3, 0x5b5450)
-          g.box('glass', 0, 1.13, 0, 8.72, 2.32, 9.42, 0x43616c)
-          for (const t of sides) {
-            for (let j = -3; j <= 3; j++) {
-              g.trim(1.11 * j, 1.07, t * 4.74, 0.11, 2.44, 0.09, 0xb6b1a7)
-              g.trim(t * 4.38, 1.07, 1.22 * j, 0.08, 2.44, 0.11, 0xb6b1a7)
-            }
-          }
-          surround(g, 0, 0, 9, 9.7, 3.54, 0.97, 0.54, stone)
-          hip(g, 0, 0, 10.9, 11.2, 4.12, 1.97, 0.17, 0x383737)
-          g.box('brick', -s * 2.94, 0, 0, 4.4, 10.81, 5.16, 0x514a47)
-          g.trim(-s * 2.94, 10.7, 0, 4.92, 0.5, 5.6, 0xdacfbb)
-          for (const k of sides) {
-            g.trim(-s * 2.94, 6.47, k * 2.62, 2.66, 3.02, 0.38, 0xd8d2c5)
-            g.pane(-s * 2.94, 6.89, k * 2.84, 2.03, 2.19, 0.12, 0x24292b)
-            g.trim(-s * 5.19, 5.31, k * 2.6, 0.37, 5.78, 0.58, 0xe5d6bf)
-            g.trim(-s * 0.71, 5.31, k * 2.6, 0.37, 5.78, 0.58, 0xe5d6bf)
-          }
-          g.trim(-s * 5.23, 0, 0, 1.56, 5.1, 2.5, 0xa89783)
-          g.trim(-s * 5.31, 4.62, 0, 2.1, 0.33, 3.3, stone)
-          g.trim(-s * 5.43, 3.18, 0.12, 1.74, 0.61, 2.7, 0xbf3523)
-          g.trim(-s * 3.27, 5.75, 0, 7.55, 0.31, 9.21, 0xdfd1b8)
-          g.trim(-s * 3.31, 5.96, 0, 7.62, 0.2, 9.35, 0x5f5449)
-          g.trim(-s * 5, 1.66, 0, 0.87, 2, 0.91, edge)
-          g.pane(-s * 5.25, 1.95, 0, 0.57, 1.04, 0.93, 0x282629)
-        })
-        g.frame(31 * s, -0.18, 0, () => {
-          g.box('glass', 0, 0.24, 0, 10, 2.93, 4.72, glass)
-          g.trim(0, 3.14, 0, 10.56, 0.44, 5.32, stone)
-          for (let i = -4; i <= 4; i++) g.trim(i * 1.2, 0.18, 2.44, 0.127, 3.1, 0.13, 0x77787c)
-        })
-        g.trim(13.1 * s, 0.12, 2, 0.36, 0.87, 0.42, 0xd15b33)
-        g.trim(11.3 * s, 0.84, 2, 4.1, 0.091, 0.071, 0xede4cf)
-        for (let j = 0; j < 5; j++) g.trim((9.8 + j * 0.67) * s, 0.844, 2, 0.32, 0.093, 0.09, 0xd44927)
-        for (let i = 0; i < 9; i++) g.trim((6.9 + i * 1.09) * s, 0.123, -8, 0.54, 0.012, 3.3, 0xe1e0d5)
-        g.trim(15.1 * s, 0.14, -2, 0.14, 0.018, 31, 0xe0cfa3)
-        g.trim(6.64 * s, 0.14, 17.3, 0.21, 0.018, 23.4, 0xeca929)
-      }
-      // Named stone, lawn median and trimmed trees, referenced to DJI_0042.
-      g.box('stone', 0, 0.11, 3.7, 13.6, 2.35, 1.45, 0xc3b8a7)
-      g.trim(0, 0.11, 4.46, 13.75, 0.31, 0.27, 0x635e59)
-      sign(g, 'campusName', 0, 0.62, 4.48, 9.45, 1.47)
-      g.box('garden', 0, 0.12, -18, 11.6, 0.28, 41.4, 0x7d9145)
-      g.ring('garden', 0, 3.9, 0, 6.62, -PI * 0.494, PI * 0.494, 0.12, 0.29, 0x698137, 32)
-      for (let j = -11; j <= 11; j++) {
-        const x = j * 0.49,
-          z = Math.sqrt(32.4 - x * x) + 3.71
-        g.trim(x, 0.41, z, 0.51, 0.28, 0.48, j % 3 === 0 ? 0xecaf46 : 0xbb3824)
-      }
-      for (let j = 0; j < 4; j++) {
-        const z = -4 - j * 9.1
-        g.cyl('solid', 0, 0.29, z, 0.14, 3.51, 0x493a2a, 9)
-        for (let n = 0; n < 3; n++)
-          g.cyl('garden', 0, 1.92 + n * 0.85, z, 2.21 - n * 0.32, 0.64, 0x4b6534, 14, 1.88 - n * 0.37)
-      }
-      for (let j = -2; j <= 2; j++) g.trim(j * 1.8, 0.146, 18.2, 0.43, 0.011, 10.76, 0xefd07b, -0.52)
-      for (let j = 0; j < 46; j++) {
-        const x = 7.04 + j * 0.207,
-          z = 3.2
-        g.trim(x, 0.14, z, 0.043, 1.11, 0.078, 0xb8babc)
-        if (j % 2 === 0) g.beam('metal', [x, 0.17, z], [x + 0.41, 1.24, z], 0.061, 0.06, 0xb2b6b5)
-        else g.beam('metal', [x, 1.24, z], [x + 0.41, 0.17, z], 0.061, 0.06, 0x414447)
-      }
-      for (const t of sides) {
-        g.trim(t * 17.3, 0.126, -21, 3.46, 0.29, 24, 0x8b9e54)
-        for (let j = 0; j < 6; j++) {
-          g.trim(t * 13.71, 0.148, -15 - j * 5, 0.065, 0.016, 4.81, 0xeadebb)
-        }
-      }
-    })
-  })
+  firstGate(g)
   g.group('校门 3', () =>
     g.frame(thirdGate.x, thirdGate.z, thirdGate.yaw, () => {
       for (const [x, w] of thirdBooths) {

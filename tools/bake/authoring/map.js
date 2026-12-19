@@ -6,6 +6,8 @@ import {
   trackEdge,
   westFlag,
   gateSix,
+  gateOne,
+  driveOutline,
   junctionRoad,
   fromJunction,
   theatreDrive,
@@ -44,6 +46,15 @@ export function baseMap(size, span, x, z, withCity) {
     g.stroke()
   }
   poly([[junctionRoad.map(([u, v]) => fromJunction(u, v))]], '#ffffff')
+  g.save()
+  g.translate(gateOne.x, gateOne.z)
+  g.rotate(-gateOne.yaw)
+  poly([[driveOutline()]], '#ffffff')
+  g.fillStyle = '#aed097'
+  g.fillRect(-4.74, -27.97, 9.48, 28.52)
+  g.fillStyle = '#8e9e9b'
+  for (const s of [-1, 1]) g.fillRect(s * gateOne.pavilion - gateOne.w / 2, -gateOne.d / 2, gateOne.w, gateOne.d)
+  g.restore()
   g.save()
   g.translate(thirdGate.x, thirdGate.z)
   g.rotate(-thirdGate.yaw)

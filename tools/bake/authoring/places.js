@@ -4,7 +4,16 @@ import { biology, information, ocean, civicCourt, sitePoint } from './research-p
 import { thirdGate } from './north-courts.js'
 import { facultyEntries } from './faculty-plan.js'
 import { galleryFive, lakeEntries } from './lakefront-plan.js'
-import { atlas as data, bounds, lodgeSetback, westFlag, fromJunction, gateSix, sideGates } from './layout.js'
+import {
+  atlas as data,
+  bounds,
+  lodgeSetback,
+  westFlag,
+  fromJunction,
+  gateSix,
+  gateOne,
+  sideGates,
+} from './layout.js'
 
 export const initial = 'heart'
 const [gateX, gateZ] = fromJunction(0, gateSix.gate)
@@ -34,9 +43,9 @@ const catalog = [
     'gate',
     '一号门',
     '一号门 · 主校门',
-    [397, 10, -354],
-    [435, 10, -392, 386, 5, -343, 41],
-    [424, -381, 395, -352, 4],
+    [gateOne.x, 10, gateOne.z],
+    [437.92, 7.14, -397.24, gateOne.x, 3.44, gateOne.z, 41],
+    [...sitePoint(gateOne, -0.45, 24.3), gateOne.x, gateOne.z, 3.41],
     '正门 沪城环路999号',
     'gate',
   ],
