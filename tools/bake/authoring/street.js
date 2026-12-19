@@ -19,7 +19,7 @@ import {
 } from './layout.js'
 import { bays, edgeOfRoad, streetFrame, fromStreet } from './shangyuan-plan.js'
 import { theatreParking } from './theatre-grounds.js'
-import { sitePoint, ocean, biology } from './research-plan.js'
+import { inBays, parkingRows, pitch } from './parking.js'
 import { northFootway, thirdGate } from './north-courts.js'
 
 const metal = 0x333b42,
@@ -243,7 +243,9 @@ export function streetLife(world) {
   const { mats } = world,
     root = new T.Group(),
     g = new Kit(mats, 890)
-  let r = rng(3718)
+  // Independent streams keep the street population stable when a bay
+  // is added. This seed continues the original stream after the lots.
+  const r = rng(4029914803)
   const cars = Array.from({ length: 10 }, () => []),
     cycles = [],
     benches = [],
@@ -253,7 +255,7 @@ export function streetLife(world) {
     lamps = []
   const pick = (a) => a[Math.floor(r() * a.length)]
   const parked = []
-  function add(x, z, a, y = 0.078) {
+  function add(x, z, a, y = 0.078, rand = r) {
     if (
       onPlayingField(x, z, 2.75) ||
       atLodge(x, z, 2.75) ||
@@ -265,84 +267,32 @@ export function streetLife(world) {
     )
       return
     parked.push([x, z])
-    pick(cars).push([x, z, a, y, 0.96 + r() * 0.076])
+    cars[Math.floor(rand() * cars.length)].push([x, z, a, y, 0.96 + rand() * 0.076])
   }
-  function lot(x, z, n, rot, dual = false) {
-    g.frame(x, z, rot * D, () => {
-      const width = 2.62 * n,
-        depth = dual ? 16 : 6.3
-      // Reject the pavement and striping as well as the cars. Check the full
-      // length of the lot, including when both ends miss a bend in the track.
-      for (let j = 0; j <= n; j++) {
-        const [u, , v] = g.world((j - n / 2) * 2.62, 0, 0)
-        if (onPlayingField(u, v, Math.hypot(depth / 2, 1.71))) return
-      }
-      g.surface('asphalt', shape(0, 0, width + 0.8, depth), 0.069, 0x99938b)
-      for (let s of dual ? sides : [1]) {
-        const pos = dual ? 5.25 * s : 0
-        for (let j = 0; j <= n; j++) {
-          const u = (j - n / 2) * 2.62
-          g.surface('paint', shape(u, pos, 0.088, 5.1), 0.078, 0xeee4cf)
-          if (j === n) continue
-          g.surface('paint', shape(u + 1.31, pos + 2.5 * s, 2.56, 0.079), 0.078, ivory)
-          if (r() < 0.73) {
-            let [xx, _, zz] = g.world(u + 1.31 + r() * 0.11, 0, pos + r() * 0.15)
-            add(xx, zz, g.rot + (s > 0 ? 0 : PI) + (r() < 0.16 ? PI : 0) + (r() - 0.5) * 0.062)
-          }
+  for (const { x, z, yaw, count, occupancy, covered } of parkingRows) {
+    const fill = rng(3718 + Math.round(x * 1463 + z * 281))
+    g.frame(x, z, yaw, () => {
+      const w = pitch * count
+      g.surface('asphalt', shape(0, 0, w + 0.14, 5.58), 0.069, 0x918c84)
+      for (let j = 0; j <= count; j++) {
+        const u = pitch * (j - count * 0.5)
+        g.surface('paint', shape(u, 0, 0.088, 5.13), 0.078, 0xeee4cf)
+        if (covered && (j % 3 === 0 || j === count)) {
+          for (const s of sides) g.trim(u, 0.08, s * 2.25, 0.15, 3, 0.16, 0xa29b8e)
+          g.trim(u, 3.08, 0, 0.18, 0.15, 5.65, 0xa09d98)
         }
+        if (j === count) continue
+        g.surface('paint', shape(u + pitch / 2, 2.51, pitch - 0.056, 0.09), 0.078, 0xf7eedc)
+        if (covered) {
+          for (const s of sides) g.pane(u + pitch / 2, 3.23, s * 1.41, pitch - 0.06, 0.105, 2.77, 0x283d56)
+          g.trim(u, 3.23, 0, 0.064, 0.098, 5.58, 0x999e9f)
+        }
+        if (fill() >= occupancy) continue
+        const [px, , pz] = g.world(u + pitch / 2 + 0.12 * (fill() - 0.5), 0, (fill() - 0.5) * 0.21)
+        add(px, pz, g.rot + (fill() < 0.18 ? PI : 0) + (fill() - 0.5) * 0.048, 0.078, fill)
       }
     })
   }
-  const ivory = 0xf7eedc
-  // The forecourt and lake side parking are taken from the original reference view.
-  for (const a of [
-    [-46, -41, 18, 90, true],
-    [-46, 52, 15, 90, true],
-    [-18, 70, 11, 0],
-    [21, 62, 9, 0],
-    [257, 217, 9, 45],
-    [320, 203, 18, 45],
-    [339.6, 181, 7, 45],
-    // Keep the two entrances clear. The science lot stops west of the
-    // lobby, and the library bays flank its broad central walk.
-    [...sitePoint(ocean, -24, 49.6), 10, 18],
-    [126, -408.8, 5, 0],
-    [165.2, -408.8, 5, 0],
-    [195, -454, 19, 90, true],
-    [235, -407, 15, -23],
-    [308, -339, 10, 45],
-  ])
-    lot(...a)
-  // Resume the other parking rows after removing the three spurious
-  // rows along the planted bank south of the faculty courtyards.
-  r = rng(4088090931)
-  for (const a of [
-    [-75, -281, 20, 0],
-    [-166, -231, 14, 0],
-    [-218, 204, 16, 45],
-    [-310.9, 124.5, 8, 90],
-    [-89, 286, 13, 0],
-    [0, 286, 17, 0],
-    [119, 198, 16, 0],
-    [357, 16, 10, 45],
-    [316, 124, 19, 45],
-    [503, 73, 16, -45],
-    [580, 132, 12, -45],
-    [219, 397, 16, 0],
-    [142, 306, 14, 0],
-    [-78, 307, 18, 0],
-    [-113, -360, 17, 0],
-    [-239.4, -299.9, 7, 0],
-    [-206.9, -299.9, 7, 0],
-    [-26, -354, 11, 0],
-    [...sitePoint(biology, -5.5, -29.8), 9, 18],
-    [-300.1, 124.5, 11, 90],
-  ])
-    lot(...a)
-  // Keep the street population independent of the new labs' parking capacity.
-  // This is the original generator state at the first unaffected row.
-  r = rng(2184424221)
-  lot(216, -487, 14, 0)
   function hedge(x, z, w, d, c = 0x587036, y = 0.7, a = 0) {
     g.trim(x, 0.05, z, w, y, d, c, a)
     g.trim(x, y + 0.049, z, w * 0.996, 0.13, d * 0.96, tint(c, 1.14), a)
@@ -391,7 +341,12 @@ export function streetLife(world) {
             if (cover.some((q) => len(q, [x, z]) < 9)) return
             cover.push([x, z])
             const yaw = angle + (s * PI) / 2
-            if (!onGateApproach(x, z, 1.1) && !besideGate(x, z, 1.1) && !onSideCrossing(x, z, 1.2)) {
+            if (
+              !onGateApproach(x, z, 1.1) &&
+              !besideGate(x, z, 1.1) &&
+              !onSideCrossing(x, z, 1.2) &&
+              !inBays(x, z, 0.66)
+            ) {
               streetlights.push([x, z, yaw, 0.059, far ? 1.22 : 0.92])
               lamps.push([x + sin(yaw) * 1.65, z + cos(yaw) * 1.65, far ? 8.65 : 6.57])
             }
@@ -603,6 +558,7 @@ export function streetLife(world) {
         gates.some(([u, v]) => Math.hypot(x - u, z - v) < 7.13) ||
         streetlights.some(([u, v]) => (x - u) ** 2 + (z - v) ** 2 < 0.8 ** 2) ||
         onGateApproach(x, z) ||
+        inBays(x, z, 0.41) ||
         besideGate(x, z) ||
         !clear(x, z)
       )

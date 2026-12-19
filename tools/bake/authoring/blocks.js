@@ -499,15 +499,6 @@ function civic(g) {
     cabinet(g, 356, -397, 11, 15, 31, 45)
     g.cyl('brick', 304, 0.05, -405, 12, 9.5, 0x675f59, 32)
     g.cyl('tile', 304, 9.53, -405, 12.33, 0.45, 0x6c635f, 32)
-    for (let j = 0; j < 2; j++) {
-      const x = 272 + j * 17,
-        z = -418 - j * 16
-      g.frame(x, z, PI / 4, () => {
-        for (const k of sides) g.trim(7 * k, 0, 0, 0.17, 3, 0.2, 0x817c73)
-        g.trim(0, 3, 0, 20, 0.2, 5, 0x9ca4aa)
-        for (let i = -9; i <= 9; i++) g.pane(i, 3.21, 0, 0.93, 0.052, 4.85, 0x283d56)
-      })
-    }
   })
   researchBuildings(g)
 }

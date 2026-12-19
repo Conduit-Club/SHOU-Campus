@@ -4,6 +4,7 @@ import { firstPlan, secondPlan, bridgeOutline } from './first-plan.js'
 import { retailFootprint, toStreet } from './shangyuan-plan.js'
 import { researchSites, information, sitePoint, academicDrive } from './research-plan.js'
 import { faculties, facultyLinks, ribbon, inFacultyWay } from './faculty-plan.js'
+import { inBays, civicCourt, inAisle, aisles } from './parking.js'
 import {
   clearNorthBed,
   northDrives,
@@ -509,6 +510,7 @@ const trees = source.trees
   .filter(([x, z]) => {
     if (atLodge(x, z, 2.6)) return false
     if (inFacultyWay(x, z)) return false
+    if (inBays(x, z, 1.41) || inAisle(x, z)) return false
     if (onSideCrossing(x, z, 1.3)) return false
     if (z < -460 && (besideGate(x, z, 1) || (x > -96 && x < -38 && z > -491.5 && z < -468.3))) return false
     if (!clearNorthBed(x, z)) return false
@@ -540,9 +542,6 @@ const trees = source.trees
   .map((tree) => {
     const [x, z] = tree
     if (x > -209 && x < -180 && z < -152 && z > -156) return [x, -144.6, tree[2], Math.min(tree[3], 5.9)]
-    // Parking aisle between the aquaculture research blocks and Yuanding Road.
-    if (x > -316 && x < -294 && z > 107 && z < 145)
-      return [x < -305 ? -317.3 : -292.4, z, tree[2], Math.min(tree[3], 6.1)]
     if (x > 107 && x < 116 && z > -421 && z < -410) return [117.8, -395.3, tree[2], tree[3]]
     if (Math.abs(x - information.x) < 84 && Math.abs(z - information.z) < 84) {
       const u = (x - information.x - z + information.z) * Math.SQRT1_2
@@ -672,9 +671,16 @@ surfaces.plaza = surfaces.plaza.map((polygon) => {
   return polygon
 })
 surfaces.plaza.push(
+  ...aisles.map((p) => [p]),
   [shape(information.x, information.z, 103.3, 25.41, information.yaw)],
-  [shape(-305.5, 125.6, 19, 32.25)],
-  [shape(-305.5, 146.5, 5.4, 11.2)],
+  [shape(-299.7, 120.48, 20.44, 36.8)],
+  [shape(197.2, -459.9, 18.2, 73.9, (-2.65 * PI) / 180)],
+  [shape(...sitePoint(civicCourt, 26.74, -31.66), 51.35, 32.9, civicCourt.yaw)],
+  [shape(...sitePoint(civicCourt, 7.69, -13.62), 8.7, 28.9, civicCourt.yaw)],
+  [shape(-144.5, -239.64, 32.97, 26.84, (25 * PI) / 180)],
+  [shape(334.8, 193.72, 35.61, 15.52, PI / 4)],
+  [shape(411.35, 109.42, 29.4, 7.8, PI / 4)],
+  [shape(-8.86, -347.93, 30.78, 16.3, (35 * PI) / 180)],
   [shape(145.6, -415, 62, 15.61)],
   [shape(-308.4, -335.14, 28.9, 16.92)],
   [shape(-222.75, -302.86, 52.9, 9.46)],

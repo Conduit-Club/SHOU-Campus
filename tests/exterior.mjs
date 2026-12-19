@@ -10,6 +10,7 @@ import { polyHit } from '../src/engine/math.js'
 import { thirdGate, northFootway } from '../tools/bake/authoring/north-courts.js'
 import { sitePoint } from '../tools/bake/authoring/research-plan.js'
 import { facultyEntries, facultyLinks } from '../tools/bake/authoring/faculty-plan.js'
+import { parkingRows, pitch, aisles } from '../tools/bake/authoring/parking.js'
 import { retailPlan, fromStreet, arcadeBays } from '../tools/bake/authoring/shangyuan-plan.js'
 import { offset, mix2, len } from '../tools/bake/authoring/geometry.js'
 import {
@@ -28,6 +29,7 @@ import {
   bounds,
   lodgeSetback,
   gardens,
+  shape,
 } from '../tools/bake/authoring/layout.js'
 
 // Use the same files as the viewer. Reading the generated plan alone would
@@ -62,16 +64,17 @@ const cars = [[], []]
 const ground = layout.buildings
   .filter((b) => !b.base)
   .flatMap((b) => b.geo.map((polygon) => ({ polygon, name: b.name, ...bounds(polygon[0]) })))
-function vehicleClearance(x, z, yaw, scale) {
+// Test the entire oriented rectangle against the walls, even when a
+// corner falls inside a bay and both ends of the wall are outside it.
+function checkRectangle(x, z, yaw, halfWidth, halfLength, obstacles) {
   const c = Math.cos(yaw),
     s = Math.sin(yaw)
-  for (const { polygon, xmin, xmax, zmin, zmax, name } of ground) {
-    if (x < xmin - 3 || x > xmax + 3 || z < zmin - 3 || z > zmax + 3) continue
-    assert(!polyHit([x, z], polygon), 'Vehicle inside ' + name)
+  const reach = Math.hypot(halfWidth, halfLength)
+  for (const { polygon, xmin, xmax, zmin, zmax, name } of obstacles) {
+    if (x < xmin - reach || x > xmax + reach || z < zmin - reach || z > zmax + reach) continue
+    assert(!polyHit([x, z], polygon), 'Overlap with ' + name + ' at ' + [x, z])
     for (const ring of polygon) {
       const local = ring.map(([u, v]) => [c * (u - x) - s * (v - z), s * (u - x) + c * (v - z)])
-      const halfWidth = scale * 0.925,
-        halfLength = scale * 2.345
       for (let j = 0; j < local.length; j++) {
         const [a, b] = local[j],
           [u, v] = local[(j + 1) % local.length]
@@ -85,12 +88,34 @@ function vehicleClearance(x, z, yaw, scale) {
         // Last separating axis is the normal to this wall segment.
         assert(
           Math.abs(a * v - b * u) > halfWidth * Math.abs(v - b) + halfLength * Math.abs(u - a),
-          'Vehicle touches ' + name + ' at ' + [x, z]
+          'Overlap with ' + name + ' at ' + [x, z]
         )
       }
     }
   }
 }
+const barrier = (ring, name) => ({ polygon: [ring], name, ...bounds(ring) })
+// Never repopulate the former rows in the orchard, waterfront planting
+// or the lawns between the academic wings and the main streets.
+const planted = [
+  [-186, -105, 44, 7, 0],
+  [-97, -105, 35, 7, 0],
+  [4, -105, 31, 7, 0],
+  [-89, 286, 36, 8, 0],
+  [0, 286, 46, 8, 0],
+  [119, 198, 44, 8, 0],
+  [357, 16, 30, 8, Math.PI / 4],
+  [316, 124, 51, 8, Math.PI / 4],
+  [-113, -360, 45, 8, 0],
+  [235, -407, 41, 9, -0.4],
+].map((parts) => barrier(shape(...parts), 'green space'))
+const occupied = [...ground, ...planted, ...aisles.map((ring) => barrier(ring, 'access aisle'))]
+for (const { x, z, count, yaw } of parkingRows) {
+  const width = count * pitch
+  checkRectangle(x, z, yaw, width / 2, 2.65, occupied)
+  occupied.push(barrier(shape(x, z, width, 5.3, yaw), 'parking row'))
+}
+const carsAndBuildings = [...ground, ...planted]
 for (const node of street.filter((n) => n.getName() === '车辆 · solid')) {
   const batch = node.getExtension('EXT_mesh_gpu_instancing')
   const instances = batch.getAttribute('TRANSLATION')
@@ -98,7 +123,10 @@ for (const node of street.filter((n) => n.getName() === '车辆 · solid')) {
     const [x, , z] = instances.getElement(i, [])
     if (node.getExtras().lod.level === 0) {
       const [, y, , w] = batch.getAttribute('ROTATION').getElement(i, [])
-      vehicleClearance(x, z, 2 * Math.atan2(y, w), batch.getAttribute('SCALE').getElement(i, [])[0])
+      const yaw = 2 * Math.atan2(y, w),
+        scale = batch.getAttribute('SCALE').getElement(i, [])[0]
+      checkRectangle(x, z, yaw, scale * 0.925, scale * 2.345, carsAndBuildings)
+      carsAndBuildings.push(barrier(shape(x, z, scale * 1.85, scale * 4.69, yaw), 'vehicle'))
     }
     cars[node.getExtras().lod.level].push([x, z, 1.32])
     assert(!onPlayingField(x, z, 2.75), 'Vehicle on a sports surface at ' + [x, z])
