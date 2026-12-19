@@ -45,10 +45,11 @@ export class Kit extends Build {
   }
   // Export the top surface from the very same local frame as the mesh.
   // Only tag low entrance steps and landings, never benches or roof slabs.
-  tread(x, y, z, w, h, d, color) {
+  tread(x, y, z, w, h, d, color, material) {
     const [X, top, Z] = this.world(x, y + h, z)
     this.treads.push([X, Z, w, d, this.rot, top])
-    this.trim(x, y, z, w, h, d, color)
+    if (material) this.box(material, x, y, z, w, h, d, color)
+    else this.trim(x, y, z, w, h, d, color)
   }
   pane(...args) {
     this.unit('pane', ...args)

@@ -1,6 +1,6 @@
 import frames from '../assets/frames.json' with { type: 'json' }
 import { gates } from './heritage.js'
-import { atlas as data, bounds, lodgeSetback } from './layout.js'
+import { atlas as data, bounds, lodgeSetback, westFlag } from './layout.js'
 
 export const initial = 'heart'
 // Eye, focal point, vertical field of view. Ground positions are separate from
@@ -108,7 +108,7 @@ const catalog = [
     '西体育场',
     [-274, 1, 367],
     [-415, 150, 556, -269, 1, 366, 42],
-    [-253, 394, -300, 302, 3],
+    [westFlag.x, 309, westFlag.x, westFlag.z, 5.4],
     '西操场 体育场 田径场 升旗台',
   ],
   [

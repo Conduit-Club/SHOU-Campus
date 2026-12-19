@@ -1,6 +1,6 @@
 import { PI, TAU, arc, loop } from './geometry.js'
 import { Kit, shape } from './fabric.js'
-import { athletics, trackEdge, poolHouse, stands } from './layout.js'
+import { athletics, trackEdge, poolHouse, stands, westFlag } from './layout.js'
 import { gymnasium } from './gym.js'
 import { hip } from './details.js'
 import { grandstands } from './stands.js'
@@ -153,10 +153,12 @@ function westPerimeter(g) {
   const r = trackEdge + 1.25
   const north = sprint.start - 1.25,
     south = sprint.end + 1.25
+  const opening = Math.asin(westFlag.width / 2 / r)
   const fence = [
     [-r, south],
     ...arc(0, L, r, -Math.acos((south - L) / r), PI / 2, 43),
-    ...arc(0, -L, r, PI / 2, PI + Math.acos((-north - L) / r), 43),
+    ...arc(0, -L, r, PI / 2, PI - opening, 25),
+    ...arc(0, -L, r, PI + opening, PI + Math.acos((-north - L) / r), 15),
     [-r, north],
   ]
   let lastPost
@@ -171,8 +173,7 @@ function westPerimeter(g) {
       const x = p[0] + dx * j,
         z = p[1] + dz * j
       // Access from the basketball courts, the pool and the two ends.
-      if (Math.abs(z + dz / 2) < 3.6 || Math.abs(x + dx / 2) < 3.6 || (z < 0 && Math.abs(x + dx / 2 + 31) < 6))
-        continue
+      if (Math.abs(z + dz / 2) < 3.6 || Math.abs(x + dx / 2) < (z < 0 ? westFlag.width / 2 : 3.6)) continue
       if (!lastPost || Math.hypot(lastPost[0] - x, lastPost[1] - z) > 0.1)
         g.trim(x, 0.07, z, 0.088, 2.13, 0.088, 0x405e58)
       lastPost = [x + dx, z + dz]
@@ -181,23 +182,31 @@ function westPerimeter(g) {
         g.trim(x + dx / 2, y, z + dz / 2, d / n + 0.03, 0.049, 0.052, 0x4f645b, Math.atan2(-dz, dx))
     }
   }
-  // Place the whole stepped plinth tangent to the NW bend. The distance to
-  // the outer edge includes both the stair projection and the run-off strip.
-  const yaw = (PI * 2) / 9,
-    dist = trackEdge + 6.6
+  const front = westFlag.z - athletics.west[1] + westFlag.depth / 2
+  // Short fan of paving between the centred opening and the curved run-off.
+  g.surface(
+    'paving',
+    [
+      [-westFlag.width / 2, front],
+      [westFlag.width / 2, front],
+      ...arc(0, -L, trackEdge + 0.04, PI - opening, PI + opening, 12),
+    ],
+    0.085,
+    0xb8b3a7
+  )
   g.group('西体育场 · 升旗台', () =>
-    g.frame(-dist * Math.sin(yaw), -athletics.straightHalf - dist * Math.cos(yaw), yaw, () => {
-      g.surface('paving', shape(0, 0, 13.3, 8.6), 0.09, 0xc2bbb0)
+    g.frame(0, westFlag.z - athletics.west[1], 0, () => {
+      g.surface('paving', shape(0, 0, westFlag.width, westFlag.depth), 0.09, 0xc2bbb0)
       for (let k = 0; k < 4; k++) {
-        g.box(
-          'stone',
+        g.tread(
           0,
           0.09 + k * 0.145,
           0.5 - k * 0.16,
           9.6 - k * 0.48,
           0.15,
           4.5 - k * 0.32,
-          k === 3 ? 0xe1dacf : 0xb7aea2
+          k === 3 ? 0xe1dacf : 0xb7aea2,
+          'stone'
         )
       }
       g.box('stone', 0, 0.67, -0.4, 5.8, 0.26, 1.16, 0x8b8076)

@@ -1,6 +1,6 @@
 import { atlas } from './fabric.js'
 import { PI } from './geometry.js'
-import { athletics, trackEdge } from './layout.js'
+import { athletics, trackEdge, westFlag } from './layout.js'
 export function baseMap(size, span, x, z, withCity) {
   const map = document.createElement('canvas')
   map.width = map.height = size
@@ -63,6 +63,8 @@ export function baseMap(size, span, x, z, withCity) {
   )
   g.fillStyle = '#83c6cd'
   g.fillRect(-360.5, 341, 25, 50)
+  g.fillStyle = '#b4a493'
+  g.fillRect(westFlag.x - westFlag.width / 2, westFlag.z - westFlag.depth / 2, westFlag.width, westFlag.depth)
   for (const [x, z] of [athletics.east, athletics.west]) {
     for (const radius of [trackEdge, athletics.radius]) {
       const half = athletics.straightHalf + radius

@@ -42,6 +42,14 @@ export const athletics = {
   eastSprint: { start: -65, end: 65 },
 }
 export const trackEdge = athletics.radius + athletics.lane * athletics.lanes + athletics.runoff
+// North apex, on the longitudinal axis. The apron starts 2.30 m beyond
+// the outer run-off. The steps and the poles sit farther back on it.
+export const westFlag = {
+  x: athletics.west[0],
+  z: athletics.west[1] - athletics.straightHalf - trackEdge - 6.6,
+  width: 13.3,
+  depth: 8.6,
+}
 // A straight edge at the track and a curved edge at the street. The west
 // survey includes the deep open gallery outside the sixth teaching block.
 export const stands = [-1, 1].map((side) => {

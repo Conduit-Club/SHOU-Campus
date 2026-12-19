@@ -206,6 +206,27 @@ function flagClearance(type) {
 }
 const clearance = { paving: flagClearance('paving'), stone: flagClearance('stone'), metal: flagClearance('metal') }
 assert(clearance.paving > 2.25 && clearance.stone > 3.8 && clearance.metal > 6, 'Flag encroaches on track')
+const [westX, westZ] = athletics.west
+const poleLine = bounds(points(sports, /西体育场 · 升旗台 · metal$/).map(([x, , z]) => [x, z]))
+assert(
+  Math.abs(poleLine.x - westX) < 0.03 && poleLine.d < 0.32,
+  'Poles must straddle the field axis, facing south'
+)
+assert(poleLine.z < westZ - half - radius - lanes * lane && clearance.metal < 7.25, 'Wrong bend or flag setback')
+const overview = await meshes('overview')
+assert(
+  points(overview, /^sports-overview-massing/).some(
+    ([x, y, z]) => Math.hypot(x - westX, z - poleLine.z) < 0.2 && y > 14
+  ),
+  'West flag missing in the overview'
+)
+for (const dx of [-3, 0, 3]) {
+  for (let dz = 1.7; dz < 11; dz += 0.2) pass(westX + dx, poleLine.z + dz, 'North fence opening')
+  for (let i = 0; i < 4; i++) {
+    const y = pass(westX + dx, poleLine.z + 3 - i * 0.32, 'Flag steps')
+    assert(Math.abs(y - (0.24 + 0.145 * i)) < 0.001, 'Flag stairs must rise away from the track')
+  }
+}
 console.log(
   'West track clearance (m)',
   Object.fromEntries(Object.entries(clearance).map(([k, v]) => [k, +v.toFixed(2)]))
@@ -265,6 +286,7 @@ for (const { id, walk } of locations.places.filter((p) =>
   [
     'shared',
     'junction',
+    'west',
     'hall',
     'b13',
     'b14',
