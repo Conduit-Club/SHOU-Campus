@@ -7,6 +7,8 @@ import layout from '../public/navigation/footprints.json' with { type: 'json' }
 import locations from '../src/content/places.json' with { type: 'json' }
 import { createWalker } from '../src/engine/navigation/walk.js'
 import { polyHit } from '../src/engine/math.js'
+import { thirdGate, northFootway } from '../tools/bake/authoring/north-courts.js'
+import { sitePoint } from '../tools/bake/authoring/research-plan.js'
 import {
   athletics,
   trackClearance,
@@ -123,8 +125,14 @@ const numbered = layout.buildings.filter((b) => b.number)
 const north = layout.buildings.flatMap((b) => b.northUnits ?? [])
 assert.deepEqual(
   [...north].sort((a, b) => a - b),
-  Array.from({ length: 17 }, (_, i) => i + 2)
+  Array.from({ length: 19 }, (_, i) => i + 2)
 )
+for (const b of layout.buildings.filter((q) => q.northUnits))
+  for (const number of b.northUnits)
+    assert(
+      locations.places.find((p) => p.title === b.name)?.northUnits?.includes(number),
+      'No community for B' + number
+    )
 for (const b of numbered)
   assert(
     locations.places.find((p) => p.title === b.name)?.residenceNumbers?.includes(b.number),
@@ -140,7 +148,7 @@ assert.deepEqual(
 )
 assert.deepEqual(
   lodges.map((b) => b.name).sort(),
-  [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 16].map((n) => '第' + n + '小区').sort()
+  [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 16, 17, 18].map((n) => '第' + n + '小区').sort()
 )
 for (const b of layout.buildings.filter((b) => b.kind === 'lodge' || b.kind === 'annex')) {
   assert.equal(b.f, 1, b.name)
@@ -162,6 +170,13 @@ function pass(x, z, key) {
   return y
 }
 function passages() {
+  for (const u of [-4.32, 0, 4.32])
+    for (let v = -9; v <= 14; v += 0.2) pass(...sitePoint(thirdGate, u, v), 'Gate 3 approach')
+  for (const [id, , , , path] of atlas.roads) {
+    if (!northFootway(id)) continue
+    const [[x, z], [, end]] = path
+    for (let i = 0; i <= 100; i++) pass(x, z + ((end - z) * i) / 100, 'B court path ' + id)
+  }
   for (const id of ['north', 'b41', 'marine', 'new', 'b163']) {
     const [x, z, tx, tz] = locations.places.find((p) => p.id === id).walk
     const d = Math.hypot(tx - x, tz - z)

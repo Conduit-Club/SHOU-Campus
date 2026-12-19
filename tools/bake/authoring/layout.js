@@ -3,6 +3,17 @@ import { PI, arc, cos, sin, smooth } from './geometry.js'
 import { firstPlan, secondPlan, bridgeOutline } from './first-plan.js'
 import { toStreet } from './shangyuan-plan.js'
 import { researchSites, information, sitePoint, academicDrive } from './research-plan.js'
+import {
+  clearNorthBed,
+  northDrives,
+  northRoad,
+  oldNorthLane,
+  courtLinks,
+  transportPlan,
+  transport,
+  thirdGate,
+  trimSpur,
+} from './north-courts.js'
 
 // Coordinate corrections live here so the baker, map, picking volumes, shadows and
 // street furniture all use the same plan. The imported survey remains unchanged.
@@ -111,8 +122,10 @@ const entrances = new Map([
   [9, 90],
   [171, 90],
   [57, 90],
+  [174, 180],
+  [166, 52],
 ])
-const annexes = new Set([60, 68, 75, 86, 94, 99, 106, 115, 116, 117, 127, 129, 130])
+const annexes = new Set([60, 68, 75, 86, 94, 99, 106, 115, 116, 117, 127, 129, 130, 175])
 // Distance from each gatehouse to the existing footway or curb, in metres.
 const apron = {
   69: 2.1,
@@ -129,6 +142,8 @@ const apron = {
   9: 4.82,
   171: 7.03,
   57: 17.65,
+  174: 7.73,
+  166: 10.6,
 }
 // A1–A100 on the June plan, grouped by community. Array positions follow
 // the campus numbers, values are the stable IDs of the survey polygons.
@@ -161,6 +176,8 @@ const northUnits = {
   47: [16],
   49: [17],
   48: [18],
+  174: [19],
+  166: [20],
 }
 function residence(b) {
   const number = residenceNumbers.indexOf(b.id) + 1
@@ -283,7 +300,17 @@ const buildings = source.buildings.map((b) => {
   if (b.id === 5) return { ...b, f: 4, h: 20.07 }
   if (b.id === 15) return { ...b, h: 20.38 }
   if (b.id === 58 || b.id === 59) return { ...b, h: 43.12 }
-  if (b.kind === 'newdorm') return residence({ ...b, f: 10, h: 35.5 })
+  // 2026 community photos explicitly place B16 and B17 in compound 18.
+  // B15 and B18 are the two northern bars on the site plan.
+  if (b.id >= 46 && b.id <= 49)
+    return residence({
+      ...b,
+      name: b.id === 47 || b.id === 49 ? '第18小区' : '第17小区',
+      f: 10,
+      h: 35.5,
+    })
+  if (b.id === 166) return residence({ ...b, name: '第18小区', geo: [[shape(-237.15, -243.78, 11.3, 10.75)]] })
+  if (b.id === 162) return { ...b, ...transportPlan }
   if (b.id === 163) return { ...b, f: 1, h: 6.28, geo: [[shape(-225.85, 161.15, 12.3, 20.84)]] }
   if (b.id === 12) return { ...b, geo: [[bridgeOutline]], h: 6.42, base: 4.84 }
   if (b.id === 13) return { ...b, ...secondPlan, h: Math.max(...secondPlan.heights) }
@@ -302,6 +329,8 @@ const buildings = source.buildings.map((b) => {
 })
 // B11 (compound 14) is present on the campus plan but missing in the OSM snapshot.
 buildings.push(residence({ id: 171, name: '第14小区', origin: 0, geo: [[shape(-242.1, -339.2, 22.2, 13.8)]] }))
+buildings.push(residence({ id: 174, name: '第17小区', origin: 0, geo: [[shape(-263.3, -292.45, 11.35, 10.4)]] }))
+buildings.push(residence({ id: 175, name: '第17小区', origin: 0, geo: [[shape(-308.4, -335.14, 24.9, 11.74)]] }))
 // The one-storey hipped roof north of the outdoor pool appears in both
 // DJI_0842 and the survey of the MC world. Its use is not labelled.
 export const poolHouse = { x: -346, z: 327.3, w: 32, d: 9.8 }
@@ -430,6 +459,15 @@ export function atLodge(x, z, clearance = 0) {
 const trees = source.trees
   .filter(([x, z]) => {
     if (atLodge(x, z, 2.6)) return false
+    if (!clearNorthBed(x, z)) return false
+    if (x < -338 && z < -190) {
+      const gateU = (x - thirdGate.x + z - thirdGate.z) * Math.SQRT1_2
+      const gateV = (z - thirdGate.z - x + thirdGate.x) * Math.SQRT1_2
+      if (Math.abs(gateU) < 14.51 && Math.abs(gateV) < 9.92) return false
+      const u = (x - transport.x + z - transport.z) * Math.SQRT1_2
+      const v = (z - transport.z - x + transport.x) * Math.SQRT1_2
+      if (u > -61 && u < 3 && v > -7.6 && v < 47.7) return false
+    }
     if (gardens.some((p) => Math.abs(x - p.x) < p.depth / 2 + 5 && Math.abs(z - p.z) < p.width / 2 + 3.35))
       return false
     if (Math.abs(x - 362) < 2 && Math.abs(z - 168) < 2) return false
@@ -497,6 +535,24 @@ for (const { x, z, yaw, depth } of gardens) {
     trees.push([x + v * sin(yaw), z + v * cos(yaw), 6, 1.35])
   }
 }
+// Staggered tree belts on the two lawns and the verge behind B19.
+for (const [x, z, n, step, height] of [
+  [-344, -279, 5, 7.1, 6.2],
+  [-340, -264, 3, 7.5, 7.1],
+  [-315, -243, 6, 7.9, 6.35],
+  [-290, -239, 4, 8.6, 5.3],
+  [-276, -274.4, 3, 7.5, 5.8],
+  [-282, -299.1, 2, 6.8, 4.6],
+  [-340, -333.8, 3, 6.9, 6.4],
+  [-228, -261.1, 3, 6.8, 5.6],
+]) {
+  for (let i = 0; i < n; i++) {
+    const u = x + i * step,
+      v = z + (i % 2) * 1.62
+    if (clearNorthBed(u, v) && !trees.some(([a, b]) => Math.hypot(u - a, v - b) < 3.1))
+      trees.push([u, v, i % 3 === 1 ? 4 : 0, height + (i % 3) * 0.34])
+  }
+}
 // The tree belts flank the gate and trace the two outside bends. Keep the
 // trunks behind the paving and leave a clear view through the crossing.
 for (const s of [-1, 1]) {
@@ -515,20 +571,35 @@ for (const s of [-1, 1]) {
   for (const [u, v, h] of row) trees.push([...fromJunction(s * u, v), 0, h])
   for (let i = 0; i < 11; i++) trees.push([...fromJunction(s * 11.44, -43.3 + i * 1.87), 6, 1.23])
 }
-const roads = source.roads.map(([id, name, type, width, line, ...rest]) => [
-  id,
-  name,
-  type,
-  width,
-  id === -2077 || id === -2079 ? line.map(academicDrive) : line,
-  ...rest,
-])
+const roads = source.roads
+  .map(northRoad)
+  .filter(Boolean)
+  .map(([id, name, type, width, line, ...rest]) => [
+    id,
+    name,
+    type,
+    width,
+    id === -2077 || id === -2079 ? line.map(academicDrive) : line,
+    ...rest,
+  ])
+roads.push(...northDrives)
+for (const [i, path] of courtLinks.entries()) roads.push([-1814 - i, '', 'path', i === 0 ? 4.24 : 3.56, path, 1])
 const surfaces = { ...source.surfaces }
+for (const [key, radius] of [
+  ['asphalt', 3],
+  ['edges', 4.84],
+])
+  surfaces[key] = surfaces[key].map((polygon) => polygon.map((ring) => trimSpur(ring, radius)))
 for (const key of ['minor', 'lip'])
-  surfaces[key] = surfaces[key].map((polygon) => polygon.map((ring) => ring.map(academicDrive)))
+  surfaces[key] = surfaces[key]
+    .filter((polygon) => !oldNorthLane(polygon))
+    .map((polygon) => polygon.map((ring) => ring.map(academicDrive)))
 // Replace the aprons of the temporary site offices with the occupied parcels.
 surfaces.plaza = surfaces.plaza.map((polygon) => {
   const b = bounds(polygon[0])
+  if (Math.hypot(b.x + 368.6, b.z + 238.1) < 1)
+    return [shape(...sitePoint(transport, -28.8, 20.6), 64.8, 52.9, transport.yaw)]
+  if (Math.hypot(b.x + 273.1, b.z + 224.4) < 1) return [shape(-273.1, -212.97, 48.6, 25.4)]
   if (Math.hypot(b.x + 216.6, b.z - 155.45) < 1) return [shape(-225.85, 161.15, 16.8, 24.82)]
   if (Math.hypot(b.x + 335.65, b.z - 224.85) < 1) {
     const outer = polygon[0].slice(2, -2)
@@ -540,6 +611,10 @@ surfaces.plaza.push(
   [shape(information.x, information.z, 103.3, 25.41, information.yaw)],
   [shape(-305.5, 125.6, 19, 32.25)],
   [shape(-305.5, 146.5, 5.4, 11.2)],
-  [shape(145.6, -415, 62, 15.61)]
+  [shape(145.6, -415, 62, 15.61)],
+  [shape(-308.4, -335.14, 28.9, 16.92)],
+  [shape(-222.75, -302.86, 52.9, 9.46)],
+  [shape(-263.3, -292.45, 14.1, 14.6)],
+  [shape(-237.15, -243.78, 17.51, 23.11, (52 * PI) / 180)]
 )
 export const atlas = { ...source, buildings, trees, roads, surfaces }

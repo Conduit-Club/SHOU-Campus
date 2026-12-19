@@ -1,6 +1,7 @@
 import frames from '../assets/frames.json' with { type: 'json' }
 import { gates } from './heritage.js'
 import { biology, information, ocean, sitePoint } from './research-plan.js'
+import { thirdGate } from './north-courts.js'
 import { atlas as data, bounds, lodgeSetback, westFlag, fromJunction, gateSix } from './layout.js'
 
 export const initial = 'heart'
@@ -290,7 +291,7 @@ const catalog = [
     'B 区学生公寓',
     [-218, 24, -318],
     [-418, 138, -487, -208, 6, -334, 43],
-    [-225, -300, -225, -374, 7],
+    [-221.4, -299, -221.4, -374, 7],
     'B区 生活区 研究生宿舍',
   ],
   [
@@ -365,7 +366,7 @@ for (const b of data.buildings) {
   const title = b.name
   if (
     used.has(title) ||
-    [0, 1, 3, 12, 18, 28, 29, 31, 50, 44].includes(b.id) ||
+    [0, 1, 3, 12, 18, 28, 29, 31, 50, 44, 47, 49].includes(b.id) ||
     ['校园服务', '公共服务用房', '生活服务', '水上运动设施', '校园服务亭'].includes(title)
   )
     continue
@@ -387,7 +388,7 @@ for (const b of data.buildings) {
     walk: [x + w * 0.43 + 5, z + d / 2 + 16, x, z, height * 0.34],
     words: title.replace(/第(.)教学楼/, '$1教') + (lodge ? ' 宿管楼 宿舍值班室' : ''),
     residenceNumbers: b.number ? compound.map((q) => q.number).sort((a, b) => a - b) : undefined,
-    northUnits: b.northUnits ? compound.flatMap((q) => q.northUnits).sort((a, b) => a - b) : undefined,
+    northUnits: b.northUnits ? compound.flatMap((q) => q.northUnits ?? []).sort((a, b) => a - b) : undefined,
   })
 }
 for (const [id, title, x, z, angle, , , h] of data.bridges) {
@@ -406,7 +407,7 @@ for (const [id, title, x, z, angle, , , h] of data.bridges) {
 }
 for (const [id, title, x, z] of [
   ['two', '二号门', -42, -520],
-  ['three', '三号门', -368, -249],
+  ['three', '三号门', thirdGate.x, thirdGate.z],
   ['four', '四号门', 174, 586],
   ['five', '五号门', 435, 323],
   ['aine', '爱恩学院', 107, -324],
@@ -451,17 +452,15 @@ const groundViews = {
   b41: [148, -399, 145.6, -424.4, 7.74],
   b42: [45, -183],
   b43: [-34, -232],
-  b46: [-321.34, -293.6, -322.25, -302.12, 4.5],
   b56: [-328, 102],
   b160: [104, 576, 110, 595, 4.7],
   b161: [-91, -464],
-  b162: [-363, -213],
+  b162: [-364.3, -222.7, -377.9, -253.5, 3.6],
   b163: [-225.85, 185.7, -225.85, 171.57, 3.07],
   b164: [-325, 477],
-  b166: [-288, -226],
   b169: [-196, 673],
   two: [-54, -545],
-  three: [-339, -237],
+  three: [...sitePoint(thirdGate, -5.43, 18.91), thirdGate.x, thirdGate.z, 2.18],
   four: [139, 586],
   five: [405, 293],
   aine: [72, -306],
@@ -470,6 +469,9 @@ const groundViews = {
   c6: [345, 201, 371, 194.5, 6.25],
 }
 for (let p of places) {
+  if (p.id === 'three') p.pose = [-413, 27, -162, thirdGate.x, 1.3, thirdGate.z, 39]
+  if (p.id === 'b46') p.pose = [-375, 81, -235, -270, 9, -284, 46]
+  if (p.id === 'b166') p.pose = [-161, 81, -177, -276, 7, -233, 38]
   if (p.id === 'b41') {
     p.pin = [145.6, 38, -480.5]
     p.pose = [216, 75, -357, 142, 14, -456, 38]

@@ -4,6 +4,8 @@ import { Kit, atlas, bounds, shape, span, subdivision, polyHit } from './fabric.
 import { theatreSite, theatreWing, theatreCourt, theatreHall } from './layout.js'
 import { sixthGate } from './gate-six.js'
 import { researchBuildings } from './research.js'
+import { transportOffice, phaseFourResidence } from './north-housing.js'
+import { thirdGate, thirdBooths } from './north-courts.js'
 import { hip as hipDeck } from './details.js'
 import { firstTeaching, secondTeaching } from './first.js'
 import {
@@ -496,9 +498,33 @@ function gateway(g) {
       }
     })
   })
+  g.group('校门 3', () =>
+    g.frame(thirdGate.x, thirdGate.z, thirdGate.yaw, () => {
+      for (const [x, w] of thirdBooths) {
+        g.box('stone', x, 0.08, 0, w, 1.15, 4.25, 0xb3ad9e)
+        g.pane(x, 1.23, 0, w - 0.38, 1.9, 3.92, glass)
+        for (const s of sides) {
+          for (const t of sides) g.trim(x + s * (w / 2 - 0.23), 1.23, t * 1.98, 0.46, 2, 0.33, edge)
+          for (let j = -1; j <= 1; j++) g.trim(x + j * w * 0.23, 1.22, s * 1.98, 0.12, 1.98, 0.21, 0x6f6e65)
+        }
+        g.trim(x, 3.09, 0, w + 0.77, 0.29, 4.83, stone)
+        g.trim(x, 3.38, 0, w + 0.32, 0.09, 4.51, slate)
+        g.surface('paving', shape(x, 0, w + 1.5, 6.12), 0.081, 0xc6c2b5)
+      }
+      g.trim(-9.54, 2.56, 2.22, 6.33, 0.91, 0.24, edge)
+      sign(g, 'gateInk', -9.54, 2.64, 2.36, 5.41, 0.76)
+      for (const s of sides) {
+        g.trim(3.55 * s, 0.08, 0, 0.39, 1.11, 0.43, 0x626967)
+        g.trim(3.55 * s, 1.19, 0, 0.29, 0.17, 0.31, 0xe0bb61)
+        for (const t of sides) {
+          g.trim(3.63 * s, 0.09, t * 2.14, 0.11, 0.94, 0.11, 0x90948c)
+          g.trim(3.63 * s, 0.92, t * 1.12, 0.075, 0.09, 2.16, 0xc1c4bf)
+        }
+      }
+    })
+  )
   for (const [i, x, z, a] of [
     [2, -42, -520, -153],
-    [3, -368, -249, -126],
     [4, 174, 586, 90],
     [5, 435, 323, 45],
   ]) {
@@ -692,15 +718,15 @@ export function makeInstitutes(mats) {
 }
 function dormitory(g, b) {
   if (b.id === 58 || b.id === 59) return tracksideResidence(g, b)
-  const { x, z, w, d } = bounds(b.geo[0][0]),
-    isNew = b.kind === 'newdorm'
-  const high = isNew || b.h > 29,
+  if (b.kind === 'newdorm') return phaseFourResidence(g, b)
+  const { x, z, w, d } = bounds(b.geo[0][0])
+  const high = b.h > 29,
     side = d > w,
-    W = b.id === 166 ? 15 : side ? d : w,
-    L = b.id === 166 ? 12 : side ? w : d
-  const H = isNew ? b.h - 3.76 : b.h + (b.id % 3) * 0.042,
+    W = side ? d : w,
+    L = side ? w : d
+  const H = b.h + (b.id % 3) * 0.042,
     step = H / b.f
-  g.frame(x, z, b.id === 166 ? -PI / 4 : side ? PI / 2 : 0, () => {
+  g.frame(x, z, side ? PI / 2 : 0, () => {
     const ps = shape(0, 0, W - 0.27, L - 0.42),
       wall = high ? 0xf9f7ef : b.id % 7 === 0 ? 0xe8dece : 0xede9dc
     if (high) subdivision(g, 'paleBalcony', ps, 0.09, H, wall, 3.54, b.f)
@@ -740,10 +766,10 @@ function dormitory(g, b) {
       }
       g.trim((W / 2 - 0.27) * s, 0.14, 0, 0.46, H - 0.14, L + 0.33, high ? 0xd9d8cf : 0x948e84)
       g.frame(s * (W / 2 - 0.02), 0, (s * PI) / 2, () => {
-        const ink = isNew ? 0xb8aea4 : 0xb8b4a9
+        const ink = 0xb8b4a9
         g.trim(0, 0.18, 0, Math.min(L * 0.38, 4.11), H + 0.13, 0.52, ink)
         for (const a of sides) {
-          const span = L * (isNew ? 0.26 : 0.28)
+          const span = L * 0.28
           g.trim(span * a, 0.13, 0.18, 0.24, H, 0.47, 0xddd9c7)
           for (let j = 0; j < b.f; j++) {
             g.pane(span * a, 1.07 + j * step, 0.43, 1.3, 1.36, 0.125, 0x485357)
@@ -753,7 +779,7 @@ function dormitory(g, b) {
         g.trim(0, H - 1.85, 0.1, L, 0.32, 0.42, 0xf7f2e5)
         if (high) g.trim(0, H * 0.27, 0.18, 3.4, H * 0.6, 0.34, 0xb9b5ad)
       })
-      if (high && !isNew)
+      if (high)
         for (let j = 0; j < n; j++)
           g.trim(W * ((j + 0.5) / n - 0.5), H - 5.15, s * (L / 2 + 0.42), 0.42, 5.54, 0.78, 0x645e5d)
     }
@@ -761,15 +787,6 @@ function dormitory(g, b) {
     if (W > 13) {
       unitDoors(g, b, W, L)
       if (!high) return solarRoof(g, W, L, H)
-      if (isNew) {
-        // B15–B18, ten inhabited floors and a dark, shallow pitched cap.
-        g.trim(0, H, 0, W + 0.62, 0.32, L + 0.72, edge)
-        hipDeck(g, 0, 0, W + 0.93, L + 0.96, H + 0.32, 2.24, W - 5.13, L - 5.08, 0x474a51)
-        g.trim(0, H + 2.56, 0, W - 5.31, 0.09, L - 5.31, 0xb3afa5)
-        g.trim(-W * 0.27, H + 2.65, 0, 5.18, 0.92, 4.94, 0xd0d0c7)
-        g.trim(-W * 0.27, H + 3.57, 0, 5.57, 0.19, 5.31, edge)
-        return
-      }
       g.trim(0, H, 0, 4.72, 1.66, L * 0.55, 0x9f998d)
       g.trim(0, H + 1.66, 0, 5.09, 0.19, L * 0.59, 0xc4c0b5)
       g.trim(0, H + 1.87, 0, 4.5, 0.055, L * 0.52, 0x676762)
@@ -791,7 +808,8 @@ export function makeLiving(mats) {
       courtyardLink(g, b, atlas.buildings.find((q) => q.kind === 'lodge' && q.name === b.name).plan)
     if (['newdorm', 'grad', 'dorm'].includes(b.kind)) g.group(b.name, () => dormitory(g, b))
     if (['dining', 'union', 'fieldhouse'].includes(b.kind)) g.group(b.name, () => campusLife(g, b))
-    if (b.id === 163) {
+    if (b.id === 162) transportOffice(g, b)
+    else if (b.id === 163) {
       const { x, z, w, d } = bounds(b.geo[0][0])
       g.group(b.name, () =>
         g.frame(x, z, 0, () => {

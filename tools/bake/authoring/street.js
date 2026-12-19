@@ -10,6 +10,7 @@ import { atLodge, onPlayingField, inGateDrive, onGateApproach, junction, gateSix
 import { bays, edgeOfRoad, streetFrame, fromStreet } from './shangyuan-plan.js'
 import { theatreParking } from './theatre-grounds.js'
 import { sitePoint, ocean, biology } from './research-plan.js'
+import { northFootway, thirdGate } from './north-courts.js'
 
 const metal = 0x333b42,
   black = 0x212123
@@ -189,6 +190,8 @@ function streetlamp(g) {
 }
 const roofs = atlas.buildings.filter((b) => !b.base).flatMap((b) => b.geo.map((pg) => ({ pg, ...bounds(pg[0]) })))
 function clear(x, z, d = 0) {
+  // Keep the corner at the transport courtyard free for turning vehicles.
+  if (Math.hypot(x + 348.75, z + 230.3) < 3.45) return false
   if (Math.abs(x + z - 43) < 31 && Math.abs(x - z - 751) < 85) return false
   if (
     Math.hypot(x - junction[0], z - junction[1]) < 12 ||
@@ -316,7 +319,8 @@ export function streetLife(world) {
     [142, 306, 14, 0],
     [-78, 307, 18, 0],
     [-113, -360, 17, 0],
-    [-276, -295, 14, 0],
+    [-239.4, -299.9, 7, 0],
+    [-206.9, -299.9, 7, 0],
     [-26, -354, 11, 0],
     [...sitePoint(biology, -5.5, -29.8), 9, 18],
     [-300.1, 124.5, 11, 90],
@@ -409,7 +413,7 @@ export function streetLife(world) {
           pick(people).push([x, z, a, 0.072, 0.95 + r() * 0.09])
           if (r() < 0.23) pick(people).push([x + 0.8 * cos(a), z - 0.8 * sin(a), a, 0.072, 0.92 + r() * 0.12])
         },
-        10
+        northFootway(id) ? 2.6 : 10
       )
     }
   }
@@ -537,7 +541,7 @@ export function streetLife(world) {
       (g) => car(g, paints[i], i % 3 === 0, i % 2 === 0, r),
       // Clip after sampling so that changing a crossing cannot reshuffle
       // seeded street furniture and vehicles elsewhere in the district.
-      a.filter(([x, z]) => !onGateApproach(x, z, 2.75)),
+      a.filter(([x, z]) => !onGateApproach(x, z, 2.75) && Math.hypot(x - thirdGate.x, z - thirdGate.z) > 15),
       '车辆',
       145,
       (g) => {

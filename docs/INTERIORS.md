@@ -2,7 +2,7 @@
 
 [在线导览](https://campus.shoumc.com/?room=list)　·　[图册](https://campus.shoumc.com/?album=theatre)　·　[项目说明](../README.md)　·　[来源与授权](SOURCES.md)
 
-共 91 个场景、204 个机位。67 个场景对应 30 个室外地点，其余保留为独立样本。不同年代或活动布置分别计数，同一地点可能对应多个片段。
+共 91 个场景、204 个机位。69 个场景对应 31 个室外地点，其余保留为独立样本。不同年代或活动布置分别计数，同一地点可能对应多个片段。
 
 点选场景名可进入三维空间。每份 GLB 使用局部坐标，包含机位和行走数据。出处链接指向原文。具体参考图和估算范围可在每个场景的「照片依据」以及 [资料清单](../src/content/rooms.json) 查阅。
 
@@ -96,8 +96,8 @@
 | 第 8 小区 · 活动室（独立） | [白色拼桌与临窗座位](https://campus.shoumc.com/?room=commonEight) | 2024–2025 · 社区样本 | 2 | [预览](../public/media/interiors/commonEight.jpg) · [GLB](../public/models/rooms/commonEight.glb) | [1](https://wyxy.shou.edu.cn/2024/1030/c13443a335069/page.htm) · [2](https://xcb.shou.edu.cn/2025/1125/c17860a348539/page.htm) |
 | 第 10 小区 · 活动室（独立） | [交流桌与展示板](https://campus.shoumc.com/?room=commonTen) | 2025 · 社区样本 | 2 | [预览](../public/media/interiors/commonTen.jpg) · [GLB](../public/models/rooms/commonTen.glb) | [1](https://xjzx.shou.edu.cn/2025/0528/c12940a341161/page.htm) |
 | 第 11 小区 · 活动室（独立） | [分享会 · 窗侧席位](https://campus.shoumc.com/?room=commonEleven) | 2025 · 活动场景 | 2 | [预览](../public/media/interiors/commonEleven.jpg) · [GLB](../public/models/rooms/commonEleven.glb) | [1](https://spxy.shou.edu.cn/2025/0430/c8598a340505/page.htm) |
-| 第 18 小区 · 17 号楼（独立） | [瑜伽身心平衡室](https://campus.shoumc.com/?room=studioYoga) | 2026 · 未配准样本 | 2 | [预览](../public/media/interiors/studioYoga.jpg) · [GLB](../public/models/rooms/studioYoga.glb) | [1](https://xcb.shou.edu.cn/2026/0107/c17858a349738/page.htm) |
-| 第 18 小区 · 16 号楼（独立） | [乒乓球俱乐部](https://campus.shoumc.com/?room=clubTable) | 2026 · 未配准样本 | 2 | [预览](../public/media/interiors/clubTable.jpg) · [GLB](../public/models/rooms/clubTable.glb) | [1](https://xcb.shou.edu.cn/2026/0107/c17858a349738/page.htm) |
+| [第 18 小区 · 17 号楼](https://campus.shoumc.com/?view=b166) | [瑜伽身心平衡室](https://campus.shoumc.com/?room=studioYoga) | 2026 · 楼内片段 | 2 | [预览](../public/media/interiors/studioYoga.jpg) · [GLB](../public/models/rooms/studioYoga.glb) | [1](https://xcb.shou.edu.cn/2026/0107/c17858a349738/page.htm) |
+| [第 18 小区 · 16 号楼](https://campus.shoumc.com/?view=b166) | [乒乓球俱乐部](https://campus.shoumc.com/?room=clubTable) | 2026 · 楼内片段 | 2 | [预览](../public/media/interiors/clubTable.jpg) · [GLB](../public/models/rooms/clubTable.glb) | [1](https://xcb.shou.edu.cn/2026/0107/c17858a349738/page.htm) |
 | 第 4、5 小区 · 学生社区（独立） | [海洋能量站](https://campus.shoumc.com/?room=energyRoom) | 2026 · 社区样本 | 2 | [预览](../public/media/interiors/energyRoom.jpg) · [GLB](../public/models/rooms/energyRoom.glb) | [1](https://xcb.shou.edu.cn/2026/0107/c17858a349738/page.htm) |
 | 学生社区（独立） | [满分自习室](https://campus.shoumc.com/?room=fullMarks) | 2026 · 独立样本 | 2 | [预览](../public/media/interiors/fullMarks.jpg) · [GLB](../public/models/rooms/fullMarks.glb) | [1](https://xcb.shou.edu.cn/2026/0107/c17858a349738/page.htm) |
 | 学生社区（独立） | [海心物语谈心谈话室](https://campus.shoumc.com/?room=teaRoom) | 2026 · 独立样本 | 2 | [预览](../public/media/interiors/teaRoom.jpg) · [GLB](../public/models/rooms/teaRoom.glb) | [1](https://xcb.shou.edu.cn/2026/0107/c17858a349738/page.htm) |

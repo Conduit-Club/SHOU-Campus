@@ -1,4 +1,5 @@
 import { atlas } from './fabric.js'
+import { thirdBooths, thirdGate } from './north-courts.js'
 import { PI } from './geometry.js'
 import {
   athletics,
@@ -43,6 +44,12 @@ export function baseMap(size, span, x, z, withCity) {
     g.stroke()
   }
   poly([[junctionRoad.map(([u, v]) => fromJunction(u, v))]], '#ffffff')
+  g.save()
+  g.translate(thirdGate.x, thirdGate.z)
+  g.rotate(-thirdGate.yaw)
+  g.fillStyle = '#8e9e9b'
+  for (const [u, w] of thirdBooths) g.fillRect(u - w / 2, -2.3, w, 4.6)
+  g.restore()
   g.save()
   g.translate(...fromJunction(0, gateSix.gate))
   g.rotate(-gateSix.yaw)
