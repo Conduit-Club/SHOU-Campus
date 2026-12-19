@@ -2,7 +2,7 @@ import frames from '../assets/frames.json' with { type: 'json' }
 import { gates } from './heritage.js'
 import { biology, information, ocean, sitePoint } from './research-plan.js'
 import { thirdGate } from './north-courts.js'
-import { atlas as data, bounds, lodgeSetback, westFlag, fromJunction, gateSix } from './layout.js'
+import { atlas as data, bounds, lodgeSetback, westFlag, fromJunction, gateSix, sideGates } from './layout.js'
 
 export const initial = 'heart'
 const [gateX, gateZ] = fromJunction(0, gateSix.gate)
@@ -406,10 +406,10 @@ for (const [id, title, x, z, angle, , , h] of data.bridges) {
   })
 }
 for (const [id, title, x, z] of [
-  ['two', '二号门', -42, -520],
+  ['two', '二号门', sideGates.two.x, sideGates.two.z],
   ['three', '三号门', thirdGate.x, thirdGate.z],
-  ['four', '四号门', 174, 586],
-  ['five', '五号门', 435, 323],
+  ['four', '四号门', sideGates.four.x, sideGates.four.z],
+  ['five', '五号门', sideGates.five.x, sideGates.five.z],
   ['aine', '爱恩学院', 107, -324],
   ['c5', '第五教学楼', 138, -312],
   ['it', '信息学院', 201, -278],
@@ -454,22 +454,25 @@ const groundViews = {
   b43: [-34, -232],
   b56: [-328, 102],
   b160: [104, 576, 110, 595, 4.7],
-  b161: [-91, -464],
+  b161: [-52.2, -462.13, -71.2, -470.63, 3.58],
   b162: [-364.3, -222.7, -377.9, -253.5, 3.6],
   b163: [-225.85, 185.7, -225.85, 171.57, 3.07],
   b164: [-325, 477],
   b169: [-196, 673],
-  two: [-54, -545],
-  three: [...sitePoint(thirdGate, -5.43, 18.91), thirdGate.x, thirdGate.z, 2.18],
-  four: [139, 586],
-  five: [405, 293],
+  two: [...sitePoint(sideGates.two, -0.67, 19.78), sideGates.two.x, sideGates.two.z, 2.83],
+  three: [...sitePoint(thirdGate, -1.12, 19.47), thirdGate.x, thirdGate.z, 2.18],
+  four: [...sitePoint(sideGates.four, 1.03, 15.38), ...sitePoint(sideGates.four, -2.78, 0), 2.08],
+  five: [...sitePoint(sideGates.five, -1.8, 18.45), sideGates.five.x, sideGates.five.z, 1.88],
   aine: [72, -306],
   c5: [161, -314],
   it: [205, -243],
   c6: [345, 201, 371, 194.5, 6.25],
 }
 for (let p of places) {
+  if (p.id === 'two') p.pose = [-54, 23, -558, sideGates.two.x, 1.52, sideGates.two.z, 42]
   if (p.id === 'three') p.pose = [-413, 27, -162, thirdGate.x, 1.3, thirdGate.z, 39]
+  if (p.id === 'four') p.pose = [211, 23, 580, 179, 1.5, 588, 43]
+  if (p.id === 'five') p.pose = [474, 27, 347, sideGates.five.x, 2.6, sideGates.five.z, 39]
   if (p.id === 'b46') p.pose = [-375, 81, -235, -270, 9, -284, 46]
   if (p.id === 'b166') p.pose = [-161, 81, -177, -276, 7, -233, 38]
   if (p.id === 'b41') {

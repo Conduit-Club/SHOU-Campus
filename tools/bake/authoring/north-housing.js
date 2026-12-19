@@ -8,6 +8,45 @@ const edge = 0xebe9e2,
   glass = 0x364a59,
   slate = 0x424650
 
+// The utility building is set back from the oblique approach to Gate 2.
+// Keep the aligned south eaves and the step between the two roof ridges.
+export function powerHouse(g, b) {
+  g.group(b.name, () => {
+    for (const [i, [ring]] of b.geo.entries()) {
+      const { x, z, w, d } = bounds(ring)
+      const rise = i ? 1.56 : 2.03,
+        eaves = b.heights[i] - rise
+      g.frame(x, z, 0, () => {
+        g.box('brick', 0, 0.07, 0, w, eaves - 0.08, d, 0xd6c9b9)
+        g.trim(0, 0.07, 0, w + 0.19, 0.6, d + 0.19, 0x908579)
+        g.trim(0, eaves - 0.35, 0, w + 0.62, 0.35, d + 0.61, edge)
+        hip(g, 0, 0, w + 0.7, d + 0.73, eaves, rise, w - d, 0.16, 0x4a4948)
+        for (const s of sides) {
+          g.frame(0, (s * d) / 2, s < 0 ? PI : 0, () => {
+            const n = i ? 5 : 7
+            for (let k = 0; k < n; k++) {
+              const u = ((k + 0.5 - n / 2) * w) / n
+              g.trim(u - w / n / 2 + 0.13, 0.34, 0.04, 0.29, eaves - 0.64, 0.36, 0xb7aa9b)
+              g.pane(u, eaves - 2.21, 0.05, 2.71, 1.16, 0.16, glass)
+              for (const t of [-1, 0, 1]) g.trim(u + t * 0.68, eaves - 2.21, 0.18, 0.073, 1.19, 0.14, slate)
+              g.trim(u, eaves - 2.32, 0.11, 2.86, 0.13, 0.37, edge)
+              const door = k === 1 || k === n - 2
+              if (door) {
+                g.trim(u, 0.09, 0.12, 2.76, 3.26, 0.21, 0x656965)
+                g.trim(u, 0.12, 0.24, 0.051, 3.22, 0.082, slate)
+                g.trim(u, 3.41, 0.52, 3.49, 0.17, 1.18, 0xad9d87)
+              } else {
+                g.trim(u, 1.64, 0.09, 2.39, 1.04, 0.14, slate)
+                for (let j = 0; j < 7; j++) g.trim(u, 1.62 + 0.15 * j, 0.19, 2.45, 0.082, 0.17, 0x888580)
+              }
+            }
+          })
+        }
+      })
+    }
+  })
+}
+
 // B15–B18 have a central stair slit in each otherwise blind end wall,
 // a band of recessed balconies and a setback stairhead at the west end.
 export function phaseFourResidence(g, b) {

@@ -6,7 +6,17 @@ import { sides } from './details.js'
 import { gates } from './heritage.js'
 import { wet } from './terrain.js'
 import { heightOnBridge } from './bridges.js'
-import { atLodge, onPlayingField, inGateDrive, onGateApproach, junction, gateSix, fromJunction } from './layout.js'
+import {
+  atLodge,
+  onPlayingField,
+  inGateDrive,
+  onGateApproach,
+  junction,
+  gateSix,
+  fromJunction,
+  besideGate,
+  onSideCrossing,
+} from './layout.js'
 import { bays, edgeOfRoad, streetFrame, fromStreet } from './shangyuan-plan.js'
 import { theatreParking } from './theatre-grounds.js'
 import { sitePoint, ocean, biology } from './research-plan.js'
@@ -378,7 +388,7 @@ export function streetLife(world) {
             if (cover.some((q) => len(q, [x, z]) < 9)) return
             cover.push([x, z])
             const yaw = angle + (s * PI) / 2
-            if (!onGateApproach(x, z, 1.1)) {
+            if (!onGateApproach(x, z, 1.1) && !besideGate(x, z, 1.1) && !onSideCrossing(x, z, 1.2)) {
               streetlights.push([x, z, yaw, 0.059, far ? 1.22 : 0.92])
               lamps.push([x + sin(yaw) * 1.65, z + cos(yaw) * 1.65, far ? 8.65 : 6.57])
             }
@@ -554,7 +564,13 @@ export function streetLife(world) {
       (g) => car(g, paints[i], i % 3 === 0, i % 2 === 0, r),
       // Clip after sampling so that changing a crossing cannot reshuffle
       // seeded street furniture and vehicles elsewhere in the district.
-      a.filter(([x, z]) => !onGateApproach(x, z, 2.75) && Math.hypot(x - thirdGate.x, z - thirdGate.z) > 15),
+      a.filter(
+        ([x, z]) =>
+          !onGateApproach(x, z, 2.75) &&
+          !besideGate(x, z, 3.2) &&
+          !onSideCrossing(x, z, 2.6) &&
+          Math.hypot(x - thirdGate.x, z - thirdGate.z) > 15
+      ),
       '车辆',
       145,
       (g) => {
@@ -584,6 +600,7 @@ export function streetLife(world) {
         gates.some(([u, v]) => Math.hypot(x - u, z - v) < 7.13) ||
         streetlights.some(([u, v]) => (x - u) ** 2 + (z - v) ** 2 < 0.8 ** 2) ||
         onGateApproach(x, z) ||
+        besideGate(x, z) ||
         !clear(x, z)
       )
         group.splice(i, 1)

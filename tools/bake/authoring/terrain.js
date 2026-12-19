@@ -1,6 +1,7 @@
 import { Build, PI, TAU, cos, sin, rng, spaced, offset, tint } from './geometry.js'
 import { Kit, flat, atlas, polyHit, shape, bounds } from './fabric.js'
 import { northGround } from './north-courts.js'
+import { onSideCrossing } from './layout.js'
 import { canvas } from './materials.js'
 import { sculptures } from './art.js'
 const regions = atlas.water.map((p) => ({ p, ...bounds(p[0]) }))
@@ -156,6 +157,7 @@ export function makeTerrain(mats) {
             offset(path, (j / n - 0.5) * w),
             12,
             ([x, z], a) => {
+              if (onSideCrossing(x, z, 2.6)) return
               r.surface('paint', shape(x, z, 0.18, 5, a), y + 0.002, 0xe6e1ce)
             },
             5
@@ -165,7 +167,7 @@ export function makeTerrain(mats) {
           path,
           7.9,
           ([x, z], a) => {
-            if (local && wet(x, z)) return
+            if ((local && wet(x, z)) || onSideCrossing(x, z, 1.7)) return
             r.surface('paint', shape(x, z, 0.14, 3.3, a), y + 0.002, w >= 9 ? 0xe7c075 : 0xded9cc)
           },
           3

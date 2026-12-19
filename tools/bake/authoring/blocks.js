@@ -3,8 +3,9 @@ import { signMaterial, sign } from './materials.js'
 import { Kit, atlas, bounds, shape, span, subdivision, polyHit } from './fabric.js'
 import { theatreSite, theatreWing, theatreCourt, theatreHall } from './layout.js'
 import { sixthGate } from './gate-six.js'
+import { minorEntrances } from './side-gates.js'
 import { researchBuildings } from './research.js'
-import { transportOffice, phaseFourResidence } from './north-housing.js'
+import { transportOffice, phaseFourResidence, powerHouse } from './north-housing.js'
 import { thirdGate, thirdBooths } from './north-courts.js'
 import { hip as hipDeck } from './details.js'
 import { firstTeaching, secondTeaching } from './first.js'
@@ -523,26 +524,7 @@ function gateway(g) {
       }
     })
   )
-  for (const [i, x, z, a] of [
-    [2, -42, -520, -153],
-    [4, 174, 586, 90],
-    [5, 435, 323, 45],
-  ]) {
-    g.group('校门 ' + i, () =>
-      g.frame(x, z, a * D, () => {
-        const lane = i === 5 ? 6.63 : 7.6
-        for (const s of sides) {
-          g.box('stone', s * lane, 0, 0, 1.23, 4.24, 2.54, 0xcac2b4)
-          g.trim(s * lane, 4.16, 0, 1.62, 0.25, 2.95, 0x746758)
-          g.trim(s * (lane + 4), 0.19, 0, 7.1, 1.8, 1.06, 0x958e7d)
-        }
-        g.box('stone', -lane - 3, 0.08, 0, 4.21, 1.68, 3.85, limestone)
-        g.pane(-lane - 3, 1.72, 0, 4.2, 1.75, 3.84, glass)
-        hip(g, -lane - 3, 0, 5.3, 4.8, 3.46, 1.2)
-        sign(g, 'gateInk', lane + 4, 0.74, 0.54, 5.42, 0.74)
-      })
-    )
-  }
+  minorEntrances(g)
 }
 function civic(g) {
   g.group('行政楼 · 沪城环路', () => {
@@ -808,7 +790,8 @@ export function makeLiving(mats) {
       courtyardLink(g, b, atlas.buildings.find((q) => q.kind === 'lodge' && q.name === b.name).plan)
     if (['newdorm', 'grad', 'dorm'].includes(b.kind)) g.group(b.name, () => dormitory(g, b))
     if (['dining', 'union', 'fieldhouse'].includes(b.kind)) g.group(b.name, () => campusLife(g, b))
-    if (b.id === 162) transportOffice(g, b)
+    if (b.id === 161) powerHouse(g, b)
+    else if (b.id === 162) transportOffice(g, b)
     else if (b.id === 163) {
       const { x, z, w, d } = bounds(b.geo[0][0])
       g.group(b.name, () =>

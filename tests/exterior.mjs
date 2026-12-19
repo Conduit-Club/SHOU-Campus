@@ -20,6 +20,8 @@ import {
   fromJunction,
   toJunction,
   gateSix,
+  sideGates,
+  sideCrossings,
   theatreLot,
   atlas,
   bounds,
@@ -203,6 +205,17 @@ function shopWalks() {
 }
 function passages() {
   shopWalks()
+  for (const [id, gate] of Object.entries(sideGates)) {
+    for (const u of [-2.86, 0, 2.86])
+      for (let v = -16; v <= 18; v += 0.25) pass(...sitePoint(gate, u, v), id + ' entry')
+    const [x, z, tx, tz] = locations.places.find((p) => p.id === id).walk
+    for (let i = 0; i <= 100; i++) pass(...mix2([x, z], [tx, tz], i / 100), id + ' arrival')
+  }
+  for (const [id, { width, v, length }] of Object.entries(sideCrossings)) {
+    for (const side of [-1, 0, 1])
+      for (let u = -width / 2; u <= width / 2; u += 0.25)
+        pass(...sitePoint(sideGates[id], u, v + side * (length / 2 - 0.45)), id + ' crossing')
+  }
   for (const u of [-4.32, 0, 4.32])
     for (let v = -9; v <= 14; v += 0.2) pass(...sitePoint(thirdGate, u, v), 'Gate 3 approach')
   for (const [id, , , , path] of atlas.roads) {
@@ -473,6 +486,7 @@ for (const { id, walk } of locations.places.filter((p) =>
     'b16',
     'b17',
     'b160',
+    'b161',
     'gym',
     'b30',
     'c6',

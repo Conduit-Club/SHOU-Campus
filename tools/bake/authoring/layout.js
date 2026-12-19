@@ -292,11 +292,51 @@ function theatrePlan() {
 // and a taller auditorium parallel to the canal.
 export const lobby = arc(298.5, 291.8, 15.38, 0.41, -1.11, 12)
 export const auditorium = shape(286.1, 257.8, 41.6, 24.7, PI / 4)
+
+// The normal of each gate points out of campus. Gate 4 has a single
+// rectangular guard room on the sports hall side of the drive.
+export const sideGates = {
+  two: { x: -42.68, z: -519.39, yaw: (-152.8 * PI) / 180 },
+  three: thirdGate,
+  four: { x: 179.62, z: 586.03, yaw: PI / 2 },
+  five: { x: 435.32, z: 323.79, yaw: PI / 4 },
+}
+export const fourthBooth = { u: -8.19, width: 8.78, depth: 5.07, h: 4.47 }
+export const sideCrossings = {
+  two: { width: 18.17, v: 24.1, length: 5.75 },
+  five: { width: 8.14, v: 7.51, length: 5.28 },
+}
+const crosswalks = Object.entries(sideCrossings).map(([id, { width, v, length }]) => {
+  const { yaw } = sideGates[id]
+  const [x, z] = sitePoint(sideGates[id], 0, v)
+  return { x, z, c: cos(yaw), s: sin(yaw), width, length }
+})
+export function onSideCrossing(x, z, pad = 0) {
+  return crosswalks.some((p) => {
+    const dx = x - p.x,
+      dz = z - p.z
+    return Math.abs(dx * p.c - dz * p.s) < p.width / 2 + pad && Math.abs(dz * p.c + dx * p.s) < p.length / 2 + pad
+  })
+}
+export function besideGate(x, z, pad = 0) {
+  return (
+    Math.hypot(x - sideGates.two.x, z - sideGates.two.z) < 10.6 + pad ||
+    Math.hypot(x - sideGates.four.x, z - sideGates.four.z) < 10.3 + pad ||
+    Math.hypot(x - sideGates.five.x, z - sideGates.five.z) < 7.2 + pad
+  )
+}
+// Two adjoining hipped roofs parallel to the northern dormitories.
+const powerWings = [shape(-78.61, -479.91, 30.12, 18.58), shape(-52.08, -477.24, 22.94, 13.24)]
 const buildings = source.buildings.map((b) => {
   const campusSite = researchSites.get(b.id)
   if (campusSite) return { ...b, ...campusSite.plan }
   if (b.kind === 'stand' && stands[b.id])
     return { ...b, geo: [[stands[b.id].outline]], h: b.id === 0 ? 20.96 : 13.25 }
+  if (b.id === 3) {
+    const { u, width, depth, h } = fourthBooth
+    const room = shape(...sitePoint(sideGates.four, u, 0), width, depth, sideGates.four.yaw)
+    return { ...b, kind: 'gatehouse', h, geo: [[room]] }
+  }
   if (b.id === 5) return { ...b, f: 4, h: 20.07 }
   if (b.id === 15) return { ...b, h: 20.38 }
   if (b.id === 58 || b.id === 59) return { ...b, h: 43.12 }
@@ -310,6 +350,7 @@ const buildings = source.buildings.map((b) => {
       h: 35.5,
     })
   if (b.id === 166) return residence({ ...b, name: '第18小区', geo: [[shape(-237.15, -243.78, 11.3, 10.75)]] })
+  if (b.id === 161) return { ...b, geo: powerWings.map((ring) => [ring]), h: 9.54, heights: [9.54, 8.07] }
   if (b.id === 162) return { ...b, ...transportPlan }
   if (b.id === 163) return { ...b, f: 1, h: 6.28, geo: [[shape(-225.85, 161.15, 12.3, 20.84)]] }
   if (b.id === 12) return { ...b, geo: [[bridgeOutline]], h: 6.42, base: 4.84 }
@@ -459,6 +500,8 @@ export function atLodge(x, z, clearance = 0) {
 const trees = source.trees
   .filter(([x, z]) => {
     if (atLodge(x, z, 2.6)) return false
+    if (onSideCrossing(x, z, 1.3)) return false
+    if (z < -460 && (besideGate(x, z, 1) || (x > -96 && x < -38 && z > -491.5 && z < -468.3))) return false
     if (!clearNorthBed(x, z)) return false
     if (x < -338 && z < -190) {
       const gateU = (x - thirdGate.x + z - thirdGate.z) * Math.SQRT1_2
@@ -597,6 +640,17 @@ for (const key of ['minor', 'lip'])
 // Replace the aprons of the temporary site offices with the occupied parcels.
 surfaces.plaza = surfaces.plaza.map((polygon) => {
   const b = bounds(polygon[0])
+  if (Math.hypot(b.x + 76.7, b.z + 481.7) < 1)
+    return [
+      [
+        [-98.8, -487.8],
+        [-80.8, -496.84],
+        [-48.85, -489.91],
+        [-35.5, -467.95],
+        [-35.5, -463.96],
+        [-98.8, -463.96],
+      ],
+    ]
   if (Math.hypot(b.x + 368.6, b.z + 238.1) < 1)
     return [shape(...sitePoint(transport, -28.8, 20.6), 64.8, 52.9, transport.yaw)]
   if (Math.hypot(b.x + 273.1, b.z + 224.4) < 1) return [shape(-273.1, -212.97, 48.6, 25.4)]
