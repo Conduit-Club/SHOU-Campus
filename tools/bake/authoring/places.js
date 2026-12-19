@@ -5,6 +5,7 @@ import { thirdGate } from './north-courts.js'
 import { facultyEntries } from './faculty-plan.js'
 import { galleryFive, lakeEntries } from './lakefront-plan.js'
 import { inCourt } from './classroom-plan.js'
+import { inGym } from './gym-plan.js'
 import {
   atlas as data,
   bounds,
@@ -237,8 +238,8 @@ const catalog = [
     '体育馆',
     '体育馆',
     [601, 22, 67],
-    [786, 146, 133, 571, 3, 39, 44],
-    [561, 125, 579, 109, 7],
+    [519, 99, 208, 573, 6, 52, 44],
+    [...inGym(-69.48, 22.55), ...inGym(-43.56, 24.39), 7],
     '综合体育馆 东区 游泳馆',
     'stadium',
   ],
@@ -452,7 +453,7 @@ const groundViews = {
   b24: [-113.5, -456, -110.325, -447.38, 4.2],
   b25: [-148.83, -414.6, -151.96, -405.54, 4.3],
   b26: [-77, -375],
-  b30: [512, 51, 525, 40, 5.13],
+  b30: [...inGym(-15.91, -31.96), ...inGym(-4.2, -48.04), 5.63],
   b37: [-454, 191],
   b38: [-434.94, 250.57],
   b41: [148, -399, 145.6, -424.4, 7.74],

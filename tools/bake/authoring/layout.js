@@ -2,6 +2,7 @@ import source from '../assets/atlas.json' with { type: 'json' }
 import { PI, arc, cos, sin, smooth } from './geometry.js'
 import { firstPlan, secondPlan, bridgeOutline } from './first-plan.js'
 import { libraryPlan } from './library-plan.js'
+import { gymPlan, swimPlan, sportsApron } from './gym-plan.js'
 import { classes, classroomWater, oldBasin, inClassroomWay, inCourt } from './classroom-plan.js'
 import { retailFootprint, toStreet } from './shangyuan-plan.js'
 import { researchSites, information, sitePoint, academicDrive, civicCourt } from './research-plan.js'
@@ -389,7 +390,8 @@ const buildings = source.buildings.map((b) => {
   if (b.id === 12) return { ...b, geo: [[bridgeOutline]], h: 6.42, base: 4.84 }
   if (b.id === 13) return { ...b, ...secondPlan, h: Math.max(...secondPlan.heights) }
   if (b.id === 14) return { ...b, ...firstPlan, h: Math.max(...firstPlan.heights) }
-  if (b.id === 22) return { ...b, h: 19.88 }
+  if (b.id === 22) return { ...b, ...gymPlan }
+  if (b.id === 30) return { ...b, ...swimPlan }
   if (b.id === 29) return { ...b, ...lakePlan }
   if (b.kind === 'dining') return { ...b, h: 16.8 }
   if (b.kind === 'fieldhouse') return { ...b, h: 15.45 }
@@ -540,6 +542,11 @@ const trees = source.trees
   .filter(([x, z]) => {
     if (atLodge(x, z, 2.6)) return false
     if (inClassroomWay(x, z)) return false
+    if (x > 470 && x < 660 && z < 160 && z > -27) {
+      const u = (x - 595 - z + 61) * Math.SQRT1_2
+      const v = (x - 595 + z - 61) * Math.SQRT1_2
+      if (u > -58 && u < -49 && v > -24 && v < 51) return false
+    }
     if (inFacultyWay(x, z)) return false
     if (
       x > 75 &&
@@ -718,6 +725,7 @@ surfaces.plaza = surfaces.plaza.map((polygon) => {
   // Retain the inner promenade but taper the apron as it meets the
   // approach road. The old rectangular ends ran across the lawns.
   const p = polygon[0]
+  if (p.length === 20 && Math.hypot(p[0][0] - 481.87, p[0][1] - 25.92) < 0.17) return [sportsApron]
   const start = sitePoint(gateOne, 17.95, -23.6)
   if (p.length === 21 && Math.hypot(p[3][0] - start[0], p[3][1] - start[1]) < 0.08) {
     const edge = (s) =>

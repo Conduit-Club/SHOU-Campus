@@ -1,5 +1,6 @@
 import { D, cos, sin, offset, inside } from './geometry.js'
 import { sitePoint, civicCourt } from './research-plan.js'
+import { inGym } from './gym-plan.js'
 
 // Local X follows a row of bays, positive Z points along the cars.
 // Surveyed strips stop before the trees, footpaths and entrances.
@@ -41,6 +42,8 @@ export const parkingRows = [
   row(-7.14, -341.2, 8, 35, 0.36),
   row(-306.69, 122.3, 9, 90),
   row(-292.92, 126.3, 6, 90),
+  // Short edge of the paved court, well away from either entrance.
+  row(...inGym(-39.34, -20.39), 7, 45, 0.46),
 ]
 
 // Access aisles on the paved side of each row. OSM marks the arc along

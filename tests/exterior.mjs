@@ -12,6 +12,7 @@ import { sitePoint, biology, ocean } from '../tools/bake/authoring/research-plan
 import { facultyEntries, facultyLinks } from '../tools/bake/authoring/faculty-plan.js'
 import { galleryFive, rearLink, lakeEntries } from '../tools/bake/authoring/lakefront-plan.js'
 import { inCourt, basins } from '../tools/bake/authoring/classroom-plan.js'
+import { inGym, sportsSite } from '../tools/bake/authoring/gym-plan.js'
 import { parkingRows, pitch, aisles } from '../tools/bake/authoring/parking.js'
 import { retailPlan, fromStreet, arcadeBays } from '../tools/bake/authoring/shangyuan-plan.js'
 import { offset, mix2, len } from '../tools/bake/authoring/geometry.js'
@@ -237,6 +238,12 @@ function shopWalks() {
 }
 function passages() {
   shopWalks()
+  // Enter from the stadium and cross the open space between the halls.
+  for (let u = -56; u <= -12; u += 0.21) pass(...inGym(u, -10.41), 'Gym forecourt')
+  for (let v = -39; v <= -2; v += 0.22) pass(...inGym(-17.8, v), 'West of the glass gallery')
+  for (let u = -24; u <= 31; u += 0.17) pass(...inGym(u, -37.7), 'Pool forecourt')
+  for (let v = -47.18; v <= -28.32; v += 0.22) pass(...inGym(-3.8, v), 'Between gym and pool')
+  pass(...inGym(-46.15, 8), 'Under gym cladding')
   for (const s of [-1, 1]) {
     for (let v = -57.8; v <= 66; v += 0.19) pass(...inCourt(s * 4.84, v), 'Teaching arch')
     for (let u = 4.88; u <= 59; u += 0.25) pass(...inCourt(u * s, 8.25), 'Teaching garden')
@@ -351,6 +358,13 @@ const ribs = sports
   .filter((n) => n.getName().includes('金属肋条'))
   .reduce((n, mesh) => n + mesh.getExtension('EXT_mesh_gpu_instancing').getAttribute('TRANSLATION').getCount(), 0)
 assert(ribs > 2000, 'Missing instanced gym cladding')
+// A bridge would not block pedestrians at ground level. Also check
+// the full height of the exported glass and zinc volumes.
+for (const [x, , z] of points(sports, /综合体育馆 · 金属曲墙与连廊 · /)) {
+  const v = (x - sportsSite.x + z - sportsSite.z) * Math.SQRT1_2
+  assert(v > -31.4, 'Gym extends across pool court')
+}
+points(sports, /游泳馆.* · poolName$/)
 assert.equal(sports.filter((n) => /东体育场.* · roof$/.test(n.getName())).length, 0, 'Roof over open seating')
 points(sports, /西看台与第六教学楼 · sixthTeaching/)
 // At a bend the closest point can be halfway along the lip of a step.

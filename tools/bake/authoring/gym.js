@@ -2,6 +2,7 @@ import { PI, arc, lerp } from './geometry.js'
 import { shape, subdivision } from './fabric.js'
 import { sign, signMaterial } from './materials.js'
 import { parapet, shopfront, condensers } from './architecture.js'
+import { sportsSite, halls, annex, spine, natatorium, lobby } from './gym-plan.js'
 
 const sides = [-1, 1],
   zinc = 0xc7cbcb,
@@ -45,7 +46,7 @@ function doors(g, name, width) {
 
 // Cross-section through the zinc rainscreen. The return at the base and
 // the much larger turn at roof level share a continuous standing seam.
-function hall(g, x, z, w, d, main) {
+function hall(g, [x, z, w, d], main) {
   const a = w / 2,
     b = d / 2
   const profile = [
@@ -88,7 +89,9 @@ function hall(g, x, z, w, d, main) {
         const t0 = j / n - 0.5,
           t1 = (j + 1) / n - 0.5
         for (let i = 0; i < profile.length - 1; i++) {
-          const glazed = (j >= 3 && j < 8 && i >= 5 && i < 16) || (j >= 8 && j < n - 4 && i >= 5 && i < 8)
+          const glazed =
+            (((j >= 2 && j < 8) || j === n - 3 || j === n - 5) && i >= 5 && i < 16) ||
+            (j >= 8 && j < n - 4 && i >= 5 && i < 8)
           const panel = [point(i, t0), point(i, t1), point(i + 1, t1), point(i + 1, t0)]
           if (s > 0) panel.reverse()
           g.face(
@@ -149,107 +152,117 @@ function hall(g, x, z, w, d, main) {
 }
 
 function gallery(g) {
-  // Glazed spine joining the staggered halls. Its north end continues
-  // above the path as an enclosed footbridge to the pool.
-  g.frame(-1.64, 0, 0, () => {
-    g.box('stone', 0, 0.07, 10.92, 10.16, 5.28, 77.1, 0x797c7b)
-    g.box('glass', 0, 6.13, -37.71, 7.42, 4.66, 21.02, 0x7f99a3)
-    for (const y of [5.67, 10.74]) g.trim(0, y, -37.71, 7.74, 0.51, 20.99, zinc)
-    for (let j = 0; j <= 12; j++)
-      for (const s of sides) g.trim(s * 3.78, 6.09, -47.95 + j * 1.7, 0.15, 4.78, 0.087, seam)
-    const cover = arc(0, 13.38, 5.16, -PI / 2, PI / 2, 16).map(([u, h]) => [u, 13.38 + (h - 13.38) * 0.66])
-    g.wall('glass', [[5.16, 5.4], [-5.16, 5.4], ...cover], [], 10.92, 77.14, 0x819da2)
+  const [x, v, w, d] = spine
+  const [u, z0, l, depth] = lobby
+  g.box('glass', u, 0.07, z0, l, 5.28, depth, 0x46555a)
+  g.frame(x, v, 0, () => {
+    const a = w / 2,
+      b = d / 2
+    g.box('glass', 0, 0.07, 0, w - 0.14, 5.34, d, 0x43535b)
+    const cover = arc(0, 13.38, a, -PI / 2, PI / 2, 16).map(([u, h]) => [u, 13.38 + (h - 13.38) * 0.66])
+    g.wall('glass', [[a, 5.4], [-a, 5.4], ...cover], [], 0, d, 0x819da2)
     for (let i = 1; i < cover.length; i++)
-      g.beam('metal', [...cover[i], -27.79], [...cover[i], 49.52], 0.136, 0.13, 0xc7c9c5)
+      g.beam('metal', [...cover[i], -b], [...cover[i], b], 0.136, 0.13, 0xc7c9c5)
     for (let j = 0; j <= 25; j++) {
-      const z = lerp(-27.8, 49.56, j / 25)
-      for (let i = 1; i < cover.length; i++) rib(g, [...cover[i - 1], z], cover[i], 0.113, 0.15, zinc)
-      for (const s of sides) g.trim(5.21 * s, 5.31, z, 0.14, 8.08, 0.133, seam)
+      const z = lerp(-b, b, j / 25)
+      const broad = j % 2 === 0 || j === 25
+      for (let i = 1; i < cover.length; i++)
+        rib(g, [...cover[i - 1], z], cover[i], broad ? 0.39 : 0.113, 0.15, zinc)
+      for (const s of sides) {
+        g.trim((a + 0.04) * s, 5.31, z, 0.18, 8.08, broad ? 0.39 : 0.13, broad ? zinc : seam)
+        if (j < 9) g.trim(a * s, 0.08, z, 0.36, 5.3, broad ? 0.47 : 0.1, broad ? zinc : graphite)
+      }
     }
-    for (let k = -3; k <= 3; k++) g.trim(k * 1.49, 0.18, 49.51, 0.13, 13.51, 0.18, seam)
-    for (let j = 0; j <= 7; j++) g.trim(0, 4.81 + j * 1.36, 49.51, 10.36, 0.12, 0.19, seam)
-    g.frame(0, 49.52, 0, () => doors(g, 'sportsCentre', 7.75))
+    for (const y of [5.37, 7.97, 10.65, 13.36]) g.trim(-a - 0.02, y, -b + 13, 0.17, 0.12, 26, zinc)
+    for (const s of sides)
+      g.frame(0, s * b, s === 1 ? 0 : PI, () => {
+        for (let k = -3; k <= 3; k++) g.trim(k * 1.49, 0.18, 0.02, 0.13, 13.51, 0.18, seam)
+        for (let j = 0; j <= 7; j++) g.trim(0, 4.81 + j * 1.36, 0.02, 10.36, 0.12, 0.19, seam)
+        doors(g, 'sportsCentre', 7.75)
+      })
   })
 }
 
 function pool(g) {
-  // Long uninterrupted blue roof and a rounded, fluted wall on the
-  // stadium side; clerestory windows are staggered on the rear wall.
-  const w = 70.44,
-    d = 34.65,
-    h = 18.68
-  g.frame(0.48, -65.36, 0, () => {
-    g.box('stone', 0, 0.07, -1.42, w, h - 0.39, d - 2.94, 0xbabcbf)
-    g.box('roof', 0, h - 0.31, -1.6, w + 0.02, 0.31, d - 3.1, 0x7094a8)
-    const curve = arc(d / 2 - 3.15, h - 3.15, 3.15, 0, PI / 2, 11)
-    g.box('metal', 0, 0.06, d / 2 - 1.56, w - 0.15, h - 3.21, 3.1, 0xafb6b8)
-    g.trim(0, h - 3.17, d / 2 - 2.63, w, 2.95, 0.99, 0x8c999f)
-    for (let j = 0; j < curve.length - 1; j++) {
-      const bend = (x, i) => [x, curve[i][1], curve[i][0]]
-      g.face('metal', [bend(-w / 2, j), bend(-w / 2, j + 1), bend(w / 2, j + 1), bend(w / 2, j)], 0xb6c2c8)
-      for (const s of sides) {
-        const t = (w * s) / 2
-        const pts = [[t, h - 3.15, d / 2 - 3.15], bend(t, j + 1), bend(t, j)]
-        if (s > 0) pts.reverse()
-        g.face('metal', pts, zinc)
-      }
-      for (let i = 0; i <= 16; i++) {
-        const x = w * (i / 16 - 0.5)
-        g.beam('metal', bend(x, j), bend(x, j + 1), 0.14, 0.12, seam)
-      }
+  // The seven ribbed bays turn over the short end by the field.
+  // The long side faces across the paved court towards the gym.
+  const [x, z, w, d, h] = natatorium
+  const a = w / 2,
+    b = d / 2
+  const silver = 0xc4cbce,
+    blue = 0x546c7e
+  const bend = arc(-a + 3.36, h - 3.36, 3.36, -PI / 2, 0, 10)
+  g.frame(x, z, 0, () => {
+    const shell = [[-a, 0.07], [a, 0.07], [a, h], ...bend.slice().reverse()]
+    g.wall('metal', shell, [], 0, d, silver)
+    g.box('roof', 1.66, h, 0, w - 3.34, 0.088, d + 0.025, 0xa8bfcd)
+    for (let i = -9; i <= 9; i++) g.trim(2.07 + i * 3.33, h + 0.088, 0, 0.065, 0.052, d, 0xd3dbdc)
+    g.trim(1.65, h + 0.08, 0, w - 3.31, 0.15, 0.32, 0xd3d7d5)
+    // The darker service strip is at the far end of the roof.
+    g.trim(a - 4.11, h + 0.1, 0, 6.91, 0.1, d - 1.64, 0x464e58)
+    for (let i = -5; i <= 5; i++) {
+      g.trim(a - 4.11, h + 0.2, i * 2.86, 6.86, 0.06, 0.091, seam)
+      for (let j = -1; j <= 1; j++) g.pane(a - 4.11, h + 0.21, i * 2.86 + j * 0.7, 5.86, 0.025, 0.59, 0x354250)
     }
-    for (let i = 0; i <= 16; i++) {
-      const x = w * (i / 16 - 0.5)
-      g.trim(x, 0.16, d / 2, 0.23, 15.47, 0.26, seam)
-      if (i < 16) {
-        const u = x + w / 32
-        for (const y of [3.71, 8.17, 12.83]) g.pane(u, y, d / 2, 3.06, 0.96, 0.27, 0x435862)
+    const pitch = d / 7
+    for (let i = 0; i <= 7; i++) {
+      const v = -b + i * pitch
+      g.trim(-a - 0.065, 0.09, v, 0.37, h - 3.39, 0.42, zinc)
+      for (let j = 1; j < bend.length; j++) rib(g, [...bend[j - 1], v], bend[j], 0.42, 0.35, 0xe0e3e4)
+      if (i === 7) continue
+      const bay = v + pitch / 2
+      g.pane(-a - 0.05, 0.43, bay, 0.11, h - 3.81, pitch - 0.2, 0x778e9f)
+      for (const y of [1.1, 6.14, 10.82]) {
+        const sill = y + (i % 2) * 0.46
+        const wh = y < 2 ? 2.91 : 1.19
+        g.pane(-a - 0.13, sill, bay, 0.14, wh, pitch - 0.46, 0x3a556a)
+        g.trim(-a - 0.21, sill, bay, 0.075, wh, 0.086, zinc)
+        g.trim(-a - 0.19, sill - 0.08, bay, 0.13, 0.13, pitch - 0.36, 0xaeb9be)
       }
+      for (const y of [4.88, 9.23, 13.37]) g.trim(-a - 0.14, y, bay, 0.09, 0.07, pitch - 0.39, 0x344d5b)
     }
-    g.frame(0, -d / 2, PI, () => {
-      for (let i = -7; i <= 7; i++) {
-        const x = i * 4.32
-        if (i % 4 === 0) g.trim(x, 0.12, 0.19, 0.19, h - 0.4, 0.28, 0x545c5e)
-        for (let j = 0; j < 4; j++) {
-          if ((i + 2 * j) % 5 === 0) continue
-          const y = 1.34 + 4.26 * j,
-            wh = j ? 1.02 : 2.48
-          g.pane(x, y, 0.13, 2.86, wh, 0.23, 0x455862)
-          g.trim(x, y - 0.12, 0.16, 3.02, 0.121, 0.39, zinc)
-          g.trim(x, y, 0.28, 0.086, wh, 0.07, seam)
+    for (const s of sides)
+      g.frame(0, s * b, s < 0 ? PI : 0, () => {
+        for (let i = -8; i <= 8; i++) {
+          const u = i * 3.89
+          g.trim(u - 1.91, 0.17, 0.023, 0.063, 17.8, 0.068, 0x9ba7aa)
+          // Window sizes decrease above the pool deck, and the upper
+          // openings are staggered rather than continuous ribbon glazing.
+          for (let j = 0; j < 5; j++) {
+            if (j === 0 && s === 1 && Math.abs(u + 4.68) < 6.3) continue
+            if (j > 0 && (i + 2 * j + 10) % 5 < 2) continue
+            const y = [1.06, 5.05, 8.87, 12.16, 15.23][j]
+            const wh = j === 0 ? 2.91 : j === 1 ? 1.34 : 0.94
+            const width = j === 0 ? 3.31 : j === 1 ? 2.69 : 1.87
+            const l = u + (j > 1 ? ((j + i) % 2) * 0.39 : 0)
+            g.pane(l, y, 0.08, width, wh, 0.15, blue)
+            g.trim(l, y - 0.09, 0.11, width + 0.1, 0.11, 0.25, 0x97a4ab)
+            if (j < 2) g.trim(l, y, 0.16, 0.09, wh, 0.07, zinc)
+          }
         }
+        if (s === 1) g.frame(-4.68, 0.07, 0, () => doors(g, 'poolName', 8.63))
+      })
+    g.frame(a, 0, PI / 2, () => {
+      for (let k = -3; k <= 3; k++) {
+        g.trim(k * pitch, 0.14, 0.14, 0.21, h - 0.23, 0.3, 0x989fa0)
+        for (const y of [1.84, 7.61, 13.23]) g.pane(k * pitch + 1.09, y, 0.09, 1.43, 1.84, 0.15, blue)
       }
     })
-    for (const s of sides)
-      g.frame((w * s) / 2, 0, (PI * s) / 2, () => {
-        for (const y of [7.43, 12.87]) {
-          for (let j = -4; j <= 4; j++) g.pane(j * 3.16, y, 0.08, 2.72, 1.46, 0.21, 0x445963)
-          g.trim(0, y - 0.12, 0.13, 28.44, 0.14, 0.33, zinc)
-        }
-        if (s < 0) doors(g, 'poolName', 8.57)
-        for (let j = -3; j <= 3; j++) g.trim(j * 5.03, 0.1, 0, 0.098, h - 1.14, 0.17, 0x908f8b)
-      })
-    for (let i = 0; i < 20; i++) g.trim(3.52 * (i - 9.5), h, -1.03, 0.071, 0.076, d - 3.92, 0xa0afb7)
-    g.trim(0, h, 0, w + 0.18, 0.21, 0.33, 0xd3d7d5)
-    g.surface('paving', shape(-40.34, 0, 10.27, 18.74), 0.1, 0xc2bcb1)
+    for (const u of [-11.41, 2.07]) g.trim(u, 0.081, b + 3.84, 0.18, 0.014, 7.62, 0x807e79)
   })
 }
-
 export function gymnasium(g) {
   g.mats.zincRib = g.mats.metal.clone()
   g.mats.zincRib.name = '体育馆 · 金属肋条'
   g.mats.zincRib.vertexColors = false
   signMaterial(g.mats, 'sportsCentre', '体育馆', '#f2efe4', 'Microsoft YaHei,sans-serif', 25)
   signMaterial(g.mats, 'poolName', '游泳馆', '#f2efe4', 'Microsoft YaHei,sans-serif', 25)
-  g.frame(595, 61, PI / 4, () => {
+  g.frame(sportsSite.x, sportsSite.z, sportsSite.yaw, () => {
     g.group('综合体育馆 · 金属曲墙与连廊', () => {
-      hall(g, -26.69, 23.78, 42.72, 51.19, true)
-      hall(g, 25.24, -3.72, 43.72, 47.58, false)
+      halls.forEach((part, i) => hall(g, part, i === 0))
       gallery(g)
-      for (const [x, z, w, d, h] of [
-        [11.38, 34.56, 15.71, 29.78, 13.94],
-        [-17.8, -14.43, 22.98, 25.84, 13.03],
-      ]) {
+      {
+        const [x, z, w, d, h] = annex
         const outline = shape(x, z, w, d)
         subdivision(g, 'stoneBays', outline, 0.09, h, 0xe4e1da, 3.61, 3)
         g.surface('concrete', outline, h, 0xc9bfb1)
