@@ -223,7 +223,10 @@ const linkPaths = [...facultyLinks, ...approaches].map(({ axis, d }) => ribbon(a
 export function inFacultyWay(x, z) {
   if (x < -230 || x > 65 || z < -290 || z > -110) return false
   if (linkPaths.some((p) => inside([x, z], p))) return true
-  for (const e of facultyEntries.values()) {
+  return atDoor(x, z, facultyEntries)
+}
+export function atDoor(x, z, entries) {
+  for (const e of entries.values()) {
     const dx = x - e.x,
       dz = z - e.z
     const u = dx * Math.cos(e.yaw) - dz * Math.sin(e.yaw),

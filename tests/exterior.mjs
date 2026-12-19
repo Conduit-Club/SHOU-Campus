@@ -10,6 +10,7 @@ import { polyHit } from '../src/engine/math.js'
 import { thirdGate, northFootway } from '../tools/bake/authoring/north-courts.js'
 import { sitePoint } from '../tools/bake/authoring/research-plan.js'
 import { facultyEntries, facultyLinks } from '../tools/bake/authoring/faculty-plan.js'
+import { galleryFive, rearLink, lakeEntries } from '../tools/bake/authoring/lakefront-plan.js'
 import { parkingRows, pitch, aisles } from '../tools/bake/authoring/parking.js'
 import { retailPlan, fromStreet, arcadeBays } from '../tools/bake/authoring/shangyuan-plan.js'
 import { offset, mix2, len } from '../tools/bake/authoring/geometry.js'
@@ -234,6 +235,10 @@ function shopWalks() {
 }
 function passages() {
   shopWalks()
+  for (const s of [-1, 0, 1]) {
+    for (let v = -17; v <= 28; v += 0.22) pass(...sitePoint(galleryFive, s * 3.94, v), 'Building 5 to Jing Lake')
+    for (let u = -12; u < 15; u += 0.22) pass(...sitePoint(rearLink, u, s * 2.45), 'AIEN rear passage')
+  }
   for (const { id, axis, d } of facultyLinks) {
     for (let u = -d / 2 - 1; u <= d / 2 + 1; u += 0.19) {
       const [a, b] = offset(axis, u)
@@ -259,7 +264,7 @@ function passages() {
     for (let i = 0; i <= 100; i++) pass(x, z + ((end - z) * i) / 100, 'B court path ' + id)
   }
   const waterfront = [...facultyEntries.keys()].map((i) => 'b' + i)
-  for (const id of ['north', 'b41', 'marine', 'new', 'b163', ...waterfront]) {
+  for (const id of ['north', 'b41', 'marine', 'new', 'b163', ...waterfront, ...lakeEntries.keys()]) {
     const [x, z, tx, tz] = locations.places.find((p) => p.id === id).walk
     const d = Math.hypot(tx - x, tz - z)
     for (let t = 0; t < d - 1.55; t += 0.2) pass(x + ((tx - x) * t) / d, z + ((tz - z) * t) / d, id + ' entrance')
@@ -420,6 +425,17 @@ for (let i = 0; i < 3; i++) {
 }
 assert(points(academics, /跨学海路连楼/).every(([, y]) => y >= 5))
 const heights = points(academics, /第一教学楼/).map((p) => p[1])
+const arcRoof = points(academics, /第五教学楼 · 镜湖弧形翼楼 · tile$/)
+assert(
+  arcRoof.every(([x]) => Math.abs(x - galleryFive.x) > 10.7),
+  'Building 5: roof crosses lower gallery'
+)
+assert(
+  arcRoof.some(([, , z]) => z < -337),
+  'Missing rear teaching range'
+)
+assert(points(academics, /信息学院 · 东端方塔 · roof/).every(([x, y, z]) => x > 217 && y > 27 && z > -269))
+points(academics, /第五教学楼 · 穿楼廊道 · lakeFive/)
 assert(Math.max(...heights) > 18 && Math.max(...heights) < 19, 'Unexpected height on Building 1')
 const roof = points(academics, /第一教学楼 · 折翼与采光井 · tile/)
 assert(

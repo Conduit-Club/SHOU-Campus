@@ -3,7 +3,8 @@ import { PI, arc, cos, sin, smooth } from './geometry.js'
 import { firstPlan, secondPlan, bridgeOutline } from './first-plan.js'
 import { retailFootprint, toStreet } from './shangyuan-plan.js'
 import { researchSites, information, sitePoint, academicDrive } from './research-plan.js'
-import { faculties, facultyLinks, ribbon, inFacultyWay } from './faculty-plan.js'
+import { faculties, facultyLinks, ribbon, inFacultyWay, atDoor } from './faculty-plan.js'
+import { lakePlan, lakeEntries } from './lakefront-plan.js'
 import { inBays, civicCourt, inAisle, aisles } from './parking.js'
 import {
   clearNorthBed,
@@ -361,6 +362,7 @@ const buildings = source.buildings.map((b) => {
   if (b.id === 13) return { ...b, ...secondPlan, h: Math.max(...secondPlan.heights) }
   if (b.id === 14) return { ...b, ...firstPlan, h: Math.max(...firstPlan.heights) }
   if (b.id === 22) return { ...b, h: 19.88 }
+  if (b.id === 29) return { ...b, ...lakePlan }
   if (b.kind === 'dining') return { ...b, h: 16.8 }
   if (b.kind === 'fieldhouse') return { ...b, h: 15.45 }
   if (b.kind === 'union') {
@@ -510,6 +512,14 @@ const trees = source.trees
   .filter(([x, z]) => {
     if (atLodge(x, z, 2.6)) return false
     if (inFacultyWay(x, z)) return false
+    if (
+      x > 75 &&
+      x < 243 &&
+      z > -355 &&
+      z < -244 &&
+      (atDoor(x, z, lakeEntries) || (x > 149 && x < 165 && z < -259))
+    )
+      return false
     if (inBays(x, z, 1.41) || inAisle(x, z)) return false
     if (onSideCrossing(x, z, 1.3)) return false
     if (z < -460 && (besideGate(x, z, 1) || (x > -96 && x < -38 && z > -491.5 && z < -468.3))) return false
@@ -672,6 +682,9 @@ surfaces.plaza = surfaces.plaza.map((polygon) => {
 })
 surfaces.plaza.push(
   ...aisles.map((p) => [p]),
+  // The shared approach to Building 5 is paved across to the nearby
+  // parking bays. The north-south path runs within that wider apron.
+  [shape(157.65, -326.69, 14.04, 55.6, -0.017)],
   [shape(information.x, information.z, 103.3, 25.41, information.yaw)],
   [shape(-299.7, 120.48, 20.44, 36.8)],
   [shape(197.2, -459.9, 18.2, 73.9, (-2.65 * PI) / 180)],

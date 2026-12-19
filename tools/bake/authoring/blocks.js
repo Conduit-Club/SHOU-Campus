@@ -1,4 +1,4 @@
-import { PI, D, sin, cos, rng, tint } from './geometry.js'
+import { PI, D, rng, tint } from './geometry.js'
 import { signMaterial, sign } from './materials.js'
 import { Kit, atlas, bounds, shape, span, subdivision, polyHit } from './fabric.js'
 import { theatreSite, theatreWing, theatreCourt, theatreHall } from './layout.js'
@@ -6,6 +6,7 @@ import { sixthGate } from './gate-six.js'
 import { minorEntrances } from './side-gates.js'
 import { researchBuildings } from './research.js'
 import { lakeFaculties } from './faculties.js'
+import { northArc } from './lakefront.js'
 import { transportOffice, phaseFourResidence, powerHouse } from './north-housing.js'
 import { thirdGate, thirdBooths } from './north-courts.js'
 import { hip as hipDeck } from './details.js'
@@ -318,64 +319,6 @@ function teaching(g) {
         g.cyl('solid', x, 0.79, z, 0.88, 0.24, 0xa44127, 10)
       }
     })
-  })
-}
-function northArc(g) {
-  // Segment frames share the same centre of curvature as the path along Jing Lake.
-  g.group('第五教学楼 · 信息学院 · 镜湖弧面', () => {
-    const x = 158,
-      z = -76,
-      r = 210
-
-    const point = (t, R) => [x + R * sin(t), z - R * cos(t)]
-    const n = 40
-    for (let j = 0; j < n; j++) {
-      const a = -0.293 + j * 0.0164,
-        b = a + 0.0164
-      const h = 20.8
-      for (const side of sides) {
-        let p = point(a, r + side * 10.3),
-          q = point(b, r + side * 10.3)
-        if (side < 0) [p, q] = [q, p]
-        const [u, v] = p,
-          [w, d] = q
-        g.face(
-          'brickBays',
-          [
-            [w, 0.06, d],
-            [u, 0.06, v],
-            [u, h, v],
-            [w, h, d],
-          ],
-          0xfcfaf4,
-          [j, 0, j + 1, 0, j + 1, 5, j, 5]
-        )
-        span(g, p, q, (l) => {
-          g.trim(-l / 2, 0.1, 0, 0.38, h, 0.55, j % 4 === 0 ? limestone : 0x93897e)
-          g.trim(0, h - 0.49, 0, l + 0.29, 0.65, 1.07, stone)
-          g.trim(0, 0.1, 0, l + 0.13, 0.9, 0.45, base)
-          g.trim(0, 16.6, 0, l + 0.23, 0.34, 0.62, stone)
-        })
-        const A = point(a, r + side * 11.22),
-          B = point(b, r + side * 11.22),
-          C1 = point(a, r + side * 1.24),
-          D1 = point(b, r + side * 1.24)
-        const e = ([u, v], y) => [u, y, v]
-        g.face('roof', [e(A, h), e(B, h), e(D1, 23.8), e(C1, 23.8)], 0x5d5a5b)
-        if (side < 0)
-          g.face(
-            'roof',
-            [e(C1, 23.8), e(D1, 23.8), e(point(b, r + 1.24), 23.8), e(point(a, r + 1.24), 23.8)],
-            0x656266
-          )
-      }
-    }
-    wing(g, 106, -325, 57, 19, 15, 22.5, 5, { truss: true, entry: 1, stair: -1 })
-    wing(g, 138, -312, 49, 15, 96, 15.5, 3, { roof: 'flat' })
-    wing(g, 223, -284, 49, 15, 69, 15.5, 3, { roof: 'flat' })
-    cabinet(g, 226, -269, 10, 10, 26, -20)
-    cabinet(g, 104, -273, 9.5, 10.3, 24, 15)
-    elevated(g, [98, -317], [106, -291], 5.5)
   })
 }
 function labs(g) {

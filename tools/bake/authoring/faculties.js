@@ -38,7 +38,7 @@ function bays(g, length, id, attic, yard) {
   }
 }
 
-function doorway(g, caption, { x, z, yaw, w }, textWidth) {
+export function doorway(g, caption, { x, z, yaw, w }, textWidth) {
   g.frame(x, z, yaw, () => {
     g.surface('paving', shape(0, 4.03, w + 2.18, 8.06), 0.089, 0xc6beb0)
     for (const s of sides) g.trim(s * (w / 2 + 0.67), 0.089, 4.03, 0.17, 0.014, 8.06, 0x9d9387)
@@ -98,7 +98,7 @@ const serviceRoofs = {
   35: [-66.75, -137.17, 0, 2],
   36: [17.99, -143.28, Math.PI / 2, 5],
 }
-function terracePlant(g, x, z, yaw, n) {
+export function terracePlant(g, x, z, yaw, n) {
   g.frame(x, z, yaw, () => {
     g.trim(0, terrace, 0, n * 3.24 + 0.94, 0.21, 3.36, 0x908579)
     for (let i = 0; i < n; i++) {
@@ -115,29 +115,25 @@ function terracePlant(g, x, z, yaw, n) {
     }
   })
 }
-function mainBlock(g, b, ranges) {
-  const [ring, hole] = b.geo[0]
-  const caption = 'faculty' + b.id
-  signMaterial(g.mats, caption, b.name.replaceAll(' ', ''), '#f5ead5', 'Microsoft YaHei,sans-serif', 18)
+export function facultyWing(g, id, [ring, hole], ranges) {
   g.prism('brick', ring, 0.08, terrace - 0.08, brick, 'roof', 0xb4ada1, hole ? [hole] : [])
-  for (const face of b.geo[0]) {
+  for (const face of hole ? [ring, hole] : [ring]) {
     const yard = face === hole
-    edges(g, face, (l) => bays(g, l, b.id, false, yard))
+    edges(g, face, (l, i) => bays(g, l, id + i, false, yard))
     course(g, face, 0.08, 0.52, 0.32, 0x8f8780)
     course(g, face, floor + 0.02, 0.15, 0.32, lintel)
     course(g, face, terrace - 0.41, 0.39, 0.43, cornice)
     parapet(g, face, terrace, lintel, 0.21, 0.36)
   }
   if (hole) courtyard(g, hole)
-  if (serviceRoofs[b.id]) terracePlant(g, ...serviceRoofs[b.id])
+  if (serviceRoofs[id]) terracePlant(g, ...serviceRoofs[id])
   for (const { axis, d } of ranges) {
     const range = ribbon(axis, d).reverse()
     g.prism('stone', range, terrace, eaves - terrace, cornice, 'roof', 0x9c978d)
-    edges(g, range, (length) => bays(g, length, b.id, true, false))
+    edges(g, range, (length, i) => bays(g, length, id + i, true, false))
     course(g, range, eaves - 0.29, 0.29, 0.79, cornice)
     splitRoof(g, axis, eaves, d / 2 + 0.57, 2.05, 2.84, 0x42454c)
   }
-  doorway(g, caption, facultyEntries.get(b.id), b.name.replaceAll(' ', '').length * 0.58)
 }
 
 // Multi-floor galleries cross the drives with a clear span at street
@@ -174,7 +170,13 @@ export function lakeFaculties(g) {
   g.group('学院门前步道', () => footways(g))
   for (const [id, { ranges }] of faculties) {
     const b = atlas.buildings.find((b) => b.id === id)
-    g.group(b.name + ' · 镜湖北岸', () => mainBlock(g, b, ranges))
+    g.group(b.name + ' · 镜湖北岸', () => {
+      const caption = 'faculty' + id
+      const text = b.name.replaceAll(' ', '')
+      signMaterial(g.mats, caption, text, '#f5ead5', 'Microsoft YaHei,sans-serif', 18)
+      facultyWing(g, id, b.geo[0], ranges)
+      doorway(g, caption, facultyEntries.get(id), text.length * 0.58)
+    })
   }
   for (const link of facultyLinks) g.group('学院连廊 ' + link.id, () => gallery(g, link))
 }

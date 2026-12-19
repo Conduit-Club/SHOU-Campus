@@ -3,6 +3,7 @@ import { gates } from './heritage.js'
 import { biology, information, ocean, sitePoint } from './research-plan.js'
 import { thirdGate } from './north-courts.js'
 import { facultyEntries } from './faculty-plan.js'
+import { galleryFive, lakeEntries } from './lakefront-plan.js'
 import { atlas as data, bounds, lodgeSetback, westFlag, fromJunction, gateSix, sideGates } from './layout.js'
 
 export const initial = 'heart'
@@ -412,7 +413,7 @@ for (const [id, title, x, z] of [
   ['four', '四号门', sideGates.four.x, sideGates.four.z],
   ['five', '五号门', sideGates.five.x, sideGates.five.z],
   ['aine', '爱恩学院', 107, -324],
-  ['c5', '第五教学楼', 138, -312],
+  ['c5', '第五教学楼', galleryFive.x, galleryFive.z],
   ['it', '信息学院', 201, -278],
   ['c6', '第六教学楼', 379, 191],
 ]) {
@@ -456,9 +457,7 @@ const groundViews = {
   three: [...sitePoint(thirdGate, -1.12, 19.47), thirdGate.x, thirdGate.z, 2.18],
   four: [...sitePoint(sideGates.four, 1.03, 15.38), ...sitePoint(sideGates.four, -2.78, 0), 2.08],
   five: [...sitePoint(sideGates.five, -1.8, 18.45), sideGates.five.x, sideGates.five.z, 1.88],
-  aine: [72, -306],
-  c5: [161, -314],
-  it: [205, -243],
+  c5: [160.7, -268.7, galleryFive.x, galleryFive.z + galleryFive.d / 2, 4.46],
   c6: [345, 201, 371, 194.5, 6.25],
 }
 for (let p of places) {
@@ -473,6 +472,12 @@ for (let p of places) {
     p.pose = [216, 75, -357, 142, 14, -456, 38]
   }
   if (p.id === 'c6') p.pose = [289, 55, 251, 383, 6, 193, 40]
+  if (p.id === 'c5') {
+    p.pin[1] = galleryFive.h + 1.5
+    p.pose = [176, 64, -411, galleryFive.x, 7, -299, 44]
+  }
+  if (p.id === 'it') p.pose = [268, 52, -216, 196, 10, -280, 41]
+  if (p.id === 'aine') p.pose = [30, 58, -254, 112, 10, -316, 43]
   if (p.id === 'b5') p.pose = [61, 37, 114, -4, 7, 165, 35]
   if (p.id === 'b15') p.pose = [120, 68, 159, -26, 7, 236, 39]
   if (p.id === 'b14') {
@@ -487,9 +492,11 @@ for (let p of places) {
     p.walk = [x + front * Math.sin(yaw), z + front * Math.cos(yaw), x, z, 3.2]
     continue
   }
-  const entry = p.id.startsWith('b') && facultyEntries.get(Number(p.id.slice(1)))
+  const entry = lakeEntries.get(p.id) ?? (p.id.startsWith('b') && facultyEntries.get(Number(p.id.slice(1))))
   if (entry) {
     const [u, v] = {
+      it: [3.48, 13.86],
+      aine: [-3.41, 12.15],
       b20: [3.4, 12.9],
       b32: [6.1, 13.5],
       b33: [-5.41, 17.6],
