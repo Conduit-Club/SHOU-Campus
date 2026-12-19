@@ -2,6 +2,7 @@ import { Build, PI, cos, sin, offset } from './geometry.js'
 import { C, sign, signMaterial } from './materials.js'
 import { tower, HEIGHT, TOWER_Y } from './tower.js'
 import { podium } from './podium.js'
+import { readingPlan, archiveColumns } from './library-plan.js'
 import { sides, windows, parapet, skylight, moon, rails, keyGrid, plantPot } from './details.js'
 
 function historyHall(g) {
@@ -18,8 +19,7 @@ function historyHall(g) {
       b('solid', 0, 5.17, 51, 21.89, 0.16, 61.83, 0x978674)
       b('glass', 0, 6.08, 49.31, 21.16, 3.83, 61.64, C.teal)
       for (let s of sides) {
-        for (let j = 0; j < 4; j++) {
-          const z = 40.87 + 7.52 * j
+        for (const z of archiveColumns) {
           b('brick', s * 9.93, 0.08, z, 1.13, 5.3, 1.31, C.brick)
           b('stone', s * 9.93, 4.73, z, 1.28, 0.56, 1.5, C.stone)
           b('stone', s * 9.93, 0.083, z, 1.23, 0.56, 1.47, C.stone)
@@ -164,19 +164,7 @@ function historyHall(g) {
 function readingWing(g) {
   const b = (...p) => g.box(...p)
   g.group('阅览翼 · 双厅与中庭', () => {
-    const outline = [
-      [-87.1, 3.68],
-      [-70.1, -13.36],
-      [-37.41, -13.36],
-      [-37.41, 9.23],
-      [-31.04, 9.23],
-      [-31.04, 26.69],
-      [-40.88, 26.69],
-      [-40.88, 34.3],
-      [-78.98, 34.3],
-      [-78.98, 31.35],
-      [-87.1, 31.35],
-    ]
+    const outline = readingPlan
     g.prism('brick', outline, 0.091, 9.74, C.brick, 'tile', C.tile)
     g.prism('stone', offset(outline, -0.072, true), 0.088, 0.75, C.stone)
     for (let j = 0; j < outline.length; j++) {

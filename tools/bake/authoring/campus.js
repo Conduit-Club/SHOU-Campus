@@ -7,6 +7,7 @@ import * as T from 'three'
 import { streetLife } from './street.js'
 
 import { makeLibrary } from './library.js'
+import { librarySite } from './library-plan.js'
 import { atlas, makeSurfaceMats, facade } from './fabric.js'
 import { gateOne } from './layout.js'
 import { makeBridges } from './bridges.js'
@@ -15,7 +16,7 @@ import { makeInstitutes, makeLiving, makeContext } from './blocks.js'
 import { makeSports } from './sports.js'
 import { makeGrove } from './trees.js'
 import { makeCommons, makeTerrain, shadeGround } from './terrain.js'
-import { Build, PI, spaced } from './geometry.js'
+import { Build, spaced } from './geometry.js'
 
 function siteBoundary() {
   const line = new T.MeshBasicMaterial({
@@ -85,8 +86,8 @@ export function campus() {
   plaza.add(landmarks(mats), heritage(mats))
 
   const library = makeLibrary(mats)
-  library.rotation.y = -PI / 2
-  library.position.set(5, 0.01, 26)
+  library.rotation.y = librarySite.yaw
+  library.position.set(librarySite.x, 0.01, librarySite.z)
 
   const institutes = makeInstitutes(mats),
     living = makeLiving(mats)

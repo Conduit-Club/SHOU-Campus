@@ -1,6 +1,7 @@
 import source from '../assets/atlas.json' with { type: 'json' }
 import { PI, arc, cos, sin, smooth } from './geometry.js'
 import { firstPlan, secondPlan, bridgeOutline } from './first-plan.js'
+import { libraryPlan } from './library-plan.js'
 import { retailFootprint, toStreet } from './shangyuan-plan.js'
 import { researchSites, information, sitePoint, academicDrive, civicCourt } from './research-plan.js'
 import { faculties, facultyLinks, ribbon, inFacultyWay, atDoor } from './faculty-plan.js'
@@ -368,6 +369,7 @@ const buildings = source.buildings.map((b) => {
   }
   if (b.id === 5) return { ...b, f: 4, h: 20.07 }
   if (b.id === 15) return { ...b, h: 20.38 }
+  if (b.id === 18) return { ...b, ...libraryPlan }
   if (b.id === 58 || b.id === 59) return { ...b, h: 43.12 }
   // 2026 community photos explicitly place B16 and B17 in compound 18.
   // B15 and B18 are the two northern bars on the site plan.

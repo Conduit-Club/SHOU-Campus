@@ -64,35 +64,13 @@ export function inspection(model, nav, atlas) {
     // The bridge leads to classroom blocks but has no interior of its own.
     if (b.id === 12) id = undefined
     if (b.id === 18) {
-      const rect = (x, z, w, d) => [
-        [
-          [
-            [x - w, z - d],
-            [x + w, z - d],
-            [x + w, z + d],
-            [x - w, z + d],
-          ],
-        ],
-      ]
-      add(
-        rect(5, 26, 15.96, 16),
-        60,
-        '图文信息中心',
-        '校内地标',
-        'heart',
-        '12 层主塔，主楼顶边高 60 米。',
-        'school'
+      const [tower, hall, ...wings] = b.geo
+      const [crown, archive, ...ledges] = b.heights
+      add([tower], crown, '图文信息中心', '校内地标', 'heart', '12 层主塔，主楼顶边高 60 米。', 'school')
+      add([hall], archive, '校史馆', '校内地标', 'archive', '西翼保留临湖月洞门，学海路从架空层下穿。', 'school')
+      wings.forEach((pg, i) =>
+        add([pg], ledges[i], '图文信息中心', '校内地标', 'heart', '弧形入口与阅览翼，参照历年航拍。', 'school')
       )
-      add(
-        rect(-53, 5, 24, 10.6),
-        14.8,
-        '校史馆',
-        '校内地标',
-        'archive',
-        '西翼保留临湖月洞门，学海路从架空层下穿。',
-        'school'
-      )
-      add(b.geo, 12.3, '图文信息中心', '校内地标', 'heart', '弧形入口与阅览翼，参照历年航拍。', 'school')
       continue
     }
     let caption = b.origin ? '按地图轮廓定位，立面和屋顶为近似复原。' : '按校园总平图及参考影像估算位置和外形。'
@@ -106,7 +84,8 @@ export function inspection(model, nav, atlas) {
     if (b.id === 27) caption = '海洋科技大楼。北侧与东侧的高层楼翼相接，南侧入口通向玻璃顶中庭。'
     if (b.id === 45) caption = '水生生物科研楼。地上八层，沿河立面设有曲线形遮阳格栅。'
     if (b.id === 50) caption = '海洋信息工程大楼。地上九层，主楼沿西体育场北侧的支路展开。'
-    if (b.id === 29) caption = '沿镜湖北岸布置的弧形楼翼。'
+    if (b.id === 28) caption = '行政楼。面向一号门的主楼与方塔相连，弧形附楼位于背侧。'
+    if (b.id === 29) caption = '五教与学院楼沿镜湖弧形展开。可从中间的连廊下穿到湖边。'
     if (b.id === 0) caption = '第六教学楼与东体育场西看台共用楼体。外侧设弧形廊道，内侧为露天分区座席。'
     if (b.id === 5) caption = '苏友楼。临湖一面有成组的白色窗套，东侧为月洞门和退台。'
     if (b.id === 15) caption = '公共实验室。两组楼翼围合内院，东面是玻璃门厅与浅色石材门框。'

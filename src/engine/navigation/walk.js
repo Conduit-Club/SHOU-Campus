@@ -58,7 +58,7 @@ export function createWalker(world) {
   const regions = atlas.water.map((pg) => ({ pg, ...bounds(pg[0]) }))
   const wet = (x, z) => regions.some((b) => inPoly(x, z, b))
   const borders = atlas.buildings
-    .filter((b) => b.id !== 18 && !(b.base > 2))
+    .filter((b) => !(b.base > 2))
     .flatMap((b) => (b.groundGeo ?? b.geo).map((pg) => ({ pg, ...bounds(pg[0]) })))
   const landings = atlas.buildings.flatMap((b) =>
     (b.landings ?? []).map(([top, outline]) => ({ top, pg: [outline], ...bounds(outline) }))

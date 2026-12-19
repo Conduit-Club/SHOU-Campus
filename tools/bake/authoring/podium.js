@@ -2,7 +2,8 @@ import { PI, D, cos, sin, lerp, offset } from './geometry.js'
 import { C, signMaterial, sign } from './materials.js'
 import { windows, keyGrid, sides, parapet, plantPot, skylight } from './details.js'
 
-export const entry = { x: -11.05, z: -12.7, angle: -135 * D, radius: 26.9 }
+import { entry, podiumPlan } from './library-plan.js'
+export { entry }
 export const lobbyPoint = (u, v) => [
   entry.x + u * cos(entry.angle) + v * sin(entry.angle),
   entry.z - u * sin(entry.angle) + v * cos(entry.angle),
@@ -164,25 +165,7 @@ function lakeArc(g) {
 }
 export function podium(g) {
   g.group('基座 · 门厅及连廊', () => {
-    const plan = [
-      [-39, -13.6],
-      [-11.4, -13.6],
-      [-11.4, -39.8],
-      [1, -39.8],
-      [1, -23.3],
-      [8.8, -23.3],
-      [23.96, -8.3],
-      [23.96, 7.1],
-      [44, 7.1],
-      [44, 13.4],
-      [12.4, 13.4],
-      [12.4, 43.13],
-      [7.95, 43.13],
-      [7.95, 28.15],
-      [-36.37, 28.15],
-      [-36.37, 12.8],
-      [-39, 12.8],
-    ]
+    const plan = podiumPlan
     g.prism('brick', plan, 0.09, 10.13, C.brick, 'tile', C.tile)
     g.prism('stone', offset(plan, -0.052, true), 0.09, 0.75, C.stone)
     for (let i = 0; i < plan.length; i++) {

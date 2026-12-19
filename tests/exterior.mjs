@@ -236,6 +236,15 @@ function shopWalks() {
 }
 function passages() {
   shopWalks()
+  // Open section of Xuehai Road beneath the history hall. The portal
+  // in the west wall is separate from the road under the archive.
+  const [, , , width, [, north, south]] = atlas.roads.find(([id]) => id === -2049)
+  for (let z = -9; z <= 20; z += 0.19) {
+    const [x] = mix2(north, south, (z - north[1]) / (south[1] - north[1]))
+    for (let dx = -width / 2; dx <= width / 2; dx += 0.25) pass(x + dx, z, 'History hall underpass')
+  }
+  for (let x = -80; x < -76.51; x += 0.17) pass(x, 5.38, 'Moon gate steps')
+  assert.equal(walker.at(-75.85, 5.38), null, 'Moon gate glass')
   for (const u of [-8.86, -7.42, 7.42, 8.86])
     for (let v = -19; v <= 14; v += 0.2) pass(...sitePoint(gateOne, u, v), 'Main gate drive')
   for (const s of [-1, 0, 1]) {
