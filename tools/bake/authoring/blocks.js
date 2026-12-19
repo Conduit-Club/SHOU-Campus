@@ -5,6 +5,7 @@ import { theatreSite, theatreWing, theatreCourt, theatreHall } from './layout.js
 import { sixthGate } from './gate-six.js'
 import { minorEntrances } from './side-gates.js'
 import { researchBuildings } from './research.js'
+import { lakeFaculties } from './faculties.js'
 import { transportOffice, phaseFourResidence, powerHouse } from './north-housing.js'
 import { thirdGate, thirdBooths } from './north-courts.js'
 import { hip as hipDeck } from './details.js'
@@ -380,43 +381,8 @@ function northArc(g) {
 function labs(g) {
   laboratories(g)
   suyou(g)
-  g.group('食品 · 生命 · 海洋生物资源学院', () => {
-    for (const [j, x, z] of [
-      [34, -195, -144],
-      [35, -88, -142],
-      [36, 1, -141],
-    ]) {
-      const deep = j === 34 ? 65 : 58,
-        wide = j === 34 ? 63 : 58
-      for (const s of sides) {
-        wing(g, x, z + s * (deep * 0.5 - 9.1), wide, 18.8, 0, 22.7, 5, { entry: s, truss: true, stair: s })
-        wing(g, x + s * (wide * 0.5 - 8.7), z, deep - 24, 15, 90, 18.7, 4, { roof: 'flat' })
-        cabinet(g, x + s * (wide * 0.5 - 5), z + s * (deep * 0.5 - 5), 8.2, 8.9, 23.1)
-      }
-      g.trim(x, 0.04, z, 22, 0.14, 19, 0x7a9a48)
-      g.trim(x, 0.18, z, 3, 0.06, 19, 0xc7bdac)
-      g.trim(x, 0.185, z, 22, 0.06, 3, 0xc7bdac)
-    }
-    for (const [x, z, w, d] of [
-      [-161, -206, 70, 18.9],
-      [-87, -205, 52, 17],
-      [-64, -248, 61, 19],
-    ]) {
-      wing(g, x, z, w, d, 0, 22.4, 5, { stair: -1, entry: 1, truss: true })
-    }
-    wing(g, -54, -233, 18, 14, 90, 16, 3, { roof: 'flat' })
-    wing(g, -98, -216, 19, 13, 45, 20, 4, { roof: 'flat' })
-    for (const x of [-173, -101]) elevated(g, [x, -204], [x, -166], 5.6, 5.4, 3.5)
-  })
-  g.group('工程学院 · 斜向实验翼', () => {
-    wing(g, -1, -259, 45, 16, 45, 22.6, 5, { entry: 1, truss: true })
-    wing(g, 31, -223, 50, 17, 45, 22.4, 5, { entry: 1, truss: true })
-    wing(g, 0, -205, 36, 16, 0, 22.4, 5, { entry: 1 })
-    elevated(g, [-8, -251], [28, -215], 5.8, 6, 4.1)
-    cabinet(g, 6, -207, 10.5, 10.5, 23, 45)
-  })
+  lakeFaculties(g)
 }
-
 function gateway(g) {
   signMaterial(g.mats, 'campusName', '上海海洋大学', '#28272a', 'KaiTi, STKaiti, serif', 38, 'normal')
   signMaterial(g.mats, 'gateInk', '上海海洋大学', '#342d28', 'KaiTi, STKaiti, serif', 65)

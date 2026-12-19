@@ -9,6 +9,7 @@ import { createWalker } from '../src/engine/navigation/walk.js'
 import { polyHit } from '../src/engine/math.js'
 import { thirdGate, northFootway } from '../tools/bake/authoring/north-courts.js'
 import { sitePoint } from '../tools/bake/authoring/research-plan.js'
+import { facultyEntries, facultyLinks } from '../tools/bake/authoring/faculty-plan.js'
 import { retailPlan, fromStreet, arcadeBays } from '../tools/bake/authoring/shangyuan-plan.js'
 import { offset, mix2, len } from '../tools/bake/authoring/geometry.js'
 import {
@@ -205,6 +206,12 @@ function shopWalks() {
 }
 function passages() {
   shopWalks()
+  for (const { id, axis, d } of facultyLinks) {
+    for (let u = -d / 2 - 1; u <= d / 2 + 1; u += 0.19) {
+      const [a, b] = offset(axis, u)
+      for (const t of [0.33, 0.5, 0.66]) pass(...mix2(a, b, t), 'Faculty gallery ' + id)
+    }
+  }
   for (const [id, gate] of Object.entries(sideGates)) {
     for (const u of [-2.86, 0, 2.86])
       for (let v = -16; v <= 18; v += 0.25) pass(...sitePoint(gate, u, v), id + ' entry')
@@ -223,7 +230,8 @@ function passages() {
     const [[x, z], [, end]] = path
     for (let i = 0; i <= 100; i++) pass(x, z + ((end - z) * i) / 100, 'B court path ' + id)
   }
-  for (const id of ['north', 'b41', 'marine', 'new', 'b163']) {
+  const waterfront = [...facultyEntries.keys()].map((i) => 'b' + i)
+  for (const id of ['north', 'b41', 'marine', 'new', 'b163', ...waterfront]) {
     const [x, z, tx, tz] = locations.places.find((p) => p.id === id).walk
     const d = Math.hypot(tx - x, tz - z)
     for (let t = 0; t < d - 1.55; t += 0.2) pass(x + ((tx - x) * t) / d, z + ((tz - z) * t) / d, id + ' entrance')

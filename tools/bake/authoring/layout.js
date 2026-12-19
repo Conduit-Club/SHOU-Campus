@@ -3,6 +3,7 @@ import { PI, arc, cos, sin, smooth } from './geometry.js'
 import { firstPlan, secondPlan, bridgeOutline } from './first-plan.js'
 import { retailFootprint, toStreet } from './shangyuan-plan.js'
 import { researchSites, information, sitePoint, academicDrive } from './research-plan.js'
+import { faculties, facultyLinks, ribbon, inFacultyWay } from './faculty-plan.js'
 import {
   clearNorthBed,
   northDrives,
@@ -330,6 +331,8 @@ const powerWings = [shape(-78.61, -479.91, 30.12, 18.58), shape(-52.08, -477.24,
 const buildings = source.buildings.map((b) => {
   const campusSite = researchSites.get(b.id)
   if (campusSite) return { ...b, ...campusSite.plan }
+  const faculty = faculties.get(b.id)
+  if (faculty) return { ...b, ...faculty.plan }
   if (b.kind === 'stand' && stands[b.id])
     return { ...b, geo: [[stands[b.id].outline]], h: b.id === 0 ? 20.96 : 13.25 }
   if (b.id === 3) {
@@ -396,6 +399,11 @@ buildings.push({
   base: 5.06,
   geo: [[shape(-49, 265, 17, 18.98)]],
 })
+
+for (const { id, from, axis, d, base, h, floors } of facultyLinks) {
+  const { name } = buildings.find((b) => b.id === from)
+  buildings.push({ id, kind: 'link', name, origin: 0, base, h, f: floors, geo: [[ribbon(axis, d)]] })
+}
 
 // Gate 6 uses a common road frame. U points NE along Shangyuan Road,
 // V points out of the campus. The origin is the crossing of the road axes.
@@ -500,6 +508,7 @@ export function atLodge(x, z, clearance = 0) {
 const trees = source.trees
   .filter(([x, z]) => {
     if (atLodge(x, z, 2.6)) return false
+    if (inFacultyWay(x, z)) return false
     if (onSideCrossing(x, z, 1.3)) return false
     if (z < -460 && (besideGate(x, z, 1) || (x > -96 && x < -38 && z > -491.5 && z < -468.3))) return false
     if (!clearNorthBed(x, z)) return false
@@ -530,6 +539,7 @@ const trees = source.trees
   })
   .map((tree) => {
     const [x, z] = tree
+    if (x > -209 && x < -180 && z < -152 && z > -156) return [x, -144.6, tree[2], Math.min(tree[3], 5.9)]
     // Parking aisle between the aquaculture research blocks and Yuanding Road.
     if (x > -316 && x < -294 && z > 107 && z < 145)
       return [x < -305 ? -317.3 : -292.4, z, tree[2], Math.min(tree[3], 6.1)]

@@ -311,9 +311,12 @@ export function streetLife(world) {
     [195, -454, 19, 90, true],
     [235, -407, 15, -23],
     [308, -339, 10, 45],
-    [-186, -105, 16, 0],
-    [-97, -105, 13, 0],
-    [4, -105, 11, 0],
+  ])
+    lot(...a)
+  // Resume the other parking rows after removing the three spurious
+  // rows along the planted bank south of the faculty courtyards.
+  r = rng(4088090931)
+  for (const a of [
     [-75, -281, 20, 0],
     [-166, -231, 14, 0],
     [-218, 204, 16, 45],

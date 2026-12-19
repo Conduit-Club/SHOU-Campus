@@ -2,6 +2,7 @@ import frames from '../assets/frames.json' with { type: 'json' }
 import { gates } from './heritage.js'
 import { biology, information, ocean, sitePoint } from './research-plan.js'
 import { thirdGate } from './north-courts.js'
+import { facultyEntries } from './faculty-plan.js'
 import { atlas as data, bounds, lodgeSetback, westFlag, fromJunction, gateSix, sideGates } from './layout.js'
 
 export const initial = 'heart'
@@ -435,23 +436,15 @@ const groundViews = {
   b16: [-28.7, 344, -39, 351.6, 4.45],
   b17: [101, 404, 104, 388, 4.4],
   b19: [304, -107],
-  b20: [-104, -264],
   b21: [-397, 107],
   b23: [180, -54],
   b24: [-113.5, -456, -110.325, -447.38, 4.2],
   b25: [-148.83, -414.6, -151.96, -405.54, 4.3],
   b26: [-77, -375],
   b30: [512, 51, 525, 40, 5.13],
-  b32: [-58, -184],
-  b33: [-142, -182],
-  b34: [-245, -87],
-  b35: [-119, -81],
-  b36: [21, -89],
   b37: [-454, 191],
   b38: [-434.94, 250.57],
   b41: [148, -399, 145.6, -424.4, 7.74],
-  b42: [45, -183],
-  b43: [-34, -232],
   b56: [-328, 102],
   b160: [104, 576, 110, 595, 4.7],
   b161: [-52.2, -462.13, -71.2, -470.63, 3.58],
@@ -492,6 +485,21 @@ for (let p of places) {
     const { x, z, yaw, depth } = lodge.plan
     const front = depth / 2 + lodgeSetback
     p.walk = [x + front * Math.sin(yaw), z + front * Math.cos(yaw), x, z, 3.2]
+    continue
+  }
+  const entry = p.id.startsWith('b') && facultyEntries.get(Number(p.id.slice(1)))
+  if (entry) {
+    const [u, v] = {
+      b20: [3.4, 12.9],
+      b32: [6.1, 13.5],
+      b33: [-5.41, 17.6],
+      b34: [-1.83, 15.7],
+      b35: [-3.91, 15.3],
+      b36: [6.51, 16.5],
+      b42: [4.51, 13.3],
+      b43: [2.99, 14.1],
+    }[p.id]
+    p.walk = [...sitePoint(entry, u, v), entry.x, entry.z, 4.56]
     continue
   }
   const aim = groundViews[p.id]
