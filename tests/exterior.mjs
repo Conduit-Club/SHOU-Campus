@@ -15,6 +15,7 @@ import {
   fromJunction,
   toJunction,
   gateSix,
+  theatreLot,
   atlas,
   bounds,
   lodgeSetback,
@@ -269,6 +270,43 @@ assert(
 const canopy = points(academics, /海剧场 · skylight/)
 assert(Math.max(...canopy.map((p) => p[0])) > 374, 'Theatre canopy must face east')
 const theatre = layout.buildings.find((b) => b.kind === 'theatre').site
+const hallRoof = bounds(
+  points(academics, /海剧场 · stone$/)
+    .filter(([, y]) => y > 18.66)
+    .map(([x, , z]) => [x, z])
+)
+assert(Math.abs(hallRoof.w - 52.1) < 0.1 && Math.abs(hallRoof.d - 30.7) < 0.1, 'Theatre drum proportions')
+// A triangular ring drawn over an intact roof used to look convincing
+// at ground level. Test the exported roof triangles over both courtyards.
+const theatreTiles = academics.find((n) => n.getName().endsWith('海剧场 · roof')).getMesh()
+function roofCovers(x, z) {
+  for (const part of theatreTiles.listPrimitives()) {
+    const p = part.getAttribute('POSITION'),
+      idx = part.getIndices()?.getArray()
+    for (let i = 0; i < (idx?.length ?? p.getCount()); i += 3) {
+      const triangle = [0, 1, 2].map((j) => p.getElement(idx?.[i + j] ?? i + j, []))
+      const side = triangle.map(([a, , b], k) => {
+        const [c, , d] = triangle[(k + 1) % 3]
+        return (x - a) * (d - b) - (z - b) * (c - a)
+      })
+      if (side.every((v) => v >= 0) || side.every((v) => v <= 0)) return true
+    }
+  }
+  return false
+}
+for (const s of [-1, 1]) {
+  assert(roofCovers(theatre.x, theatre.z + 36 * s), 'Missing theatre wing')
+  assert(!roofCovers(theatre.x, theatre.z + 26 * s), 'Sealed theatre lightwell')
+}
+const lotCars = cars[0].filter(([x, z]) => Math.hypot(x - theatreLot[0], z - theatreLot[1]) < 30)
+assert.equal(lotCars.length, 12)
+for (const [x, z] of lotCars) {
+  const v = (x - theatreLot[0] + z - theatreLot[1]) * Math.SQRT1_2
+  assert(
+    [-3.5, 3.5, 15.35].some((center) => Math.abs(v - center) < 0.1),
+    'Theatre parking aisle blocked'
+  )
+}
 const heightsAtSteps = new Set()
 for (let x = 377.1; x > 372.05; x -= 0.11) {
   const y = pass(x, theatre.z, 'Theatre steps')

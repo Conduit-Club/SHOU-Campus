@@ -1,5 +1,5 @@
 import source from '../assets/atlas.json' with { type: 'json' }
-import { PI, arc, cos, sin } from './geometry.js'
+import { PI, arc, cos, sin, smooth } from './geometry.js'
 import { firstPlan, secondPlan, bridgeOutline } from './first-plan.js'
 import { toStreet } from './shangyuan-plan.js'
 
@@ -203,13 +203,52 @@ export const theatreSite = {
   yaw: PI / 2,
   steps: { count: 9, radius: 37, run: 0.57, rise: 0.14, halfAngle: 0.56 },
 }
+// Local coordinates use the long axis of the parking bays on the SE
+// flank. The narrow strip between rows is planted, not another driveway.
+export const theatreLot = [theatreSite.x + 44 * Math.SQRT1_2, theatreSite.z + 64 * Math.SQRT1_2, PI / 4]
+export const theatreDrive = smooth([
+  [-22, 35.75],
+  [-33, 24.75],
+  [-49.7, 8.05],
+  [-52.6, 1.4],
+  [-50, -5.4],
+  [-21.7, -34.2],
+  [-11, -38.75],
+  [0, -40],
+  [11, -38.75],
+  [21.7, -34.2],
+  [50, -5.4],
+  [52.6, 1.4],
+  [49.7, 8.05],
+  [33, 24.75],
+  [22, 35.75],
+])
+// Local +V faces the eastern plaza. The hall has two straight flanks
+// between its curved ends. The side roofs each surround a triangular court.
+export const theatreHall = (r = 15.35) => [
+  ...arc(0, 11.1, r, -PI / 2, PI / 2, 32),
+  ...arc(0, -10.3, r, PI / 2, 1.5 * PI, 32),
+]
 export const theatreWing = (s) => [
-  [s * 6, 23.4],
+  [s * 13.2, 26.6],
   [s * 16.7, 28.9],
-  [s * 44.9, 0.52],
+  [s * 45.45, 0.52],
   [s * 17.1, -29.3],
-  [s * 8.3, -29.6],
-  [s * 5, -16],
+  [s * 12.8, -29.3],
+  [s * 12.8, -23.1],
+  [s * 16.55, -20.8],
+  [s * 16.55, 21.3],
+  [s * 13.2, 22.7],
+]
+export const theatreCourt = (s) => [
+  [s * 23.15, -6.25],
+  [s * 23.95, -6.96],
+  [s * 24.87, -6.92],
+  [s * 31.53, -0.23],
+  [s * 31.53, 0.9],
+  [s * 24.87, 7.69],
+  [s * 23.95, 7.66],
+  [s * 23.15, 6.82],
 ]
 // Use the glass wall at ground level, rather than the wider canopy on
 // the survey footprint. The eastern steps stay walkable during streaming.
@@ -217,14 +256,19 @@ function theatrePlan() {
   const { x, z, yaw } = theatreSite
   const world = ([u, v]) => [x + u * cos(yaw) + v * sin(yaw), z - u * sin(yaw) + v * cos(yaw)]
   const parts = [
-    arc(0, -3, 24.1, 0, 2 * PI, 80).slice(0, -1),
-    theatreWing(-1),
-    theatreWing(1),
-    shape(0, -26.9, 32.3, 8.86),
-    [[0, 1], ...arc(0, 1, 31, -0.61, 0.61, 45)],
+    [theatreHall()],
+    [theatreWing(-1), theatreCourt(-1)],
+    [theatreWing(1), theatreCourt(1)],
+    [shape(0, -26.9, 32.3, 8.86)],
+    [[[0, 1], ...arc(0, 1, 31, -0.61, 0.61, 45)]],
   ]
-  const heights = [22.18, 13.02, 13.02, 12.33, 12.61]
-  return { site: theatreSite, geo: parts.map((ring) => [ring.map(world)]), heights, h: Math.max(...heights) }
+  const heights = [22.18, 13.02, 13.02, 12.33, 12.93]
+  return {
+    site: theatreSite,
+    geo: parts.map((rings) => rings.map((r) => r.map(world))),
+    heights,
+    h: Math.max(...heights),
+  }
 }
 // The student centre has a curved south lobby set back between two wings,
 // and a taller auditorium parallel to the canal.
@@ -378,25 +422,50 @@ export function atLodge(x, z, clearance = 0) {
   })
 }
 
-const trees = source.trees.filter(([x, z]) => {
-  if (atLodge(x, z, 2.6)) return false
-  if (gardens.some((p) => Math.abs(x - p.x) < p.depth / 2 + 5 && Math.abs(z - p.z) < p.width / 2 + 3.35))
-    return false
-  if (Math.abs(x - 362) < 2 && Math.abs(z - 168) < 2) return false
-  if (Math.abs(x - poolHouse.x) < poolHouse.w / 2 + 1 && Math.abs(z - poolHouse.z) < poolHouse.d / 2 + 1)
-    return false
-  if (x > 67 && x < 92 && Math.abs(z - 86.5) < 4.9) return false
-  if (Math.abs(x + z - 564) < 7.5 && x > 505 && x < 525) return false
-  if (Math.abs(x + z - 689) < 6.2 && x > 554 && x < 582) return false
-  if (Math.abs(x + 6.3) < 6 && z > -374.5 && z < -360) return false
-  if (Math.abs(x - 298) < 6 && z > 306 && z < 320) return false
-  if (x > 97 && x < 125 && z > 145 && z < 161) return false
-  if (Math.abs(z + 130.6) < 19 && x > 367 && x < 395) return false
-  if (Math.hypot(x - 371, z + 107) < 9) return false
-  const [u, v] = toStreet([x, z])
-  if (Math.abs(u - 278) < 12 && Math.abs(v + 51) < 13) return false
-  return true
-})
+const trees = source.trees
+  .filter(([x, z]) => {
+    if (atLodge(x, z, 2.6)) return false
+    if (gardens.some((p) => Math.abs(x - p.x) < p.depth / 2 + 5 && Math.abs(z - p.z) < p.width / 2 + 3.35))
+      return false
+    if (Math.abs(x - 362) < 2 && Math.abs(z - 168) < 2) return false
+    if (Math.abs(x - poolHouse.x) < poolHouse.w / 2 + 1 && Math.abs(z - poolHouse.z) < poolHouse.d / 2 + 1)
+      return false
+    if (x > 67 && x < 92 && Math.abs(z - 86.5) < 4.9) return false
+    if (Math.abs(x + z - 564) < 7.5 && x > 505 && x < 525) return false
+    if (Math.abs(x + z - 689) < 6.2 && x > 554 && x < 582) return false
+    if (Math.abs(x + 6.3) < 6 && z > -374.5 && z < -360) return false
+    if (Math.abs(x - 298) < 6 && z > 306 && z < 320) return false
+    if (x > 97 && x < 125 && z > 145 && z < 161) return false
+    if (Math.abs(z + 130.6) < 19 && x > 367 && x < 395) return false
+    if (Math.hypot(x - 371, z + 107) < 9) return false
+    const [u, v] = toStreet([x, z])
+    if (Math.abs(u - 278) < 12 && Math.abs(v + 51) < 13) return false
+    return true
+  })
+  .map((tree) => {
+    const [x, z] = tree
+    if (Math.hypot(x - theatreSite.x, z - theatreSite.z) > 82) return tree
+    const dx = x - theatreLot[0],
+      dz = z - theatreLot[1]
+    const u = (dx - dz) * Math.SQRT1_2,
+      v = (dx + dz) * Math.SQRT1_2
+    // Relocate the survey's pre-construction trees to the two perimeter
+    // verges. Preserve record order so other groves keep their seeded forms.
+    if (u > -29 && u < 21 && v > -11.2 && v < 17.8) {
+      const back = v > 6.5 || u < -22 || u > 15 ? 20.1 : v < -3.5 ? -17.9 : 0.14
+      return [
+        x + (back - v) * Math.SQRT1_2,
+        z + (back - v) * Math.SQRT1_2,
+        tree[2],
+        Math.min(tree[3], back === 0.14 ? 4.2 : 6),
+      ]
+    }
+    const a = theatreSite.z - z,
+      b = x - theatreSite.x
+    if (theatreDrive.some(([u, v]) => Math.hypot(u - a, v - b) < 4.2))
+      return [x + b * 0.11, z - a * 0.11, tree[2], tree[3]]
+    return tree
+  })
 for (const { x, z, yaw, depth } of gardens) {
   trees.push([x, z, 0, depth > 15 ? 5.7 : 4.7])
   for (const s of [-1, 1]) {

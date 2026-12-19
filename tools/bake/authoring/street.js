@@ -8,6 +8,7 @@ import { wet } from './terrain.js'
 import { heightOnBridge } from './bridges.js'
 import { atLodge, onPlayingField, inGateDrive, onGateApproach, junction, gateSix, fromJunction } from './layout.js'
 import { bays, edgeOfRoad, streetFrame, fromStreet } from './shangyuan-plan.js'
+import { theatreParking } from './theatre-grounds.js'
 
 const metal = 0x333b42,
   black = 0x212123
@@ -516,6 +517,7 @@ export function streetLife(world) {
   for (let s of sides) for (let i = 0; i < 5; i++) hedge(82 + i * 18, 418 + s * 12, 13.5, 1.8, 0x61753a, 0.63)
   root.name = '校园生活'
   root.add(g.finish('停车带、花坛、灯座与站台'))
+  theatreParking(add)
   const props = pool(mats)
   root.add(props.root)
   const paints = [

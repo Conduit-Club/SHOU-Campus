@@ -1,7 +1,7 @@
-import { PI, TAU, D, sin, cos, rng, tint } from './geometry.js'
+import { PI, D, sin, cos, rng, tint } from './geometry.js'
 import { signMaterial, sign } from './materials.js'
 import { Kit, atlas, bounds, shape, span, subdivision, polyHit } from './fabric.js'
-import { theatreSite, theatreWing } from './layout.js'
+import { theatreSite, theatreWing, theatreCourt, theatreHall } from './layout.js'
 import { sixthGate } from './gate-six.js'
 import { firstTeaching, secondTeaching } from './first.js'
 import {
@@ -602,40 +602,60 @@ function theatre(g) {
       g.surface(
         'paving',
         [
-          [-15, 59],
-          [-21, 43],
+          [-13, 70],
+          [-18, 43],
           [-28, 28],
           [-23, 16],
           [23, 16],
-          [26, 31],
-          [17, 59],
+          [21, 31],
+          [14, 70],
         ],
         0.076,
         0xd9d0c2
       )
       for (let i = 0; i < 4; i++)
         g.ring('paint', 0, 1, 38 + i * 2, 38.14 + i * 2, -0.46, 0.46, 0.083, 0, 0x9c9187, 46)
-      g.cyl('stone', 0, 0.04, -3, 24.1, 19.85, 0xe2d9c8, 80)
-      g.cyl('stone', 0, 19.89, -3, 24.6, 0.81, edge, 80)
-      g.cyl('concrete', 0, 20.7, -3, 24.4, 0.64, 0xcbc5b7, 80)
-      g.cyl('concrete', 0, 21.34, -3, 23.8, 0.13, 0xb8b3a8, 80)
-      g.ring('stone', 0, -3, 23.7, 24.28, 0, TAU, 21.3, 0.88, edge, 80)
-      for (let i = 0; i < 74; i++) {
-        const a = (i * TAU) / 74
-        g.frame(0, -3, a, () => {
-          g.trim(0, 8, 24.04, 0.136, 11.91, 0.39, 0xa39786)
-          if (i % 3 === 0) g.trim(0.15, 7.94, 24.11, 0.24, 12.16, 0.45, 0xf3ecd9)
+      const hall = theatreHall()
+      g.prism('stone', hall, 0.04, 18.72, 0xdad6cd, 'concrete', 0xbeb9af)
+      rim(g, theatreHall(15.27), 18.71, 0.43, 0.82, 0xefece2)
+      for (const s of sides) {
+        // Vertical fins run continuously around the drum and its two flat sides.
+        g.frame(0, s > 0 ? 11.1 : -10.3, s > 0 ? 0 : PI, () => {
+          for (let i = -14; i <= 14; i++)
+            g.frame(0, 0, (i * PI) / 28, () => {
+              g.trim(0, 7.99, 15.37, 0.23, 10.81, 0.31, 0xece7dc)
+              g.trim(0.18, 7.99, 15.37, 0.1, 10.81, 0.13, 0x888680)
+            })
         })
+        for (let i = -6; i <= 6; i++) g.trim(s * 15.37, 8, 0.4 + i * 1.56, 0.29, 10.8, 0.26, 0xe7e3db)
+        plant(g, 6.08 * s, 12.61, 3.05, 1.98, 18.77, 2)
+        g.trim(s * 12.9, 18.76, 2.16, 2.6, 2.64, 3.22, 0xe1dfd8)
+        g.trim(s * 12.9, 21.4, 2.16, 2.84, 0.16, 3.45, 0xedece5)
       }
-      for (let j = -3; j <= 3; j++) {
-        g.trim(0, 21.47, j * 3.92 - 3, 35 - Math.abs(j) * 1.16, 0.047, 0.12, 0xd5d2c5)
+      // The fly tower rises behind the lower curved roof. The rear portion
+      // of its plant deck is screened by a narrow band of glazing.
+      g.box('concrete', 0, 18.76, -8.36, 27.55, 3.15, 18.42, 0xeae7e0)
+      g.trim(0, 21.91, -8.36, 27.85, 0.27, 18.83, 0xdedbd2)
+      for (let i = -4; i <= 4; i++) {
+        g.trim(i * 3, 22.141, -8.36, 0.07, 0.039, 18.6, 0xafada7)
+        g.pane(i * 2.91, 20.1, -17.61, 2.77, 1.12, 0.1, 0x748a8b)
       }
       for (const s of sides) {
-        plant(g, 16 * s, 0, 8, 2.1, 21.47, 3)
-        plant(g, s * 12.3, 21, 5.2, 2.4, 12.65, 2)
-        const side = theatreWing(s)
-        g.prism('stone', side, 0.07, 12.31, 0xe2ded0, 'roof', 0x676976)
-        rim(g, side, 12.32, 0.74, 0.7, 0xebe6d7)
+        // A recessed court through each wing, with a parapet, reveal and glazing.
+        const side = theatreWing(s),
+          court = theatreCourt(s)
+        g.prism('stone', side, 0.07, 12.31, 0xe2ded0, 'roof', 0x575b61, [court])
+        rim(g, side, 12.32, 0.53, 0.7, 0xebe6d7)
+        rim(g, court, 12.33, 0.32, 0.34, 0xdad8cf)
+        g.surface('paving', court, 0.093, 0x88887b)
+        for (const i of [2, 4, 7]) {
+          span(g, court[i], court[(i + 1) % court.length], (l) => {
+            for (const y of [1.51, 6.83]) {
+              g.pane(0, y, 0, l - 0.48, 3.43, 0.18, 0x37484d)
+              for (let j = -2; j <= 2; j++) g.trim((j * (l - 0.5)) / 6, y, 0, 0.09, 3.46, 0.22, 0xc4c4bc)
+            }
+          })
+        }
         for (const i of [1, 2])
           span(g, side[i], side[i + 1], (l) => {
             g.pane(0, 1.36, 0, l - 1.6, 9.3, 0.36, 0x445d69)
@@ -650,7 +670,10 @@ function theatre(g) {
         g.trim(s * 16.25, 0.13, 26.33, 1.61, 12.76, 6.11, 0xeee9d9)
         g.trim(s * 16.25, 10.21, 29.4, 1.22, 0.67, 0.18, 0x343f41)
         for (let j = 0; j < 8; j++) g.trim(s * 14.2, 6.1 + 0.5 * j, 29.02, 2.55, 0.205, 1.25, 0xa3a49f)
-        g.trim(s * 11.7, 12.55, 21.75, 0.42, 1.81, 8.86, 0xccc6b8)
+        g.trim(s * 11.3, 12.55, 24.21, 0.42, 1.79, 9.7, 0xccc6b8)
+        g.trim(s * 7.22, 12.61, 27.18, 6.4, 0.32, 0.89, 0xbdbdb5)
+        g.trim(s * 4.34, 12.61, 26.26, 0.78, 0.32, 2.5, 0xc5c3bd)
+        plant(g, s * 8.32, 27.46, 3.62, 1.18, 12.94, 2)
       }
       g.box('stone', 0, 0.09, -26.9, 32.3, 11.85, 8.86, 0xd6d1c5)
       g.pane(0, 1.05, -31.38, 23.8, 8.84, 0.18, 0x48606a)
@@ -658,6 +681,13 @@ function theatre(g) {
       g.trim(0, 11.8, -27, 32.8, 0.53, 9.32, stone)
       const band = (m, a, b, y, h, c, theta = 0.61) => g.ring(m, 0, 1, a, b, -theta, theta, y, h, c, 45)
       band('glass', 19, 31, 0.05, 11.7, 0x415d72)
+      for (const s of sides) {
+        g.frame(0, 1, s * 0.514, () => {
+          g.trim(0, 0.13, 31.17, 6.01, 11.76, 0.63, 0xe5dfd2)
+          g.pane(-s * 0.54, 1.41, 31.5, 2.94, 9.31, 0.16, 0x374444)
+          for (let k = 0; k < 19; k++) g.trim(-s * 0.54, 1.6 + k * 0.48, 31.6, 2.97, 0.138, 0.27, 0x6b7474)
+        })
+      }
       for (let j = -12; j <= 12; j++)
         g.frame(0, 1, 0.05 * j, () => {
           g.trim(0, 0.08, 31.02, 0.104, 11.89, 0.19, 0x302e2d)
@@ -671,7 +701,8 @@ function theatre(g) {
         })
       for (const y of [2.8, 4.1, 6.67, 8.72, 10.69]) band('metal', 30.94, 31.12, y, 0.12, 0x313636)
       band('skylight', 28, 34.33, 4.86, 0.165, 0x9eafb1)
-      band('stone', 19, 31.82, 11.67, 0.94, 0xf3ebdb)
+      band('roof', 18.95, 31, 11.67, 0.94, 0x515a57)
+      band('stone', 30.62, 31.82, 11.67, 1.26, 0xf3ebdb)
       const { count, radius, run, rise, halfAngle } = theatreSite.steps
       for (let i = 0; i < count; i++)
         band(

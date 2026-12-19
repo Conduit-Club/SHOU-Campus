@@ -1,6 +1,15 @@
 import { atlas } from './fabric.js'
 import { PI } from './geometry.js'
-import { athletics, trackEdge, westFlag, gateSix, junctionRoad, fromJunction } from './layout.js'
+import {
+  athletics,
+  trackEdge,
+  westFlag,
+  gateSix,
+  junctionRoad,
+  fromJunction,
+  theatreDrive,
+  theatreSite,
+} from './layout.js'
 export function baseMap(size, span, x, z, withCity) {
   const map = document.createElement('canvas')
   map.width = map.height = size
@@ -41,6 +50,15 @@ export function baseMap(size, span, x, z, withCity) {
   for (const s of [-1, 1]) g.fillRect(s * 12.65 - 2.93, -2.46, 5.86, 4.92)
   g.fillStyle = '#a1b4be'
   g.fillRect(-9.72, -2.3, 19.44, 4.6)
+  g.restore()
+  g.save()
+  g.translate(theatreSite.x, theatreSite.z)
+  g.rotate(-theatreSite.yaw)
+  g.strokeStyle = '#ffffff'
+  g.lineWidth = 6.2
+  g.beginPath()
+  path(theatreDrive)
+  g.stroke()
   g.restore()
   poly(atlas.water, '#83c6cd')
   g.strokeStyle = '#f9f8e7'

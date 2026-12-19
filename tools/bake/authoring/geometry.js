@@ -254,14 +254,17 @@ export class Build {
       )
     }
   }
-  prism(m, points, y, h, col = 0xffffff, top = m, topColor = col) {
+  prism(m, points, y, h, col = 0xffffff, top = m, topColor = col, holes = []) {
     const ps = T.ShapeUtils.isClockWise(vec2s(points)) ? [...points].reverse() : points
-    this.surface(top, ps, y + h, topColor)
-    this.surface(m, ps, y, col, [], true)
-    for (let i = 0; i < ps.length; i++) {
-      const p = ps[i],
-        q = ps[(i + 1) % ps.length]
-      this.face(m, [at(q, y), at(p, y), at(p, y + h), at(q, y + h)], col)
+    const courts = holes.map((ring) => (T.ShapeUtils.isClockWise(vec2s(ring)) ? ring : [...ring].reverse()))
+    this.surface(top, ps, y + h, topColor, courts)
+    this.surface(m, ps, y, col, courts, true)
+    for (const ring of [ps, ...courts]) {
+      for (let i = 0; i < ring.length; i++) {
+        const p = ring[i],
+          q = ring[(i + 1) % ring.length]
+        this.face(m, [at(q, y), at(p, y), at(p, y + h), at(q, y + h)], col)
+      }
     }
   }
   // Extrusion in XY for real archways and moon gates.

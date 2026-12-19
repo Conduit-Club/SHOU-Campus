@@ -1,6 +1,7 @@
 import { PI, TAU, sin, cos, rng, tint, smooth } from './geometry.js'
 import { Kit } from './fabric.js'
 import { shangyuan } from './gate-six.js'
+import { theatreGround } from './theatre-grounds.js'
 import { signMaterial, sign } from './materials.js'
 import { sides } from './details.js'
 
@@ -291,5 +292,6 @@ export function landmarks(mats) {
   motto(g)
   southernPark(g)
   shangyuan(g)
+  theatreGround(g)
   return g.finish('校训墙、环湖示范园与上元路')
 }
