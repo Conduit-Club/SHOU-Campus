@@ -1,0 +1,346 @@
+import source from '../assets/atlas.json' with { type: 'json' }
+import { PI, arc, cos, sin } from './geometry.js'
+import { firstPlan, secondPlan, bridgeOutline } from './first-plan.js'
+import { toStreet } from './shangyuan-plan.js'
+
+// Coordinate corrections live here so the baker, map, picking volumes, shadows and
+// street furniture all use the same plan. The imported survey remains unchanged.
+export const shape = (x, z, w, d, a = 0) =>
+  [
+    [-1, -1],
+    [-1, 1],
+    [1, 1],
+    [1, -1],
+  ].map(([s, t]) => [
+    x + ((s * w) / 2) * cos(a) + ((t * d) / 2) * sin(a),
+    z - ((s * w) / 2) * sin(a) + ((t * d) / 2) * cos(a),
+  ])
+export function bounds(poly) {
+  let xmin = Infinity,
+    xmax = -Infinity,
+    zmin = Infinity,
+    zmax = -Infinity
+  for (const [x, z] of poly) {
+    xmin = Math.min(x, xmin)
+    zmin = Math.min(z, zmin)
+    xmax = Math.max(x, xmax)
+    zmax = Math.max(z, zmax)
+  }
+  return { xmin, xmax, zmin, zmax, x: (xmin + xmax) / 2, z: (zmin + zmax) / 2, w: xmax - xmin, d: zmax - zmin }
+}
+
+export const athletics = {
+  east: [459.6, 194.5],
+  west: [-273.7, 367.4],
+  radius: 36.5,
+  straightHalf: 42.2,
+  lane: 1.22,
+  lanes: 8,
+  runoff: 1.15,
+  // The straight on the pool side extends past both tangency points.
+  sprint: { start: -68, end: 70 },
+  eastSprint: { start: -65, end: 65 },
+}
+export const trackEdge = athletics.radius + athletics.lane * athletics.lanes + athletics.runoff
+// A straight edge at the track and a curved edge at the street. The west
+// survey includes the deep open gallery outside the sixth teaching block.
+export const stands = [-1, 1].map((side) => {
+  const west = side < 0,
+    half = west ? 65 : 41
+  const front = west ? 55 : 53.84,
+    pitch = west ? 0.94 : 0.86,
+    rise = west ? 0.391 : 0.418
+  const rear = (u) => (west ? 97.03 : 72.46) - (west ? 29.45 : 10.76) * (u / half) ** 2
+  const wall = (u) => (west ? rear(u) - 9.02 + 5.46 * (u / half) ** 2 : rear(u))
+  const samples = west ? 32 : 20
+  const curve = (f) =>
+    Array.from({ length: samples + 1 }, (_, i) => {
+      const u = half * ((2 * i) / samples - 1)
+      return [u, f(u)]
+    })
+  const world = ([u, v]) => [athletics.east[0] + side * v, athletics.east[1] - side * u]
+  const outline = [[-half, front], ...curve(rear), [half, front]].map(world)
+  return { west, half, front, pitch, rise, rear, wall, curve, outline, yaw: (side * PI) / 2 }
+})
+export function trackClearance(x, z, [cx, cz]) {
+  const u = x - cx,
+    v = z - cz
+  const oval = Math.hypot(u, Math.max(0, Math.abs(v) - athletics.straightHalf)) - trackEdge
+  const east = cx === athletics.east[0] && cz === athletics.east[1]
+  const { start, end } = east ? athletics.eastSprint : athletics.sprint
+  const dx = Math.max(-(east ? stands[0].front : trackEdge) - u, u + athletics.radius - athletics.runoff)
+  const dz = Math.max(start - v, v - end)
+  const sprint = Math.hypot(Math.max(0, dx), Math.max(0, dz)) + Math.min(0, Math.max(dx, dz))
+  return Math.min(oval, sprint)
+}
+export function onPlayingField(x, z, margin = 0) {
+  if (trackClearance(x, z, athletics.west) <= margin || trackClearance(x, z, athletics.east) <= margin) return true
+  return [
+    [athletics.east[0] + 50, athletics.east[1], 8, 82],
+    [-180.5, 365.5, 71, 95],
+    [11.6, 353.9, 76.8, 76],
+    [-348, 366, 40, 65],
+    [492, -16, 34, 47],
+  ].some(([cx, cz, w, d]) => Math.abs(x - cx) < w / 2 + margin && Math.abs(z - cz) < d / 2 + margin)
+}
+
+// The cardinal directions are the public entrances on the June 2026 plan.
+// Broad central lodges have an open passage. The smaller flat roofs opposite
+// them are ancillary rooms, distinct from the six-storey accommodation rows.
+const entrances = new Map([
+  [69, -90],
+  [76, -90],
+  [61, -90],
+  [146, 180],
+  [159, 180],
+  [114, 90],
+  [98, 90],
+  [85, 90],
+  [128, -90],
+  [107, -90],
+  [93, -90],
+  [9, 90],
+  [171, 90],
+  [57, 90],
+])
+const annexes = new Set([60, 68, 75, 86, 94, 99, 106, 115, 116, 117, 127, 129, 130])
+// Distance from each gatehouse to the existing footway or curb, in metres.
+const apron = {
+  69: 2.1,
+  76: 2.1,
+  61: 0.83,
+  146: 26.1,
+  159: 22.32,
+  114: 7.1,
+  98: 7.2,
+  85: 7.1,
+  128: 4.05,
+  107: 4.05,
+  93: 4.05,
+  9: 4.82,
+  171: 7.03,
+  57: 17.65,
+}
+// A1–A100 on the June plan, grouped by community. Array positions follow
+// the campus numbers, values are the stable IDs of the survey polygons.
+const residenceNumbers = [
+  [71, 70, 68, 69, 72, 73, 74],
+  [80, 81, 75, 76, 77, 78, 79],
+  [62, 63, 64, 60, 61, 65, 66, 67],
+  [142, 143, 140, 149, 150, 146, 144, 145, 147, 148],
+  [151, 156, 141, 157, 158, 159, 152, 153, 154, 155],
+  [118, 119, 120, 117, 116, 124, 125, 126, 114, 115, 123, 122, 121],
+  [103, 104, 105, 98, 99, 100, 101, 102],
+  [82, 84, 83, 85, 86, 87, 88, 89],
+  [137, 138, 139, 129, 130, 134, 135, 136, 127, 128, 131, 132, 133],
+  [111, 112, 113, 106, 107, 108, 109, 110],
+  [90, 91, 92, 94, 93, 95, 96, 97],
+].flat()
+// Some northern survey polygons contain two adjoining residential units.
+// List their labels from west to east. The single-storey gatehouses are
+// numbered too. Uncertain associations have no label.
+const northUnits = {
+  25: [3, 2],
+  7: [5, 4],
+  9: [6],
+  10: [8, 7],
+  8: [10, 9],
+  171: [11],
+  11: [13, 12],
+  24: [14],
+  46: [15],
+  47: [16],
+  49: [17],
+  48: [18],
+}
+function residence(b) {
+  const number = residenceNumbers.indexOf(b.id) + 1
+  if (number) b = { ...b, number }
+  if (northUnits[b.id]) b = { ...b, northUnits: northUnits[b.id] }
+  // A25 and A35 connect the southern apartment rows across a clear ground
+  // passage. In both MC cross sections the deck is four blocks above grade.
+  if (number === 25 || number === 35) {
+    const { x, z } = bounds(b.geo[0][0])
+    return { ...b, kind: 'link', f: 1, h: 7.42, base: 3.22, geo: [[shape(x, z, 19.64, 11.9)]] }
+  }
+  const entrance = entrances.get(b.id)
+  if (entrance === undefined && !annexes.has(b.id)) return b
+  const { x, z, w, d } = bounds(b.geo[0][0])
+  const lodge = entrance !== undefined
+  const yaw = ((entrance ?? 0) * PI) / 180
+  const side = Math.abs(yaw) === PI / 2
+  const width = side ? d : w
+  const depth = side ? w : d
+  const gap = lodge ? 3.8 : 0
+  // Two closed rooms sharing one roof. The opening must also be open before
+  // the detailed collision GLB has been fetched on a phone.
+  const geo = lodge
+    ? [-1, 1].map((s) => {
+        const u = (s * (width + gap)) / 4
+        return [shape(x + u * cos(yaw), z - u * sin(yaw), (width - gap) / 2, depth, yaw)]
+      })
+    : [[shape(x, z, w, d)]]
+  return {
+    ...b,
+    kind: lodge ? 'lodge' : 'annex',
+    f: 1,
+    h: 4.2,
+    geo,
+    plan: { x, z, width, depth, yaw, gap, apron: apron[b.id] },
+  }
+}
+export const theatreSite = {
+  x: 339.3,
+  z: -130.6,
+  yaw: PI / 2,
+  steps: { count: 9, radius: 37, run: 0.57, rise: 0.14, halfAngle: 0.56 },
+}
+export const theatreWing = (s) => [
+  [s * 6, 23.4],
+  [s * 16.7, 28.9],
+  [s * 44.9, 0.52],
+  [s * 17.1, -29.3],
+  [s * 8.3, -29.6],
+  [s * 5, -16],
+]
+// Use the glass wall at ground level, rather than the wider canopy on
+// the survey footprint. The eastern steps stay walkable during streaming.
+function theatrePlan() {
+  const { x, z, yaw } = theatreSite
+  const world = ([u, v]) => [x + u * cos(yaw) + v * sin(yaw), z - u * sin(yaw) + v * cos(yaw)]
+  const parts = [
+    arc(0, -3, 24.1, 0, 2 * PI, 80).slice(0, -1),
+    theatreWing(-1),
+    theatreWing(1),
+    shape(0, -26.9, 32.3, 8.86),
+    [[0, 1], ...arc(0, 1, 31, -0.61, 0.61, 45)],
+  ]
+  const heights = [22.18, 13.02, 13.02, 12.33, 12.61]
+  return { site: theatreSite, geo: parts.map((ring) => [ring.map(world)]), heights, h: Math.max(...heights) }
+}
+// The student centre has a curved south lobby set back between two wings,
+// and a taller auditorium parallel to the canal.
+export const lobby = arc(298.5, 291.8, 15.38, 0.41, -1.11, 12)
+export const auditorium = shape(286.1, 257.8, 41.6, 24.7, PI / 4)
+const buildings = source.buildings.map((b) => {
+  if (b.kind === 'stand' && stands[b.id])
+    return { ...b, geo: [[stands[b.id].outline]], h: b.id === 0 ? 20.96 : 13.25 }
+  if (b.id === 5) return { ...b, f: 4, h: 20.07 }
+  if (b.id === 15) return { ...b, h: 20.38 }
+  if (b.id === 58 || b.id === 59) return { ...b, h: 43.12 }
+  if (b.id === 12) return { ...b, geo: [[bridgeOutline]], h: 6.42, base: 4.84 }
+  if (b.id === 13) return { ...b, ...secondPlan, h: Math.max(...secondPlan.heights) }
+  if (b.id === 14) return { ...b, ...firstPlan, h: Math.max(...firstPlan.heights) }
+  if (b.id === 22) return { ...b, h: 19.88 }
+  if (b.kind === 'dining') return { ...b, h: 16.8 }
+  if (b.kind === 'fieldhouse') return { ...b, h: 15.45 }
+  if (b.kind === 'union') {
+    const [east, ...rest] = b.geo[0][0]
+    const body = [east, [305.62, 306.99], ...lobby, [283.58, 298.67], [283.58, 307.31], ...rest]
+    return { ...b, geo: [[body], [auditorium]], h: 19.35, heights: [13.96, 19.35] }
+  }
+  if (b.id === 31) return { ...b, ...theatrePlan() }
+  if (b.kind === 'retail') return { ...b, h: 14.05 }
+  return residence(b)
+})
+// B11 (compound 14) is present on the campus plan but missing in the OSM snapshot.
+buildings.push(residence({ id: 171, name: '第14小区', origin: 0, geo: [[shape(-242.1, -339.2, 22.2, 13.8)]] }))
+// The one-storey hipped roof north of the outdoor pool appears in both
+// DJI_0842 and the survey of the MC world. Its use is not labelled.
+export const poolHouse = { x: -346, z: 327.3, w: 32, d: 9.8 }
+buildings.push({
+  id: 172,
+  kind: 'poolhouse',
+  name: '西体育场泳池配套用房',
+  origin: 0,
+  h: 5.9,
+  f: 1,
+  geo: [[shape(poolHouse.x, poolHouse.z, poolHouse.w, poolHouse.d)]],
+})
+// Two floors bridge Xuehai Road above the vehicle clearance. Keep this
+// polygon independent of the two ground-level lab footprints.
+buildings.push({
+  id: 173,
+  kind: 'link',
+  name: '公共实验室',
+  origin: 0,
+  h: 13.79,
+  f: 2,
+  base: 5.06,
+  geo: [[shape(-49, 265, 17, 18.98)]],
+})
+
+export const junction = [593.79, 200.73]
+export function onGateApproach(x, z, buffer = 0) {
+  const dx = x - junction[0],
+    dz = z - junction[1]
+  const u = (dx - dz) * Math.SQRT1_2,
+    v = (dx + dz) * Math.SQRT1_2
+  return Math.hypot(u, v) < 14.25 + buffer || (Math.abs(u) < 10.15 + buffer && v >= -65 - buffer && v < buffer)
+}
+
+const lodges = buildings.filter((b) => b.kind === 'lodge').map((b) => b.plan)
+// Clipped central lawns and paved side paths in compounds 3 and 6–11
+// are visible in the MC survey. Compound 16 has a pair of narrow beds.
+export const gardens = buildings
+  .filter((b) => [61, 114, 98, 85, 128, 107, 93, 57].includes(b.id))
+  .flatMap((b) => {
+    const { x, z, yaw } = b.plan
+    const beds =
+      b.id === 57
+        ? [
+            [16, 5.8, 10.5],
+            [32, 5.8, 14.3],
+          ]
+        : [[29.1, 7.7, 16.24]]
+    return beds.map(([back, width, depth]) => ({
+      x: x - back * sin(yaw),
+      z: z - back * cos(yaw),
+      yaw,
+      width,
+      depth,
+    }))
+  })
+// Fit both the name board and unit plaque inside a portrait walking view.
+export const lodgeSetback = 11.8
+export function atLodge(x, z, clearance = 0) {
+  return lodges.some((p) => {
+    const dx = x - p.x,
+      dz = z - p.z
+    const u = dx * cos(p.yaw) - dz * sin(p.yaw),
+      v = dx * sin(p.yaw) + dz * cos(p.yaw)
+    return (
+      Math.abs(u) < p.gap / 2 + clearance &&
+      v > -p.depth / 2 - 2 &&
+      v < p.depth / 2 + Math.max(p.apron, lodgeSetback + 0.7)
+    )
+  })
+}
+
+const trees = source.trees.filter(([x, z]) => {
+  if (atLodge(x, z, 2.6)) return false
+  if (gardens.some((p) => Math.abs(x - p.x) < p.depth / 2 + 5 && Math.abs(z - p.z) < p.width / 2 + 3.35))
+    return false
+  if (Math.abs(x - 362) < 2 && Math.abs(z - 168) < 2) return false
+  if (Math.abs(x - poolHouse.x) < poolHouse.w / 2 + 1 && Math.abs(z - poolHouse.z) < poolHouse.d / 2 + 1)
+    return false
+  if (x > 67 && x < 92 && Math.abs(z - 86.5) < 4.9) return false
+  if (Math.abs(x + z - 564) < 7.5 && x > 505 && x < 525) return false
+  if (Math.abs(x + z - 689) < 6.2 && x > 554 && x < 582) return false
+  if (Math.abs(x + 6.3) < 6 && z > -374.5 && z < -360) return false
+  if (Math.abs(x - 298) < 6 && z > 306 && z < 320) return false
+  if (x > 97 && x < 125 && z > 145 && z < 161) return false
+  if (Math.abs(z + 130.6) < 19 && x > 367 && x < 395) return false
+  if (Math.hypot(x - 371, z + 107) < 9) return false
+  const [u, v] = toStreet([x, z])
+  if (Math.abs(u - 278) < 12 && Math.abs(v + 51) < 13) return false
+  return true
+})
+for (const { x, z, yaw, depth } of gardens) {
+  trees.push([x, z, 0, depth > 15 ? 5.7 : 4.7])
+  for (const s of [-1, 1]) {
+    const v = s * depth * 0.31
+    trees.push([x + v * sin(yaw), z + v * cos(yaw), 6, 1.35])
+  }
+}
+export const atlas = { ...source, buildings, trees }

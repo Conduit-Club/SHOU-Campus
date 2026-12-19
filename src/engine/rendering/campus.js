@@ -38,7 +38,11 @@ function wantsDetail(key, eye, tier, wasActive, mode, focus) {
         248 * margin
     )
       return false
-    if (key === 'housing' && Math.min(distanceTo(110, 460), distanceTo(-145, -348)) > 286 * margin) return false
+    if (
+      key === 'housing' &&
+      Math.min(distanceTo(110, 460), distanceTo(-145, -348), distanceTo(328, 417)) > 286 * margin
+    )
+      return false
     if (key === 'bridges' && eye.y > 132 * margin) return false
     if (key === 'plaza' && eye.y > 333 * margin) return false
     if (key === 'landmark' && distanceTo(6, 23) > 392 * margin) return false

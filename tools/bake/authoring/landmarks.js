@@ -1,5 +1,6 @@
 import { PI, TAU, sin, cos, rng, tint, smooth } from './geometry.js'
-import { Kit } from './fabric.js'
+import { Kit, shape } from './fabric.js'
+import { junction } from './layout.js'
 import { signMaterial, sign } from './materials.js'
 import { sides } from './details.js'
 
@@ -285,35 +286,60 @@ function wharf(g) {
   })
 }
 function shangyuan(g) {
-  g.group('上元路 · 共享区转盘', () => {
-    g.frame(594, 201, PI / 4, () => {
-      g.cyl('asphalt', 0, 0.06, 0, 33.7, 0.061, 0x706f6d, 90)
-      g.cyl('paving', 0, 0.117, 0, 22.9, 0.13, 0xded6bf, 80)
-      g.cyl('grass', 0, 0.25, 0, 22.35, 0.15, 0x83924a, 80)
-      g.ring('grass', 0, 0, 10.5, 12.4, 0, TAU, 0.32, 0.62, 0x465529, 66)
-      g.cyl('solid', 0, 0.23, 0, 0.44, 3.16, 0x584538, 9)
-      for (let j = 0; j < 8; j++) {
-        const a = (TAU * j) / 8
-        g.cyl('grass', 2.1 * sin(a), 2.8 + j * 0.24, 2 * cos(a), 2.53, 1.71, 0x628337, 10, 1.08)
-      }
-      g.cyl('grass', 0, 4.5, 0, 3.71, 2.75, 0x678b39, 15, 1.12)
-      for (let a = 0; a < 4; a++)
-        g.frame(0, 0, (a * PI) / 2, () => {
-          for (let i = -7; i <= 7; i++) g.trim(i * 0.79, 0.129, 36, 0.35, 0.022, 3.55, 0xf3e8d9)
-        })
-      // The park-and-ride area lies on the far side of the university gate.
-      g.trim(63, 0.04, 40, 61, 0.064, 35, 0xa99e8d)
-      for (let k = 0; k < 19; k++) {
-        const x = 35 + k * 3.1
-        g.trim(x, 0.11, 39, 0.116, 0.016, 16, 0xefede1)
-        if (k % 3 !== 0) {
-          g.trim(x + 1.6, 0.45, 39, 2.39, 2.87, 10.2, 0xdbdbce)
-          g.pane(x + 1.6, 1.22, 39, 2.44, 1.68, 10.26, 0x32434c)
-          g.trim(x + 1.6, 0.52, 39, 2.49, 0.54, 10.27, 0x2e7c8b)
+  // Local X follows Shangyuan Road. The surface joins the existing four
+  // approaches and covers the automatic dashed lines in the conflict zone.
+  g.group('六号门 · 健行路与上元路', () =>
+    g.frame(...junction, PI / 4, () => {
+      const asphalt = 0x666769,
+        stripe = 0xe9e7da
+      g.surface(
+        'asphalt',
+        [
+          [-14, -6.5],
+          [-8, -7],
+          [-5, -10],
+          [-4.25, -14],
+          [4.25, -14],
+          [5, -10],
+          [8, -7],
+          [14, -6.5],
+          [14, 6.5],
+          [9, 6.5],
+          [4, 9],
+          [2.4, 13],
+          [-2.4, 13],
+          [-4, 9],
+          [-8, 6.5],
+          [-14, 6.5],
+        ],
+        0.091,
+        asphalt
+      )
+      for (const s of sides) {
+        for (let i = -7; i <= 7; i++) g.surface('paint', shape(s * 11.1, i * 0.82, 3.4, 0.41), 0.102, stripe)
+        g.surface('paint', shape(s * 13.78, -s * 3.2, 0.31, 5.8), 0.102, stripe)
+        g.surface('paving', shape(0.35 + s * 8.8, -30.8, 4.2, 34), 0.081, 0xc7bfb0)
+        g.surface('paint', shape(0.35 + s * 8.5, -30.8, 0.53, 34), 0.095, 0xcfb179)
+        for (let j = 0; j < 5; j++) {
+          const x = s * 5.85,
+            z = -15.6 - 5.6 * j
+          g.cyl('metal', x, 0.06, z, 0.105, 0.76, 0x656662, 10)
+          g.cyl('metal', x, 0.63, z, 0.108, 0.07, 0xf1ddb5, 10)
         }
       }
+      for (let i = -4; i <= 4; i++) g.surface('paint', shape(i * 0.91, -11, 0.45, 3.35), 0.103, stripe)
+      g.surface('paint', shape(-2.05, -13.7, 3.85, 0.31), 0.104, stripe)
+      // Bus bays between the service lane and the terminal, clear of its arcade.
+      g.surface('asphalt', shape(42, 20.6, 24, 19.2), 0.08, 0x908d84)
+      for (let j = 0; j <= 6; j++) g.trim(30.6 + j * 3.8, 0.085, 20, 0.108, 0.016, 13.1, stripe)
+      for (const s of sides) {
+        g.trim(s * 20, 0.06, -12.7, 10.3, 0.36, 3.2, 0xafa99a)
+        g.trim(s * 20, 0.42, -12.7, 10, 0.57, 2.9, 0x63833f)
+        for (let j = -1; j <= 1; j++)
+          g.cyl('grass', s * 20 + j * 3.2, 0.97, -12.7, 1.12, 0.27, j === 0 ? 0xaeb14e : 0x709445, 10, 0.84)
+      }
     })
-  })
+  )
 }
 export function landmarks(mats) {
   const g = new Kit(mats)

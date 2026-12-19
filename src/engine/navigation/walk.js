@@ -58,13 +58,23 @@ export function createWalker(world) {
   const regions = atlas.water.map((pg) => ({ pg, ...bounds(pg[0]) }))
   const wet = (x, z) => regions.some((b) => inPoly(x, z, b))
   const borders = atlas.buildings
-    .filter((b) => ![12, 18].includes(b.id))
+    .filter((b) => b.id !== 18 && !(b.base > 2))
     .flatMap((b) => b.geo.map((pg) => ({ pg, ...bounds(pg[0]) })))
   const approximate = new Set(atlas.assumed.map((b) => b[0]))
   const fringe = atlas.town
     .concat(atlas.assumed)
     .flatMap(([id, h, k, ps]) => ps.map((pg) => ({ id, pg, ...bounds(pg[0]), inferred: approximate.has(id) })))
   const path = atlas.deck.map((pg) => ({ pg, ...bounds(pg[0]) }))
+  const theatre = atlas.buildings.find((b) => b.kind === 'theatre')?.site
+  const treads = (atlas.treads ?? []).map(([x, z, w, d, yaw, top]) => ({
+    x,
+    z,
+    halfW: w / 2,
+    halfD: d / 2,
+    c: cos(yaw),
+    s: sin(yaw),
+    top,
+  }))
   const inPoly = (x, z, b) => x > b.xmin && x < b.xmax && z > b.zmin && z < b.zmax && polyHit([x, z], b.pg)
 
   let pos = new T.Vector3(92, 1.7, -52),
@@ -129,7 +139,26 @@ export function createWalker(world) {
     if (dx > 0 && dz < 0 && r < 30.4 && r > 23 && Math.abs(Math.atan2(-dz, dx) - Math.PI * 0.25) < 0.59)
       return 0.1 + clamp((30.38 - r) / 2.94, 0, 1) * 0.953
     if (x < -72 && x > -79 && Math.abs(z - 5.38) < 11) return 0.39
-    return 0.083
+    if (theatre && Math.abs(x - theatre.x) < 40 && Math.abs(z - theatre.z) < 40) {
+      const { yaw, steps } = theatre
+      const u = (x - theatre.x) * cos(yaw) - (z - theatre.z) * sin(yaw)
+      const v = (x - theatre.x) * sin(yaw) + (z - theatre.z) * cos(yaw) - 1
+      const radius = Math.hypot(u, v)
+      if (radius >= 30.6 && radius <= steps.radius && Math.abs(Math.atan2(u, v)) <= steps.halfAngle) {
+        const i = Math.min(steps.count, 1 + Math.floor((steps.radius - radius) / steps.run))
+        return 0.063 + i * steps.rise
+      }
+    }
+    // A flight is modelled as stacked boxes. Select the highest tread
+    // beneath the visitor, including the slanted dining hall entrances.
+    let height = 0.083
+    for (const step of treads) {
+      const dx = x - step.x,
+        dz = z - step.z
+      if (Math.abs(dx * step.c - dz * step.s) <= step.halfW && Math.abs(dx * step.s + dz * step.c) <= step.halfD)
+        height = Math.max(height, step.top)
+    }
+    return height
   }
   function teleport(x, z, u, v, elevation = 3.1) {
     let y = at(x, z, true)

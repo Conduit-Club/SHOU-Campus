@@ -1,5 +1,6 @@
 import { atlas } from './fabric.js'
 import { PI } from './geometry.js'
+import { athletics, trackEdge } from './layout.js'
 export function baseMap(size, span, x, z, withCity) {
   const map = document.createElement('canvas')
   map.width = map.height = size
@@ -52,18 +53,24 @@ export function baseMap(size, span, x, z, withCity) {
   g.setLineDash([])
   for (const [, , , ps] of atlas.town) poly(ps, '#bcc5bd')
   for (const b of atlas.buildings) poly(b.geo, b.id === 18 ? '#245e6a' : '#8e9e9b')
-  for (const [x, z] of [
-    [459, 194],
-    [-274, 367],
-  ]) {
-    g.fillStyle = '#c28070'
-    g.beginPath()
-    g.roundRect(x - 47, z - 87, 94, 174, 46)
-    g.fill()
-    g.fillStyle = '#b5cd8d'
-    g.beginPath()
-    g.roundRect(x - 35, z - 77, 70, 154, 34)
-    g.fill()
+  const { sprint, west } = athletics
+  g.fillStyle = '#c28070'
+  g.fillRect(
+    west[0] - trackEdge,
+    west[1] + sprint.start,
+    trackEdge - athletics.radius + athletics.runoff,
+    sprint.end - sprint.start
+  )
+  g.fillStyle = '#83c6cd'
+  g.fillRect(-360.5, 341, 25, 50)
+  for (const [x, z] of [athletics.east, athletics.west]) {
+    for (const radius of [trackEdge, athletics.radius]) {
+      const half = athletics.straightHalf + radius
+      g.fillStyle = radius === trackEdge ? '#c28070' : '#b5cd8d'
+      g.beginPath()
+      g.roundRect(x - radius, z - half, radius * 2, half * 2, radius)
+      g.fill()
+    }
   }
   g.fillStyle = '#a6bf85'
   g.fillRect(-215, 317, 69, 91)

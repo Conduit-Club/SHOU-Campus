@@ -1,7 +1,6 @@
-import data from '../assets/atlas.json' with { type: 'json' }
 import frames from '../assets/frames.json' with { type: 'json' }
 import { gates } from './heritage.js'
-import { bounds } from './fabric.js'
+import { atlas as data, bounds, lodgeSetback } from './layout.js'
 
 export const initial = 'heart'
 // Eye, focal point, vertical field of view. Ground positions are separate from
@@ -90,9 +89,9 @@ const catalog = [
     '海剧场',
     '学术文化中心',
     [340, 23, -130],
-    [411, 53, -58, 337, 8, -132, 41],
-    [373, -97, 339, -131, 9],
-    '学生会堂 文艺剧场',
+    [448, 43, -119, 340, 8.6, -131, 40],
+    [394, -131, 351, -131, 7.7],
+    '学生会堂 文艺剧场 文化剧院 海剧场',
   ],
   [
     'north',
@@ -108,9 +107,9 @@ const catalog = [
     '西体育场',
     '西体育场',
     [-274, 1, 367],
-    [-468, 164, 544, -226, 2, 369, 42],
-    [-246, 405, -290, 341, 3],
-    '西操场 体育场 田径场',
+    [-415, 150, 556, -269, 1, 366, 42],
+    [-253, 394, -300, 302, 3],
+    '西操场 体育场 田径场 升旗台',
   ],
   [
     'region',
@@ -224,7 +223,7 @@ const catalog = [
     '体育馆',
     [601, 22, 67],
     [786, 146, 133, 571, 3, 39, 44],
-    [508, 64, 606, 63, 10],
+    [561, 125, 579, 109, 7],
     '综合体育馆 东区 游泳馆',
     'stadium',
   ],
@@ -252,9 +251,9 @@ const catalog = [
     '上元路',
     '上元路 · 共享区',
     [343, 14, 395],
-    [615, 131, 205, 379, 1, 389, 41],
-    [439, 347, 262, 513, 4],
-    '共享区 商业街',
+    [537, 104, 340, 348, 3, 425, 41],
+    [389, 385, 358, 401, 4.7],
+    '共享区 商业街 上元路沿街商铺',
   ],
   [
     'garden',
@@ -314,11 +313,11 @@ const catalog = [
   [
     'junction',
     '六号门',
-    '上元路转盘',
+    '六号门 · 上元路口',
     [558, 6, 164],
-    [724, 79, 76, 589, 1, 202, 41],
-    [575, 181, 543, 149, 3],
-    '六号门 公交枢纽 上元路 环岛',
+    [638, 55, 222, 576, 1, 182, 44],
+    [585.7, 179.44, 565.24, 156.76, 3.1],
+    '六号门 公交枢纽 上元路 健行路 6号门',
   ],
   [
     'gench',
@@ -368,18 +367,25 @@ for (const b of data.buildings) {
     ['校园服务', '公共服务用房', '生活服务', '水上运动设施', '校园服务亭'].includes(title)
   )
     continue
-  if (b.kind === 'retail' || b.kind === 'stand') continue
+  if (b.kind === 'retail' || b.kind === 'stand' || b.kind === 'poolhouse') continue
   used.add(title)
-  const { x, z, w, d } = bounds(b.geo[0][0])
-  const R = Math.max(56, w * 1.19, d * 1.19, b.h * 2.3)
+  // Retain the stable bNN links even when the first footprint of a compound
+  // is a single-storey service room. Aim at its courtyard, not its first roof.
+  const compound = data.buildings.filter((q) => q.name === title)
+  const lodge = compound.find((q) => q.kind === 'lodge')
+  const { x, z, w, d } = bounds(lodge ? compound.flatMap((q) => q.geo.flat(2)) : b.geo.flat(2))
+  const height = lodge ? Math.max(...compound.map((q) => q.h)) : b.h
+  const R = Math.max(56, w * 1.19, d * 1.19, height * 2.3)
   places.push({
     id: 'b' + b.id,
     title,
     short: title,
-    pin: [x, b.h + 2, z],
-    pose: [x + 0.66 * R, 0.63 * R + b.h, z + 0.83 * R, x, 0.31 * b.h, z, 40],
-    walk: [x + w * 0.43 + 5, z + d / 2 + 16, x, z, b.h * 0.34],
-    words: title.replace(/第(.)教学楼/, '$1教'),
+    pin: [x, height + 2, z],
+    pose: [x + 0.66 * R, 0.63 * R + height, z + 0.83 * R, x, 0.31 * height, z, 40],
+    walk: [x + w * 0.43 + 5, z + d / 2 + 16, x, z, height * 0.34],
+    words: title.replace(/第(.)教学楼/, '$1教') + (lodge ? ' 宿管楼 宿舍值班室' : ''),
+    residenceNumbers: b.number ? compound.map((q) => q.number).sort((a, b) => a - b) : undefined,
+    northUnits: b.northUnits ? compound.flatMap((q) => q.northUnits).sort((a, b) => a - b) : undefined,
   })
 }
 for (const [id, title, x, z, angle, , , h] of data.bridges) {
@@ -418,24 +424,21 @@ for (const [id, title, x, z] of [
 }
 const groundViews = {
   b2: [101, 663],
-  b4: [5, -351],
-  b5: [-29, 142],
-  b6: [289, 323],
-  b7: [-219, -306],
-  b8: [-236, -299],
-  b13: [106, 120],
-  b14: [136, 190],
-  b15: [-51, 169],
-  b16: [-57, 394],
-  b17: [89, 396],
+  b4: [-1, -357, -6, -374, 4.7],
+  b5: [37.43, 161.4, 18, 165.43, 5.84],
+  b6: [338, 261, 320, 278, 5.2],
+  b13: [69.87, 83.54, 91, 86.49, 5.78],
+  b15: [46.3, 237.1, 28.96, 236.8, 6.13],
+  b16: [-28.7, 344, -39, 351.6, 4.45],
+  b17: [101, 404, 104, 388, 4.4],
   b19: [304, -107],
   b20: [-104, -264],
   b21: [-397, 107],
   b23: [180, -54],
-  b24: [-93, -411],
-  b25: [-150, -376],
+  b24: [-113.5, -456, -110.325, -447.38, 4.2],
+  b25: [-148.83, -414.6, -151.96, -405.54, 4.3],
   b26: [-77, -375],
-  b30: [514, -29],
+  b30: [512, 51, 525, 40, 5.13],
   b32: [-58, -184],
   b33: [-142, -182],
   b34: [-245, -87],
@@ -446,21 +449,9 @@ const groundViews = {
   b41: [184, -403],
   b42: [45, -183],
   b43: [-34, -232],
-  b46: [-310, -272],
+  b46: [-321.34, -293.6, -322.25, -302.12, 4.5],
   b56: [-328, 102],
-  b57: [-143, 441],
-  b60: [266, 319],
-  b68: [320, 401],
-  b75: [216, 401],
-  b82: [42, 395],
-  b90: [-85, 399],
-  b98: [-34, 526],
-  b106: [-93, 470],
-  b114: [58, 562],
-  b127: [-52, 549],
-  b140: [141, 586],
-  b141: [162, 510],
-  b160: [102, 583],
+  b160: [104, 576, 110, 595, 4.7],
   b161: [-91, -464],
   b162: [-363, -213],
   b163: [-182, 148],
@@ -474,12 +465,27 @@ const groundViews = {
   aine: [72, -306],
   c5: [161, -314],
   it: [205, -243],
-  c6: [346, 210],
+  c6: [345, 201, 371, 194.5, 6.25],
 }
 for (let p of places) {
+  if (p.id === 'c6') p.pose = [289, 55, 251, 383, 6, 193, 40]
+  if (p.id === 'b5') p.pose = [61, 37, 114, -4, 7, 165, 35]
+  if (p.id === 'b15') p.pose = [120, 68, 159, -26, 7, 236, 39]
+  if (p.id === 'b14') {
+    p.pose = [85, 86, 50, 166, 6, 151, 41]
+    p.walk = [111, 137, 104.24, 159.7, 4.56]
+    continue
+  }
+  const lodge = data.buildings.find((q) => q.name === p.title && q.kind === 'lodge')
+  if (lodge) {
+    const { x, z, yaw, depth } = lodge.plan
+    const front = depth / 2 + lodgeSetback
+    p.walk = [x + front * Math.sin(yaw), z + front * Math.cos(yaw), x, z, 3.2]
+    continue
+  }
   const aim = groundViews[p.id]
   if (!aim) continue
-  p.walk = [...aim, p.pin[0], p.pin[2], Math.max(3, p.pin[1] * 0.39)]
+  p.walk = aim.length === 5 ? aim : [...aim, p.pin[0], p.pin[2], Math.max(3, p.pin[1] * 0.39)]
 }
 for (let i = 0; i < gates.length; i++) {
   const [x, z, degrees, name] = gates[i],

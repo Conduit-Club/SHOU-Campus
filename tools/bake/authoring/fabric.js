@@ -1,32 +1,9 @@
 import * as T from 'three'
-import { Build, cos, sin, len, mix2, atan2, tint, rng, inside } from './geometry.js'
+import { Build, len, mix2, atan2, tint, rng, inside } from './geometry.js'
 import { canvas, texture } from './materials.js'
-import atlas from '../assets/atlas.json' with { type: 'json' }
-export { atlas }
+import { atlas, bounds, shape } from './layout.js'
+export { atlas, bounds, shape }
 export const groups = Object.fromEntries(atlas.buildings.map((b) => [b.id, b]))
-export const shape = (x, z, w, d, a = 0) =>
-  [
-    [-1, -1],
-    [-1, 1],
-    [1, 1],
-    [1, -1],
-  ].map(([s, t]) => [
-    x + ((s * w) / 2) * cos(a) + ((t * d) / 2) * sin(a),
-    z - ((s * w) / 2) * sin(a) + ((t * d) / 2) * cos(a),
-  ])
-export function bounds(poly) {
-  let xmin = Infinity,
-    xmax = -Infinity,
-    zmin = Infinity,
-    zmax = -Infinity
-  for (const [x, z] of poly) {
-    xmin = Math.min(x, xmin)
-    zmin = Math.min(z, zmin)
-    xmax = Math.max(x, xmax)
-    zmax = Math.max(z, zmax)
-  }
-  return { xmin, xmax, zmin, zmax, x: (xmin + xmax) / 2, z: (zmin + zmax) / 2, w: xmax - xmin, d: zmax - zmin }
-}
 export function polyHit([x, z], p) {
   return inside([x, z], p[0]) && !p.slice(1).some((r) => inside([x, z], r))
 }
@@ -45,10 +22,11 @@ export class Kit extends Build {
     super(mats)
     this.sector = sector
     this.kits = new Map()
+    this.treads = []
     this.boxCount = 0
     this.inset = ''
   }
-  unit(mat, x, y, z, w, h, d, c = 0xffffff, a = 0) {
+  unit(mat, x, y, z, w, h, d, c = 0xffffff, a = 0, roll = 0) {
     if (Math.min(w, h, d) < 1e-4) return
     const [X, Y, Z] = this.world(x, y + h * 0.5, z)
     const key = mat + '|' + Math.floor((X + 160) / this.sector) + '|' + Math.floor((Z + 160) / this.sector)
@@ -57,13 +35,20 @@ export class Kit extends Build {
       group = { mat, dim: [], rgb: [], parts: [] }
       this.kits.set(key, group)
     }
-    group.dim.push(X, Y, Z, w, h, d, a + this.rot)
+    group.dim.push(X, Y, Z, w, h, d, a + this.rot, roll)
     group.rgb.push(c)
     group.parts.push(this.part)
     this.boxCount++
   }
   trim(...args) {
     this.unit('trim', ...args)
+  }
+  // Export the top surface from the very same local frame as the mesh.
+  // Only tag low entrance steps and landings, never benches or roof slabs.
+  tread(x, y, z, w, h, d, color) {
+    const [X, top, Z] = this.world(x, y + h, z)
+    this.treads.push([X, Z, w, d, this.rot, top])
+    this.trim(x, y, z, w, h, d, color)
   }
   pane(...args) {
     this.unit('pane', ...args)
@@ -75,13 +60,16 @@ export class Kit extends Build {
       mat4 = new T.Matrix4(),
       q = new T.Quaternion()
     const vup = new T.Vector3(0, 1, 0),
+      localZ = new T.Vector3(0, 0, 1),
+      tilt = new T.Quaternion(),
       color = new T.Color()
     const geom = new T.BoxGeometry(1, 1, 1)
     for (const { mat, dim, rgb, parts } of this.kits.values()) {
       const m = new T.InstancedMesh(geom, this.mats[mat], rgb.length)
       for (let i = 0; i < rgb.length; i++) {
-        const j = i * 7
+        const j = i * 8
         q.setFromAxisAngle(vup, dim[j + 6])
+        if (dim[j + 7]) q.multiply(tilt.setFromAxisAngle(localZ, dim[j + 7]))
         mat4.compose(pos.fromArray(dim, j), q, scl.fromArray(dim, j + 3))
         m.setMatrixAt(i, mat4)
         m.setColorAt(i, typeof rgb[i] === 'number' ? color.set(rgb[i]) : color.fromArray(rgb[i]))
@@ -94,6 +82,7 @@ export class Kit extends Build {
       root.add(m)
     }
     root.userData.instances = this.boxCount
+    root.treads = this.treads
     this.kits.clear()
     return root
   }
@@ -203,6 +192,24 @@ export function facade(mats, key, type) {
       }
       draw(b, '#685e53', l - 6, top + h + 9, w + 12, 4)
       draw(b, '#e8decb', l - 7, top + h + 4, w + 14, 6)
+      if (type === 3) {
+        // South-facing student balconies. The rail itself is modelled in
+        // relief, but its finer bars and the textiles stay in this atlas.
+        draw(b, 'rgba(20,26,29,.48)', x, y, 160, 192)
+        draw(b, '#697276', x, y + 19, 160, 3)
+        const cloth = ['#c9c4b7', '#b8b8bd', '#653e40', '#465363', '#997a66', '#394040', '#bba393', '#ddd4c2']
+        const count = rand() < 0.25 ? 0 : 1 + Math.floor(rand() * 5)
+        for (let j = 0; j < count; j++) {
+          const u = x + 14 + rand() * 102,
+            h = 24 + rand() * 39,
+            w = 9 + rand() * 17
+          const c = cloth[Math.floor(rand() * cloth.length)]
+          draw(b, c, u, y + 24, w, h)
+          draw(b, c, u - 3, y + 27, w + 6, 11)
+          draw(b, 'rgba(24,29,41,.24)', u + w * 0.58, y + 28, w * 0.28, h - 3)
+          draw(e, 'black', u, y + 24, w, h)
+        }
+      }
       if (type === 2 || type === 3) {
         draw(b, 'rgba(43,40,36,.53)', x, y + 139, 160, 33)
         draw(b, '#dddbcd', x, y + 145, 160, 23)

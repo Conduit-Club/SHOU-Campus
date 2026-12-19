@@ -1,5 +1,9 @@
-import { PI, TAU, arc, rng, loop } from './geometry.js'
+import { PI, TAU, arc, loop } from './geometry.js'
 import { Kit, shape } from './fabric.js'
+import { athletics, trackEdge, poolHouse, stands } from './layout.js'
+import { gymnasium } from './gym.js'
+import { hip } from './details.js'
+import { grandstands } from './stands.js'
 
 const sides = [-1, 1],
   ivory = 0xf0eee0,
@@ -37,30 +41,90 @@ function flood(g, x, z, a, h = 22) {
   })
 }
 function track(g, east) {
-  const r = 36.5,
-    L = 42.2,
-    w = 1.22
+  const { radius: r, straightHalf: L, lane: w, lanes } = athletics
   const oval = (r) => [...arc(0, L, r, -PI / 2, PI / 2, 52), ...arc(0, -L, r, PI / 2, PI * 1.5, 52)]
-  g.surface('paint', oval(r + 8 * w + 1.15), 0.078, 0x9f4637)
-  g.surface('paint', oval(r), 0.084, east ? 0x6f834d : 0x818c53)
-  for (let i = 0; i < 8; i++) {
+  g.surface('paint', oval(trackEdge), 0.078, 0x9f4637)
+  g.surface('paint', oval(r), 0.084, east ? 0x9d4138 : 0xad5044)
+  {
+    const { start, end } = east ? athletics.eastSprint : athletics.sprint
+    const x = -r - (w * lanes) / 2
+    const apron = east ? stands[0].front - trackEdge : 0
+    rect(
+      g,
+      x - apron / 2,
+      (start + end) / 2,
+      lanes * w + 2 * athletics.runoff + apron,
+      end - start,
+      0.085,
+      0xab483b
+    )
+    for (let i = 0; i <= lanes; i++) {
+      for (const [a, b] of [
+        [start + 1, -L],
+        [L, end - 1],
+      ]) {
+        rect(g, -r - i * w, (a + b) / 2, 0.075, b - a, 0.104, 0xf2dcc9)
+      }
+    }
+    for (const z of [-55, 45]) rect(g, x, z, w * lanes, 0.136, 0.107, ivory)
+  }
+  if (east) {
+    const { half, front } = stands[1]
+    rect(g, (front + 46) / 2, 0, front - 46, 2 * half, 0.086, 0xa1483f)
+    for (const s of sides) rect(g, 50.24, 35 * s, 3.43, 7.1, 0.095, 0xdeb68a)
+    for (const x of [49.44, 51.04]) rect(g, x, 0, 0.079, 63, 0.092, 0xe8ccc1)
+  }
+  for (let i = 0; i < lanes; i++) {
     const radius = r + (i + 0.5) * w
     g.strip('paint', oval(radius), w, 0.087, i % 2 ? 0xbc5746 : 0xb75040, true)
   }
-  for (let i = 0; i <= 8; i++) g.strip('paint', oval(r + w * i), 0.085, 0.097, 0xf1d9c4, true)
+  for (let i = 0; i <= lanes; i++) g.strip('paint', oval(r + w * i), 0.085, 0.097, 0xf1d9c4, true)
   for (let s of sides) {
-    for (let z of [-44, -41, -35, -4, 3, 35, 41, 44]) rect(g, (r + 4 * w) * s, z, 8 * w, 0.096, 0.102, ivory)
-    for (let k = 0; k < 8; k++) {
+    for (let z of [-41, 41]) rect(g, (r + 4 * w) * s, z, 8 * w, 0.096, 0.102, ivory)
+    for (let k = 0; k < lanes; k++) {
       const a = s * PI * 0.5 - k * 0.123
       const p = arc(0, L, r + w * k, a, a + 0.002, 1)[0],
         q = arc(0, L, r + w * (k + 1), a, a + 0.002, 1)[0]
       stripe(g, [p, q], 0.12)
     }
-    for (const j of [-1, 1]) rect(g, j * 17, 61 * s, 24, 3, 0.095, 0xb85d4a)
-    rect(g, 0, 69 * s, 19, 4, 0.093, 0xa34d3d)
+    if (east) {
+      g.surface(
+        'paint',
+        [
+          [4, 72],
+          [2, 68],
+          [3, 58],
+          [25, 59],
+          [22, 63],
+          [15, 68],
+          [8, 71],
+        ].map(([x, z]) => [x * s, z]),
+        0.095,
+        0xc4977a
+      )
+      if (s < 0) {
+        rect(g, 0, -67, 7.26, 3.81, 0.095, 0xa85949)
+        g.trim(0, 0.1, -60.6, 6.47, 0.67, 3.88, 0x846861)
+        g.trim(0, 0.77, -60.6, 6.57, 0.21, 3.96, 0xb66053)
+      }
+    } else if (s < 0) {
+      for (const x of [-21, 21]) rect(g, x, -60, 8, 3.1, 0.095, 0xd5b894)
+    } else {
+      g.surface(
+        'paint',
+        [
+          [3, 60],
+          [21, 64.5],
+          [2, 70],
+          [-1, 67],
+        ],
+        0.095,
+        0x989085
+      )
+    }
   }
   rect(g, 0, 0, 70.5, 108, 0.099, 0x709445, 'turf')
-  for (let j = -9; j <= 9; j++) rect(g, 0, j * 5.54, 68.6, 5.56, 0.109, j % 2 ? 0x80a54d : 0x8eaa5d, 'turf')
+  for (let j = -9; j <= 9; j++) rect(g, 0, j * 5.54, 68.6, 5.54, 0.109, j % 2 ? 0x64873f : 0x91af53, 'turf')
   perimeter(g, 0, 0, 68, 105, 0.15, 0.122)
   rect(g, 0, 0, 68, 0.15, 0.122, ivory)
   stripe(g, arc(0, 0, 9.15, 0, TAU, 52), 0.15, 0.123)
@@ -77,74 +141,146 @@ function track(g, east) {
     for (let i = -9; i <= 9; i++)
       g.beam('solid', [i * 0.4, 2.53, 52.5 * s], [i * 0.4, 0.12, 54.63 * s], 0.018, 0.018, ivory)
     g.trim(0, 2.51, s * 52.5, 7.45, 0.12, 0.117, ivory)
-    for (let j = -1; j <= 1; j += 2) flood(g, s * 38, 75 * j, (-s * PI) / 2, 24)
+    for (const j of sides) {
+      if (!east && s < 0) flood(g, -50.16, j * 63.5, PI / 2, 21)
+      else flood(g, s * 38, 75 * j, (-s * PI) / 2, 24)
+    }
   }
-  if (!east) {
-    g.trim(-17, 0.13, -82, 9, 0.6, 5, 0x757677)
-    g.pane(-17, 0.73, -82, 9, 3, 0.4, 0x343a3b)
-  }
+  if (!east) westPerimeter(g)
 }
-function stands(g) {
-  const r = rng(118)
-  for (const side of sides) {
-    const west = side < 0,
-      rows = west ? 24 : 14,
-      n = west ? 33 : 23,
-      L = west ? 126 : 81
-    g.frame(0, 0, (side * PI) / 2, () => {
-      for (let i = 0; i < n; i++) {
-        const x = ((i + 0.5 - n / 2) * L) / n,
-          t = x / (L * 0.5)
-        const rowCount = Math.max(4, Math.floor(rows * (1 - 0.61 * t * t)))
-        const w = L / n - 0.04
-        g.trim(x, 0, 49.1 + rowCount * 0.38, w, 1.97, rowCount * 0.762 + 0.51, 0xe6d4ba)
-        for (let k = 0; k < rowCount; k++) {
-          const h = 1.87 + k * 0.446,
-            z = 49.35 + 0.755 * k
-          g.trim(x, 1.77, z, w, h - 1.61, 0.77, 0xc2b7a8)
-          if (i % 5) {
-            const c = k < 6 ? 0xad372f : k % 5 === 0 ? 0xf3caad : r() < 0.85 ? 0xcb5a4c : 0xc8a184
-            g.trim(x, h + 0.16, z, w - 0.22, 0.28, 0.45, c)
-            g.trim(x, h + 0.32, z + 0.23, w - 0.22, 0.45, 0.094, c)
-          } else {
-            g.trim(x, h + 0.19, z + 0.13, w, 0.2, 0.31, 0xe6d8c1)
-          }
-        }
-        const e = 49.2 + rowCount * 0.76,
-          H = 1.96 + rowCount * 0.446
-        g.trim(x, H, e, w, 0.92, 0.32, 0xf2ebd9)
-        if (i % 2 === 0) {
-          g.trim(x, 0.09, e + 0.35, 0.63, H + 1.04, 1.04, ivory)
-          g.trim(x, 0.12, 48.83, 0.12, 2.99, 0.12, alum)
-        }
+function westPerimeter(g) {
+  const { straightHalf: L, sprint } = athletics
+  const r = trackEdge + 1.25
+  const north = sprint.start - 1.25,
+    south = sprint.end + 1.25
+  const fence = [
+    [-r, south],
+    ...arc(0, L, r, -Math.acos((south - L) / r), PI / 2, 43),
+    ...arc(0, -L, r, PI / 2, PI + Math.acos((-north - L) / r), 43),
+    [-r, north],
+  ]
+  let lastPost
+  for (let i = 0; i < fence.length; i++) {
+    const p = fence[i],
+      q = fence[(i + 1) % fence.length]
+    const d = Math.hypot(q[0] - p[0], q[1] - p[1]),
+      n = Math.ceil(d / 3.4)
+    for (let j = 0; j < n; j++) {
+      const dx = (q[0] - p[0]) / n,
+        dz = (q[1] - p[1]) / n
+      const x = p[0] + dx * j,
+        z = p[1] + dz * j
+      // Access from the basketball courts, the pool and the two ends.
+      if (Math.abs(z + dz / 2) < 3.6 || Math.abs(x + dx / 2) < 3.6 || (z < 0 && Math.abs(x + dx / 2 + 31) < 6))
+        continue
+      if (!lastPost || Math.hypot(lastPost[0] - x, lastPost[1] - z) > 0.1)
+        g.trim(x, 0.07, z, 0.088, 2.13, 0.088, 0x405e58)
+      lastPost = [x + dx, z + dz]
+      if (i !== fence.length - 1 || j !== n - 1) g.trim(x + dx, 0.07, z + dz, 0.088, 2.13, 0.088, 0x405e58)
+      for (const y of [0.19, 1.07, 2.13])
+        g.trim(x + dx / 2, y, z + dz / 2, d / n + 0.03, 0.049, 0.052, 0x4f645b, Math.atan2(-dz, dx))
+    }
+  }
+  // Place the whole stepped plinth tangent to the NW bend. The distance to
+  // the outer edge includes both the stair projection and the run-off strip.
+  const yaw = (PI * 2) / 9,
+    dist = trackEdge + 6.6
+  g.group('西体育场 · 升旗台', () =>
+    g.frame(-dist * Math.sin(yaw), -athletics.straightHalf - dist * Math.cos(yaw), yaw, () => {
+      g.surface('paving', shape(0, 0, 13.3, 8.6), 0.09, 0xc2bbb0)
+      for (let k = 0; k < 4; k++) {
+        g.box(
+          'stone',
+          0,
+          0.09 + k * 0.145,
+          0.5 - k * 0.16,
+          9.6 - k * 0.48,
+          0.15,
+          4.5 - k * 0.32,
+          k === 3 ? 0xe1dacf : 0xb7aea2
+        )
       }
-      g.trim(0, 2.87, 48.83, L, 0.09, 0.12, 0x686560)
-      if (west) {
-        for (let j = -8; j <= 8; j++) {
-          const x = j * 4.6,
-            z = 78 - 0.0049 * x * x
-          g.trim(x, 0, z, 4.85, 11.76, 14.3, 0xd6cab7)
-          for (let f = 0; f < 3; f++) {
-            g.pane(x, 1.44 + f * 3.4, z + 7.14, 4.34, 1.92, 0.23, 0x4a5b62)
-            g.trim(x, 3.4 + f * 3.4, z + 7.25, 4.8, 0.22, 0.75, 0xf2e7d5)
-          }
-          g.trim(x, 11.78, z, 4.81, 0.43, 14.5, 0x77716f)
-          g.trim(x - 1.8, 10, z - 0.6, 0.43, 7.62, 0.49, 0xd4ccbc)
-          g.beam('metal', [x - 1.8, 17.6, z - 0.6], [x - 1.8, 14.4, 51], 0.26, 0.26, 0xd7d8cf)
-          g.beam('metal', [x - 1.8, 12.2, z - 1], [x - 1.8, 15.9, 63], 0.34, 0.34, alum)
-          if (j < 8) {
-            const node = (x, u) => [
-              x,
-              14.4 + 3.2 * u - 0.82 * Math.sin(u * PI) + 0.0006 * x * x,
-              51 + (26 - 0.005 * x * x) * u,
-            ]
-            for (let u = 0; u < 1; u += 0.2)
-              g.face('roof', [node(x, u), node(x + 4.6, u), node(x + 4.6, u + 0.2), node(x, u + 0.2)], 0xe9e6da)
-          }
+      g.box('stone', 0, 0.67, -0.4, 5.8, 0.26, 1.16, 0x8b8076)
+      for (const s of [-1, 0, 1]) {
+        const h = s ? 12.1 : 13.4
+        g.cyl('metal', s * 2.2, 0.93, -0.4, 0.145, h, 0xd4d6d5, 10, 0.061)
+        g.cyl('metal', s * 2.2, 0.93 + h, -0.4, 0.103, 0.15, 0xc7b48c, 10)
+      }
+      const cloth = (u, v) => [u, 14.14 - v - 0.065 * u, -0.4 + (0.16 * Math.sin(3.8 * u - 0.5 * v) * u) / 2.7]
+      for (let j = 0; j < 18; j++) {
+        const u = j * 0.15
+        g.face('paint', [cloth(u, 0), cloth(u + 0.15, 0), cloth(u + 0.15, 1.8), cloth(u, 1.8)], 0xc82922)
+      }
+      for (const [x, y, r] of [
+        [5, 5, 3],
+        [10, 2, 1],
+        [12, 4, 1],
+        [12, 7, 1],
+        [10, 9, 1],
+      ]) {
+        const start = x === 5 ? 0 : Math.atan2(5 - x, y - 5)
+        const pts = Array.from({ length: 10 }, (_, j) => {
+          const a = start + (PI * j) / 5,
+            radius = (j % 2 ? 0.382 : 1) * r
+          return cloth((x + Math.sin(a) * radius) * 0.09, (y - Math.cos(a) * radius) * 0.09)
+        })
+        for (const s of sides) {
+          const center = cloth(x * 0.09, y * 0.09)
+          center[2] += s * 0.011
+          const face = pts.map(([x, y, z]) => [x, y, z + s * 0.011])
+          face.forEach((p, j) => g.face('paint', [center, p, face[(j + 1) % 10]], 0xffdc52))
         }
       }
     })
-  }
+  )
+}
+
+function outdoorPool(g) {
+  const { x, z, w, d } = poolHouse
+  g.group('西体育场 · 泳池配套用房', () =>
+    g.frame(x, z, 0, () => {
+      g.box('concrete', 0, 0.07, 0, w, 3.61, d, 0xf5eee4)
+      g.trim(0, 0.07, 0, w + 0.2, 0.45, d + 0.12, 0x819394)
+      g.trim(0, 3.62, 0, w + 0.95, 0.32, d + 0.85, 0xe8e2d8)
+      hip(g, 0, 0, w + 1.14, d + 1.14, 3.94, 1.94, w - d, 0.25, 0x434650)
+      for (const s of sides)
+        g.frame(0, (s * d) / 2, s < 0 ? PI : 0, () => {
+          for (let j = -4; j <= 4; j++) {
+            const high = j % 2 === 0
+            const x = j * 3.39
+            const y = j === 4 ? 0.1 : high ? 2.26 : 1.26
+            g.pane(x, y, 0.08, high ? 1.44 : 2.02, 2.92 - y, 0.15, 0x4a656a)
+            g.trim(x, y, 0.17, 0.068, 2.93 - y, 0.051, alum)
+            g.trim(x, y - 0.081, 0.12, high ? 1.58 : 2.17, 0.089, 0.28, ivory)
+          }
+        })
+    })
+  )
+  g.group('西体育场 · 露天泳池', () =>
+    g.frame(-348, 366, 0, () => {
+      rect(g, 0, 0, 39, 64, 0.086, 0xbbb7b1, 'paving')
+      g.trim(0, 0.085, 0, 26.36, 0.128, 51.5, 0xe1e3db)
+      rect(g, 0, 0, 25, 50, 0.217, 0x4796ad, 'skylight')
+      const pitch = 25 / 8
+      for (let i = 0; i < 8; i++) {
+        const x = (i - 3.5) * pitch
+        rect(g, x, 0, 0.21, 46, 0.226, 0x286a87)
+        for (const s of sides) rect(g, x, 23 * s, 1.16, 0.22, 0.227, 0x286a87)
+        g.trim(x, 0.2, -25.36, 0.56, 0.42, 0.56, ivory)
+        g.trim(x, 0.62, -25.36, 0.72, 0.086, 0.75, 0x5388ae)
+        if (!i) continue
+        const u = x - pitch / 2
+        g.trim(u, 0.22, 0, 0.1, 0.108, 50, 0xf1f0e4)
+        for (const s of sides) g.trim(u, 0.217, s * 22.45, 0.141, 0.14, 5.06, 0xd75740)
+        for (let j = -9; j <= 9; j++) g.trim(u, 0.22, j * 2.08, 0.13, 0.13, 1, 0x3b6591)
+      }
+      fence(g, 40, 65, 2.16)
+      for (const s of sides) {
+        g.trim(s * 19.96, 0.08, 0, 0.16, 1.14, 65, 0x92b2c3)
+        g.trim(0, 0.08, s * 32.45, 40, 1.14, 0.15, 0x92b2c3)
+      }
+    })
+  )
 }
 function court(g, Tennis) {
   const d = Tennis ? 23.77 : 28,
@@ -162,7 +298,7 @@ function court(g, Tennis) {
   } else {
     stripe(g, arc(0, 0, 1.8, 0, TAU, 36), 0.085, 0.127)
     for (const s of sides) {
-      rect(g, 0, 11.1 * s, 4.9, 5.76, 0.107, 0xb46852)
+      rect(g, 0, 11.1 * s, 4.9, 5.76, 0.107, 0x416a89)
       perimeter(g, 0, 11.1 * s, 4.9, 5.76, 0.076)
       stripe(g, arc(0, 8.22 * s, 1.8, 0, TAU, 32), 0.074, 0.123)
       stripe(g, arc(0, s * 12.3, 6.75, s > 0 ? 1.44 : PI + 1.44, s > 0 ? 4.84 : PI + 4.84, 48), 0.078, 0.123)
@@ -173,53 +309,18 @@ function court(g, Tennis) {
     }
   }
 }
-function gym(g, x, z, w, d, h, c, steel) {
-  g.frame(x, z, 0, () => {
-    g.box('stone', 0, 0, 0, w, h, d, 0xc0bfc1)
-    g.pane(0, 0.32, 0, w + 0.18, 4.2, d + 0.18, 0x45616a)
-    for (const s of sides) {
-      for (let j = 1; j < Math.round(w / 2); j++) {
-        const u = (j * w) / Math.round(w / 2) - w * 0.5
-        g.trim(u, 0, s * d * 0.5, 0.28, h, 0.66, 0xd6d2c9)
-        if (j % 3) g.pane(u + 0.68, 6 + (j % 4), s * d * 0.5, 0.66, h - 10 - (j % 4), 0.15, 0x385465)
-      }
-      for (let j = 1; j < Math.round(d / 2); j++) {
-        const v = (j * d) / Math.round(d / 2) - d * 0.5
-        g.trim(s * w * 0.5, 0, v, 0.63, h, 0.25, 0xe2ded5)
-        if (j % 3) g.pane(s * w * 0.5, 7, s * 0.01 + v + 0.71, 0.115, 7.7, 0.74, 0x465861)
-      }
-    }
-    const a = w / 2 + 1.1,
-      b = d / 2 + 1.4
-    const node = (u, v) => [u * a, h + 2.6 * (1 - v * v), v * b]
-    for (let j = 0; j < 28; j++) {
-      const l = j / 14 - 1,
-        r = (j + 1) / 14 - 1
-      g.face('roof', [node(-1, l), node(1, l), node(1, r), node(-1, r)], c)
-      for (const s of sides) {
-        const p = node(s, l),
-          q = node(s, r)
-        g.face('roof', [p, q, [q[0], h - 0.66, q[2]], [p[0], h - 0.66, p[2]]], 0xbcbaba)
-        g.beam('metal', p, q, 0.22, 0.32, edge)
-      }
-      if (steel) g.beam('metal', node(-1, l), node(1, l), 0.05, 0.055, 0xbabdbf)
-    }
-    for (const s of sides) g.trim(0, h - 0.48, s * b, 2 * a, 0.54, 0.46, ivory)
-  })
-}
-const edge = 0xd0cabc
 export function makeSports(mats) {
-  const g = new Kit(mats, 900)
+  const g = new Kit(mats, 286)
   g.group('东体育场 · 看台与跑道', () =>
-    g.frame(459.6, 194.5, 0, () => {
+    g.frame(...athletics.east, 0, () => {
       track(g, true)
-      stands(g)
+      grandstands(g)
     })
   )
-  g.group('西体育场 · 田径场', () => g.frame(-273.7, 367.4, 0, () => track(g, false)))
+  g.group('西体育场 · 田径场', () => g.frame(...athletics.west, 0, () => track(g, false)))
   g.group('篮球场与网球场', () => {
     g.frame(-180.5, 365.5, 0, () => {
-      rect(g, 0, 0, 70.2, 94.7, 0.08, 0xb76e5e)
+      rect(g, 0, 0, 70.2, 94.7, 0.08, 0x486c86)
       for (let i = 0; i < 4; i++)
         for (let j = 0; j < 3; j++) g.frame(17.24 * (i - 1.5), 30.8 * (j - 1), 0, () => court(g, false))
       fence(g, 71, 95, 4.3)
@@ -233,13 +334,8 @@ export function makeSports(mats) {
       for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) flood(g, i * 37.7, j * 37.6, PI, 11.7)
     })
   })
-  g.group('游泳场与小型足球场', () => {
-    g.frame(-348, 366, 0, () => {
-      rect(g, 0, 0, 39, 64, 0.086, 0xc3b5a5)
-      rect(g, 0, 0, 25, 50, 0.09, 0x499dad)
-      for (let i = -5; i <= 5; i++) rect(g, 2.5 * i, 0, 0.15, 50, 0.097, 0xd0eada)
-      fence(g, 40, 65, 2.16)
-    })
+  outdoorPool(g)
+  g.group('小型足球场', () => {
     g.frame(492, -16, 0, () => {
       rect(g, 0, 0, 33.4, 46, 0.088, 0x5a8a49, 'turf')
       perimeter(g, 0, 0, 30, 43)
@@ -248,16 +344,6 @@ export function makeSports(mats) {
       fence(g, 34, 47, 3.4)
     })
   })
-  g.group('综合体育馆 · 游泳馆', () =>
-    g.frame(595, 61, PI / 4, () => {
-      gym(g, -14, 24, 66.5, 50.8, 17, 0x383c42, false)
-      gym(g, 21, -4, 51, 47, 18, 0x3a3f44, false)
-      gym(g, 0.2, -65, 71, 34.3, 16.5, 0x8cacbc, true)
-      g.trim(-19, 0, -30, 23, 8.3, 55, 0x9b9b98)
-      g.pane(-19, 4.2, -30, 23.24, 3.47, 55.2, 0x455564)
-      g.trim(-19, 8.16, -30, 23.6, 0.42, 55.2, 0xc1b9ab)
-      g.trim(-36, 4.2, -40, 12, 0.37, 18, 0x929899)
-    })
-  )
+  gymnasium(g)
   return g.finish('场馆及运动设施')
 }

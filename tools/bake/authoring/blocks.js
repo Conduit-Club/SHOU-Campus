@@ -1,23 +1,36 @@
 import { PI, TAU, D, sin, cos, rng, tint } from './geometry.js'
 import { signMaterial, sign } from './materials.js'
 import { Kit, atlas, bounds, shape, span, subdivision, polyHit } from './fabric.js'
+import { theatreSite, theatreWing } from './layout.js'
+import { firstTeaching, secondTeaching } from './first.js'
+import {
+  courtyardRoom,
+  courtyardLink,
+  courtyardGardens,
+  numberPlates,
+  balconies,
+  solarRoof,
+  unitDoors,
+  tracksideResidence,
+} from './residence.js'
+import { sharedBuildings } from './shared.js'
+import { campusLife } from './campus-life.js'
+import { laboratories, suyou } from './laboratories.js'
 const sides = [-1, 1],
   stone = 0xe2d7c3,
   limestone = 0xc9bca9,
   base = 0x827a71,
-  coal = 0x655c57,
   slate = 0x575961,
   glass = 0x344957,
   edge = 0xe4ded3
 const rand = rng(3482)
-const tone = (c, r = 0.12) => tint(c, 1 - r + 2 * r * rand())
 function rim(g, ps, y, w, h, c) {
   for (let j = 0; j < ps.length; j++)
     span(g, ps[j], ps[(j + 1) % ps.length], (l) => g.trim(0, y, 0, l + w * 0.5, h, w, c))
 }
-function hip(g, x, z, w, d, y, h, flat = 0.11, c = slate) {
+function hip(g, x, z, w, d, y, h, flat = 0.11, c = slate, noise = rand) {
   if (w < d) {
-    g.frame(x, z, PI / 2, () => hip(g, 0, 0, d, w, y, h, flat, c))
+    g.frame(x, z, PI / 2, () => hip(g, 0, 0, d, w, y, h, flat, c, noise))
     return
   }
   const A = shape(x, z, w, d),
@@ -29,7 +42,7 @@ function hip(g, x, z, w, d, y, h, flat = 0.11, c = slate) {
       b = pt(A[j], y),
       v = pt(B[j], y + h),
       u = pt(B[i], y + h)
-    g.face('roof', [a, b, v, u], tone(c, 0.05))
+    g.face('roof', [a, b, v, u], tint(c, 0.95 + 0.1 * noise()))
     g.beam('metal', a, u, 0.14, 0.13, 0x6b6b70)
   }
   g.surface('tile', B, y + h, c)
@@ -210,7 +223,7 @@ function shell(
       }
   }
 }
-function cabinet(g, x, z, w, d, h, a = 0) {
+function cabinet(g, x, z, w, d, h, a = 0, noise = rand) {
   g.frame(x, z, a * D, () => {
     g.box('brick', 0, 0.06, 0, w, h, d, 0x786a5b)
     for (const s of sides) {
@@ -219,7 +232,7 @@ function cabinet(g, x, z, w, d, h, a = 0) {
     }
     for (let j = 0; j < h - 2; j += 4) surround(g, 0, 0, w, d, j + 1, 0.46, 0.17, limestone)
     surround(g, 0, 0, w + 0.2, d + 0.2, h, 0.67, 0.52, edge)
-    hip(g, 0, 0, w + 1, d + 1, h + 0.59, 2.42, 0.11)
+    hip(g, 0, 0, w + 1, d + 1, h + 0.59, 2.42, 0.11, slate, noise)
   })
 }
 function elevated(g, a, b, width = 5, y = 5.5, h = 3.68) {
@@ -237,43 +250,8 @@ function elevated(g, a, b, width = 5, y = 5.5, h = 3.68) {
 }
 
 function teaching(g) {
-  g.group('第一教学楼 · 圆厅与折翼', () => {
-    wing(g, 134.5, 170.3, 68, 22.1, 0, 18.15, 4, { truss: true, entry: 1, stair: 1 })
-    wing(g, 184.4, 150.4, 61.2, 21.4, 45, 18.27, 4, { truss: true, entry: -1 })
-    wing(g, 226.4, 145, 58.8, 20.5, -45, 17.96, 4, { truss: true, stair: 1 })
-    cabinet(g, 207, 129, 9, 8, 20, 45)
-    g.cyl('brick', 99, 0, 171.5, 12, 7.7, coal, 48)
-    for (let i = 0; i < 22; i++) {
-      let a = (PI * i) / 21 + PI
-      g.frame(99, 171.5, a, () => {
-        g.pane(0, 1.6, 11.96, 1.25, 4.2, 0.18, 0x435961)
-        g.trim(0, 5.9, 11.96, 1.28, 0.11, 0.18, edge)
-      })
-    }
-    g.cyl('concrete', 99, 7.7, 171.5, 12.6, 0.5, limestone, 46)
-    g.cyl('tile', 99, 8.2, 171.5, 10.4, 0.29, 0x575555, 46)
-    g.cyl('pave', 99, 8.5, 171.5, 9.95, 0.11, 0xc6b49d, 46)
-    g.trim(111, 5.6, 159, 22, 0.5, 4.3, 0xbcb09c)
-  })
-  g.group('第二教学楼 · 采光廊', () => {
-    wing(g, 108, 86, 34, 32, 0, 16.8, 4, { truss: true, entry: -1 })
-    wing(g, 139.2, 57.4, 59, 16, 45, 17.7, 4, { entry: -1, truss: true })
-    wing(g, 136, 83, 28, 15, 45, 10.2, 2, { roof: 'flat' })
-    wing(g, 164, 59, 33, 16, 45, 13.9, 3, { roof: 'flat', stair: -1 })
-    cabinet(g, 153, 40, 9.1, 9, 21.5, 45)
-    elevated(g, [147, 43], [171, 66], 6.5, 4.85)
-    elevated(g, [112, 101], [125, 93], 7, 5.5)
-    const pts = [
-      [161, 73],
-      [177, 89],
-      [168, 98],
-      [187, 117],
-      [179, 125],
-      [191, 137],
-    ]
-    for (let i = 1; i < pts.length; i++) elevated(g, pts[i - 1], pts[i], 4.45, 4.9, 3.1)
-    elevated(g, [154, 36], [167, 22], 7, 5.1)
-  })
+  firstTeaching(g)
+  secondTeaching(g)
   g.group('三教与四教 · 双院落和连廊', () => {
     g.frame(235, -30, PI / 4, () => {
       g.box('pave', 0, 0.04, 0, 125, 0.076, 35, 0xbcb9b1)
@@ -329,7 +307,7 @@ function teaching(g) {
       for (let i = 0; i < 13; i++) {
         const x = -0.41 + Math.sin(i * 0.53) * 0.92,
           z = -6 + i
-        g.cyl('grass', x, 0.13, z, 1.12, 0.66, 0x57782f, 10)
+        g.cyl('garden', x, 0.13, z, 1.12, 0.66, 0x57782f, 10)
         g.cyl('solid', x, 0.79, z, 0.88, 0.24, 0xa44127, 10)
       }
     })
@@ -394,18 +372,8 @@ function northArc(g) {
   })
 }
 function labs(g) {
-  g.group('公共实验室 A、B 楼', () => {
-    for (const s of sides) {
-      const x = -49 + s * 45
-      wing(g, x, 214, 65, 23, 0, 20.7, 4, { entry: -1, truss: true, stair: s })
-      wing(g, x, 264, 70, 19, 0, 21, 4, { entry: 1, truss: true })
-      wing(g, x + s * 21, 237, 53, 19, 90, 18, 4, { roof: 'flat' })
-      g.trim(x, 0.1, 240, 26, 0.16, 19, 0x7f975c)
-      for (const u of sides) g.trim(x + u * 8, 0.26, 240, 1.2, 0.55, 17, 0x617c4e)
-    }
-    elevated(g, [-60, 264], [-38, 264], 6, 5.36)
-    wing(g, -5, 166.5, 45.4, 18.7, 0, 22, 5, { stair: 1, entry: -1 })
-  })
+  laboratories(g)
+  suyou(g)
   g.group('食品 · 生命 · 海洋生物资源学院', () => {
     for (const [j, x, z] of [
       [34, -195, -144],
@@ -443,9 +411,55 @@ function labs(g) {
   })
 }
 
+function sixthGate(g) {
+  for (const s of sides) {
+    // Keep the side walk between the cabin and the two barrier islands open.
+    const booth = s * 12.65
+    g.surface('paving', shape(s * 10.79, 0, 10.31, 13.77), 0.094, 0xbfb7aa)
+    g.trim(booth, 0.095, 0, 5.39, 0.16, 6.56, 0xa59a87)
+    g.frame(booth, 0, 0, () => {
+      g.box('stone', 0, 0.24, 0, 4.81, 1.06, 4.6, 0xc9beab)
+      g.pane(0, 1.27, 0, 4.79, 1.61, 4.57, 0x45636b)
+      g.trim(0, 1.21, 0, 5.02, 0.12, 4.79, edge)
+      g.trim(0, 2.85, 0, 4.98, 0.51, 4.74, edge)
+      for (const t of sides) {
+        for (const u of sides) g.trim(t * 2.32, 0.24, u * 2.23, 0.21, 3.09, 0.21, limestone)
+        for (let i = -1; i <= 1; i++) {
+          g.trim(i * 1.16, 1.31, 2.29 * t, 0.078, 1.57, 0.16, 0xc9c6b7)
+          g.trim(2.41 * t, 1.31, i * 1.13, 0.12, 1.57, 0.076, 0xc9c6b7)
+        }
+        g.trim(0, 2.48, 2.29 * t, 4.66, 0.075, 0.13, edge)
+      }
+      g.pane(-s * 2.46, 0.29, 0.69, 0.15, 2.54, 1.19, 0x36434a)
+      g.trim(-s * 2.53, 1.34, 0.95, 0.084, 0.39, 0.06, edge)
+    })
+    g.trim(s * 5.48, 0.05, 0, 1.05, 0.24, 7.75, 0xbdb7a7)
+    g.trim(s * 5.48, 0.29, -0.07, 0.47, 1.06, 0.63, 0xb24e35)
+    for (let k = 0; k < 5; k++)
+      g.trim(s * (5.04 - 0.82 * k), 1.21, 0, 0.82, 0.125, 0.104, k % 2 ? 0xb2412f : 0xede9d9)
+    for (const t of sides) {
+      g.trim(s * 5.59, 0.27, t * 2.1, 0.19, 3.18, 0.19, 0xb3aea3)
+      g.trim(s * 10.24, 3.27, t * 2.1, 10.49, 0.22, 0.17, 0x5e6c6d)
+      g.unit('illuminated', s * 7.8, 3.41, t * 1.16, 1.63, 0.086, 0.23, 0xf1e9cf)
+      for (let j = 0; j < 3; j++) {
+        const u = s * (6.18 + j * 1.68)
+        g.cyl('metal', u, 0.09, t * 4.36, 0.081, 0.74, 0x484745, 10)
+        g.cyl('metal', u, 0.68, t * 4.36, 0.086, 0.057, 0xf1dfb3, 10)
+      }
+    }
+    g.box('roof', s * 10.31, 3.49, 0, 11.16, 0.23, 6.23, 0x54778b)
+    for (const t of sides) g.trim(s * 10.31, 3.39, t * 3.12, 11.21, 0.31, 0.15, 0x80959b)
+    g.trim(booth, 3.06, 3.22, 5.91, 0.89, 0.18, 0x174f61)
+    sign(g, 'gateSix', booth, 3.17, 3.325, 2.34, 0.66)
+  }
+  g.trim(12.86, 0.11, 5.23, 7.32, 0.23, 1.1, base)
+  g.box('stone', 12.86, 0.34, 5.23, 6.89, 1.33, 0.67, 0xd0c4b2)
+  sign(g, 'gateInk', 12.86, 0.62, 5.58, 5.58, 0.84)
+}
 function gateway(g) {
   signMaterial(g.mats, 'campusName', '上海海洋大学', '#28272a', 'KaiTi, STKaiti, serif', 38, 'normal')
   signMaterial(g.mats, 'gateInk', '上海海洋大学', '#342d28', 'KaiTi, STKaiti, serif', 65)
+  signMaterial(g.mats, 'gateSix', '六号门', '#f6f1df', 'Microsoft YaHei,sans-serif', 14)
   g.group('沪城环路 · 一号门', () => {
     g.frame(397, -354, 135 * D, () => {
       g.box('pavers', 0, 0.015, 0, 69, 0.078, 40, 0xa09788)
@@ -495,8 +509,8 @@ function gateway(g) {
       g.box('stone', 0, 0.11, 3.7, 13.6, 2.35, 1.45, 0xc3b8a7)
       g.trim(0, 0.11, 4.46, 13.75, 0.31, 0.27, 0x635e59)
       sign(g, 'campusName', 0, 0.62, 4.48, 9.45, 1.47)
-      g.box('grass', 0, 0.12, -18, 11.6, 0.28, 41.4, 0x7d9145)
-      g.ring('grass', 0, 3.9, 0, 6.62, -PI * 0.494, PI * 0.494, 0.12, 0.29, 0x698137, 32)
+      g.box('garden', 0, 0.12, -18, 11.6, 0.28, 41.4, 0x7d9145)
+      g.ring('garden', 0, 3.9, 0, 6.62, -PI * 0.494, PI * 0.494, 0.12, 0.29, 0x698137, 32)
       for (let j = -11; j <= 11; j++) {
         const x = j * 0.49,
           z = Math.sqrt(32.4 - x * x) + 3.71
@@ -506,7 +520,7 @@ function gateway(g) {
         const z = -4 - j * 9.1
         g.cyl('solid', 0, 0.29, z, 0.14, 3.51, 0x493a2a, 9)
         for (let n = 0; n < 3; n++)
-          g.cyl('grass', 0, 1.92 + n * 0.85, z, 2.21 - n * 0.32, 0.64, 0x4b6534, 14, 1.88 - n * 0.37)
+          g.cyl('garden', 0, 1.92 + n * 0.85, z, 2.21 - n * 0.32, 0.64, 0x4b6534, 14, 1.88 - n * 0.37)
       }
       for (let j = -2; j <= 2; j++) g.trim(j * 1.8, 0.146, 18.2, 0.43, 0.011, 10.76, 0xefd07b, -0.52)
       for (let j = 0; j < 46; j++) {
@@ -533,13 +547,15 @@ function gateway(g) {
   ]) {
     g.group('校门 ' + i, () =>
       g.frame(x, z, a * D, () => {
-        const lane = i === 6 ? 10.2 : 7.6
+        if (i === 6) return sixthGate(g)
+        const lane = i === 5 ? 6.63 : 7.6
         for (const s of sides) {
           g.box('stone', s * lane, 0, 0, 1.23, 4.24, 2.54, 0xcac2b4)
           g.trim(s * lane, 4.16, 0, 1.62, 0.25, 2.95, 0x746758)
           g.trim(s * (lane + 4), 0.19, 0, 7.1, 1.8, 1.06, 0x958e7d)
         }
-        g.pane(-lane - 3, 1.72, 0, 4.2, 1.67, 3.84, glass)
+        g.box('stone', -lane - 3, 0.08, 0, 4.21, 1.68, 3.85, limestone)
+        g.pane(-lane - 3, 1.72, 0, 4.2, 1.75, 3.84, glass)
         hip(g, -lane - 3, 0, 5.3, 4.8, 3.46, 1.2)
         sign(g, 'gateInk', lane + 4, 0.74, 0.54, 5.42, 0.74)
       })
@@ -623,9 +639,28 @@ function civic(g) {
 }
 
 function theatre(g) {
-  signMaterial(g.mats, 'theatre', '海 剧 场', '#14619a', 'KaiTi,STKaiti,serif', 28)
+  signMaterial(g.mats, 'theatre', '海剧场', '#13659a', 'KaiTi,STKaiti,serif', 18)
+  signMaterial(g.mats, 'theatreEn', 'HI THEATRE', '#eeeeea', 'Arial,sans-serif', 5)
   g.group('学术文化中心 · 海剧场', () => {
-    g.frame(339, -131, 45 * D, () => {
+    // The glazed bow faces east. The tips of the
+    // two low wings are on the long N–S diagonal of footprint 31.
+    g.frame(theatreSite.x, theatreSite.z, theatreSite.yaw, () => {
+      g.surface(
+        'paving',
+        [
+          [-15, 59],
+          [-21, 43],
+          [-28, 28],
+          [-23, 16],
+          [23, 16],
+          [26, 31],
+          [17, 59],
+        ],
+        0.076,
+        0xd9d0c2
+      )
+      for (let i = 0; i < 4; i++)
+        g.ring('paint', 0, 1, 38 + i * 2, 38.14 + i * 2, -0.46, 0.46, 0.083, 0, 0x9c9187, 46)
       g.cyl('stone', 0, 0.04, -3, 24.1, 19.85, 0xe2d9c8, 80)
       g.cyl('stone', 0, 19.89, -3, 24.6, 0.81, edge, 80)
       g.cyl('concrete', 0, 20.7, -3, 24.4, 0.64, 0xcbc5b7, 80)
@@ -643,51 +678,80 @@ function theatre(g) {
       }
       for (const s of sides) {
         plant(g, 16 * s, 0, 8, 2.1, 21.47, 3)
-        plant(g, s * 12.3, 20, 5.2, 2.4, 12.71, 2)
-        const side = [
-          [s * 7, 25],
-          [s * 17, 24],
-          [s * 31, 2],
-          [s * 33, -27],
-          [s * 16, -30],
-          [s * 5, -14],
-        ]
+        plant(g, s * 12.3, 21, 5.2, 2.4, 12.65, 2)
+        const side = theatreWing(s)
         g.prism('stone', side, 0.07, 12.31, 0xe2ded0, 'roof', 0x676976)
         rim(g, side, 12.32, 0.74, 0.7, 0xebe6d7)
-        span(g, side[2], side[1], (l) => {
-          g.pane(0, 2, 0, l - 0.82, 8.4, 0.34, 0x46606b)
-          for (let j = 1; j < 12; j++) g.trim((j / 12 - 0.5) * l, 1.64, 0, 0.52, 10, 0.93, edge)
-          g.trim(0, 4.9, 0, l, 0.42, 0.8, edge)
-        })
-        span(g, side[3], side[2], (l) => {
-          g.pane(0, 1.85, 0, l - 0.7, 8.4, 0.34, 0x455861)
-          for (let j = 1; j < 11; j++) g.trim((j / 11 - 0.5) * l, 1.64, 0, 0.54, 10.7, 0.8, edge)
-          g.trim(0, 4.9, 0, l, 0.42, 0.86, edge)
-        })
+        for (const i of [1, 2])
+          span(g, side[i], side[i + 1], (l) => {
+            g.pane(0, 1.36, 0, l - 1.6, 9.3, 0.36, 0x445d69)
+            for (let j = 1; j < 16; j++) {
+              const u = l * (j / 16 - 0.5)
+              g.trim(u, 0.16, 0, 0.58, 11.86, 0.87, 0xece4d5)
+              g.trim(u + 0.83, 1.34, 0, 0.074, 9.34, 0.405, 0x2f373e)
+            }
+            for (const y of [3.9, 7.63, 9.4]) g.trim(0, y, 0, l, 0.128, 0.46, 0x5d6668)
+            for (const y of [1.16, 4.8, 10.56]) g.trim(0, y, 0, l, 0.41, 0.86, edge)
+          })
+        g.trim(s * 16.25, 0.13, 26.33, 1.61, 12.76, 6.11, 0xeee9d9)
+        g.trim(s * 16.25, 10.21, 29.4, 1.22, 0.67, 0.18, 0x343f41)
+        for (let j = 0; j < 8; j++) g.trim(s * 14.2, 6.1 + 0.5 * j, 29.02, 2.55, 0.205, 1.25, 0xa3a49f)
+        g.trim(s * 11.7, 12.55, 21.75, 0.42, 1.81, 8.86, 0xccc6b8)
       }
+      g.box('stone', 0, 0.09, -26.9, 32.3, 11.85, 8.86, 0xd6d1c5)
+      g.pane(0, 1.05, -31.38, 23.8, 8.84, 0.18, 0x48606a)
+      for (let j = -6; j <= 6; j++) g.trim(j * 1.93, 0.12, -31.52, 0.26, 11.25, 0.43, edge)
+      g.trim(0, 11.8, -27, 32.8, 0.53, 9.32, stone)
       const band = (m, a, b, y, h, c, theta = 0.61) => g.ring(m, 0, 1, a, b, -theta, theta, y, h, c, 45)
-      band('glass', 19, 31, 0.05, 11.7, 0x375364)
+      band('glass', 19, 31, 0.05, 11.7, 0x415d72)
       for (let j = -12; j <= 12; j++)
         g.frame(0, 1, 0.05 * j, () => {
           g.trim(0, 0.08, 31.02, 0.104, 11.89, 0.19, 0x302e2d)
           g.trim(0, 4.93, 32, 0.087, 0.2, 3.88, 0x94958c)
+          if (Math.abs(j) < 6) {
+            g.unit(j % 3 === 0 ? 'hot' : 'pane', 0, 1.33, 31.13, 1.36, 2.71, 0.11, 0x304959)
+            g.trim(0, 1.33, 31.2, 0.06, 2.76, 0.08, 0x493d34)
+            for (const s of sides) g.trim(s * 0.11, 2.12, 31.27, 0.032, 0.64, 0.065, 0xdad4c8)
+          }
           if (Math.abs(j) === 8 || Math.abs(j) === 12) g.trim(0, 0.16, 31.04, 1.33, 12.4, 1.44, 0xe7e1d5)
         })
       for (const y of [2.8, 4.1, 6.67, 8.72, 10.69]) band('metal', 30.94, 31.12, y, 0.12, 0x313636)
       band('skylight', 28, 34.33, 4.86, 0.165, 0x9eafb1)
       band('stone', 19, 31.82, 11.67, 0.94, 0xf3ebdb)
-      for (let i = 0; i < 9; i++)
-        band('stone', 30.6, 37 - i * 0.57, 0.06 + i * 0.14, 0.143, i % 2 ? 0xccc2b3 : 0xd7cfc0, 0.56)
-      g.frame(-21.5, 25, -0.52, () => {
-        g.trim(0, 0.08, 0, 4.42, 0.31, 0.88, 0xefece4)
-        sign(g, 'theatre', 0.22, 0.43, 0.1, 3.28, 1.38)
-        g.beam('metal', [-1.08, 1.48, 0], [-2.71, 2.08, 0.21], 0.37, 0.55, 0x298fdc)
+      const { count, radius, run, rise, halfAngle } = theatreSite.steps
+      for (let i = 0; i < count; i++)
+        band(
+          'stone',
+          30.6,
+          radius - i * run,
+          0.06 + i * rise,
+          rise + 0.003,
+          i % 2 ? 0xccc2b3 : 0xd7cfc0,
+          halfAngle
+        )
+      g.frame(-23.5, 31, -0.28, () => {
+        g.trim(0, 0.086, 0, 9.2, 0.25, 4.7, 0x85904c)
+        g.trim(0, 0.34, 0, 5.4, 0.24, 0.72, 0xefece4)
+        sign(g, 'theatreEn', 0.24, 0.59, 0.13, 3.89, 0.44)
+        sign(g, 'theatre', 0.61, 1, 0.11, 3.07, 1.31)
+        for (const s of sides) {
+          g.face(
+            'glass',
+            [
+              [-1.54, 1.1, 0],
+              [-2.48 + s * 0.68, 2.37, 0.26],
+              [-1.53, 1.86, 0.32],
+            ],
+            0x27a3dc
+          )
+        }
+        g.beam('metal', [-1.54, 1.12, 0], [-2.18, 0.53, 0.12], 0.09, 0.13, 0x298fc4)
       })
     })
   })
 }
 export function makeInstitutes(mats) {
-  const g = new Kit(mats, 700)
+  const g = new Kit(mats, 354)
   teaching(g)
   northArc(g)
   labs(g)
@@ -697,42 +761,53 @@ export function makeInstitutes(mats) {
   return g.finish('教学科研 · 主校园')
 }
 function dormitory(g, b) {
+  if (b.id === 58 || b.id === 59) return tracksideResidence(g, b)
   const { x, z, w, d } = bounds(b.geo[0][0]),
     isNew = b.kind === 'newdorm'
   const high = isNew || b.h > 29,
     side = d > w,
-    W = side ? d : w,
-    L = side ? w : d
+    W = b.id === 166 ? 15 : side ? d : w,
+    L = b.id === 166 ? 12 : side ? w : d
   const H = b.h + (b.id % 3) * 0.042,
     step = H / b.f
-  g.frame(x, z, side ? PI / 2 : 0, () => {
-    const skin = high ? 'paleBalcony' : 'brickDorm'
+  g.frame(x, z, b.id === 166 ? -PI / 4 : side ? PI / 2 : 0, () => {
     const ps = shape(0, 0, W - 0.27, L - 0.42),
       wall = high ? 0xf9f7ef : b.id % 7 === 0 ? 0xe8dece : 0xede9dc
-    subdivision(g, skin, ps, 0.09, H, wall, 3.54, b.f)
+    if (high) subdivision(g, 'paleBalcony', ps, 0.09, H, wall, 3.54, b.f)
+    else {
+      // Glazed stair bays face north, with recessed balcony frames to the south.
+      subdivision(g, 'cityLight', ps, 0.09, H, 0xf2efe7, 3.56, b.f)
+      balconies(g, b, W, L, H)
+      g.trim(0, 0.13, -L / 2, 3.47, H - 0.21, 0.72, 0x928d83)
+      g.pane(0, 0.56, -L / 2 - 0.4, 2.96, H - 1.44, 0.21, 0x4a636d)
+      for (let f = 1; f < b.f; f++) g.trim(0, step * f, -L / 2 - 0.46, 3.03, 0.14, 0.19, 0xbebaae)
+      for (const s of sides) g.trim(s * 0.56, 0.56, -L / 2 - 0.54, 0.089, H - 1.44, 0.08, 0x969c9c)
+    }
     g.surface('tile', ps, H, high ? 0xa5a19c : 0x595559)
     surround(g, 0, 0, W - 0.18, L - 0.19, 0.05, 0.41, 0.77, 0x695f59)
     surround(g, 0, 0, W, L, H - 0.22, 0.43, 0.42, edge)
     surround(g, 0, 0, W - 0.37, L - 0.6, H + 0.2, 0.2, 0.52, limestone)
     const n = Math.round(W / 3.5)
     for (const s of sides) {
-      for (let j = 0; j <= n; j += 2)
-        g.trim(
-          (j / n - 0.5) * (W - 0.43),
-          0.21,
-          s * (L * 0.5 - 0.02),
-          0.32,
-          H - 0.21,
-          0.56,
-          high ? 0xe0dfd3 : 0xafa79b
-        )
+      if (high || s < 0)
+        for (let j = 0; j <= n; j += 2)
+          g.trim(
+            (j / n - 0.5) * (W - 0.43),
+            0.21,
+            s * (L * 0.5 - 0.02),
+            0.32,
+            H - 0.21,
+            0.56,
+            high ? 0xe0dfd3 : 0xafa79b
+          )
       for (let k = 1; k <= b.f; k++) {
         if (s > 0 || high) g.trim(0, k * step - 0.53, (s * L) / 2, W - 0.37, 0.24, 1.29, high ? edge : 0xb1a697)
       }
-      const u = high ? s * (W * 0.5 - 3.61) : s * (W * 0.5 - 2.46)
-      g.pane(u, 0.47, -L / 2, high ? 3.63 : 2.48, H - 0.68, 0.76, 0x48555a)
-      for (let k = 0; k < b.f; k++)
-        g.trim(u, k * step + 0.41, -L / 2 - 0.37, high ? 3.68 : 2.67, 0.47, 0.3, 0xd8d0c2)
+      if (high) {
+        const u = s * (W * 0.5 - 3.61)
+        g.pane(u, 0.47, -L / 2, 3.63, H - 0.68, 0.76, 0x48555a)
+        for (let k = 0; k < b.f; k++) g.trim(u, k * step + 0.41, -L / 2 - 0.37, 3.68, 0.47, 0.3, 0xd8d0c2)
+      }
       g.trim((W / 2 - 0.27) * s, 0.14, 0, 0.46, H - 0.14, L + 0.33, high ? 0xd9d8cf : 0x948e84)
       g.frame(s * (W / 2 - 0.02), 0, (s * PI) / 2, () => {
         const ink = isNew ? 0xb8aea4 : 0xb8b4a9
@@ -762,50 +837,38 @@ function dormitory(g, b) {
     }
     if (!high && W > 12) hip(g, 0, 0, W + 0.08, L + 0.4, H + 0.19, 1.84, 0.27, 0x666565)
     if (W > 13) {
-      g.pane(0, 0.15, L / 2, 3.27, 2.76, 0.76, 0x263f48)
-      g.trim(0, 2.96, L / 2 + 0.65, 4.55, 0.28, 2.12, 0xddd4c6)
-      g.trim(0, H, 0, 4.72, high ? 1.66 : 2.31, L * 0.55, 0x9f998d)
-      g.trim(0, H + (high ? 1.66 : 2.31), 0, 5.09, 0.19, L * 0.59, 0xc4c0b5)
-      g.trim(0, H + (high ? 1.87 : 2.52), 0, 4.5, 0.055, L * 0.52, 0x676762)
+      unitDoors(g, b, W, L)
+      if (!high) return solarRoof(g, W, L, H)
+      g.trim(0, H, 0, 4.72, 1.66, L * 0.55, 0x9f998d)
+      g.trim(0, H + 1.66, 0, 5.09, 0.19, L * 0.59, 0xc4c0b5)
+      g.trim(0, H + 1.87, 0, 4.5, 0.055, L * 0.52, 0x676762)
       for (let j = 0; j < Math.max(1, Math.floor(W / 6)); j++) {
         g.trim(-W * 0.4 + j * 5.7, H + 0.14, L * 0.335, 2.52, 0.57, 0.69, 0x5e696e)
-        g.pane(-W * 0.4 + j * 5.7, H + (high ? 0.71 : 1.24), L * 0.335, 2.4, 0.13, 1.6, 0x49565b)
+        g.pane(-W * 0.4 + j * 5.7, H + 0.71, L * 0.335, 2.4, 0.13, 1.6, 0x49565b)
       }
     }
   })
 }
 export function makeLiving(mats) {
-  const g = new Kit(mats, 640)
+  const g = new Kit(mats, 286)
+  sharedBuildings(g, atlas.buildings)
+  courtyardGardens(g)
+  numberPlates(g, atlas.buildings)
   for (const b of atlas.buildings) {
+    if (b.plan) courtyardRoom(g, b)
+    if (b.kind === 'link' && b.number)
+      courtyardLink(g, b, atlas.buildings.find((q) => q.kind === 'lodge' && q.name === b.name).plan)
     if (['newdorm', 'grad', 'dorm'].includes(b.kind)) g.group(b.name, () => dormitory(g, b))
-    if (['dining', 'union', 'service', 'fieldhouse', 'retail', 'research'].includes(b.kind)) {
-      g.group(b.name, () => {
-        const lab = b.kind === 'research',
-          cafe = b.kind === 'dining'
-        if (b.kind === 'fieldhouse') {
-          shell(g, b.geo, 13, 2, { mat: 'stoneBays', module: 5, roof: 0x999b9d, detail: false })
-          for (let i = 0; i < 9; i++) g.trim(98 + i * 3, 13.13, 620, 1.74, 0.37, 35 - i * 1.3, 0xa8b4b5)
-        } else if (b.kind === 'retail') {
-          shell(g, b.geo, b.h, b.f, { module: 3.43, mat: 'shops', trim: 0xb5a18c })
-        } else {
-          shell(g, b.geo, b.h, b.f, {
-            mat: lab ? 'stoneBays' : 'brickBays',
-            color: lab ? 0xefe9de : 0xf9eee5,
-            detail: b.kind !== 'service',
-          })
-          if (cafe) {
-            if (b.id === 16) {
-              hip(g, -95, 330, 55, 18, 14.43, 2.76)
-              hip(g, -87, 365, 39, 19, 14.54, 2.7)
-            }
-            if (b.id === 17) {
-              hip(g, 120, 329, 73, 18, 14.44, 2.85)
-              hip(g, 103, 377, 41, 17, 14.44, 2.6)
-            }
-            if (b.id === 4) hip(g, -29, -416, 33, 17, 14.42, 2.65)
-          }
-        }
-      })
+    if (['dining', 'union', 'fieldhouse'].includes(b.kind)) g.group(b.name, () => campusLife(g, b))
+    if (['service', 'research'].includes(b.kind)) {
+      const lab = b.kind === 'research'
+      g.group(b.name, () =>
+        shell(g, b.geo, b.h, b.f, {
+          mat: lab ? 'stoneBays' : 'brickBays',
+          color: lab ? 0xefe9de : 0xf9eee5,
+          detail: lab,
+        })
+      )
     }
   }
   return g.finish('宿舍、餐厅与服务设施')
@@ -815,6 +878,9 @@ export function makeContext(mats, city, approx = false) {
   // Context is a continuous, fully geometric mid-distance layer. Window patterns,
   // roof curbs and upper floors are derived from local parcel sizes.
   const seed = rng(approx ? 1961 : 2953)
+  // Retain the original background colours independently of how many roofs
+  // or windows are now built on campus.
+  const roofNoise = rng(394310101)
   for (const [id, height, kind, parts] of city) {
     if (id === 730093772) continue
     const r = seed(),
@@ -859,11 +925,11 @@ export function makeContext(mats, city, approx = false) {
       g.surface('solid', ring, h, roof, holes)
       if (distance > 1890) continue
       if (red && b.w > 24 && b.w < 123 && b.d < 38 && b.d > 12 && Math.abs(b.w * b.d) > 1)
-        hip(g, b.x, b.z, b.w + 0.89, b.d + 0.89, h + 0.08, Math.min(5, b.d * 0.18), 0.12, 0x686970)
+        hip(g, b.x, b.z, b.w + 0.89, b.d + 0.89, h + 0.08, Math.min(5, b.d * 0.18), 0.12, 0x686970, roofNoise)
       if (id === -20983537 || id === -11545901) {
         for (let t of sides) {
-          cabinet(g, b.x + t * 23, b.z + b.d * 0.28, 14, 15, h + 4.3)
-          if (id === -11545901) hip(g, b.x, b.z + t * 31, 80, 27, h + 0.3, 6, 0.18, 0x6b6760)
+          cabinet(g, b.x + t * 23, b.z + b.d * 0.28, 14, 15, h + 4.3, 0, roofNoise)
+          if (id === -11545901) hip(g, b.x, b.z + t * 31, 80, 27, h + 0.3, 6, 0.18, 0x6b6760, roofNoise)
         }
       }
       if (!industrial && distance < 1500) {

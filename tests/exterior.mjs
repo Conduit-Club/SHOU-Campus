@@ -1,0 +1,298 @@
+import assert from 'node:assert/strict'
+import { BufferAttribute } from 'three'
+import { NodeIO } from '@gltf-transform/core'
+import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
+import { MeshoptDecoder } from 'meshoptimizer'
+import layout from '../public/navigation/footprints.json' with { type: 'json' }
+import locations from '../src/content/places.json' with { type: 'json' }
+import { createWalker } from '../src/engine/navigation/walk.js'
+import {
+  athletics,
+  trackClearance,
+  onPlayingField,
+  onGateApproach,
+  junction,
+  atlas,
+  bounds,
+  lodgeSetback,
+  gardens,
+} from '../tools/bake/authoring/layout.js'
+
+// Use the same files as the viewer. Reading the generated plan alone would
+// miss a misplaced car, a stale collision mesh or an old distant instance.
+await MeshoptDecoder.ready
+const io = new NodeIO()
+  .registerExtensions(ALL_EXTENSIONS)
+  .registerDependencies({ 'meshopt.decoder': MeshoptDecoder })
+async function meshes(id) {
+  const doc = await io.read('public/models/campus/' + id + '.glb')
+  return doc
+    .getRoot()
+    .listNodes()
+    .filter((n) => n.getMesh())
+}
+function points(nodes, pattern) {
+  const result = []
+  for (const node of nodes.filter((n) => pattern.test(n.getName()))) {
+    for (const part of node.getMesh().listPrimitives()) {
+      const p = part.getAttribute('POSITION')
+      for (let i = 0; i < p.getCount(); i++) result.push(p.getElement(i, []))
+    }
+  }
+  assert(result.length, 'Missing mesh ' + pattern)
+  return result
+}
+const walker = createWalker({ layout, options: { city: true, extra: true, props: true, forest: true } })
+const street = await meshes('street')
+const cars = [[], []]
+for (const node of street.filter((n) => n.getName() === '车辆 · solid')) {
+  const instances = node.getExtension('EXT_mesh_gpu_instancing').getAttribute('TRANSLATION')
+  for (let i = 0; i < instances.getCount(); i++) {
+    const [x, , z] = instances.getElement(i, [])
+    cars[node.getExtras().lod.level].push([x, z, 1.32])
+    assert(!onPlayingField(x, z, 2.75), 'Vehicle on a sports surface at ' + [x, z])
+    assert(!onGateApproach(x, z, 2.75), 'Vehicle in the approach to Gate 6')
+    assert(
+      !gardens.some((p) => Math.abs(x - p.x) < p.depth / 2 + 2.75 && Math.abs(z - p.z) < p.width / 2 + 2.75),
+      'Parking in a student courtyard'
+    )
+  }
+}
+assert(cars[0].length > 0)
+assert.deepEqual(cars[0], cars[1], 'Distant and near cars must occupy the same places')
+walker.setObstacles(cars[0], 'props')
+for (const node of await meshes('foliage')) {
+  if (node.getExtras().lod?.level !== 0 || node.getName().includes('灌木')) continue
+  const instances = node.getExtension('EXT_mesh_gpu_instancing')
+  const p = instances.getAttribute('TRANSLATION'),
+    scale = instances.getAttribute('SCALE')
+  const obstacles = []
+  for (let i = 0; i < p.getCount(); i++) {
+    const [x, , z] = p.getElement(i, [])
+    obstacles.push([x, z, 0.33 + 0.021 * scale.getElement(i, [])[1]])
+  }
+  walker.setObstacles(obstacles, 'forest')
+}
+const lodges = layout.buildings.filter((b) => b.kind === 'lodge')
+const links = layout.buildings.filter((b) => b.kind === 'link' && b.number)
+const numbered = layout.buildings.filter((b) => b.number)
+const north = layout.buildings.flatMap((b) => b.northUnits ?? [])
+assert.deepEqual(
+  [...north].sort((a, b) => a - b),
+  Array.from({ length: 17 }, (_, i) => i + 2)
+)
+for (const b of numbered)
+  assert(
+    locations.places.find((p) => p.title === b.name)?.residenceNumbers?.includes(b.number),
+    'No community for A' + b.number
+  )
+assert.deepEqual(
+  numbered.map((b) => b.number).sort((a, b) => a - b),
+  Array.from({ length: 100 }, (_, i) => i + 1)
+)
+assert.deepEqual(
+  links.map((b) => b.number),
+  [25, 35]
+)
+assert.deepEqual(
+  lodges.map((b) => b.name).sort(),
+  [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 16].map((n) => '第' + n + '小区').sort()
+)
+for (const b of layout.buildings.filter((b) => b.kind === 'lodge' || b.kind === 'annex')) {
+  assert.equal(b.f, 1, b.name)
+  assert(b.h < 5, b.name)
+}
+// Browser and Node trigonometry may disagree in the last decimal place.
+const millimetres = (building) =>
+  JSON.stringify(building, (_, v) => (typeof v === 'number' ? Math.round(v * 1000) : v))
+assert.equal(layout.buildings.length, atlas.buildings.length)
+for (const b of atlas.buildings)
+  assert.equal(
+    millimetres(layout.buildings.find((q) => q.id === b.id)),
+    millimetres(b),
+    'Stale navigation footprint ' + b.id
+  )
+function pass(x, z, key) {
+  const y = walker.at(x, z)
+  assert(Number.isFinite(y), key + ' blocked at ' + [x, z].map((n) => n.toFixed(2)))
+  return y
+}
+function passages() {
+  for (const { x, z, width, depth, yaw } of gardens) {
+    for (const side of [-1, 1]) {
+      const u = side * (width / 2 + 1.96)
+      for (let v = -depth / 2 - 1.4; v < depth / 2 + 1.4; v += 0.25)
+        pass(
+          x + u * Math.cos(yaw) + v * Math.sin(yaw),
+          z + v * Math.cos(yaw) - u * Math.sin(yaw),
+          'Courtyard path'
+        )
+    }
+  }
+  for (const u of [-8.8, -7.1, 7.1, 8.8]) {
+    for (let v = -9; v <= 34; v += 0.25)
+      pass(558 + (u + v) * Math.SQRT1_2, 164 + (v - u) * Math.SQRT1_2, 'Gate 6 pedestrian access')
+  }
+  for (let x = -49.5; x <= -44.5; x += 0.5) for (let z = 245; z <= 280; z += 0.25) pass(x, z, '学海路')
+  for (const link of links) {
+    const { x, zmax } = bounds(link.geo[0][0])
+    const { plan } = lodges.find((b) => b.name === link.name)
+    assert(link.base >= 3)
+    for (const u of [-1, 0, 1]) for (let z = plan.z; z <= zmax + 4; z += 0.25) pass(x + u, z, link.name + '连廊')
+  }
+  for (const {
+    name,
+    plan: { x, z, yaw, depth, apron },
+  } of lodges) {
+    for (const u of [-1, 0, 1]) {
+      for (let v = -depth / 2 - 1.5; v <= depth / 2 + Math.max(apron, lodgeSetback); v += 0.25) {
+        pass(x + u * Math.cos(yaw) + v * Math.sin(yaw), z + v * Math.cos(yaw) - u * Math.sin(yaw), name)
+      }
+    }
+  }
+  for (let x = 377.1; x > 372.05; x -= 0.11)
+    pass(x, layout.buildings.find((b) => b.kind === 'theatre').site.z, 'Theatre approach')
+}
+passages()
+const collision = (await meshes('collision'))[0].getMesh().listPrimitives()[0].getAttribute('POSITION')
+walker.loadEdges(new BufferAttribute(collision.getArray(), 3))
+passages()
+const { straightHalf: half, radius, lane, lanes } = athletics
+for (const id of ['east', 'west']) {
+  const [x, z] = athletics[id]
+  for (let i = 0; i < lanes; i++) {
+    const r = radius + (i + 0.5) * lane,
+      label = id + ' lane ' + (i + 1)
+    const sprint = id === 'west' ? athletics.sprint : athletics.eastSprint
+    for (let j = sprint.start; j <= sprint.end; j += 0.4) pass(x - r, z + j, label + ' sprint')
+    for (const s of [-1, 1]) {
+      for (let j = -half; j <= half; j += 0.5) pass(x + s * r, z + j, label)
+      for (let j = 0; j <= 320; j++)
+        pass(x + r * Math.cos((j * Math.PI) / 320), z + s * (half + r * Math.sin((j * Math.PI) / 320)), label)
+    }
+  }
+}
+const sports = await meshes('sports')
+const ribs = sports
+  .filter((n) => n.getName().includes('金属肋条'))
+  .reduce((n, mesh) => n + mesh.getExtension('EXT_mesh_gpu_instancing').getAttribute('TRANSLATION').getCount(), 0)
+assert(ribs > 2000, 'Missing instanced gym cladding')
+assert.equal(sports.filter((n) => /东体育场.* · roof$/.test(n.getName())).length, 0, 'Roof over open seating')
+points(sports, /西看台与第六教学楼 · sixthTeaching/)
+// At a bend the closest point can be halfway along the lip of a step.
+// Sample the edges of the exported triangles at most 10 cm apart.
+function flagClearance(type) {
+  const mesh = sports.find((n) => n.getName().endsWith('西体育场 · 升旗台 · ' + type))?.getMesh()
+  assert(mesh, 'Missing flag ' + type)
+  let nearest = Infinity
+  for (const primitive of mesh.listPrimitives()) {
+    const pos = primitive.getAttribute('POSITION')
+    const indices = primitive.getIndices()?.getArray()
+    const vertex = (i) => pos.getElement(indices?.[i] ?? i, [])
+    for (let i = 0; i < (indices?.length ?? pos.getCount()); i += 3) {
+      for (let j = 0; j < 3; j++) {
+        const [x, , z] = vertex(i + j),
+          [a, , b] = vertex(i + ((j + 1) % 3))
+        const count = Math.max(1, Math.ceil(10 * Math.hypot(a - x, b - z)))
+        for (let k = 0; k < count; k++) {
+          const u = k / count
+          nearest = Math.min(nearest, trackClearance(x + (a - x) * u, z + (b - z) * u, athletics.west))
+        }
+      }
+    }
+  }
+  assert(Number.isFinite(nearest))
+  return nearest
+}
+const clearance = { paving: flagClearance('paving'), stone: flagClearance('stone'), metal: flagClearance('metal') }
+assert(clearance.paving > 2.25 && clearance.stone > 3.8 && clearance.metal > 6, 'Flag encroaches on track')
+console.log(
+  'West track clearance (m)',
+  Object.fromEntries(Object.entries(clearance).map(([k, v]) => [k, +v.toFixed(2)]))
+)
+for (const [x, , z] of points(street, / · (asphalt|paint)$/))
+  assert(!onPlayingField(x, z), 'Parking pavement on a sports surface')
+const academics = await meshes('academics')
+points(academics, /苏友楼.* · suyou/)
+const labSign = points(academics, /公共实验室.* · labName/)
+// Check the sightline over the projecting canopy from the walking viewpoint.
+const labEye = locations.places.find((p) => p.id === 'b15').walk
+for (const [x, y] of labSign) {
+  const eye = 1.68 + pass(labEye[0], labEye[1], '公共实验室')
+  assert(eye + ((y - eye) * (labEye[0] - 33.665)) / (labEye[0] - x) > 4.8, 'Lab sign hidden by canopy')
+}
+for (let i = 0; i < 5; i++) {
+  const y = pass(34.9 - i * 0.345, 237.45, '公共实验室入口')
+  assert(Math.abs(y - (0.233 + i * 0.14)) < 0.001, 'Laboratory steps do not match their mesh')
+}
+for (let i = 0; i < 3; i++) {
+  const y = pass(104.24, 156.1 + i * 0.46, '第一教学楼入口')
+  assert(Math.abs(y - (0.217 + i * 0.14)) < 0.001, 'Classroom steps do not match their mesh')
+}
+assert(points(academics, /跨学海路连楼/).every(([, y]) => y >= 5))
+const heights = points(academics, /第一教学楼/).map((p) => p[1])
+assert(Math.max(...heights) > 18 && Math.max(...heights) < 19, 'Unexpected height on Building 1')
+const roof = points(academics, /第一教学楼 · 折翼与采光井 · tile/)
+assert(
+  roof.every(([, y]) => y < 19),
+  'Bad roof joint on Building 1'
+)
+const canopy = points(academics, /海剧场 · skylight/)
+assert(Math.max(...canopy.map((p) => p[0])) > 374, 'Theatre canopy must face east')
+const theatre = layout.buildings.find((b) => b.kind === 'theatre').site
+const heightsAtSteps = new Set()
+for (let x = 377.1; x > 372.05; x -= 0.11) {
+  const y = pass(x, theatre.z, 'Theatre steps')
+  heightsAtSteps.add(y)
+  assert(Math.max(...heightsAtSteps) === y, 'Theatre steps descend toward door')
+}
+assert.equal(heightsAtSteps.size, 9)
+for (let i = -8; i <= 8; i += 0.5) {
+  for (const s of [-1, 1]) pass(junction[0] + i, junction[1] + s * i, 'Gate 6 junction')
+}
+const plaza = await meshes('plaza')
+assert(points(plaza, /六号门 · .* · asphalt/).every(([, y]) => y < 0.15))
+const houses = await meshes('housing')
+points(houses, /学生小区 · 庭院 · garden/)
+assert.equal(points(houses, /学生小区 · 楼号 · dormPlate/).length, 4 * (numbered.length + north.length))
+for (const b of links) points(houses, new RegExp(b.name + ' · 架空连廊 · paving'))
+assert.equal(houses.filter((n) => /宿管楼 · brick$/.test(n.getName())).length, lodges.length)
+for (const [x, y, z] of points(houses, /宿管楼 · /)) assert(y < 4.3, 'Multi-storey lodge at ' + [x, z])
+for (const i of [1, 2, 3, 4])
+  for (const part of ['tile', 'display']) points(houses, new RegExp('共享区' + i + '号楼 · ' + part))
+for (const id of [4, 6, 16, 17, 160]) points(houses, new RegExp(' · entry' + id + '$'))
+for (const { id, walk } of locations.places.filter((p) =>
+  [
+    'shared',
+    'junction',
+    'hall',
+    'b13',
+    'b14',
+    'b4',
+    'b5',
+    'b6',
+    'b15',
+    'b16',
+    'b17',
+    'b160',
+    'gym',
+    'b30',
+    'c6',
+  ].includes(p.id)
+))
+  pass(walk[0], walk[1], id + ' arrival')
+for (const p of locations.places.filter((p) => p.residenceNumbers || p.northUnits))
+  pass(p.walk[0], p.walk[1], p.title)
+console.log(
+  'Campus exterior OK — ' +
+    lodges.length +
+    ' lodges, ' +
+    links.length +
+    ' passages, ' +
+    (numbered.length + north.length) +
+    ' numbers, ' +
+    2 * lanes +
+    ' lanes, ' +
+    cars[0].length +
+    ' vehicles in both distance tiers'
+)

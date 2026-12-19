@@ -11,6 +11,8 @@ export type Place = {
   words?: string
   photo?: string
   external?: boolean
+  residenceNumbers?: number[]
+  northUnits?: number[]
 }
 export type Room = (typeof interiors.rooms)[number]
 export type Photo = (typeof index.photos)[number]
@@ -50,9 +52,13 @@ export const category = (p: Place) => {
 const cn = '零一二三四五六七八九'
 function normalize(s: string) {
   return s
+    .normalize('NFKC')
     .toLowerCase()
     .replace(/[\s·第号室]/g, '')
-    .replace(/十([一二三四五六七八九])?/g, (_, n) => String(n ? 10 + cn.indexOf(n) : 10))
+    .replace(/一百/g, '100')
+    .replace(/([一二三四五六七八九])?十([一二三四五六七八九])?/g, (_, tens, ones) =>
+      String((tens ? cn.indexOf(tens) : 1) * 10 + (ones ? cn.indexOf(ones) : 0))
+    )
     .replace(/[一二三四五六七八九]/g, (n) => String(cn.indexOf(n)))
 }
 function aliases(s: string) {
@@ -87,7 +93,14 @@ const roomText = new Map(
   ])
 )
 export function matchesPlace(p: Place, q: string) {
-  return !!placeText.get(p.id)?.includes(normalize(q))
+  const query = normalize(q)
+  // A residence number identifies one community. Substring search would
+  // otherwise make 4号楼 match 14号楼 and 40号楼 as well.
+  const residence = /^(?:a区?(?:学生公寓)?(\d{1,3})[楼栋]?|(\d{1,3})[楼栋])$/.exec(query)
+  if (residence) return !!p.residenceNumbers?.includes(Number(residence[1] ?? residence[2]))
+  const north = /^b区?(?:学生公寓)?(\d{1,2})[楼栋]?$/.exec(query)
+  if (north) return !!p.northUnits?.includes(Number(north[1]))
+  return !!placeText.get(p.id)?.includes(query)
 }
 export function matchesRoom(p: Room, q: string) {
   return !!roomText.get(p.id)?.includes(normalize(q))

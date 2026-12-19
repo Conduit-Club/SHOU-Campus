@@ -224,7 +224,8 @@ const mapImage = (far) =>
     .split(',')[1]
 function site() {
   const { buildings, water, bridges, town, assumed, boundary } = atlas
-  const layout = { buildings, water, bridges, town, assumed, boundary, deck: atlas.surfaces.deck }
+  const treads = exterior().collision.flatMap((model) => model.treads ?? [])
+  const layout = { buildings, water, bridges, town, assumed, boundary, deck: atlas.surfaces.deck, treads }
   return { layout, places, photos, pins: pins.map((p) => p.id), highlights: highlights.map((p) => p.id) }
 }
 const { sin, hypot } = Math

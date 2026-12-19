@@ -19,7 +19,7 @@
     "preview": "vite preview --host 127.0.0.1",
     "check": "tsc --noEmit && eslint src tools tests --max-warnings=0",
     "format": "prettier --write src tools tests *.ts *.html *.json *.js",
-    "test": "node tests/smoke.mjs",
+    "test": "node tests/exterior.mjs && node tests/smoke.mjs",
     "test:record": "node tests/smoke.mjs --record",
     "catalog": "node tools/catalog.mjs",
     "notices": "node tools/notices.mjs",

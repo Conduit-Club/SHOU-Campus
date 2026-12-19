@@ -319,6 +319,8 @@ export class Build {
     }
   }
   ring(m, x, z, ri, ro, a, b, y, h, col = 0xffffff, n = 40, top = m, topColor = col) {
+    // A missing zero for a flat ring would interpret its RGB colour as metres.
+    if (!Number.isFinite(y + h + ri + ro) || Math.abs(h) > 1500) throw Error('Invalid ring in ' + this.part)
     const inner = arc(x, z, ri, a, b, n),
       outer = arc(x, z, ro, a, b, n)
     for (let i = 0; i < n; i++) {

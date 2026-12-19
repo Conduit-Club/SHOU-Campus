@@ -3,7 +3,7 @@ import { polyHit, bounds } from '../math.js'
 import { byId, places } from '../../content/catalog'
 
 const keys = {
-  0: 'east',
+  0: 'c6',
   1: 'east',
   3: 'four',
   18: 'heart',
@@ -16,6 +16,7 @@ const keys = {
   45: 'marine',
   50: 'new',
   164: 'wharf',
+  172: 'west',
 }
 const campusKinds = {
   faculty: '学院楼',
@@ -32,8 +33,11 @@ const campusKinds = {
   gym: '运动场馆',
   stand: '运动场馆',
   fieldhouse: '运动场馆',
+  poolhouse: '配套设施',
   shelter: '水上运动',
   dorm: '学生公寓',
+  lodge: '宿管楼',
+  annex: '小区配套',
   newdorm: '学生公寓',
   grad: '生活区',
   research: '教学科研',
@@ -45,10 +49,10 @@ const campusKinds = {
 }
 export function inspection(model, nav, atlas) {
   const objects = []
-  function add(pgs, h, title, kind, id, caption, source) {
+  function add(pgs, h, title, kind, id, caption, source, base = 0) {
     for (const pg of pgs) {
       const { xmin, xmax, zmin, zmax, x, z, w, d } = bounds(pg[0])
-      const bb = new T.Box3(new T.Vector3(xmin, 0, zmin), new T.Vector3(xmax, h, zmax))
+      const bb = new T.Box3(new T.Vector3(xmin, base, zmin), new T.Vector3(xmax, h, zmax))
       objects.push({ pg, h, title, kind, id, caption, bb, source, x, z, w, d })
     }
   }
@@ -93,10 +97,26 @@ export function inspection(model, nav, atlas) {
     }
     let caption = b.origin ? '按地图轮廓定位，立面和屋顶为近似复原。' : '按校园总平图及参考影像估算位置和外形。'
     if (b.kind === 'dorm') caption = 'A 区学生公寓。按小区组织楼栋，单元细节为估算。'
-    if (b.kind === 'theatre') caption = '海剧场，参照校方照片复原圆厅与两侧翼楼。'
+    if (b.northUnits) caption = 'B 区学生公寓。同一轮廓内的单元按校方总平图编号。'
+    if (b.id === 58 || b.id === 59)
+      caption = '第 16 小区学生公寓。坡屋顶、浅红色竖向线脚及端墙格栅参考西操场航拍。'
+    if (b.kind === 'lodge') caption = '小区入口的单层宿管用房，中央通道可步行穿过。'
+    if (b.kind === 'annex') caption = '院内单层配套用房，功能和立面细节为估算。'
     if (b.id === 41) caption = '文科大楼及第二图书馆。包含九层主楼及低层公共空间。'
     if (b.id === 29) caption = '沿镜湖北岸布置的弧形楼翼。'
-    add(b.geo, b.h, b.name, campusKinds[b.kind] || '校内建筑', id, caption, 'campus')
+    if (b.id === 0) caption = '第六教学楼与东体育场西看台共用楼体。外侧设弧形廊道，内侧为露天分区座席。'
+    if (b.id === 5) caption = '苏友楼。临湖一面有成组的白色窗套，东侧为月洞门和退台。'
+    if (b.id === 15) caption = '公共实验室。两组楼翼围合内院，东面是玻璃门厅与浅色石材门框。'
+    if (b.id === 173) caption = '公共实验室南侧的架空连接段，学海路从下方穿过。'
+    if (b.kind === 'link' && b.number) caption = '架空连廊，按校园总平图和展示服存档估算。下方可通行。'
+    if (b.kind === 'theatre') caption = '海剧场。东侧弧形玻璃门厅连接扇形台阶，两翼沿南北方向展开。'
+    if (b.kind === 'retail') caption = '上元路共享区海大一侧。临街骑楼、转角和屋面参考校园航拍，铺面为示意。'
+    const unit = b.northUnits?.map((n) => 'B' + n).join('、')
+    const label = b.number ? b.name + ' · ' + b.number + ' 号楼' : unit ? b.name + ' · ' + unit : b.name
+    const title = b.kind === 'lodge' ? label + ' · 宿管楼' : b.kind === 'annex' ? label + ' · 配套用房' : label
+    b.geo.forEach((pg, i) =>
+      add([pg], b.heights?.[i] ?? b.h, title, campusKinds[b.kind] || '校内建筑', id, caption, 'campus', b.base)
+    )
   }
   for (const [list, estimate] of [
     [atlas.town, false],
@@ -197,7 +217,7 @@ export function inspection(model, nav, atlas) {
           dist = (sx * dz - sz * dx) / det
           if (u < 0 || u > 1 || dist <= 0 || dist >= nearest) continue
           const y = a.y + v.y * dist
-          if (y < 0 || y > item.h) continue
+          if (y < item.bb.min.y || y > item.h) continue
           nearest = dist
           result = item
         }

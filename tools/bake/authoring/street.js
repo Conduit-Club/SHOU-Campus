@@ -6,6 +6,8 @@ import { sides } from './details.js'
 import { gates } from './heritage.js'
 import { wet } from './terrain.js'
 import { heightOnBridge } from './bridges.js'
+import { atLodge, onPlayingField, onGateApproach, junction } from './layout.js'
+import { bays, edgeOfRoad, streetFrame, fromStreet } from './shangyuan-plan.js'
 
 const metal = 0x333b42,
   black = 0x212123
@@ -183,13 +185,13 @@ function streetlamp(g) {
   g.box('solid', 0, 7.1, 1.68, 0.38, 0.142, 1.19, 0x777e80)
   g.box('light', 0, 7, 1.74, 0.35, 0.109, 0.98, 0xfbf4e6)
 }
-const roofs = atlas.buildings
-  .filter((b) => b.id !== 12)
-  .flatMap((b) => b.geo.map((pg) => ({ pg, ...bounds(pg[0]) })))
+const roofs = atlas.buildings.filter((b) => !b.base).flatMap((b) => b.geo.map((pg) => ({ pg, ...bounds(pg[0]) })))
 function clear(x, z, d = 0) {
   if (Math.abs(x + z - 43) < 31 && Math.abs(x - z - 751) < 85) return false
   if (
-    Math.hypot(x - 594, z - 201) < 34 ||
+    Math.hypot(x - junction[0], z - junction[1]) < 12 ||
+    atLodge(x, z, 0.78) ||
+    onPlayingField(x, z, 0.55) ||
     Math.hypot(x - 329, z + 286) < 23 ||
     wet(x, z) ||
     heightOnBridge(x, z) !== null
@@ -236,15 +238,30 @@ export function streetLife(world) {
     lamps = []
   const pick = (a) => a[Math.floor(r() * a.length)]
   const parked = []
-  function add(x, z, a) {
-    if (!clear(x, z) || parked.some(([u, v]) => (x - u) ** 2 + (z - v) ** 2 < 5.16)) return
+  function add(x, z, a, y = 0.078) {
+    if (
+      onPlayingField(x, z, 2.75) ||
+      atLodge(x, z, 2.75) ||
+      (Math.abs(x - 110) < 11 && z > 575 && z < 596) ||
+      (Math.abs(x + 46.7) < 6 && z > 243 && z < 282) ||
+      onGateApproach(x, z, 2.75) ||
+      !clear(x, z) ||
+      parked.some(([u, v]) => (x - u) ** 2 + (z - v) ** 2 < 5.16)
+    )
+      return
     parked.push([x, z])
-    pick(cars).push([x, z, a, 0.078, 0.96 + r() * 0.076])
+    pick(cars).push([x, z, a, y, 0.96 + r() * 0.076])
   }
   function lot(x, z, n, rot, dual = false) {
     g.frame(x, z, rot * D, () => {
       const width = 2.62 * n,
         depth = dual ? 16 : 6.3
+      // Reject the pavement and striping as well as the cars. Check the full
+      // length of the lot, including when both ends miss a bend in the track.
+      for (let j = 0; j <= n; j++) {
+        const [u, , v] = g.world((j - n / 2) * 2.62, 0, 0)
+        if (onPlayingField(u, v, Math.hypot(depth / 2, 1.71))) return
+      }
       g.surface('asphalt', shape(0, 0, width + 0.8, depth), 0.069, 0x99938b)
       for (let s of dual ? sides : [1]) {
         const pos = dual ? 5.25 * s : 0
@@ -270,13 +287,11 @@ export function streetLife(world) {
     [21, 62, 9, 0],
     [257, 217, 9, 45],
     [320, 203, 18, 45],
-    [347, 175, 15, 45],
-    [375, 134, 14, 45],
+    [339.6, 181, 7, 45],
     [68, -397, 20, 15],
     [195, -454, 19, 90, true],
     [235, -407, 15, -23],
     [308, -339, 10, 45],
-    [372, -107, 11, 45],
     [-186, -105, 16, 0],
     [-97, -105, 13, 0],
     [4, -105, 11, 0],
@@ -291,14 +306,12 @@ export function streetLife(world) {
     [316, 124, 19, 45],
     [503, 73, 16, -45],
     [580, 132, 12, -45],
-    [-315, 404, 9, 90],
     [219, 397, 16, 0],
     [142, 306, 14, 0],
     [-78, 307, 18, 0],
-    [6, 584, 10, 0],
     [-113, -360, 17, 0],
     [-276, -295, 14, 0],
-    [-20, -354, 16, 0],
+    [-26, -354, 11, 0],
     [74, -538, 9, 20],
     [216, -487, 14, 0],
   ])
@@ -316,10 +329,10 @@ export function streetLife(world) {
     [214, 506, 0, 3],
     [-94, -90, 0, 2],
     [-24, -27, 0, 3],
-    [-17, 143, 0, 5],
+    [-18, 181.3, 0, 4],
     [118, -188, 30, 2],
     [-277, -338, 0, 4],
-    [48, 244, 90, 6],
+    [44.8, 215.9, 90, 4],
     [136, 121, 45, 4],
   ]) {
     const w = count * 2.8
@@ -444,9 +457,40 @@ export function streetLife(world) {
   ])
     hedge(x, z, w, d, 0x587136, 0.66, a * D)
   // Shared bus bays, bike stands and the student plaza stage.
+  for (const [start, count] of bays) {
+    for (let i = 1; i < count - 1; i += 5) {
+      const u = start + 3.07 * (i + 0.5) + 1.105
+      add(...fromStreet([u, edgeOfRoad(u) - 2.72]), streetFrame[2] - Math.atan2(2.21, 5.01), 0.096)
+    }
+  }
+  for (const [u, v] of [
+    [-211, -24],
+    [-143, -23],
+    [-109, -18],
+    [-94, -20],
+    [-73, -21],
+    [-36, -19],
+    [-18, -24],
+    [17, -21],
+    [40, -23],
+    [63, -19],
+  ]) {
+    const [x, z] = fromStreet([u, v])
+    if (clear(x, z)) pick(people).push([x, z, streetFrame[2] + (PI / 2) * (r() < 0.5 ? 1 : -1), 0.09])
+  }
+  g.frame(...junction, PI / 4, () => {
+    for (const slot of [1, 3, 4]) {
+      const [x, , z] = g.world(32.5 + slot * 3.8, 0, 20)
+      busStops.push([x, z, g.rot + PI, 0.081])
+    }
+    for (const x of [36, 48]) {
+      g.trim(x, 3.64, 11.8, 11.83, 0.26, 3.12, 0xf4efe0)
+      g.pane(x, 1.12, 12.85, 10.66, 2.3, 0.11, 0x638795)
+      g.trim(x, 0.5, 12.17, 7.1, 0.12, 0.54, 0x97816e)
+      for (let j = -1; j <= 1; j++) g.trim(x + j * 5.3, 0.08, 12.48, 0.17, 3.56, 0.17, 0x53626a)
+    }
+  })
   for (const [x, z, yaw] of [
-    [689, 127, 45],
-    [672, 144, 45],
     [-438, -327, 43],
     [500, -389, -24],
   ]) {
@@ -498,7 +542,12 @@ export function streetLife(world) {
   for (let group of people) {
     for (let i = group.length - 1; i >= 0; i--) {
       const [x, z] = group[i]
-      if (gates.some(([u, v]) => Math.hypot(x - u, z - v) < 7.13) || !clear(x, z)) group.splice(i, 1)
+      if (
+        gates.some(([u, v]) => Math.hypot(x - u, z - v) < 7.13) ||
+        streetlights.some(([u, v]) => (x - u) ** 2 + (z - v) ** 2 < 0.8 ** 2) ||
+        !clear(x, z)
+      )
+        group.splice(i, 1)
     }
   }
   const outfits = [0x475569, 0xb6afa5, 0xd7b558, 0x855347, 0x557991, 0xe4dfc8]

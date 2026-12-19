@@ -66,7 +66,7 @@ export function shadeGround(lights) {
     for (const poly of atlas.water) draw(layer, poly)
     shade(3, 0.59)
     clear(layer)
-    for (const b of atlas.buildings) if (b.id !== 12) for (const poly of b.geo) draw(layer, poly)
+    for (const b of atlas.buildings) if (!b.base) for (const poly of b.geo) draw(layer, poly)
     shade(16, 0.3)
     shade(3, 0.51)
     if (o.forest) {

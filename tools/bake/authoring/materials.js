@@ -121,14 +121,14 @@ function graniteMap() {
   g.putImageData(pix, 0, 0)
   return texture(g, 3.9)
 }
-function grassMap() {
-  const g = canvas(1024),
+function grassMap(size = 1024) {
+  const g = canvas(size),
     r = rng(96),
-    f = noiseField(31, 32)
-  const p = g.createImageData(1024, 1024),
+    f = noiseField(31, size / 32)
+  const p = g.createImageData(size, size),
     d = p.data
-  for (let y = 0, i = 0; y < 1024; y++)
-    for (let x = 0; x < 1024; x++, i += 4) {
+  for (let y = 0, i = 0; y < size; y++)
+    for (let x = 0; x < size; x++, i += 4) {
       const n = f(x / 32, y / 32) * 0.33 + f(x / 8, y / 8) * 0.27 + f(x / 2, y / 2) * 0.18 + r() * 0.22
       const m = (n - 0.5) * 155
       d[i] = 216 + m * 1.25
@@ -137,16 +137,17 @@ function grassMap() {
       d[i + 3] = 255
     }
   g.putImageData(p, 0, 0)
-  for (let i = 0; i < 95000; i++) {
-    const x = r() * 1024,
-      y = r() * 1024
+  const scale = size / 1024
+  for (let i = 0; i < 95000 * scale * scale; i++) {
+    const x = r() * size,
+      y = r() * size
     g.strokeStyle = r() > 0.45 ? 'rgba(249,247,190,.4)' : 'rgba(51,76,18,.25)'
     g.beginPath()
     g.moveTo(x, y)
     g.lineTo(x + r() * 3 - 1.5, y - r() * 4)
     g.stroke()
   }
-  return texture(g, 14)
+  return texture(g, 14 * scale)
 }
 export const C = {
   sand: 0xe7d7c1,
@@ -206,6 +207,9 @@ export function materials() {
   mat('light', { emissive: 0xffefd2, emissiveIntensity: 0.2 })
   mat('lightTall', { emissive: 0xffcd91, emissiveIntensity: 0.0 })
   mat('grass', { map: grassMap(), roughness: 1 })
+  // Small beds use a shorter repeat at the same texel density. This keeps
+  // the full field texture out of the housing and teaching layers.
+  mat('garden', { map: grassMap(512), roughness: 1 }).userData.noShadow = true
   mat('pave', { map: pave, bumpMap: pave, bumpScale: 0.085 })
   mat('pavers', { map: brickPave, bumpMap: brickPave, bumpScale: 0.064 })
   mat('road', { map: concrete, roughness: 0.85 })
