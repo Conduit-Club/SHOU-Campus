@@ -11,6 +11,7 @@ import { thirdGate, northFootway } from '../tools/bake/authoring/north-courts.js
 import { sitePoint } from '../tools/bake/authoring/research-plan.js'
 import { facultyEntries, facultyLinks } from '../tools/bake/authoring/faculty-plan.js'
 import { galleryFive, rearLink, lakeEntries } from '../tools/bake/authoring/lakefront-plan.js'
+import { inCourt, basins } from '../tools/bake/authoring/classroom-plan.js'
 import { parkingRows, pitch, aisles } from '../tools/bake/authoring/parking.js'
 import { retailPlan, fromStreet, arcadeBays } from '../tools/bake/authoring/shangyuan-plan.js'
 import { offset, mix2, len } from '../tools/bake/authoring/geometry.js'
@@ -236,6 +237,11 @@ function shopWalks() {
 }
 function passages() {
   shopWalks()
+  for (const s of [-1, 1]) {
+    for (let v = -57.8; v <= 66; v += 0.19) pass(...inCourt(s * 4.84, v), 'Teaching arch')
+    for (let u = 4.88; u <= 59; u += 0.25) pass(...inCourt(u * s, 8.25), 'Teaching garden')
+  }
+  for (const [x, z] of basins) assert.equal(walker.at(...inCourt(x, z)), null, 'Teaching courtyard water')
   // Open section of Xuehai Road beneath the history hall. The portal
   // in the west wall is separate from the road under the archive.
   const [, , , width, [, north, south]] = atlas.roads.find(([id]) => id === -2049)
@@ -437,6 +443,10 @@ for (let i = 0; i < 3; i++) {
 }
 assert(points(academics, /跨学海路连楼/).every(([, y]) => y >= 5))
 const heights = points(academics, /第一教学楼/).map((p) => p[1])
+const vault = points(academics, /三教与四教 · 拱廊 · stone$/)
+const underside = Math.min(...vault.map(([, y]) => y))
+assert(underside > 4.9 && underside < 5.2, 'Teaching arch soffit')
+for (const number of [19, 23]) points(academics, new RegExp('庭院 · classNumber' + number))
 const civicHall = points(academics, /行政楼 · 弧形附楼 · roof$/)
 assert(
   civicHall.every(([x, y, z]) => x < 305 && y < 13 && z < -381),

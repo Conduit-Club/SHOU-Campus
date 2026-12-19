@@ -2,6 +2,7 @@ import source from '../assets/atlas.json' with { type: 'json' }
 import { PI, arc, cos, sin, smooth } from './geometry.js'
 import { firstPlan, secondPlan, bridgeOutline } from './first-plan.js'
 import { libraryPlan } from './library-plan.js'
+import { classes, classroomWater, oldBasin, inClassroomWay, inCourt } from './classroom-plan.js'
 import { retailFootprint, toStreet } from './shangyuan-plan.js'
 import { researchSites, information, sitePoint, academicDrive, civicCourt } from './research-plan.js'
 import { faculties, facultyLinks, ribbon, inFacultyWay, atDoor } from './faculty-plan.js'
@@ -370,6 +371,7 @@ const buildings = source.buildings.map((b) => {
   if (b.id === 5) return { ...b, f: 4, h: 20.07 }
   if (b.id === 15) return { ...b, h: 20.38 }
   if (b.id === 18) return { ...b, ...libraryPlan }
+  if (classes.has(b.id)) return { ...b, ...classes.get(b.id).plan }
   if (b.id === 58 || b.id === 59) return { ...b, h: 43.12 }
   // 2026 community photos explicitly place B16 and B17 in compound 18.
   // B15 and B18 are the two northern bars on the site plan.
@@ -537,6 +539,7 @@ export function atLodge(x, z, clearance = 0) {
 const trees = source.trees
   .filter(([x, z]) => {
     if (atLodge(x, z, 2.6)) return false
+    if (inClassroomWay(x, z)) return false
     if (inFacultyWay(x, z)) return false
     if (
       x > 75 &&
@@ -641,6 +644,14 @@ for (const [x, z, n, step, height] of [
       trees.push([u, v, i % 3 === 1 ? 4 : 0, height + (i % 3) * 0.34])
   }
 }
+// Trees frame the arched passage. Keep the two paved lines open.
+for (let j = -2; j <= 2; j++) trees.push([...inCourt(0, -44.28 + j * 1.45), 3, 1.53 + 0.19 * (j % 2)])
+for (const s of [-1, 1]) {
+  for (let i = 0; i < 6; i++)
+    trees.push([...inCourt(s * (11.51 + 8.17 * i), -42.08 + (i % 2) * 0.83), 0, 5.38 + (i % 3) * 0.46])
+  for (let i = 0; i < 5; i++)
+    trees.push([...inCourt(s * (37.35 + 3.72 * i), i % 2 ? 1.44 : -1.34), 6, 1.72 + (i % 3) * 0.2])
+}
 // Short shrubs on the raised median leave a clear view of the inscription.
 for (let j = 0; j < 9; j++) {
   const v = -2.96 - 2.63 * j
@@ -689,6 +700,9 @@ const roads = source.roads
 roads.push(...northDrives)
 for (const [i, path] of courtLinks.entries()) roads.push([-1814 - i, '', 'path', i === 0 ? 4.24 : 3.56, path, 1])
 const surfaces = { ...source.surfaces }
+// The raised reflecting pools have their own stone bottom. Close the
+// corresponding cutouts in the old lawn so the lake cannot show through.
+surfaces.grass = surfaces.grass.map(([outer, ...holes]) => [outer, ...holes.filter((r) => !oldBasin(r))])
 for (const [key, radius] of [
   ['asphalt', 3],
   ['edges', 4.84],
@@ -755,4 +769,4 @@ surfaces.plaza.push(
   [shape(-263.3, -292.45, 14.1, 14.6)],
   [shape(-237.15, -243.78, 17.51, 23.11, (52 * PI) / 180)]
 )
-export const atlas = { ...source, buildings, trees, roads, surfaces }
+export const atlas = { ...source, buildings, trees, roads, surfaces, water: classroomWater(source.water) }

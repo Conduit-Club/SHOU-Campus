@@ -4,6 +4,7 @@ import { biology, information, ocean, civicCourt, sitePoint } from './research-p
 import { thirdGate } from './north-courts.js'
 import { facultyEntries } from './faculty-plan.js'
 import { galleryFive, lakeEntries } from './lakefront-plan.js'
+import { inCourt } from './classroom-plan.js'
 import {
   atlas as data,
   bounds,
@@ -65,7 +66,7 @@ const catalog = [
     '教学区',
     [235, 20, -30],
     [412, 165, 63, 197, 5, -5, 45],
-    [233, -31, 190, 13, 8],
+    [...inCourt(1.45, -54.12), ...inCourt(0, -31.7), 6.23],
     '第三教学楼 第四教学楼 三教 四教 双院落',
     'courts',
   ],
@@ -445,9 +446,9 @@ const groundViews = {
   b15: [46.3, 237.1, 28.96, 236.8, 6.13],
   b16: [-28.7, 344, -39, 351.6, 4.45],
   b17: [101, 404, 104, 388, 4.4],
-  b19: [304, -107],
+  b19: [...inCourt(-4.23, 9.8), ...inCourt(16.24, -19.46), 6.37],
   b21: [-397, 107],
-  b23: [180, -54],
+  b23: [...inCourt(4.23, 9.8), ...inCourt(-16.24, -19.46), 6.37],
   b24: [-113.5, -456, -110.325, -447.38, 4.2],
   b25: [-148.83, -414.6, -151.96, -405.54, 4.3],
   b26: [-77, -375],

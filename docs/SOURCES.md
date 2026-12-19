@@ -48,6 +48,7 @@
 - 镜湖东岸的[斜视航拍 10:51](https://www.bilibili.com/video/BV1WgKRzdENB/?t=651)、[北侧视角 11:10](https://www.bilibili.com/video/BV1WgKRzdENB/?t=670)和[卫星影像](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89376%2C30.88849%2C19&mode=explore&active=12718)显示五教临湖双翼、较低的穿楼连廊、后排弧楼和信息学院东端方塔。MC 存档可辨中央高差和方塔，后排楼不齐全。各段弧线按屋檐和邻近道路拟合，入口牌匾、细部和廊下净高为推定。
 - [大游视界的校门全景](https://www.720yun.com/t/54ajzpmuua2?scene_id=8347106)可见行政楼的深灰立面、浅色竖向分隔、高窗和端塔。[Google Earth](https://earth.google.com/web/@30.889336,121.89549,4a,158d,35y,45h,0t,0r) 2024-07-04 影像补足了另一幅卫星图上处于阴影中的四分之一圆附楼和低层屋面。MC 存档用于复核前后高差，门廊和内院的窗格、设备及高度为推定。
 - 一号门按[两座门楼的短屋面、中央绿带和外侧收窄的车道](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89637%2C30.88912%2C19&mode=explore&active=12718)整体向外校正约 18 米。校名石、塔楼窗格和挑檐参考上面的公开全景。标线、护栏和绿植为示意。
+- 三、四教按[校外团队拍摄的全景](https://www.720yun.com/t/54ajzpmuua2?scene_id=8354168)核对楼号、拱廊和窗格。[修缮安排](https://www.thepaper.cn/newsDetail_forward_30578536)显示高分辨率底图摄于施工期，院内蓝色步道、绿岛、浅色灯具和后排长水池参照[2025 年完工照](https://www.thepaper.cn/newsDetail_forward_31514376)。拱廊净高、拱底格栅、浮雕和喷泉效果为近似表现。
 - 西操场升旗台按使用者指认置于北半圆正中外侧，正对球场。模型台阶距跑道缓冲带外沿 3.85 米，退距为估值。
 - 上元路共享区按[海大侧影像](https://livingatlas.arcgis.com/wayback/#mapCenter=121.8951%2C30.8818%2C19&mode=explore&active=12718)保留四栋的折角、通道、坡屋面和东北端圆厅。[临港街拍](https://www.163.com/dy/article/EAQDROEB0525ELQP.html)和[校方招租公告](https://www.shou.edu.cn/2013/0517/c285a43230/page.htm)用于核对方柱、廊下台阶、上层退台和商铺用途。照片不能逐间确定楼号，招牌、橱窗和停放的自行车均为程序化示意。
 - 11 组实景对照使用项目提供的历史航拍抽帧。机位按地面特征与画面控制点拟合，拍摄时间、位置、屋顶和植物状态可能存在差异。原片不随项目分发。可在 [航拍机位](../tools/bake/assets/frames.json) 查看相对来源标识与帧序。

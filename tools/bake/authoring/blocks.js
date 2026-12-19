@@ -13,6 +13,7 @@ import { transportOffice, phaseFourResidence, powerHouse } from './north-housing
 import { thirdGate, thirdBooths } from './north-courts.js'
 import { hip as hipDeck } from './details.js'
 import { firstTeaching, secondTeaching } from './first.js'
+import { twinCourts } from './classrooms.js'
 import {
   courtyardRoom,
   courtyardLink,
@@ -75,120 +76,6 @@ function plant(g, x, z, w, d, y, n) {
     for (let m = -1; m <= 1; m++) g.trim(u + m * wide * 0.19, y + 1.19, z, 0.053, 0.045, d * 0.64, 0xa09b9a)
   }
 }
-function mechanical(g, w, d, y, o) {
-  const N = Math.max(1, Math.floor(w / 23))
-  for (let j = 0; j < N; j++) {
-    let x = ((j + 0.5 - N / 2) * w) / N
-    if (o.vent || w > 37) {
-      g.trim(x, y, 0, Math.min(w / N - 1, 10), 0.7, 3.9, 0x9f9c90)
-      g.pane(x, y + 0.7, 0, Math.min(w / N - 1, 9.6), 0.16, 3.52, 0x678390)
-      for (let k = -4; k <= 4; k++) g.trim(x + k, y + 0.86, 0, 0.07, 0.09, 3.55, 0x929696)
-    } else plant(g, x, 0, 7, 2.6, y, 3)
-  }
-}
-function portal(g, w, h = 5.2, lit = false) {
-  w = Math.min(17, w * 0.58)
-  const side = w * 0.5
-  for (let j = 0; j < 4; j++)
-    g.trim(0, 0.066 + j * 0.13, 1.18, w + 2.6 - 0.32 * j, 0.14, 3.8 - 0.51 * j, limestone)
-  g.pane(0, 0.58, 0.12, w, h, 0.29, 0x273943)
-  for (let i = -3; i <= 3; i++) {
-    const x = (w * i) / 7
-    g.unit(lit && i % 3 === 0 ? 'hot' : 'pane', x, 0.65, 0.28, w / 7 - 0.16, h - 0.18, 0.075, 0x4b6977)
-    g.trim(x, 0.74, 0.328, 0.082, h - 0.25, 0.05, 0x353438)
-  }
-  for (const s of sides) g.trim(s * side, 0.06, 0.61, 0.78, h + 1.26, 1.34, stone)
-  g.trim(0, h + 0.28, 1.23, w + 1.76, 0.44, 3.45, edge)
-  g.pane(0, h + 0.68, 1.14, w + 1.1, 0.095, 3.05, glass)
-  for (let j = -4; j <= 4; j++) g.trim((j * w) / 9, h + 0.77, 1.15, 0.095, 0.082, 3.05, 0x777a79)
-  g.trim(0, h - 0.6, 0.34, w, 0.14, 0.17, 0x928c83)
-}
-// Physical wing parameters are measured in the horizontal east/south frame.
-// Typologies share a façade vocabulary, not identical roof heights or window divisions.
-export function wing(g, x, z, w, d, yaw, H, levels, o = {}) {
-  const dark = o.dark ?? true,
-    wall = o.wall ?? (dark ? 0xf4f0ec : 0xf9f7f0)
-  const mat = o.skin || (dark ? 'brickBays' : 'stoneBays'),
-    start = o.y ?? 0.06
-  const roof = o.roof ?? 'hip',
-    skin = o.trim ?? (dark ? limestone : stone)
-  const cap = roof === 'hip' ? Math.min(3.5, d * 0.144) : 0.57
-  const h = H - cap,
-    interval = o.module ?? (dark ? 3.52 : 3.66)
-  if (h - start <= 0 || w < 1 || d < 1) throw Error('Wing parameters ' + JSON.stringify([x, z, w, d, H]))
-  g.frame(x, z, yaw * D, () => {
-    const ring = shape(0, 0, w, d)
-    subdivision(g, mat, ring, start, h, wall, interval, levels)
-    g.surface('tile', ring, h, o.flatColor || slate)
-    g.surface('concrete', ring, start, 0xb9ad96, [], true)
-    surround(g, 0, 0, w, d, start, 0.29, 0.73, base)
-    surround(g, 0, 0, w, d, h - 0.35, 0.48, 0.39, skin)
-    surround(g, 0, 0, w + 0.52, d + 0.52, h - 0.1, 0.54, 0.22, edge)
-    const storey = (h - start) / levels
-    for (let f = 1; f < levels; f++)
-      surround(g, 0, 0, w, d, start + storey * f - 0.13, 0.17, 0.17, f === levels - 1 ? skin : 0xb3a799)
-    for (const s of sides)
-      for (const t of sides) {
-        g.trim((w / 2 - 0.47) * s, start, (d / 2 - 0.32) * t, 1.24, h - start, 1.17, skin)
-      }
-    for (const s of sides) {
-      g.frame(0, (d * s) / 2, s > 0 ? 0 : PI, () => {
-        const n = Math.max(2, Math.round(w / interval))
-        for (let i = 1; i < n; i++) {
-          let xx = w * (i / n - 0.5)
-          if (o.fins || i % 2 === 0)
-            g.trim(
-              xx,
-              start + 0.3,
-              0.11,
-              o.fins ? 0.23 : 0.36,
-              h - start - 0.38,
-              o.fins ? 0.77 : 0.31,
-              o.fins ? 0xd2cfc7 : 0x908581
-            )
-          if (i % 5 === 0 && dark && w > 38) {
-            g.trim(xx, start, 0.26, 0.63, h - start, 0.51, limestone)
-            g.trim(xx, h - 0.67, 0.36, 0.83, 0.43, 0.57, edge)
-          }
-        }
-        if (o.entry === s) portal(g, w, Math.min(5.23, storey * 1.13), true)
-        if (o.stair && w > 17) {
-          const y = storey * Math.min(levels - 1, 4)
-          const xp = o.stair * (w * 0.5 - 4.4)
-          g.pane(xp, start, 0.56, 4.87, y, 1.28, 0x3b535b)
-          for (let j = -2; j <= 2; j++) g.trim(xp + j * 1.12, start, 1.28, 0.106, y, 0.11, 0x858787)
-          for (let j = 0; j < y; j += storey * 0.5) g.trim(xp, start + j, 1.26, 4.79, 0.13, 0.11, edge)
-          g.trim(xp, start + y, 0.66, 5.2, 0.23, 1.66, stone)
-        }
-      })
-    }
-    if (roof === 'hip') {
-      const sideWidth = o.truss ? 3.8 : 1
-      if (o.truss || w >= 38) {
-        for (const t of sides) {
-          const n = Math.floor(w / 2.1)
-          for (let j = 0; j <= n; j++) {
-            const x = w * (j / n - 0.5)
-            g.beam(
-              'metal',
-              [x, h - 0.29, t * d * 0.5],
-              [x, h + 0.085, t * (d * 0.5 + 1.23)],
-              0.091,
-              0.095,
-              0xd7dcdb
-            )
-          }
-          g.trim(0, h, t * (d / 2 + 1.12), w + 0.64, 0.12, 0.13, 0xece7dc)
-        }
-      }
-      hip(g, 0, 0, w + 1.78, d + 1.78, h + 0.27, cap, sideWidth / d, o.tile || slate)
-      if (o.truss && w > d + 6) mechanical(g, w - d, d, H + 0.28, { vent: true })
-    } else if (roof === 'flat') {
-      surround(g, 0, 0, w - 0.3, d - 0.3, h, 0.32, 0.43, limestone)
-      if (o.vent !== false && w >= 12 && d >= 8) mechanical(g, w, d, h + 0.01, o)
-    }
-  })
-}
 function shell(
   g,
   geo,
@@ -243,84 +130,6 @@ function cabinet(g, x, z, w, d, h, a = 0, noise = rand) {
     for (let j = 0; j < h - 2; j += 4) surround(g, 0, 0, w, d, j + 1, 0.46, 0.17, limestone)
     surround(g, 0, 0, w + 0.2, d + 0.2, h, 0.67, 0.52, edge)
     hip(g, 0, 0, w + 1, d + 1, h + 0.59, 2.42, 0.11, slate, noise)
-  })
-}
-function elevated(g, a, b, width = 5, y = 5.5, h = 3.68) {
-  span(g, a, b, (l) => {
-    g.trim(0, y, 0, l, 0.51, width + 0.26, limestone)
-    g.pane(0, y + 0.51, 0, l, h - 0.5, width, 0x4c6670)
-    for (const s of sides)
-      for (let x = -l / 2; x < l / 2; x += 1.6) g.trim(x, y + 0.4, width * 0.5 * s, 0.11, h - 0.3, 0.17, 0xbeb9a9)
-    g.trim(0, y + h - 0.07, 0, l, 0.52, width + 0.56, edge)
-    g.trim(0, y + h + 0.45, 0, l, 0.13, width, 0x818481)
-    if (l > 15)
-      for (let x = -l / 2 + 5; x < l / 2; x += 11)
-        for (const s of sides) g.trim(x, -1.4, s * (width * 0.39), 0.58, y + 1.41, 0.66, 0xb8ae9c)
-  })
-}
-
-function teaching(g) {
-  firstTeaching(g)
-  secondTeaching(g)
-  g.group('三教与四教 · 双院落和连廊', () => {
-    g.frame(235, -30, PI / 4, () => {
-      g.box('pave', 0, 0.04, 0, 125, 0.076, 35, 0xbcb9b1)
-      for (let k = -5; k <= 5; k++) g.trim(k * 10, 0.117, 0, 0.115, 0.011, 28, 0x8d8275)
-      for (const t of sides) {
-        wing(g, t * 45, -26, 55.6, 21, 0, 18.85, 4, { entry: -1, truss: true, stair: t })
-        wing(g, t * 54, 25.7, 60, 21.9, 0, 18.6, 4, { entry: -1, truss: true, stair: -t })
-        wing(g, t * 68.6, -0.9, 46, 12.7, 90, 15, 3, { roof: 'flat', vent: false })
-        cabinet(g, t * 72, -32.7, 9.4, 10, 22.3)
-        cabinet(g, t * 24, 21, 9, 10, 19.6)
-        g.frame(t * 24, 21, 0, () => {
-          surround(g, 0, 0, 9.5, 10.4, 17.02, 0.46, 2.02, 0xf1eadc)
-          for (const s of sides) {
-            for (let i = -3; i <= 3; i++) g.pane(i, 17.42, s * 5.45, 0.34, 0.76, 0.08, 0x3a3c3b)
-          }
-        })
-        g.trim(t * 43, 0.12, 12.4, 30, 0.08, 2.74, 0xbaa07c)
-        for (let j = -8; j <= 8; j++) {
-          g.trim(t * 44 + j * 1.53, 0.18, 12.4, 0.105, 2.38, 0.1, edge)
-          g.trim(t * 44 + j * 1.53, 2.5, 12.4, 1.57, 0.15, 2.96, 0xdee7db)
-        }
-        g.trim(t * 43, 0.12, 0, 24, 0.23, 18, 0x8dae32)
-        for (const k of sides)
-          for (const j of sides) {
-            g.trim(t * 43 + k * 5.4, 0.33, j * 4.1, 8, 0.46, 0.98, 0x4f7429)
-            g.trim(t * 43 + k * 8.71, 0.33, j * 4.94, 0.92, 0.46, 3.16, 0x405820)
-            g.trim(t * 43 + k * 6.9, 0.33, j * 2.61, 0.83, 0.44, 2.47, 0x587528)
-          }
-        for (let j = 0; j < 3; j++) {
-          g.trim(t * 43, 0.37, -8 + 8 * j, 21, 0.45, 0.68, 0x4c7422)
-          for (const s of sides) g.trim(t * 43 + s * 10.4, 0.39, -6 + 6 * j, 0.63, 0.41, 5.5, 0x425d2a)
-        }
-        for (const s of sides) {
-          g.trim(t * 11, 0.12, 4 * s, 3.54, 0.42, 3.28, 0x5a6c37)
-          g.trim(t * 11, 0.54, 4 * s, 3.44, 0.33, 3.14, s * t > 0 ? 0xd17846 : 0x669038)
-        }
-        for (const z of [-24, 26])
-          g.frame(t * 45, z, 0, () => {
-            g.trim(0, 17.23, 0, 32.2, 1.61, 6.84, 0xe2dfd4)
-            g.pane(0, 18.84, 0, 31.6, 0.2, 5.85, 0x929a97)
-            for (const s of sides) g.trim(0, 19.03, s * 2.51, 31.8, 0.21, 0.44, 0xe1dbcc)
-            for (let i = -5; i <= 5; i++) g.trim(i * 2.99, 19.04, 0, 0.96, 0.44, 2.22, 0xc0b9ad)
-            for (let i = -10; i <= 10; i++) g.trim(1.57 * i, 19.04, 0, 0.113, 0.212, 6.59, 0xebe3d6)
-          })
-      }
-      elevated(g, [-18, -26.4], [18, -26.4], 10.9, 5.32, 6.3)
-      g.trim(0, 12.08, -26.4, 36, 0.16, 10.76, 0xdddbcc)
-      for (let j of [-3, 0, 3]) g.trim(0, 12.27, -26.4 + j, 35, 0.12, 0.14, 0xa19989)
-      for (const s of sides) {
-        g.trim(0, 12.2, -26.4 + s * 5, 35, 0.95, 0.38, edge)
-        g.trim(0, 0.17, 15 * s, 3.35, 0.48, 8.35, 0x5b7332)
-      }
-      for (let i = 0; i < 13; i++) {
-        const x = -0.41 + Math.sin(i * 0.53) * 0.92,
-          z = -6 + i
-        g.cyl('garden', x, 0.13, z, 1.12, 0.66, 0x57782f, 10)
-        g.cyl('solid', x, 0.79, z, 0.88, 0.24, 0xa44127, 10)
-      }
-    })
   })
 }
 function labs(g) {
@@ -505,7 +314,9 @@ function theatre(g) {
 }
 export function makeInstitutes(mats) {
   const g = new Kit(mats, 354)
-  teaching(g)
+  firstTeaching(g)
+  secondTeaching(g)
+  twinCourts(g)
   northArc(g)
   labs(g)
   administration(g)
