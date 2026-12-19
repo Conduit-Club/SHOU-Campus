@@ -1,6 +1,6 @@
 import frames from '../assets/frames.json' with { type: 'json' }
 import { gates } from './heritage.js'
-import { biology, information, ocean, sitePoint } from './research-plan.js'
+import { biology, information, ocean, civicCourt, sitePoint } from './research-plan.js'
 import { thirdGate } from './north-courts.js'
 import { facultyEntries } from './faculty-plan.js'
 import { galleryFive, lakeEntries } from './lakefront-plan.js'
@@ -217,9 +217,9 @@ const catalog = [
     'admin',
     '行政楼',
     '行政楼',
-    [339, 32, -379],
-    [420, 54, -316, 329, 12, -383, 43],
-    [352, -330, 337, -382, 18],
+    [339, 35, -379],
+    [401, 62, -323, 331, 12, -382, 44],
+    [...sitePoint(civicCourt, 8.16, 4.44), ...sitePoint(civicCourt, 6.88, 22.85), 6.97],
     '校办 行政办公楼',
   ],
   [

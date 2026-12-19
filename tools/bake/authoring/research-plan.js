@@ -1,4 +1,4 @@
-import { PI, cos, sin } from './geometry.js'
+import { PI, cos, sin, arc } from './geometry.js'
 
 // Rectangles are in building coordinates, [centre X, centre Z, width, depth].
 // The teaching and housing layers, map, picking and ground shadows all consume
@@ -63,8 +63,34 @@ export const information = site(-305.3, 244.6, PI / 4, 9, [
   rect(39.52, -38.12, 21.9, 12.3, 10.14),
   rect(43.38, -20.305, 14.18, 23.31, 8.96),
 ])
+// Local +Z faces the main gate. A quarter-round hall occupies the back
+// corner of the low return, with a separate flat roof alongside it.
+export const civicFan = arc(-13.56, -0.85, 14.89, -PI / 2, -PI, 13)
+export const civicCourt = site(313, -402, PI / 4, 7, [
+  rect(2.31, 33.64, 53.68, 19.24, 33.05),
+  rect(-32.76, 38.05, 11.91, 11.46, 35.78),
+  rect(-25.67, 37.31, 2.29, 7.71, 26.35),
+  rect(21.87, 18.73, 13.09, 10.61, 23.86),
+  [
+    [
+      [-25.89, 24.02],
+      [-25.89, -0.85],
+      [-13.56, -0.85],
+      [-13.56, -15.14],
+      [-4.31, -15.14],
+      [-4.31, 5.52],
+      [-1.62, 5.52],
+      [-1.62, 24.02],
+    ],
+    13.48,
+  ],
+  [[...civicFan, [-13.56, -0.85]], 12.91],
+  rect(-28.75, -0.85, 4.47, 4.19, 14.12),
+  rect(-13.56, -16.23, 4.18, 4.4, 14.12),
+])
 export const researchSites = new Map([
   [27, ocean],
+  [28, civicCourt],
   [41, humanities],
   [45, biology],
   [50, information],

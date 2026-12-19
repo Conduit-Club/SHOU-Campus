@@ -5,6 +5,7 @@ import { theatreSite, theatreWing, theatreCourt, theatreHall } from './layout.js
 import { sixthGate } from './gate-six.js'
 import { minorEntrances } from './side-gates.js'
 import { researchBuildings } from './research.js'
+import { administration } from './administration.js'
 import { lakeFaculties } from './faculties.js'
 import { northArc } from './lakefront.js'
 import { transportOffice, phaseFourResidence, powerHouse } from './north-housing.js'
@@ -435,16 +436,6 @@ function gateway(g) {
   )
   minorEntrances(g)
 }
-function civic(g) {
-  g.group('行政楼 · 沪城环路', () => {
-    wing(g, 338, -379, 54, 19, 45, 31, 7, { entry: 1, truss: true, stair: 1 })
-    wing(g, 321, -389, 43, 17, -45, 22, 5, { entry: -1 })
-    cabinet(g, 356, -397, 11, 15, 31, 45)
-    g.cyl('brick', 304, 0.05, -405, 12, 9.5, 0x675f59, 32)
-    g.cyl('tile', 304, 9.53, -405, 12.33, 0.45, 0x6c635f, 32)
-  })
-  researchBuildings(g)
-}
 function theatre(g) {
   signMaterial(g.mats, 'theatre', '海剧场', '#13659a', 'KaiTi,STKaiti,serif', 18)
   signMaterial(g.mats, 'theatreEn', 'HI THEATRE', '#eeeeea', 'Arial,sans-serif', 5)
@@ -593,7 +584,8 @@ export function makeInstitutes(mats) {
   teaching(g)
   northArc(g)
   labs(g)
-  civic(g)
+  administration(g)
+  researchBuildings(g)
   theatre(g)
   gateway(g)
   return g.finish('教学科研 · 主校园')

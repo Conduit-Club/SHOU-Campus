@@ -1,5 +1,5 @@
 import { D, cos, sin, offset, inside } from './geometry.js'
-import { sitePoint } from './research-plan.js'
+import { sitePoint, civicCourt } from './research-plan.js'
 
 // Local X follows a row of bays, positive Z points along the cars.
 // Surveyed strips stop before the trees, footpaths and entrances.
@@ -9,7 +9,6 @@ function row(x, z, count, angle, occupancy = 0.61) {
   return { x, z, yaw, c: cos(yaw), s: sin(yaw), count, occupancy }
 }
 export const pitch = 2.62
-export const civicCourt = { x: 313, z: -402, yaw: 45 * D }
 const covered = (u, v, n) => ({ ...row(...sitePoint(civicCourt, u, v), n, 45, 0.58), covered: true })
 export const parkingRows = [
   // The western aprons of the library. Keep the planted south edge clear.

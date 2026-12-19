@@ -23,7 +23,7 @@ function band(g, ring, y, rise, projection, tone) {
 
 // Follow a concave parapet as well as a rectangular one. The opening in
 // the hip gives a recessed service deck instead of intersecting roof caps.
-function deck(g, ring, eaves, top, inset) {
+export function deck(g, ring, eaves, top, inset) {
   const low = offset(ring, -0.62, true),
     high = offset(ring, inset, true)
   for (let i = 0; i < low.length; i++) {

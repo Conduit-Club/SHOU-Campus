@@ -2,10 +2,10 @@ import source from '../assets/atlas.json' with { type: 'json' }
 import { PI, arc, cos, sin, smooth } from './geometry.js'
 import { firstPlan, secondPlan, bridgeOutline } from './first-plan.js'
 import { retailFootprint, toStreet } from './shangyuan-plan.js'
-import { researchSites, information, sitePoint, academicDrive } from './research-plan.js'
+import { researchSites, information, sitePoint, academicDrive, civicCourt } from './research-plan.js'
 import { faculties, facultyLinks, ribbon, inFacultyWay, atDoor } from './faculty-plan.js'
 import { lakePlan, lakeEntries } from './lakefront-plan.js'
-import { inBays, civicCourt, inAisle, aisles } from './parking.js'
+import { inBays, inAisle, aisles } from './parking.js'
 import {
   clearNorthBed,
   northDrives,

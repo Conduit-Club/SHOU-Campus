@@ -264,7 +264,7 @@ function passages() {
     for (let i = 0; i <= 100; i++) pass(x, z + ((end - z) * i) / 100, 'B court path ' + id)
   }
   const waterfront = [...facultyEntries.keys()].map((i) => 'b' + i)
-  for (const id of ['north', 'b41', 'marine', 'new', 'b163', ...waterfront, ...lakeEntries.keys()]) {
+  for (const id of ['north', 'b41', 'marine', 'new', 'b163', 'admin', ...waterfront, ...lakeEntries.keys()]) {
     const [x, z, tx, tz] = locations.places.find((p) => p.id === id).walk
     const d = Math.hypot(tx - x, tz - z)
     for (let t = 0; t < d - 1.55; t += 0.2) pass(x + ((tx - x) * t) / d, z + ((tz - z) * t) / d, id + ' entrance')
@@ -425,6 +425,14 @@ for (let i = 0; i < 3; i++) {
 }
 assert(points(academics, /跨学海路连楼/).every(([, y]) => y >= 5))
 const heights = points(academics, /第一教学楼/).map((p) => p[1])
+const civicHall = points(academics, /行政楼 · 弧形附楼 · roof$/)
+assert(
+  civicHall.every(([x, y, z]) => x < 305 && y < 13 && z < -381),
+  'Administration rear annex'
+)
+const endRoof = points(academics, /行政楼 · 沪城环路 · roof$/).filter(([, y]) => y > 34)
+assert(endRoof.length > 0 && endRoof.every(([x, , z]) => x < 323 && z > -357), 'Administration tower')
+points(academics, /行政楼 · 沪城环路 · adminName$/)
 const arcRoof = points(academics, /第五教学楼 · 镜湖弧形翼楼 · tile$/)
 assert(
   arcRoof.every(([x]) => Math.abs(x - galleryFive.x) > 10.7),
