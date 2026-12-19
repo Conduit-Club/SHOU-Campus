@@ -1,6 +1,6 @@
 import { PI, TAU, sin, cos, rng, tint, smooth } from './geometry.js'
-import { Kit, shape } from './fabric.js'
-import { junction } from './layout.js'
+import { Kit } from './fabric.js'
+import { shangyuan } from './gate-six.js'
 import { signMaterial, sign } from './materials.js'
 import { sides } from './details.js'
 
@@ -284,62 +284,6 @@ function wharf(g) {
       }
     })
   })
-}
-function shangyuan(g) {
-  // Local X follows Shangyuan Road. The surface joins the existing four
-  // approaches and covers the automatic dashed lines in the conflict zone.
-  g.group('六号门 · 健行路与上元路', () =>
-    g.frame(...junction, PI / 4, () => {
-      const asphalt = 0x666769,
-        stripe = 0xe9e7da
-      g.surface(
-        'asphalt',
-        [
-          [-14, -6.5],
-          [-8, -7],
-          [-5, -10],
-          [-4.25, -14],
-          [4.25, -14],
-          [5, -10],
-          [8, -7],
-          [14, -6.5],
-          [14, 6.5],
-          [9, 6.5],
-          [4, 9],
-          [2.4, 13],
-          [-2.4, 13],
-          [-4, 9],
-          [-8, 6.5],
-          [-14, 6.5],
-        ],
-        0.091,
-        asphalt
-      )
-      for (const s of sides) {
-        for (let i = -7; i <= 7; i++) g.surface('paint', shape(s * 11.1, i * 0.82, 3.4, 0.41), 0.102, stripe)
-        g.surface('paint', shape(s * 13.78, -s * 3.2, 0.31, 5.8), 0.102, stripe)
-        g.surface('paving', shape(0.35 + s * 8.8, -30.8, 4.2, 34), 0.081, 0xc7bfb0)
-        g.surface('paint', shape(0.35 + s * 8.5, -30.8, 0.53, 34), 0.095, 0xcfb179)
-        for (let j = 0; j < 5; j++) {
-          const x = s * 5.85,
-            z = -15.6 - 5.6 * j
-          g.cyl('metal', x, 0.06, z, 0.105, 0.76, 0x656662, 10)
-          g.cyl('metal', x, 0.63, z, 0.108, 0.07, 0xf1ddb5, 10)
-        }
-      }
-      for (let i = -4; i <= 4; i++) g.surface('paint', shape(i * 0.91, -11, 0.45, 3.35), 0.103, stripe)
-      g.surface('paint', shape(-2.05, -13.7, 3.85, 0.31), 0.104, stripe)
-      // Bus bays between the service lane and the terminal, clear of its arcade.
-      g.surface('asphalt', shape(42, 20.6, 24, 19.2), 0.08, 0x908d84)
-      for (let j = 0; j <= 6; j++) g.trim(30.6 + j * 3.8, 0.085, 20, 0.108, 0.016, 13.1, stripe)
-      for (const s of sides) {
-        g.trim(s * 20, 0.06, -12.7, 10.3, 0.36, 3.2, 0xafa99a)
-        g.trim(s * 20, 0.42, -12.7, 10, 0.57, 2.9, 0x63833f)
-        for (let j = -1; j <= 1; j++)
-          g.cyl('grass', s * 20 + j * 3.2, 0.97, -12.7, 1.12, 0.27, j === 0 ? 0xaeb14e : 0x709445, 10, 0.84)
-      }
-    })
-  )
 }
 export function landmarks(mats) {
   const g = new Kit(mats)

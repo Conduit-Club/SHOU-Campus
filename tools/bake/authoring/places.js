@@ -1,8 +1,9 @@
 import frames from '../assets/frames.json' with { type: 'json' }
 import { gates } from './heritage.js'
-import { atlas as data, bounds, lodgeSetback, westFlag } from './layout.js'
+import { atlas as data, bounds, lodgeSetback, westFlag, fromJunction, gateSix } from './layout.js'
 
 export const initial = 'heart'
+const [gateX, gateZ] = fromJunction(0, gateSix.gate)
 // Eye, focal point, vertical field of view. Ground positions are separate from
 // architectural anchors so that arriving at a place never drops you onto a roof.
 const catalog = [
@@ -314,9 +315,9 @@ const catalog = [
     'junction',
     '六号门',
     '六号门 · 上元路口',
-    [558, 6, 164],
-    [638, 55, 222, 576, 1, 182, 44],
-    [585.7, 179.44, 565.24, 156.76, 3.1],
+    [gateX, 5, gateZ],
+    [642, 69, 235, 582, 1, 189, 48],
+    [...fromJunction(7.7, gateSix.crossing + 0.6), ...fromJunction(2.2, gateSix.gate), 2.7],
     '六号门 公交枢纽 上元路 健行路 6号门',
   ],
   [

@@ -38,7 +38,8 @@ export function overview(parts) {
         const { position, normal: n, color: rgb, uv } = m.geometry.attributes
         const index = m.geometry.index
         // Keep the flag and tall thin poles together at the distance switch.
-        const area = m.name.startsWith('西体育场 · 升旗台 · ') ? 0.015 : threshold
+        const area =
+          m.name.startsWith('西体育场 · 升旗台 · ') || m.name.startsWith('六号门 · ') ? 0.015 : threshold
         // The facade atlas carries most of the architectural detail at city scale.
         const key = source.userData.windowMap ? source.name : 'massing'
         if (!paints.has(key)) {

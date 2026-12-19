@@ -1,6 +1,6 @@
 import { atlas } from './fabric.js'
 import { PI } from './geometry.js'
-import { athletics, trackEdge, westFlag } from './layout.js'
+import { athletics, trackEdge, westFlag, gateSix, junctionRoad, fromJunction } from './layout.js'
 export function baseMap(size, span, x, z, withCity) {
   const map = document.createElement('canvas')
   map.width = map.height = size
@@ -33,6 +33,15 @@ export function baseMap(size, span, x, z, withCity) {
     path(p)
     g.stroke()
   }
+  poly([[junctionRoad.map(([u, v]) => fromJunction(u, v))]], '#ffffff')
+  g.save()
+  g.translate(...fromJunction(0, gateSix.gate))
+  g.rotate(-gateSix.yaw)
+  g.fillStyle = '#8e9e9b'
+  for (const s of [-1, 1]) g.fillRect(s * 12.65 - 2.93, -2.46, 5.86, 4.92)
+  g.fillStyle = '#a1b4be'
+  g.fillRect(-9.72, -2.3, 19.44, 4.6)
+  g.restore()
   poly(atlas.water, '#83c6cd')
   g.strokeStyle = '#f9f8e7'
   g.lineWidth = 14

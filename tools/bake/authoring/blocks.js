@@ -2,6 +2,7 @@ import { PI, TAU, D, sin, cos, rng, tint } from './geometry.js'
 import { signMaterial, sign } from './materials.js'
 import { Kit, atlas, bounds, shape, span, subdivision, polyHit } from './fabric.js'
 import { theatreSite, theatreWing } from './layout.js'
+import { sixthGate } from './gate-six.js'
 import { firstTeaching, secondTeaching } from './first.js'
 import {
   courtyardRoom,
@@ -411,55 +412,10 @@ function labs(g) {
   })
 }
 
-function sixthGate(g) {
-  for (const s of sides) {
-    // Keep the side walk between the cabin and the two barrier islands open.
-    const booth = s * 12.65
-    g.surface('paving', shape(s * 10.79, 0, 10.31, 13.77), 0.094, 0xbfb7aa)
-    g.trim(booth, 0.095, 0, 5.39, 0.16, 6.56, 0xa59a87)
-    g.frame(booth, 0, 0, () => {
-      g.box('stone', 0, 0.24, 0, 4.81, 1.06, 4.6, 0xc9beab)
-      g.pane(0, 1.27, 0, 4.79, 1.61, 4.57, 0x45636b)
-      g.trim(0, 1.21, 0, 5.02, 0.12, 4.79, edge)
-      g.trim(0, 2.85, 0, 4.98, 0.51, 4.74, edge)
-      for (const t of sides) {
-        for (const u of sides) g.trim(t * 2.32, 0.24, u * 2.23, 0.21, 3.09, 0.21, limestone)
-        for (let i = -1; i <= 1; i++) {
-          g.trim(i * 1.16, 1.31, 2.29 * t, 0.078, 1.57, 0.16, 0xc9c6b7)
-          g.trim(2.41 * t, 1.31, i * 1.13, 0.12, 1.57, 0.076, 0xc9c6b7)
-        }
-        g.trim(0, 2.48, 2.29 * t, 4.66, 0.075, 0.13, edge)
-      }
-      g.pane(-s * 2.46, 0.29, 0.69, 0.15, 2.54, 1.19, 0x36434a)
-      g.trim(-s * 2.53, 1.34, 0.95, 0.084, 0.39, 0.06, edge)
-    })
-    g.trim(s * 5.48, 0.05, 0, 1.05, 0.24, 7.75, 0xbdb7a7)
-    g.trim(s * 5.48, 0.29, -0.07, 0.47, 1.06, 0.63, 0xb24e35)
-    for (let k = 0; k < 5; k++)
-      g.trim(s * (5.04 - 0.82 * k), 1.21, 0, 0.82, 0.125, 0.104, k % 2 ? 0xb2412f : 0xede9d9)
-    for (const t of sides) {
-      g.trim(s * 5.59, 0.27, t * 2.1, 0.19, 3.18, 0.19, 0xb3aea3)
-      g.trim(s * 10.24, 3.27, t * 2.1, 10.49, 0.22, 0.17, 0x5e6c6d)
-      g.unit('illuminated', s * 7.8, 3.41, t * 1.16, 1.63, 0.086, 0.23, 0xf1e9cf)
-      for (let j = 0; j < 3; j++) {
-        const u = s * (6.18 + j * 1.68)
-        g.cyl('metal', u, 0.09, t * 4.36, 0.081, 0.74, 0x484745, 10)
-        g.cyl('metal', u, 0.68, t * 4.36, 0.086, 0.057, 0xf1dfb3, 10)
-      }
-    }
-    g.box('roof', s * 10.31, 3.49, 0, 11.16, 0.23, 6.23, 0x54778b)
-    for (const t of sides) g.trim(s * 10.31, 3.39, t * 3.12, 11.21, 0.31, 0.15, 0x80959b)
-    g.trim(booth, 3.06, 3.22, 5.91, 0.89, 0.18, 0x174f61)
-    sign(g, 'gateSix', booth, 3.17, 3.325, 2.34, 0.66)
-  }
-  g.trim(12.86, 0.11, 5.23, 7.32, 0.23, 1.1, base)
-  g.box('stone', 12.86, 0.34, 5.23, 6.89, 1.33, 0.67, 0xd0c4b2)
-  sign(g, 'gateInk', 12.86, 0.62, 5.58, 5.58, 0.84)
-}
 function gateway(g) {
   signMaterial(g.mats, 'campusName', '上海海洋大学', '#28272a', 'KaiTi, STKaiti, serif', 38, 'normal')
   signMaterial(g.mats, 'gateInk', '上海海洋大学', '#342d28', 'KaiTi, STKaiti, serif', 65)
-  signMaterial(g.mats, 'gateSix', '六号门', '#f6f1df', 'Microsoft YaHei,sans-serif', 14)
+  sixthGate(g)
   g.group('沪城环路 · 一号门', () => {
     g.frame(397, -354, 135 * D, () => {
       g.box('pavers', 0, 0.015, 0, 69, 0.078, 40, 0xa09788)
@@ -543,11 +499,9 @@ function gateway(g) {
     [3, -368, -249, -126],
     [4, 174, 586, 90],
     [5, 435, 323, 45],
-    [6, 558, 164, 45],
   ]) {
     g.group('校门 ' + i, () =>
       g.frame(x, z, a * D, () => {
-        if (i === 6) return sixthGate(g)
         const lane = i === 5 ? 6.63 : 7.6
         for (const s of sides) {
           g.box('stone', s * lane, 0, 0, 1.23, 4.24, 2.54, 0xcac2b4)

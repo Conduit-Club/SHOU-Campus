@@ -278,13 +278,66 @@ buildings.push({
   geo: [[shape(-49, 265, 17, 18.98)]],
 })
 
+// Gate 6 uses a common road frame. U points NE along Shangyuan Road,
+// V points out of the campus. The origin is the crossing of the road axes.
 export const junction = [593.79, 200.73]
-export function onGateApproach(x, z, buffer = 0) {
+export const toJunction = (x, z) => {
   const dx = x - junction[0],
     dz = z - junction[1]
-  const u = (dx - dz) * Math.SQRT1_2,
-    v = (dx + dz) * Math.SQRT1_2
+  return [(dx - dz) * Math.SQRT1_2, (dx + dz) * Math.SQRT1_2]
+}
+export const fromJunction = (u, v) => [junction[0] + (u + v) * Math.SQRT1_2, junction[1] + (v - u) * Math.SQRT1_2]
+export const gateSix = {
+  yaw: PI / 4,
+  gate: -51.3,
+  crossing: -27,
+  width: 6,
+  curb: 5.1,
+  walk: 4.8,
+}
+// Project the straight approaches into two tangent kerb returns. Unlike the
+// old traffic island these are the outside edges of the two footways.
+export function gateCorner(s, inset = 0) {
+  const radius = 17
+  return arc(gateSix.curb + radius, -24, radius - inset, -PI / 2, 0, 22).map(([u, v]) => [s * u, v])
+}
+export const junctionRoad = [
+  [-35, -7],
+  ...gateCorner(-1).reverse(),
+  [-gateSix.curb, gateSix.gate - 5],
+  [-4.25, -63],
+  [4.25, -63],
+  [gateSix.curb, gateSix.gate - 5],
+  ...gateCorner(1),
+  [35, -7],
+  [35, 7],
+  [23, 7],
+  [19, 10],
+  [20, 15.4],
+  [27, 22],
+  [22, 25],
+  [15, 19],
+  [10, 18.5],
+  [5.5, 21.5],
+  [4, 27.5],
+  [3.6, 32],
+  [3.4, 42],
+  [-1.5, 42],
+  [-9.8, 32],
+  [-9.8, 21],
+  [-14.8, 15],
+  [-21, 10],
+  [-27, 7],
+  [-35, 7],
+]
+export function inGateDrive(x, z, buffer = 0) {
+  const [u, v] = toJunction(x, z)
+  // Keep the vehicle generator's original central and driveway exclusions.
+  // The wider crossings are applied to the resulting instances separately.
   return Math.hypot(u, v) < 14.25 + buffer || (Math.abs(u) < 10.15 + buffer && v >= -65 - buffer && v < buffer)
+}
+export function onGateApproach(x, z, buffer = 0) {
+  return Math.hypot(x - junction[0], z - junction[1]) < 30.5 + buffer || inGateDrive(x, z, buffer)
 }
 
 const lodges = buildings.filter((b) => b.kind === 'lodge').map((b) => b.plan)
@@ -350,5 +403,23 @@ for (const { x, z, yaw, depth } of gardens) {
     const v = s * depth * 0.31
     trees.push([x + v * sin(yaw), z + v * cos(yaw), 6, 1.35])
   }
+}
+// The tree belts flank the gate and trace the two outside bends. Keep the
+// trunks behind the paving and leave a clear view through the crossing.
+for (const s of [-1, 1]) {
+  const row = [
+    [18.7, -55, 7.2],
+    [18.9, -48, 6.6],
+    [15, -41.6, 7.2],
+    [13.8, -34.6, 8.1],
+    [14.9, -27.1, 7.7],
+    [18, -19, 6.6],
+    [24.2, -15.5, 7.4],
+    [31.6, -15.5, 7.1],
+    [25.8, -25.7, 8.8],
+    [32.5, -22, 7.2],
+  ]
+  for (const [u, v, h] of row) trees.push([...fromJunction(s * u, v), 0, h])
+  for (let i = 0; i < 11; i++) trees.push([...fromJunction(s * 11.44, -43.3 + i * 1.87), 6, 1.23])
 }
 export const atlas = { ...source, buildings, trees }

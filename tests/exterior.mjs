@@ -12,6 +12,9 @@ import {
   onPlayingField,
   onGateApproach,
   junction,
+  fromJunction,
+  toJunction,
+  gateSix,
   atlas,
   bounds,
   lodgeSetback,
@@ -130,8 +133,13 @@ function passages() {
     }
   }
   for (const u of [-8.8, -7.1, 7.1, 8.8]) {
-    for (let v = -9; v <= 34; v += 0.25)
-      pass(558 + (u + v) * Math.SQRT1_2, 164 + (v - u) * Math.SQRT1_2, 'Gate 6 pedestrian access')
+    for (let v = gateSix.gate - 9; v <= gateSix.crossing; v += 0.25)
+      pass(...fromJunction(u, v), 'Gate 6 pedestrian access')
+  }
+  for (let d = -9; d <= 9; d += 0.2) {
+    pass(...fromJunction(d, -27), 'Gate 6 crossing')
+    pass(...fromJunction(d - 3, 24), 'South crossing')
+    for (const s of [-1, 1]) pass(...fromJunction(s * 27.2, d), 'Shangyuan Road crossing')
   }
   for (let x = -49.5; x <= -44.5; x += 0.5) for (let z = 245; z <= 280; z += 0.25) pass(x, z, '学海路')
   for (const link of links) {
@@ -273,6 +281,26 @@ for (let i = -8; i <= 8; i += 0.5) {
 }
 const plaza = await meshes('plaza')
 assert(points(plaza, /六号门 · .* · asphalt/).every(([, y]) => y < 0.15))
+// Measure the actual roof and paint in the files. Moving a pin or changing
+// a label cannot satisfy these survey checks.
+const project = ([x, , z]) => toJunction(x, z)
+const gateRoof = bounds(points(academics, /校门 6 · roof$/).map(project))
+const zebra = points(plaza, /六号门 · 四向人行横道 · paint$/).map(project)
+const approach = bounds(zebra.filter(([, v]) => v < -20))
+const exitDistance = approach.zmin - gateRoof.z
+assert(Math.abs(gateRoof.x) < 0.2 && Math.abs(gateRoof.z + 51.3) < 0.5 && Math.abs(gateRoof.w - 31.16) < 0.5)
+assert(Math.abs(exitDistance - 21.3) < 0.5 && Math.abs(approach.d - 6) < 0.1, 'Gate 6 setback')
+for (const [u, v, w, d] of [
+  [0, -27, 9.67, 6],
+  [-3, 24, 13.35, 5.8],
+  [-27.2, 0, 5.3, 13.35],
+  [27.2, 0, 5.3, 13.35],
+]) {
+  const crossing = bounds(zebra.filter(([a, b]) => Math.hypot(a - u, b - v) < 9))
+  assert(Math.abs(crossing.x - u) < 0.15 && Math.abs(crossing.z - v) < 0.15, 'Crossing misplaced')
+  assert(Math.abs(crossing.w - w) < 0.1 && Math.abs(crossing.d - d) < 0.1, 'Crossing width')
+}
+console.log('Gate 6 to near edge of crosswalk (m)', +exitDistance.toFixed(2))
 const houses = await meshes('housing')
 points(houses, /学生小区 · 庭院 · garden/)
 assert.equal(points(houses, /学生小区 · 楼号 · dormPlate/).length, 4 * (numbered.length + north.length))

@@ -6,7 +6,7 @@ import { sides } from './details.js'
 import { gates } from './heritage.js'
 import { wet } from './terrain.js'
 import { heightOnBridge } from './bridges.js'
-import { atLodge, onPlayingField, onGateApproach, junction } from './layout.js'
+import { atLodge, onPlayingField, inGateDrive, onGateApproach, junction, gateSix, fromJunction } from './layout.js'
 import { bays, edgeOfRoad, streetFrame, fromStreet } from './shangyuan-plan.js'
 
 const metal = 0x333b42,
@@ -244,7 +244,7 @@ export function streetLife(world) {
       atLodge(x, z, 2.75) ||
       (Math.abs(x - 110) < 11 && z > 575 && z < 596) ||
       (Math.abs(x + 46.7) < 6 && z > 243 && z < 282) ||
-      onGateApproach(x, z, 2.75) ||
+      inGateDrive(x, z, 2.75) ||
       !clear(x, z) ||
       parked.some(([u, v]) => (x - u) ** 2 + (z - v) ** 2 < 5.16)
     )
@@ -364,8 +364,10 @@ export function streetLife(world) {
             if (cover.some((q) => len(q, [x, z]) < 9)) return
             cover.push([x, z])
             const yaw = angle + (s * PI) / 2
-            streetlights.push([x, z, yaw, 0.059, far ? 1.22 : 0.92])
-            lamps.push([x + sin(yaw) * 1.65, z + cos(yaw) * 1.65, far ? 8.65 : 6.57])
+            if (!onGateApproach(x, z, 1.1)) {
+              streetlights.push([x, z, yaw, 0.059, far ? 1.22 : 0.92])
+              lamps.push([x + sin(yaw) * 1.65, z + cos(yaw) * 1.65, far ? 8.65 : 6.57])
+            }
             if (!far && r() < 0.52)
               pick(people).push([
                 x + 0.51 * cos(yaw),
@@ -478,7 +480,13 @@ export function streetLife(world) {
     const [x, z] = fromStreet([u, v])
     if (clear(x, z)) pick(people).push([x, z, streetFrame[2] + (PI / 2) * (r() < 0.5 ? 1 : -1), 0.09])
   }
-  g.frame(...junction, PI / 4, () => {
+  for (const s of sides) {
+    const [x, z] = fromJunction(s * 9.43, -35.6)
+    const yaw = gateSix.yaw - (s * PI) / 2
+    streetlights.push([x, z, yaw, 0.1, 0.92])
+    lamps.push([x + sin(yaw) * 1.65, z + cos(yaw) * 1.65, 6.57])
+  }
+  g.frame(...junction, gateSix.yaw, () => {
     for (const slot of [1, 3, 4]) {
       const [x, , z] = g.world(32.5 + slot * 3.8, 0, 20)
       busStops.push([x, z, g.rot + PI, 0.081])
@@ -516,7 +524,9 @@ export function streetLife(world) {
   cars.forEach((a, i) =>
     props.place(
       (g) => car(g, paints[i], i % 3 === 0, i % 2 === 0, r),
-      a,
+      // Clip after sampling so that changing a crossing cannot reshuffle
+      // seeded street furniture and vehicles elsewhere in the district.
+      a.filter(([x, z]) => !onGateApproach(x, z, 2.75)),
       '车辆',
       145,
       (g) => {
@@ -545,6 +555,7 @@ export function streetLife(world) {
       if (
         gates.some(([u, v]) => Math.hypot(x - u, z - v) < 7.13) ||
         streetlights.some(([u, v]) => (x - u) ** 2 + (z - v) ** 2 < 0.8 ** 2) ||
+        onGateApproach(x, z) ||
         !clear(x, z)
       )
         group.splice(i, 1)
