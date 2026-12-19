@@ -2,6 +2,7 @@ import source from '../assets/atlas.json' with { type: 'json' }
 import { PI, arc, cos, sin, smooth } from './geometry.js'
 import { firstPlan, secondPlan, bridgeOutline } from './first-plan.js'
 import { toStreet } from './shangyuan-plan.js'
+import { researchSites, information, sitePoint, academicDrive } from './research-plan.js'
 
 // Coordinate corrections live here so the baker, map, picking volumes, shadows and
 // street furniture all use the same plan. The imported survey remains unchanged.
@@ -275,11 +276,15 @@ function theatrePlan() {
 export const lobby = arc(298.5, 291.8, 15.38, 0.41, -1.11, 12)
 export const auditorium = shape(286.1, 257.8, 41.6, 24.7, PI / 4)
 const buildings = source.buildings.map((b) => {
+  const campusSite = researchSites.get(b.id)
+  if (campusSite) return { ...b, ...campusSite.plan }
   if (b.kind === 'stand' && stands[b.id])
     return { ...b, geo: [[stands[b.id].outline]], h: b.id === 0 ? 20.96 : 13.25 }
   if (b.id === 5) return { ...b, f: 4, h: 20.07 }
   if (b.id === 15) return { ...b, h: 20.38 }
   if (b.id === 58 || b.id === 59) return { ...b, h: 43.12 }
+  if (b.kind === 'newdorm') return residence({ ...b, f: 10, h: 35.5 })
+  if (b.id === 163) return { ...b, f: 1, h: 6.28, geo: [[shape(-225.85, 161.15, 12.3, 20.84)]] }
   if (b.id === 12) return { ...b, geo: [[bridgeOutline]], h: 6.42, base: 4.84 }
   if (b.id === 13) return { ...b, ...secondPlan, h: Math.max(...secondPlan.heights) }
   if (b.id === 14) return { ...b, ...firstPlan, h: Math.max(...firstPlan.heights) }
@@ -444,6 +449,25 @@ const trees = source.trees
   })
   .map((tree) => {
     const [x, z] = tree
+    // Parking aisle between the aquaculture research blocks and Yuanding Road.
+    if (x > -316 && x < -294 && z > 107 && z < 145)
+      return [x < -305 ? -317.3 : -292.4, z, tree[2], Math.min(tree[3], 6.1)]
+    if (x > 107 && x < 116 && z > -421 && z < -410) return [117.8, -395.3, tree[2], tree[3]]
+    if (Math.abs(x - information.x) < 84 && Math.abs(z - information.z) < 84) {
+      const u = (x - information.x - z + information.z) * Math.SQRT1_2
+      const v = (x - information.x + z - information.z) * Math.SQRT1_2
+      if (u >= 48 && u < 66 && Math.abs(v) < 11) {
+        const side = v < 0 ? -1 : 1
+        return [...sitePoint(information, u + 3.4, side * 11.94), tree[2], Math.min(tree[3], 6.4)]
+      }
+      if (Math.abs(u) < 50 && v > -12 && v < 12.25) {
+        const verge = v < 0 && u < 32 ? -13.73 : 12.98
+        return [...sitePoint(information, u, verge), tree[2], Math.min(tree[3], verge > 0 ? 5.5 : 6.6)]
+      }
+      if (u > 26.4 && u < 52.53 && v >= -46 && v <= -12)
+        return [...sitePoint(information, 25.3, v), tree[2], tree[3]]
+    }
+    if (x > 59 && x < 64 && z > -484 && z < -478) return [x - 1.22, z - 5.6, tree[2], tree[3]]
     if (Math.hypot(x - theatreSite.x, z - theatreSite.z) > 82) return tree
     const dx = x - theatreLot[0],
       dz = z - theatreLot[1]
@@ -491,4 +515,31 @@ for (const s of [-1, 1]) {
   for (const [u, v, h] of row) trees.push([...fromJunction(s * u, v), 0, h])
   for (let i = 0; i < 11; i++) trees.push([...fromJunction(s * 11.44, -43.3 + i * 1.87), 6, 1.23])
 }
-export const atlas = { ...source, buildings, trees }
+const roads = source.roads.map(([id, name, type, width, line, ...rest]) => [
+  id,
+  name,
+  type,
+  width,
+  id === -2077 || id === -2079 ? line.map(academicDrive) : line,
+  ...rest,
+])
+const surfaces = { ...source.surfaces }
+for (const key of ['minor', 'lip'])
+  surfaces[key] = surfaces[key].map((polygon) => polygon.map((ring) => ring.map(academicDrive)))
+// Replace the aprons of the temporary site offices with the occupied parcels.
+surfaces.plaza = surfaces.plaza.map((polygon) => {
+  const b = bounds(polygon[0])
+  if (Math.hypot(b.x + 216.6, b.z - 155.45) < 1) return [shape(-225.85, 161.15, 16.8, 24.82)]
+  if (Math.hypot(b.x + 335.65, b.z - 224.85) < 1) {
+    const outer = polygon[0].slice(2, -2)
+    return [[...outer, sitePoint(information, 56, -11.5), sitePoint(information, -3.2, -11.5)]]
+  }
+  return polygon
+})
+surfaces.plaza.push(
+  [shape(information.x, information.z, 103.3, 25.41, information.yaw)],
+  [shape(-305.5, 125.6, 19, 32.25)],
+  [shape(-305.5, 146.5, 5.4, 11.2)],
+  [shape(145.6, -415, 62, 15.61)]
+)
+export const atlas = { ...source, buildings, trees, roads, surfaces }

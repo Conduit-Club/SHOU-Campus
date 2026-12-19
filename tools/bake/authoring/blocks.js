@@ -3,6 +3,8 @@ import { signMaterial, sign } from './materials.js'
 import { Kit, atlas, bounds, shape, span, subdivision, polyHit } from './fabric.js'
 import { theatreSite, theatreWing, theatreCourt, theatreHall } from './layout.js'
 import { sixthGate } from './gate-six.js'
+import { researchBuildings } from './research.js'
+import { hip as hipDeck } from './details.js'
 import { firstTeaching, secondTeaching } from './first.js'
 import {
   courtyardRoom,
@@ -533,65 +535,8 @@ function civic(g) {
       })
     }
   })
-  g.group('海洋科技楼 · 北区科研组团', () => {
-    g.frame(60, -441, 18 * D, () => {
-      for (let s of sides) wing(g, 23 * s, 0, 62.5, 19, 90, 43, 10, { dark: false, entry: s })
-      wing(g, 0, -20, 62, 19.5, 0, 43.03, 10, { dark: false, stair: 1 })
-      wing(g, 0, 23, 51, 16, 0, 11, 2, { dark: false, entry: 1, roof: 'flat' })
-      g.trim(0, 10.4, 3, 26, 0.24, 25, edge)
-      g.pane(0, 10.72, 3, 24, 0.26, 23, 0x647d89)
-      for (let i = -6; i <= 6; i++) g.trim(i * 1.9, 10.99, 3, 0.08, 0.12, 22.9, 0xc4c6c0)
-    })
-    // Humanities hall: high eastern wing and lower glazed atrium.
-    wing(g, 164, -462, 58.3, 24.3, 90, 36.7, 9, { dark: false, entry: -1, stair: 1 })
-    wing(g, 125, -462, 57.3, 21.6, 90, 21, 5, { dark: false, truss: true })
-    wing(g, 145, -482, 52, 17, 0, 22, 5, { dark: false, entry: -1 })
-    wing(g, 145, -437, 47, 20, 0, 14, 3, { dark: false, entry: 1 })
-    g.trim(146, 10.1, -460, 25, 0.35, 35, 0xbcbbab)
-    g.pane(146, 10.47, -460, 23, 0.33, 33, 0x547781)
-    for (let i = -8; i <= 8; i++) g.trim(146, 10.86, -460 + 1.81 * i, 22.93, 0.125, 0.096, edge)
-  })
-  g.group('水生生物科研楼 · 双翼与遮阳格栅', () => {
-    g.frame(39, -518, 18 * D, () => {
-      for (let s of sides) {
-        wing(g, 0, 11 * s, 75, 16, 0, 28, 6, { roof: 'flat', dark: false, entry: s, fins: true })
-        g.frame(0, s * 19, s > 0 ? 0 : PI, () => {
-          g.pane(0, 0.4, 0.25, 71, 6.96, 0.38, glass)
-          for (let j = -16; j <= 16; j++) g.trim(j * 2.15, 0.25, 0.52, 0.21, 7.11, 0.28, 0x837a6f)
-          for (let i = 0; i < 38; i++) {
-            const x = -35.4 + i * 1.9,
-              y = 8.1 + 17.6 * (0.5 + 0.49 * sin((i / 37 - 0.5) * PI))
-            g.trim(x, 8, 0.95, 0.21, y - 7.8, 1.17, 0xa7a7a5)
-            if (i)
-              g.beam(
-                'metal',
-                [x - 1.9, 8.1 + 17.6 * (0.5 + 0.49 * sin(((i - 1) / 37 - 0.5) * PI)), 1.2],
-                [x, y, 1.2],
-                0.59,
-                0.43,
-                0xe5dfd2
-              )
-          }
-          g.trim(0, 27.55, 0.82, 76, 0.79, 2.36, 0xcec8ba)
-        })
-      }
-      wing(g, 27, 0, 26, 14, 90, 25, 5, { roof: 'flat', fins: true })
-      elevated(g, [-21, -8], [-21, 8], 9, 9, 9)
-    })
-  })
-  g.group('信息工程大楼 · 西岸', () => {
-    wing(g, -328, 233, 143, 21, 45, 33, 8, { dark: false, roof: 'flat', entry: 1, stair: -1 })
-    wing(g, -319, 188, 52, 29, 45, 11.7, 2, { dark: false, roof: 'flat', entry: -1 })
-    for (const s of [-2, -1, 0, 1, 2])
-      g.frame(-328, 233, PI / 4, () => {
-        g.trim(s * 25, 0.15, 10.7, 3.2, 32.9, 1.67, stone)
-        g.pane(s * 25, 8.2, 11.62, 1.57, 22.68, 0.25, 0x57656a)
-        g.trim(s * 25, 32.9, 10.56, 6.3, 0.46, 2.95, 0xe3e0d6)
-      })
-    elevated(g, [-324, 195], [-304, 218], 10.5, 6.32)
-  })
+  researchBuildings(g)
 }
-
 function theatre(g) {
   signMaterial(g.mats, 'theatre', '海剧场', '#13659a', 'KaiTi,STKaiti,serif', 18)
   signMaterial(g.mats, 'theatreEn', 'HI THEATRE', '#eeeeea', 'Arial,sans-serif', 5)
@@ -753,7 +698,7 @@ function dormitory(g, b) {
     side = d > w,
     W = b.id === 166 ? 15 : side ? d : w,
     L = b.id === 166 ? 12 : side ? w : d
-  const H = b.h + (b.id % 3) * 0.042,
+  const H = isNew ? b.h - 3.76 : b.h + (b.id % 3) * 0.042,
     step = H / b.f
   g.frame(x, z, b.id === 166 ? -PI / 4 : side ? PI / 2 : 0, () => {
     const ps = shape(0, 0, W - 0.27, L - 0.42),
@@ -808,22 +753,23 @@ function dormitory(g, b) {
         g.trim(0, H - 1.85, 0.1, L, 0.32, 0.42, 0xf7f2e5)
         if (high) g.trim(0, H * 0.27, 0.18, 3.4, H * 0.6, 0.34, 0xb9b5ad)
       })
-      if (high)
+      if (high && !isNew)
         for (let j = 0; j < n; j++)
-          g.trim(
-            W * ((j + 0.5) / n - 0.5),
-            H - 5.15,
-            s * (L / 2 + 0.42),
-            0.42,
-            5.54,
-            0.78,
-            isNew ? 0xa13b31 : 0x645e5d
-          )
+          g.trim(W * ((j + 0.5) / n - 0.5), H - 5.15, s * (L / 2 + 0.42), 0.42, 5.54, 0.78, 0x645e5d)
     }
     if (!high && W > 12) hip(g, 0, 0, W + 0.08, L + 0.4, H + 0.19, 1.84, 0.27, 0x666565)
     if (W > 13) {
       unitDoors(g, b, W, L)
       if (!high) return solarRoof(g, W, L, H)
+      if (isNew) {
+        // B15–B18, ten inhabited floors and a dark, shallow pitched cap.
+        g.trim(0, H, 0, W + 0.62, 0.32, L + 0.72, edge)
+        hipDeck(g, 0, 0, W + 0.93, L + 0.96, H + 0.32, 2.24, W - 5.13, L - 5.08, 0x474a51)
+        g.trim(0, H + 2.56, 0, W - 5.31, 0.09, L - 5.31, 0xb3afa5)
+        g.trim(-W * 0.27, H + 2.65, 0, 5.18, 0.92, 4.94, 0xd0d0c7)
+        g.trim(-W * 0.27, H + 3.57, 0, 5.57, 0.19, 5.31, edge)
+        return
+      }
       g.trim(0, H, 0, 4.72, 1.66, L * 0.55, 0x9f998d)
       g.trim(0, H + 1.66, 0, 5.09, 0.19, L * 0.59, 0xc4c0b5)
       g.trim(0, H + 1.87, 0, 4.5, 0.055, L * 0.52, 0x676762)
@@ -845,7 +791,21 @@ export function makeLiving(mats) {
       courtyardLink(g, b, atlas.buildings.find((q) => q.kind === 'lodge' && q.name === b.name).plan)
     if (['newdorm', 'grad', 'dorm'].includes(b.kind)) g.group(b.name, () => dormitory(g, b))
     if (['dining', 'union', 'fieldhouse'].includes(b.kind)) g.group(b.name, () => campusLife(g, b))
-    if (['service', 'research'].includes(b.kind)) {
+    if (b.id === 163) {
+      const { x, z, w, d } = bounds(b.geo[0][0])
+      g.group(b.name, () =>
+        g.frame(x, z, 0, () => {
+          const ring = shape(0, 0, w, d)
+          subdivision(g, 'stoneBays', ring, 0.06, 4.62, 0xc2beb2, 3.31, 1)
+          surround(g, 0, 0, w, d, 0.07, 0.44, 0.36, base)
+          g.trim(0, 4.6, 0, w + 1.04, 0.33, d + 1.01, edge)
+          hipDeck(g, 0, 0, w + 1.06, d + 1.03, 4.93, 1.35, 0.23, d - 0.26, 0xb9c6bf)
+          g.pane(0, 0.12, d / 2 + 0.12, 3.04, 3.1, 0.22, glass)
+          g.trim(0, 3.21, d / 2 + 1.01, 4.51, 0.27, 2.19, limestone)
+          g.surface('paving', shape(0, 18.2, 4, 15.6), 0.08, 0xc6bdb2)
+        })
+      )
+    } else if (['service', 'research'].includes(b.kind)) {
       const lab = b.kind === 'research'
       g.group(b.name, () =>
         shell(g, b.geo, b.h, b.f, {

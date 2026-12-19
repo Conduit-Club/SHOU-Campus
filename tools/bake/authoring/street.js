@@ -9,6 +9,7 @@ import { heightOnBridge } from './bridges.js'
 import { atLodge, onPlayingField, inGateDrive, onGateApproach, junction, gateSix, fromJunction } from './layout.js'
 import { bays, edgeOfRoad, streetFrame, fromStreet } from './shangyuan-plan.js'
 import { theatreParking } from './theatre-grounds.js'
+import { sitePoint, ocean, biology } from './research-plan.js'
 
 const metal = 0x333b42,
   black = 0x212123
@@ -228,8 +229,8 @@ function pool(mats) {
 export function streetLife(world) {
   const { mats } = world,
     root = new T.Group(),
-    g = new Kit(mats, 890),
-    r = rng(3718)
+    g = new Kit(mats, 890)
+  let r = rng(3718)
   const cars = Array.from({ length: 10 }, () => []),
     cycles = [],
     benches = [],
@@ -289,7 +290,11 @@ export function streetLife(world) {
     [257, 217, 9, 45],
     [320, 203, 18, 45],
     [339.6, 181, 7, 45],
-    [68, -397, 20, 15],
+    // Keep the two entrances clear. The science lot stops west of the
+    // lobby, and the library bays flank its broad central walk.
+    [...sitePoint(ocean, -24, 49.6), 10, 18],
+    [126, -408.8, 5, 0],
+    [165.2, -408.8, 5, 0],
     [195, -454, 19, 90, true],
     [235, -407, 15, -23],
     [308, -339, 10, 45],
@@ -299,7 +304,7 @@ export function streetLife(world) {
     [-75, -281, 20, 0],
     [-166, -231, 14, 0],
     [-218, 204, 16, 45],
-    [-218, 169, 8, 0],
+    [-310.9, 124.5, 8, 90],
     [-89, 286, 13, 0],
     [0, 286, 17, 0],
     [119, 198, 16, 0],
@@ -313,10 +318,14 @@ export function streetLife(world) {
     [-113, -360, 17, 0],
     [-276, -295, 14, 0],
     [-26, -354, 11, 0],
-    [74, -538, 9, 20],
-    [216, -487, 14, 0],
+    [...sitePoint(biology, -5.5, -29.8), 9, 18],
+    [-300.1, 124.5, 11, 90],
   ])
     lot(...a)
+  // Keep the street population independent of the new labs' parking capacity.
+  // This is the original generator state at the first unaffected row.
+  r = rng(2184424221)
+  lot(216, -487, 14, 0)
   function hedge(x, z, w, d, c = 0x587036, y = 0.7, a = 0) {
     g.trim(x, 0.05, z, w, y, d, c, a)
     g.trim(x, y + 0.049, z, w * 0.996, 0.13, d * 0.96, tint(c, 1.14), a)
@@ -456,7 +465,7 @@ export function streetLife(world) {
     [147, 193, 0, 34, 1.6],
     [233, 136, 45, 83, 1.7],
     [310, 59, 45, 114, 2],
-    [51, -424, 16, 30, 1.4],
+    [49.6, -392.5, 18, 15, 1.4],
   ])
     hedge(x, z, w, d, 0x587136, 0.66, a * D)
   // Shared bus bays, bike stands and the student plaza stage.

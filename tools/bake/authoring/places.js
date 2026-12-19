@@ -1,5 +1,6 @@
 import frames from '../assets/frames.json' with { type: 'json' }
 import { gates } from './heritage.js'
+import { biology, information, ocean, sitePoint } from './research-plan.js'
 import { atlas as data, bounds, lodgeSetback, westFlag, fromJunction, gateSix } from './layout.js'
 
 export const initial = 'heart'
@@ -98,9 +99,9 @@ const catalog = [
     'north',
     '北区科研楼',
     '海洋科技楼',
-    [61, 46, -443],
+    [61, 44, -460],
     [293, 181, -672, 66, 3, -425, 40],
-    [88, -389, 60, -455, 22],
+    [...sitePoint(ocean, -2.1, 56), ...sitePoint(ocean, -2.1, 32), 7.21],
     '科技大楼 科研 北区',
   ],
   [
@@ -269,18 +270,18 @@ const catalog = [
     'new',
     '信息工程大楼',
     '信息工程大楼',
-    [-328, 34, 233],
-    [-208, 97, 359, -322, 12, 230, 42],
-    [-279, 235, -323, 232, 15],
+    [information.x, 43, information.z],
+    [-204, 83, 342, information.x, 14, information.z, 39],
+    [...sitePoint(information, 65, 1.4), ...sitePoint(information, 48, 0), 7.1],
     '海洋信息工程大楼 四期',
   ],
   [
     'marine',
     '水生科研楼',
     '水生生物科研楼',
-    [38, 31, -518],
+    [38, 36, -518],
     [-73, 92, -616, 37, 10, -515, 42],
-    [0, -540, 52, -512, 12],
+    [...sitePoint(biology, -59, -1.3), ...sitePoint(biology, -30, -1.3), 7.8],
     '朱元鼎 水生生物 四期',
   ],
   [
@@ -447,7 +448,7 @@ const groundViews = {
   b36: [21, -89],
   b37: [-454, 191],
   b38: [-434.94, 250.57],
-  b41: [184, -403],
+  b41: [148, -399, 145.6, -424.4, 7.74],
   b42: [45, -183],
   b43: [-34, -232],
   b46: [-321.34, -293.6, -322.25, -302.12, 4.5],
@@ -455,7 +456,7 @@ const groundViews = {
   b160: [104, 576, 110, 595, 4.7],
   b161: [-91, -464],
   b162: [-363, -213],
-  b163: [-182, 148],
+  b163: [-225.85, 185.7, -225.85, 171.57, 3.07],
   b164: [-325, 477],
   b166: [-288, -226],
   b169: [-196, 673],
@@ -469,6 +470,10 @@ const groundViews = {
   c6: [345, 201, 371, 194.5, 6.25],
 }
 for (let p of places) {
+  if (p.id === 'b41') {
+    p.pin = [145.6, 38, -480.5]
+    p.pose = [216, 75, -357, 142, 14, -456, 38]
+  }
   if (p.id === 'c6') p.pose = [289, 55, 251, 383, 6, 193, 40]
   if (p.id === 'b5') p.pose = [61, 37, 114, -4, 7, 165, 35]
   if (p.id === 'b15') p.pose = [120, 68, 159, -26, 7, 236, 39]

@@ -6,6 +6,7 @@ import { MeshoptDecoder } from 'meshoptimizer'
 import layout from '../public/navigation/footprints.json' with { type: 'json' }
 import locations from '../src/content/places.json' with { type: 'json' }
 import { createWalker } from '../src/engine/navigation/walk.js'
+import { polyHit } from '../src/engine/math.js'
 import {
   athletics,
   trackClearance,
@@ -49,10 +50,49 @@ function points(nodes, pattern) {
 const walker = createWalker({ layout, options: { city: true, extra: true, props: true, forest: true } })
 const street = await meshes('street')
 const cars = [[], []]
+// A clear centre point is insufficient when a bumper, a corner or the
+// back of a parking bay extends into a wall. Include inner courtyard walls.
+const ground = layout.buildings
+  .filter((b) => !b.base)
+  .flatMap((b) => b.geo.map((polygon) => ({ polygon, name: b.name, ...bounds(polygon[0]) })))
+function vehicleClearance(x, z, yaw, scale) {
+  const c = Math.cos(yaw),
+    s = Math.sin(yaw)
+  for (const { polygon, xmin, xmax, zmin, zmax, name } of ground) {
+    if (x < xmin - 3 || x > xmax + 3 || z < zmin - 3 || z > zmax + 3) continue
+    assert(!polyHit([x, z], polygon), 'Vehicle inside ' + name)
+    for (const ring of polygon) {
+      const local = ring.map(([u, v]) => [c * (u - x) - s * (v - z), s * (u - x) + c * (v - z)])
+      const halfWidth = scale * 0.925,
+        halfLength = scale * 2.345
+      for (let j = 0; j < local.length; j++) {
+        const [a, b] = local[j],
+          [u, v] = local[(j + 1) % local.length]
+        if (
+          Math.min(a, u) > halfWidth ||
+          Math.max(a, u) < -halfWidth ||
+          Math.min(b, v) > halfLength ||
+          Math.max(b, v) < -halfLength
+        )
+          continue
+        // Last separating axis is the normal to this wall segment.
+        assert(
+          Math.abs(a * v - b * u) > halfWidth * Math.abs(v - b) + halfLength * Math.abs(u - a),
+          'Vehicle touches ' + name + ' at ' + [x, z]
+        )
+      }
+    }
+  }
+}
 for (const node of street.filter((n) => n.getName() === '车辆 · solid')) {
-  const instances = node.getExtension('EXT_mesh_gpu_instancing').getAttribute('TRANSLATION')
+  const batch = node.getExtension('EXT_mesh_gpu_instancing')
+  const instances = batch.getAttribute('TRANSLATION')
   for (let i = 0; i < instances.getCount(); i++) {
     const [x, , z] = instances.getElement(i, [])
+    if (node.getExtras().lod.level === 0) {
+      const [, y, , w] = batch.getAttribute('ROTATION').getElement(i, [])
+      vehicleClearance(x, z, 2 * Math.atan2(y, w), batch.getAttribute('SCALE').getElement(i, [])[0])
+    }
     cars[node.getExtras().lod.level].push([x, z, 1.32])
     assert(!onPlayingField(x, z, 2.75), 'Vehicle on a sports surface at ' + [x, z])
     assert(!onGateApproach(x, z, 2.75), 'Vehicle in the approach to Gate 6')
@@ -122,6 +162,11 @@ function pass(x, z, key) {
   return y
 }
 function passages() {
+  for (const id of ['north', 'b41', 'marine', 'new', 'b163']) {
+    const [x, z, tx, tz] = locations.places.find((p) => p.id === id).walk
+    const d = Math.hypot(tx - x, tz - z)
+    for (let t = 0; t < d - 1.55; t += 0.2) pass(x + ((tx - x) * t) / d, z + ((tz - z) * t) / d, id + ' entrance')
+  }
   for (const { x, z, width, depth, yaw } of gardens) {
     for (const side of [-1, 1]) {
       const u = side * (width / 2 + 1.96)
@@ -243,6 +288,23 @@ console.log(
 for (const [x, , z] of points(street, / · (asphalt|paint)$/))
   assert(!onPlayingField(x, z), 'Parking pavement on a sports surface')
 const academics = await meshes('academics')
+for (const [id, floors, label, key] of [
+  [27, 10, '海洋科技大楼', 'oceanName'],
+  [41, 9, '文科大楼', 'humanitiesName'],
+  [45, 8, '水生生物科研楼', 'aquaticName'],
+  [50, 9, '海洋信息工程大楼', 'informationName'],
+]) {
+  const b = layout.buildings.find((building) => building.id === id)
+  assert.equal(b.f, floors, label)
+  assert.equal(b.heights.length, b.geo.length, label)
+  assert.equal(b.h, Math.max(...b.heights))
+  points(academics, new RegExp(label + ' · ' + key + '$'))
+  const high = Math.max(...points(academics, new RegExp('^' + label + ' · ')).map((p) => p[1]))
+  assert(Math.abs(high - b.h) < 0.35, label + ' top at ' + high)
+}
+const phaseFour = layout.buildings.filter((b) => b.id >= 46 && b.id <= 49)
+assert.equal(phaseFour.length, 4)
+assert(phaseFour.every((b) => b.f === 10 && b.h < 37 && b.northUnits.length === 1))
 points(academics, /苏友楼.* · suyou/)
 const labSign = points(academics, /公共实验室.* · labName/)
 // Check the sightline over the projecting canopy from the walking viewpoint.
