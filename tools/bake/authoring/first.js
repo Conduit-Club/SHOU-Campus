@@ -17,6 +17,7 @@ import {
 } from './first-plan.js'
 import { condensers, course, edges, parapet, shopfront } from './architecture.js'
 import { signMaterial, sign } from './materials.js'
+import { seminarEntrance, teachingCourt } from './water-court.js'
 
 const white = 0xece8dc,
   ledge = 0xd8d4c9,
@@ -251,6 +252,7 @@ export function firstTeaching(g) {
   })
   g.group('第一教学楼 · 圆厅', () => roundHall(g))
   g.group('一二教 · 露天折廊', () => walkway(g))
+  teachingCourt(g)
 }
 
 function atriumRoof(g) {
@@ -384,10 +386,8 @@ function seminarRooms(g) {
   for (const s of [-1, 1]) g.trim(23.71 + s * 6.66, 0.09, 27.85, 0.63, 4.19, 0.63, ledge)
   g.pane(38.67, 4.22, 26.86, 15.34, 4.66, 0.42, 0x42616f)
   for (let j = 0; j <= 12; j++) g.trim(31.36 + j * 1.23, 4.21, 27.1, 0.14, 4.73, 0.27, iron)
-  g.trim(32.16, 9.57, 18, 4.17, 0.63, 20.7, 0x66818a)
-  g.trim(40.19, 9.55, 26.52, 12.31, 0.59, 4.18, 0x7d9598)
-  for (let j = 0; j <= 22; j++) g.trim(32.16, 10.2, 7.79 + j * 0.93, 4.21, 0.084, 0.091, 0xb2b4b0)
-  for (let j = 0; j <= 9; j++) g.trim(34.18 + j * 1.34, 10.14, 26.49, 0.094, 0.105, 4.23, ledge)
+  g.trim(32.16, 9.57, 17.07, 4.17, 0.63, 18.8, 0x66818a)
+  for (let j = 0; j <= 20; j++) g.trim(32.16, 10.2, 7.79 + j * 0.93, 4.21, 0.084, 0.091, 0xb2b4b0)
   // Open under both links. The east gallery reaches the third teaching
   // building; no enclosed bridge ends on the south elevation.
   for (const [x, z, w, ang] of [
@@ -419,6 +419,7 @@ export function secondTeaching(g) {
       }
       atriumRoof(g)
       seminarRooms(g)
+      seminarEntrance(g)
       g.trim(1.75, 0.14, 14.25, 6.55, 16.34, 6.27, 0x887e75)
       g.pane(5.13, 0.61, 14.23, 0.42, 15.27, 6.03, 0x53737c)
       for (let i = 0; i < 5; i++) g.trim(5.32, 0.59, 11.28 + i * 1.46, 0.11, 15.38, 0.071, iron)

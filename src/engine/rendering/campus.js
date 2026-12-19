@@ -106,7 +106,7 @@ export async function loadCampus(renderer, policy, options, signal, changed, pro
   if (!plane?.geometry) throw Error('地表模型缺少湖面')
   plane.removeFromParent()
   plane.material.dispose()
-  const water = makeWater(world, plane.geometry, waves, policy.tier === 2)
+  const water = makeWater(world, plane.geometry, waves, policy.tier === 2, plane.userData.basins)
   world.water = water
   scene.add(water)
   const sun = sunlight(world, renderer)

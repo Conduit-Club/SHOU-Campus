@@ -6,6 +6,7 @@ import { facultyEntries } from './faculty-plan.js'
 import { galleryFive, lakeEntries } from './lakefront-plan.js'
 import { inCourt } from './classroom-plan.js'
 import { inGym } from './gym-plan.js'
+import { atPond, monument } from './first-plan.js'
 import {
   atlas as data,
   bounds,
@@ -438,6 +439,16 @@ for (const [id, title, x, z] of [
     words: '校内 ' + title.replace(/第(.)教学楼/, '$1教'),
   })
 }
+const [stoneX, stoneZ] = atPond(...monument)
+places.push({
+  id: 'pond',
+  title: '一二教水院',
+  short: '一二教水院',
+  pin: [stoneX, 4.46, stoneZ],
+  pose: [228, 44, 105, 165, 3, 98, 48],
+  walk: [...atPond(monument[0], 71.51), ...atPond(monument[0], 26), 4.39],
+  words: '一教 二教 折廊 石像 孔子像 水池 喷泉',
+})
 const groundViews = {
   b2: [101, 663],
   b4: [-1, -357, -6, -374, 4.7],

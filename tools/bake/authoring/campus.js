@@ -3,6 +3,8 @@ import { heritage } from './heritage.js'
 import { landmarks } from './landmarks.js'
 import { nearby } from './neighbors.js'
 import * as T from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { raisedBasins, basinLevel } from './classroom-plan.js'
 
 import { streetLife } from './street.js'
 
@@ -72,13 +74,27 @@ export function campus() {
     facade(mats, name, i)
 
   const ground = makeTerrain(mats)
+  // One water mesh, including the three shallow teaching courtyards.
+  // Local XY becomes world X,-Z when the water is laid flat.
+  const lakeLevel = -1.22
+  const courtShapes = raisedBasins.map((ring) => new T.Shape(ring.map(([x, z]) => new T.Vector2(x, -z))))
   const water = new T.Mesh(
-    new T.PlaneGeometry(5150, 5050),
+    mergeGeometries([
+      new T.PlaneGeometry(5150, 5050),
+      new T.ShapeGeometry(courtShapes).translate(0, 0, basinLevel - lakeLevel),
+    ]),
     new T.MeshStandardMaterial({ color: 0x276d7d, roughness: 0.24 })
   )
   water.name = '湖面'
   water.userData.role = 'water'
-  water.position.y = -1.22
+  water.userData.basins = {
+    level: basinLevel,
+    regions: raisedBasins.map((ring) => {
+      const { min, max } = new T.Box2().setFromPoints(ring.map(([x, z]) => new T.Vector2(x, z)))
+      return [min.x, min.y, max.x, max.y]
+    }),
+  }
+  water.position.y = lakeLevel
   water.rotation.x = -Math.PI / 2
 
   const bridges = makeBridges(mats)

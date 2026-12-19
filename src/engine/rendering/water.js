@@ -3,7 +3,7 @@ import { Water } from 'three/addons/objects/Water.js'
 const { PI } = Math
 
 export const waterY = -1.22
-export function makeWater(world, geometry, normal, high = true) {
+export function makeWater(world, geometry, normal, high = true, basins) {
   normal.flipY = false
   normal.wrapS = normal.wrapT = T.RepeatWrapping
   normal.anisotropy = 2
@@ -48,7 +48,8 @@ export function makeWater(world, geometry, normal, high = true) {
     float spec=max(0.,dot(reflect(-sunDirection,N),V));
     float sparkle=pow(spec,430.)*1.8+pow(spec,40.)*.115;
     float sheen=.16+.54*pow(grazing,2.12);
-    vec3 tint=mix(vec3(.032,.109,.105),vec3(.006,.025,.054),dusk);
+    bool shallow = worldPosition.y > 0.;
+    vec3 tint=mix(shallow?vec3(.121,.16,.082):vec3(.032,.109,.105),vec3(.006,.025,.054),dusk);
     vec3 depth=tint*(.62+.4*light)*(.47+.53*shadow);
     vec3 sky=vec3(.071,.208,.254)*(1.-.78*dusk);
     image=mix(image,sky,planeView);
@@ -80,7 +81,27 @@ export function makeWater(world, geometry, normal, high = true) {
     if (!dirty && cam.matrixWorld.equals(key) && cam.projectionMatrix.equals(proj)) return
     key.copy(cam.matrixWorld)
     proj.copy(cam.projectionMatrix)
-    reflect.call(this, r, scene, cam, ...rest)
+    // A single planar pass is shared by all water. At eye level use the
+    // nearby pool as the mirror, blending back to the lake at distance.
+    // Only the reflection camera moves. The water vertices stay put.
+    const matrix = this.matrixWorld.elements
+    const y = matrix[13]
+    if (basins) {
+      const { x, z } = cam.position
+      let distance = Infinity
+      for (const [l, t, h, b] of basins.regions) {
+        distance = Math.min(
+          distance,
+          Math.hypot(Math.max(l - x, 0, x - h), Math.max(t - z, 0, z - b), cam.position.y)
+        )
+      }
+      matrix[13] = T.MathUtils.lerp(basins.level, y, T.MathUtils.smoothstep(distance, 18, 49))
+    }
+    try {
+      reflect.call(this, r, scene, cam, ...rest)
+    } finally {
+      matrix[13] = y
+    }
     dirty = false
   }
   water.close = () => {

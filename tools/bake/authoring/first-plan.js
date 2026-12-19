@@ -109,10 +109,47 @@ export const pavilions = [
     [35.17, 0.39],
   ],
 ]
-const rotateSecond = (ps) => ps.map(([u, v]) => [129 + (u + v) * Math.SQRT1_2, 70 + (v - u) * Math.SQRT1_2])
+export const atPond = (u, v) => [129 + (u + v) * Math.SQRT1_2, 70 + (v - u) * Math.SQRT1_2]
+const rotateSecond = (ps) => ps.map(([u, v]) => atPond(u, v))
+// The bridge crosses a single stepped basin. The paved peninsula
+// projects from its south side and the pergola sits at the bend.
+export const pond = [
+  [-53.67, 46.36],
+  [-39.84, 32.53],
+  [-18.41, 53.96],
+  [-1.42, 36.97],
+  [48.31, 36.97],
+  [54.31, 42.97],
+  [54.31, 67.46],
+  [38.14, 67.46],
+  [38.14, 48.63],
+  [13.88, 48.63],
+  [13.88, 60.12],
+  [8.38, 60.12],
+  [8.38, 63.91],
+  [5.92, 63.91],
+  [5.92, 67.46],
+  [-32.57, 67.46],
+]
+export const pondOutline = rotateSecond(pond)
+export const monument = [31.59, 54.12]
+export function atWaterCourt(x, z) {
+  if (x < 96 || x > 225 || z < 47 || z > 160) return false
+  const u = (x - 129 - z + 70) * Math.SQRT1_2,
+    v = (x - 129 + z - 70) * Math.SQRT1_2
+  return u >= -54 && u <= 55 && v >= 26.5 && v <= 69
+}
 export const secondPlan = {
-  geo: [...ranges.map((axis) => foldedOutline(0, axis, 6)), atrium, ...pavilions].map((ring) => [
-    rotateSecond(ring),
-  ]),
-  heights: [18.8, 18.8, 16.12, 10.08, 10.08, 14.26],
+  geo: [
+    ...ranges.map((axis) => foldedOutline(0, axis, 6)),
+    atrium,
+    ...pavilions,
+    [
+      [10.275, 19.345],
+      [16.085, 19.345],
+      [16.085, 24.955],
+      [10.275, 24.955],
+    ],
+  ].map((ring) => [rotateSecond(ring)]),
+  heights: [18.8, 18.8, 16.12, 10.61, 10.61, 14.26, 17.92],
 }

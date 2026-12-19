@@ -21,6 +21,7 @@ import { bays, edgeOfRoad, streetFrame, fromStreet } from './shangyuan-plan.js'
 import { theatreParking } from './theatre-grounds.js'
 import { inBays, parkingRows, pitch } from './parking.js'
 import { northFootway, thirdGate } from './north-courts.js'
+import { atPond } from './first-plan.js'
 
 const metal = 0x333b42,
   black = 0x212123
@@ -199,6 +200,41 @@ function streetlamp(g) {
   g.box('light', 0, 7, 1.74, 0.35, 0.109, 0.98, 0xfbf4e6)
 }
 const roofs = atlas.buildings.filter((b) => !b.base).flatMap((b) => b.geo.map((pg) => ({ pg, ...bounds(pg[0]) })))
+const noParking = [...roofs, ...atlas.water.map((pg) => ({ pg, ...bounds(pg[0]) }))]
+// Clip wall and bank segments against the actual oriented car box.
+// Checking the centre or just the four corners misses a narrow pier.
+function fitsCar(x, z, yaw, scale, neighbours) {
+  const c = cos(yaw),
+    s = sin(yaw),
+    w = 0.94 * scale,
+    d = 2.36 * scale
+  const local = ([u, v]) => [(u - x) * c - (v - z) * s, (u - x) * s + (v - z) * c]
+  function overlaps({ pg, xmin, xmax, zmin, zmax }) {
+    if (x < xmin - 2.75 || x > xmax + 2.75 || z < zmin - 2.75 || z > zmax + 2.75) return false
+    if (polyHit([x, z], pg)) return true
+    for (const ring of pg) {
+      let [a, b] = local(ring.at(-1))
+      for (const point of ring) {
+        const [u, v] = local(point)
+        if (
+          Math.min(a, u) <= w &&
+          Math.max(a, u) >= -w &&
+          Math.min(b, v) <= d &&
+          Math.max(b, v) >= -d &&
+          Math.abs(a * v - b * u) <= w * Math.abs(v - b) + d * Math.abs(u - a)
+        )
+          return true
+        a = u
+        b = v
+      }
+    }
+    return false
+  }
+  if (noParking.some(overlaps) || neighbours.some(overlaps)) return false
+  const ring = shape(x, z, 2 * w, 2 * d, yaw)
+  neighbours.push({ pg: [ring], ...bounds(ring) })
+  return true
+}
 function clear(x, z, d = 0) {
   // Keep the corner at the transport courtyard free for turning vehicles.
   if (Math.hypot(x + 348.75, z + 230.3) < 3.45) return false
@@ -297,7 +333,7 @@ export function streetLife(world) {
     g.trim(x, 0.05, z, w, y, d, c, a)
     g.trim(x, y + 0.049, z, w * 0.996, 0.13, d * 0.96, tint(c, 1.14), a)
   }
-  for (const [x, z, a, count] of [
+  for (const [x, z, a, count, sheltered = true] of [
     [-94, 395, 0, 5],
     [127, 394, 0, 6],
     [214, 390, 0, 4],
@@ -310,12 +346,12 @@ export function streetLife(world) {
     [118, -188, 30, 2],
     [-277, -338, 0, 4],
     [44.8, 215.9, 90, 4],
-    [136, 121, 45, 4],
+    [...atPond(-23.48, 27.72), 45, 4, false],
   ]) {
     const w = count * 2.8
     g.frame(x, z, a * D, () => {
-      g.trim(0, 2.2, 0, w, 0.17, 3.11, 0x337568)
-      for (let i = 0; i <= count; i++) {
+      if (sheltered) g.trim(0, 2.2, 0, w, 0.17, 3.11, 0x337568)
+      for (let i = 0; sheltered && i <= count; i++) {
         const u = (i - count * 0.5) * 2.8
         g.trim(u, 0.045, -1, 0.096, 2.24, 0.082, 0x5b6962)
         g.trim(u, 2.37, 0, 0.066, 0.038, 3.09, 0x91b4ab)
@@ -517,17 +553,19 @@ export function streetLife(world) {
   const paints = [
     0xe1e3e1, 0xffffff, 0xc5cacb, 0x983839, 0x38445a, 0x282c2f, 0x92979c, 0xd5d0c4, 0x445564, 0xe9ebe7,
   ]
+  const parkedBoxes = []
   cars.forEach((a, i) =>
     props.place(
       (g) => car(g, paints[i], i % 3 === 0, i % 2 === 0, r),
       // Clip after sampling so that changing a crossing cannot reshuffle
       // seeded street furniture and vehicles elsewhere in the district.
       a.filter(
-        ([x, z]) =>
+        ([x, z, yaw, , scale]) =>
           !onGateApproach(x, z, 2.75) &&
           !besideGate(x, z, 3.2) &&
           !onSideCrossing(x, z, 2.6) &&
-          Math.hypot(x - thirdGate.x, z - thirdGate.z) > 15
+          Math.hypot(x - thirdGate.x, z - thirdGate.z) > 15 &&
+          fitsCar(x, z, yaw, scale, parkedBoxes)
       ),
       '车辆',
       145,

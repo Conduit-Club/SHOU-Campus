@@ -1,9 +1,10 @@
-import { PI, sin, cos } from './geometry.js'
+import { PI, sin, cos, arc } from './geometry.js'
 import { shape } from './fabric.js'
 import { sign, signMaterial } from './materials.js'
 import { hip, sides } from './details.js'
 import { course, parapet, edges, condensers, planter } from './architecture.js'
 import { deck } from './research.js'
+import { spray } from './water-court.js'
 import { classroomSite, classes, archHalf, archZ, depth, basins } from './classroom-plan.js'
 
 const brick = 0x716d6d,
@@ -53,7 +54,36 @@ function wallBays(g, l, yard) {
     for (let i = 0; i < 3; i++) g.trim(u, 15.83 - i * 0.132, 0.434, l / k - 0.88, 0.083, 0.3, 0x796950)
   }
 }
-function teachingRange(g, [x, z, w, d, h], inside) {
+// The end seen across the water court has a circular entry surround,
+// a single stack of tall windows and a louvred return.
+function pondEnd(g, l) {
+  const center = 5.16
+  const frame = [
+    [center - 2.94, 0.09],
+    [center + 2.94, 0.09],
+    [center + 2.94, 4.69],
+    [center - 2.94, 4.69],
+  ]
+  const hole = arc(center, 2.31, 2.13, 0, 2 * PI, 40).slice(0, -1)
+  g.wall('stone', frame, [hole], 0.71, 1.43, chalk)
+  g.pane(center, 0.16, 0.16, 4.42, 4.31, 0.24, 0x394343)
+  for (const t of sides) {
+    g.trim(center + t * 1.08, 0.23, 0.31, 1.86, 3.18, 0.16, 0x706459)
+    g.trim(center + t * 0.09, 1.12, 0.48, 0.066, 0.78, 0.061, lintel)
+    g.trim(center + t * 2.28, 4.66, 0.31, 0.41, 7.93, 0.47, chalk)
+  }
+  for (let j = 0; j < hole.length; j++)
+    g.beam('stone', [...hole[j], 1.43], [...hole[(j + 1) % hole.length], 1.43], 0.081, 0.089, lintel)
+  g.tread(center, 0.078, 1.21, 4.87, 0.162, 2.63, lintel)
+  for (let j = 0; j < 2; j++) {
+    glazing(g, center, 4.88 + j * 4.11, 3.53, 3.39)
+    g.trim(center, 8.38 + j * 4.11, 0.29, 4.96, 0.43, 0.55, chalk)
+  }
+  g.trim(-l / 2 + 1.25, 0.11, 0.26, 2.49, 12.44, 0.46, bars)
+  for (let j = 0; j < 63; j++) g.trim(-l / 2 + 1.25, 0.19 + j * 0.193, 0.5, 2.38, 0.066, 0.17, 0x926858)
+  for (let j = -2; j <= 2; j++) glazing(g, 3.71 * j, 13.41, 2.63, 2.44)
+}
+function teachingRange(g, [x, z, w, d, h], inside, byPond = false) {
   const ring = shape(x, z, w, d)
   g.prism('brick', ring, 0.09, 12.45, brick)
   g.prism('stone', ring, 12.54, 3.94, chalk, 'roof', grey)
@@ -66,7 +96,7 @@ function teachingRange(g, [x, z, w, d, h], inside) {
     course(g, ring, y, r, 0.46, color)
   for (const t of sides) {
     g.frame(x, z + (t * d) / 2, t > 0 ? 0 : PI, () => wallBays(g, w, t === inside))
-    g.frame(x + (t * w) / 2, z, (t * PI) / 2, () => wallBays(g, d, true))
+    g.frame(x + (t * w) / 2, z, (t * PI) / 2, () => (byPond && t < 0 ? pondEnd(g, d) : wallBays(g, d, true)))
   }
   deck(g, ring.reverse(), 16.48, h, 8.04)
   for (const s of sides) condensers(g, x + s * 8.09, z, 16.48, 4)
@@ -290,7 +320,6 @@ function garden(g, s) {
 function fountain(g, [x, z, w, d]) {
   const curb = shape(x, z, w, d)
   course(g, curb, 0.036, 0.32, 0.36, 0x434444)
-  g.surface('glass', curb, 0.194, 0x526661)
   for (const t of sides)
     for (let k = 0; k < 4; k++)
       g.cyl(
@@ -304,20 +333,7 @@ function fountain(g, [x, z, w, d]) {
         7,
         0.81
       )
-  for (let j = -3; j <= 3; j++)
-    if (j) {
-      const u = x + j * 7.56
-      for (let i = 0; i < 3; i++)
-        g.ring('glass', u, z, 0.61 + i * 0.35, 0.66 + i * 0.35, 0, PI * 2, 0.212, 0, 0x849c9b, 16)
-      for (let k = 0; k < 7; k++) {
-        const pt = (t) => [
-          u + 0.46 * t * cos(k * 2.97),
-          0.21 + (1 - t * t) * (1.86 + 0.41 * sin(k * 0.62)),
-          z + 0.54 * t * sin(k * 2.97),
-        ]
-        for (let t = 0; t < 3; t++) g.beam('glass', pt(t / 3), pt((t + 1) / 3), 0.066, 0.076, 0xc5dbdb)
-      }
-    }
+  for (let j = -3; j <= 3; j++) if (j) spray(g, x + j * 7.56, z, 2.23)
 }
 function paths(g) {
   g.surface('paving', shape(0, -9.8, 19.79, 96.52), 0.081, 0xbfbaaf)
@@ -365,7 +381,7 @@ export function twinCourts(g) {
       signMaterial(g.mats, 'classNumber' + id, String(number), '#f1eee0', 'Arial, sans-serif')
       g.group((number === 4 ? '第四' : '第三') + '教学楼 · 庭院', () => {
         teachingRange(g, p[0], 1)
-        teachingRange(g, p[1], -1)
+        teachingRange(g, p[1], -1, id === 23)
         for (const k of [2, 3, 5]) flatRange(g, p[k], k === 2 ? 3 : 4)
         stair(g, p[4], true)
         stair(g, p[6], false)

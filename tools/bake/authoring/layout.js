@@ -1,6 +1,6 @@
 import source from '../assets/atlas.json' with { type: 'json' }
 import { PI, arc, cos, sin, smooth } from './geometry.js'
-import { firstPlan, secondPlan, bridgeOutline } from './first-plan.js'
+import { firstPlan, secondPlan, bridgeOutline, atWaterCourt } from './first-plan.js'
 import { libraryPlan } from './library-plan.js'
 import { gymPlan, swimPlan, sportsApron } from './gym-plan.js'
 import { classes, classroomWater, oldBasin, inClassroomWay, inCourt } from './classroom-plan.js'
@@ -542,6 +542,7 @@ const trees = source.trees
   .filter(([x, z]) => {
     if (atLodge(x, z, 2.6)) return false
     if (inClassroomWay(x, z)) return false
+    if (atWaterCourt(x, z)) return false
     if (x > 470 && x < 660 && z < 160 && z > -27) {
       const u = (x - 595 - z + 61) * Math.SQRT1_2
       const v = (x - 595 + z - 61) * Math.SQRT1_2

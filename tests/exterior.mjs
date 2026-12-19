@@ -11,7 +11,8 @@ import { thirdGate, northFootway } from '../tools/bake/authoring/north-courts.js
 import { sitePoint, biology, ocean } from '../tools/bake/authoring/research-plan.js'
 import { facultyEntries, facultyLinks } from '../tools/bake/authoring/faculty-plan.js'
 import { galleryFive, rearLink, lakeEntries } from '../tools/bake/authoring/lakefront-plan.js'
-import { inCourt, basins } from '../tools/bake/authoring/classroom-plan.js'
+import { inCourt, basins, raisedBasins, basinLevel } from '../tools/bake/authoring/classroom-plan.js'
+import { atPond, monument } from '../tools/bake/authoring/first-plan.js'
 import { inGym, sportsSite } from '../tools/bake/authoring/gym-plan.js'
 import { parkingRows, pitch, aisles } from '../tools/bake/authoring/parking.js'
 import { retailPlan, fromStreet, arcadeBays } from '../tools/bake/authoring/shangyuan-plan.js'
@@ -119,7 +120,11 @@ for (const { x, z, count, yaw } of parkingRows) {
   checkRectangle(x, z, yaw, width / 2, 2.65, occupied)
   occupied.push(barrier(shape(x, z, width, 5.3, yaw), 'parking row'))
 }
-const carsAndBuildings = [...ground, ...planted]
+const carsAndBuildings = [
+  ...ground,
+  ...planted,
+  ...layout.water.map((polygon) => ({ polygon, name: 'water', ...bounds(polygon[0]) })),
+]
 for (const node of street.filter((n) => n.getName() === '车辆 · solid')) {
   const batch = node.getExtension('EXT_mesh_gpu_instancing')
   const instances = batch.getAttribute('TRANSLATION')
@@ -249,6 +254,19 @@ function passages() {
     for (let u = 4.88; u <= 59; u += 0.25) pass(...inCourt(u * s, 8.25), 'Teaching garden')
   }
   for (const [x, z] of basins) assert.equal(walker.at(...inCourt(x, z)), null, 'Teaching courtyard water')
+  for (const [x, z] of [
+    [-34, 49],
+    [17, 42],
+    [43, 58],
+    [-14, 61],
+  ])
+    assert.equal(walker.at(...atPond(x, z)), null, 'Fountain basin')
+  const levels = new Set()
+  for (let v = 72.5; v >= 57; v -= 0.095)
+    levels.add(Math.round(1000 * pass(...atPond(monument[0], v), 'Stone figure steps')))
+  assert.deepEqual([...levels], [83, 225, 370, 515, 660], 'Four risers from the walk to the square')
+  for (let v = 49.81; v < 71; v += 0.21) pass(...atPond(16.74, v), 'West edge of the steps')
+  for (let u = -24; u <= 53; u += 0.25) pass(...atPond(u, 34.82), 'Quay along Building 2')
   // Open section of Xuehai Road beneath the history hall. The portal
   // in the west wall is separate from the road under the archive.
   const [, , , width, [, north, south]] = atlas.roads.find(([id]) => id === -2049)
@@ -354,6 +372,18 @@ for (const id of ['east', 'west']) {
   }
 }
 const sports = await meshes('sports')
+const water = (await meshes('land')).find((n) => n.getExtras()?.role === 'water')
+const surface = water.getMesh().listPrimitives()[0].getAttribute('POSITION')
+assert.equal(water.getExtras().basins.regions.length, raisedBasins.length)
+for (const ring of raisedBasins)
+  for (const [x, z] of ring) {
+    let gap = Infinity
+    for (let i = 0; i < surface.getCount(); i++) {
+      const [u, v, h] = surface.getElement(i, [])
+      gap = Math.min(gap, Math.hypot(x - u, z + v, h - 1.22 - basinLevel))
+    }
+    assert(gap < 0.06, 'Raised water mesh is misaligned with the bank')
+  }
 const ribs = sports
   .filter((n) => n.getName().includes('金属肋条'))
   .reduce((n, mesh) => n + mesh.getExtension('EXT_mesh_gpu_instancing').getAttribute('TRANSLATION').getCount(), 0)

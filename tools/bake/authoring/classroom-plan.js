@@ -1,5 +1,6 @@
 import { PI } from './geometry.js'
 import { rectangle, sitePoint } from './research-plan.js'
+import { atPond, pondOutline } from './first-plan.js'
 
 // +X points to Building 4. The arch faces the tree-lined avenue,
 // along -Z in this frame. Both numbered façades flank the same walk.
@@ -43,18 +44,19 @@ const old = [
   [-25.5, 43.8],
   [26.2, -10.8],
   [-89.2, 29.7],
-].map(([u, v]) => inCourt(u, v))
+]
+  .map(([u, v]) => inCourt(u, v))
+  .concat([atPond(16.26, 37.48), atPond(-19.09, 37.47)])
 export function oldBasin(r) {
   if (r.length !== 4) return false
   const x = (r[0][0] + r[2][0]) / 2,
     z = (r[0][1] + r[2][1]) / 2
   return old.some(([a, b]) => Math.hypot(a - x, b - z) < 0.69)
 }
+export const raisedBasins = [pondOutline, ...basins.map((p) => rectangle(p).map(([u, v]) => inCourt(u, v)))]
+export const basinLevel = 0.194
 export function classroomWater(water) {
-  return [
-    ...water.filter(([r]) => !oldBasin(r)),
-    ...basins.map((p) => [rectangle(p).map(([u, v]) => inCourt(u, v))]),
-  ]
+  return [...water.filter(([r]) => !oldBasin(r)), ...raisedBasins.map((r) => [r])]
 }
 export function inClassroomWay(x, z) {
   if (x < 124 || x > 350 || z > 86 || z < -143) return false
