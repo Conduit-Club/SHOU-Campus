@@ -12,31 +12,41 @@ export const rectangle = ([x, z, w, d]) => [
 export function sitePoint({ x, z, yaw }, u, v) {
   return [x + u * cos(yaw) + v * sin(yaw), z - u * sin(yaw) + v * cos(yaw)]
 }
-function site(x, z, yaw, f, parts) {
+function site(x, z, yaw, f, parts, skylight) {
   const axes = { x, z, yaw }
-  const geo = parts.map(([outline]) => [outline.map(([u, v]) => sitePoint(axes, u, v))])
-  const heights = parts.map(([, h]) => h)
-  return { ...axes, parts, plan: { geo, heights, f, h: Math.max(...heights) } }
+  // Both glazed atria are enclosed. Include their roofs on the map and
+  // in selection without generating another solid block in the middle.
+  const roofs = skylight ? [...parts, rect(...skylight)] : parts
+  const geo = roofs.map(([outline]) => [outline.map(([u, v]) => sitePoint(axes, u, v))])
+  const heights = roofs.map(([, h]) => h)
+  return { ...axes, parts, skylight, plan: { geo, heights, f, h: Math.max(...heights) } }
 }
 const rect = (x, z, w, d, h) => [rectangle([x, z, w, d]), h]
 
 // The two high façades meet at the NE corner, leaving a lower SW return.
-export const ocean = site(66, -448, PI / 10, 10, [
+export const ocean = site(
+  66,
+  -448,
+  PI / 10,
+  10,
   [
     [
-      [-32.8, -32.1],
-      [32.4, -32.1],
-      [32.4, 29.9],
-      [9.8, 29.9],
-      [9.8, -6.3],
-      [-32.8, -6.3],
+      [
+        [-32.8, -32.1],
+        [32.4, -32.1],
+        [32.4, 29.9],
+        [9.8, 29.9],
+        [9.8, -6.3],
+        [-32.8, -6.3],
+      ],
+      43,
     ],
-    43,
+    rect(-23.2, 11.8, 19.2, 36.2, 11.34),
+    rect(-1.9, 23.5, 23.4, 17.1, 10.56),
+    rect(-1.9, -2.9, 23.4, 6.8, 9.14),
   ],
-  rect(-23.2, 11.8, 19.2, 36.2, 11.34),
-  rect(-1.9, 23.5, 23.4, 17.1, 10.56),
-  rect(-1.9, -2.9, 23.4, 6.8, 9.14),
-])
+  [-1.9, 7.725, 23.4, 14.45, 10.68]
+)
 // The second library is a three-storey podium with a roof garden.
 // Only the bar on its north edge reaches nine storeys.
 export const humanities = site(145.6, -458.2, 0, 9, [
@@ -45,12 +55,19 @@ export const humanities = site(145.6, -458.2, 0, 9, [
   rect(-27.35, 6.4, 7.1, 35.8, 8.62),
   rect(27.35, 6.4, 7.1, 35.8, 8.62),
 ])
-export const biology = site(39, -517, PI / 10, 8, [
-  rect(0.7, -15.4, 77.8, 11.4, 35.1),
-  rect(-14.75, 12.7, 63.7, 11.2, 35.1),
-  rect(28.35, 4.3, 22.5, 28, 34.42),
-  rect(-22.4, -1.3, 14.8, 16.8, 30.66),
-])
+export const biology = site(
+  39,
+  -517,
+  PI / 10,
+  8,
+  [
+    rect(0.7, -15.4, 77.8, 11.4, 35.1),
+    rect(-14.75, 12.7, 63.7, 11.2, 35.1),
+    rect(28.35, 4.3, 22.5, 28, 34.42),
+    rect(-22.4, -1.3, 14.8, 16.8, 30.66),
+  ],
+  [1.05, -1.3, 32.1, 16.8, 30.13]
+)
 // Original survey item 50 included most of the construction compound.
 // The actual slab is set back from the training buildings, along the
 // service road at the north edge of the west track.

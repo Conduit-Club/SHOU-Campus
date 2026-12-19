@@ -135,9 +135,15 @@ function oceanTower(g) {
   g.surface('paving', rectangle([-2.1, 38.1, 22.3, 12.1]), 0.081, 0xc6c0b3)
   g.surface('paving', rectangle([-2.1, 59.1, 10.1, 30.1]), 0.082, 0xc6c0b3)
   for (const s of sides) g.trim(-2.1 + s * 4.91, 0.082, 59.1, 0.21, 0.019, 30, granite)
-  g.surface('paving', rectangle([-1.9, 7.5, 23.4, 15.2]), 0.082, 0xaaa797)
-  for (let i = -3; i <= 3; i++) g.trim(i * 2.5 - 1.93, 10.48, 7.4, 0.16, 0.2, 14.9, 0xbbbbb4)
-  g.pane(-1.9, 10.41, 7.51, 17.73, 0.17, 14.52, 0x66838a)
+  const [x, z, w, d, top] = ocean.skylight
+  g.surface('paving', rectangle(ocean.skylight), 0.082, 0xaaa797)
+  g.pane(x, top - 0.27, z, w, 0.17, d, 0x66838a)
+  g.pane(x, 9.12, z - d / 2, w, top - 9.31, 0.18, glass)
+  for (let i = -4; i <= 4; i++) {
+    const u = x + (w / 9) * i
+    g.trim(u, top - 0.2, z, 0.16, 0.2, d + 0.21, 0xbbbbb4)
+    g.trim(u, 9.12, z - d / 2, 0.16, top - 9.12, 0.22, 0xbbbbb4)
+  }
 }
 
 function secondLibrary(g) {
@@ -243,9 +249,10 @@ function aquaticResearch(g) {
   for (let i = 0; i < 4; i++) g.trim(-52 - 3.2 * i, 0.082, -1.3, 0.31, 0.013, 26.9, granite)
   for (let j = -2; j <= 2; j++) g.trim(-56, 0.083, 5.17 * j - 1.3, 13.8, 0.014, 0.19, granite)
   doorway(g, -30.22, -1.3, -PI / 2, 10.4, 'aquaticName')
-  g.pane(1, 29.73, -1.3, 32, 0.22, 16.79, 0x79999f)
-  for (let i = -7; i <= 7; i++) g.trim(1 + i * 2.21, 29.93, -1.3, 0.155, 0.19, 16.98, 0xdfe5de)
-  for (let i = -2; i <= 2; i++) g.trim(1, 29.94, -1.3 + i * 3.47, 31.99, 0.18, 0.12, 0xd8dbd4)
+  const [x, z, w, d, top] = biology.skylight
+  g.pane(x, top - 0.4, z, w, 0.22, d, 0x79999f)
+  for (let i = -7; i <= 7; i++) g.trim(x + i * 2.21, top - 0.2, z, 0.155, 0.19, d + 0.18, 0xdfe5de)
+  for (let i = -2; i <= 2; i++) g.trim(x, top - 0.19, z + i * 3.47, w, 0.18, 0.12, 0xd8dbd4)
   for (const s of sides) {
     g.trim(s > 0 ? 39.67 : -38.26, 0.27, -15.32, 0.56, 32.8, 3.94, 0xb4afa4)
     g.pane(s > 0 ? 40 : -38.59, 1.1, -15.32, 0.23, 30.53, 2.69, 0x4b6467)

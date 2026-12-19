@@ -8,7 +8,7 @@ import locations from '../src/content/places.json' with { type: 'json' }
 import { createWalker } from '../src/engine/navigation/walk.js'
 import { polyHit } from '../src/engine/math.js'
 import { thirdGate, northFootway } from '../tools/bake/authoring/north-courts.js'
-import { sitePoint } from '../tools/bake/authoring/research-plan.js'
+import { sitePoint, biology, ocean } from '../tools/bake/authoring/research-plan.js'
 import { facultyEntries, facultyLinks } from '../tools/bake/authoring/faculty-plan.js'
 import { galleryFive, rearLink, lakeEntries } from '../tools/bake/authoring/lakefront-plan.js'
 import { inCourt, basins } from '../tools/bake/authoring/classroom-plan.js'
@@ -421,6 +421,15 @@ for (const [id, floors, label, key] of [
   points(academics, new RegExp(label + ' · ' + key + '$'))
   const high = Math.max(...points(academics, new RegExp('^' + label + ' · ')).map((p) => p[1]))
   assert(Math.abs(high - b.h) < 0.35, label + ' top at ' + high)
+}
+for (const [id, site] of [
+  [27, ocean],
+  [45, biology],
+]) {
+  const b = layout.buildings.find((building) => building.id === id)
+  const [x, z, , , top] = site.skylight
+  const i = b.geo.findIndex((pg) => polyHit(sitePoint(site, x, z), pg))
+  assert.equal(b.heights[i], top, b.name + ' atrium roof')
 }
 const phaseFour = layout.buildings.filter((b) => b.id >= 46 && b.id <= 49)
 assert.equal(phaseFour.length, 4)
