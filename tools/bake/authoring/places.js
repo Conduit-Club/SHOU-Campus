@@ -386,7 +386,7 @@ for (const b of data.buildings) {
     ['校园服务', '公共服务用房', '生活服务', '水上运动设施', '校园服务亭'].includes(title)
   )
     continue
-  if (b.kind === 'retail' || b.kind === 'stand' || b.kind === 'poolhouse') continue
+  if (['retail', 'stand', 'poolhouse', 'temporary'].includes(b.kind)) continue
   used.add(title)
   // Retain the stable bNN links even when the first footprint of a compound
   // is a single-storey service room. Aim at its courtyard, not its first roof.

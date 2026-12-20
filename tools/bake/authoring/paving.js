@@ -87,6 +87,12 @@ export function paving(source, roads, buildings, water) {
   return layers
 }
 
+// Only fill bare ground adjoining the existing pool apron. Overlapping
+// slabs at the same height would flicker in the pedestrian camera.
+export function extendPlazas(plazas, pads) {
+  return opened(clipping.difference(clipping.union(...pads.map((ring) => [ring])), plazas))
+}
+
 export function clearTrunks(trees, roads, bounds) {
   const lanes = []
   for (const [, , t, width, line, local] of roads) {

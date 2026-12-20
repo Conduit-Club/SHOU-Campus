@@ -17,6 +17,7 @@ import { inGym, sportsSite } from '../tools/bake/authoring/gym-plan.js'
 import { westBuildings, westApproach } from '../tools/bake/authoring/west-plan.js'
 import { parkBridge } from '../tools/bake/authoring/paths.js'
 import { strip } from '../tools/bake/authoring/paving.js'
+import { yards } from '../tools/bake/authoring/workyards.js'
 import { hallBays, hallPortal, inQuay } from '../tools/bake/authoring/service-plan.js'
 import { parkingRows, pitch, aisles } from '../tools/bake/authoring/parking.js'
 import { retailPlan, fromStreet, arcadeBays } from '../tools/bake/authoring/shangyuan-plan.js'
@@ -110,6 +111,19 @@ const walls = layout.buildings
   .filter((b) => !b.base)
   .flatMap((b) => (b.groundGeo ?? b.geo).map((polygon) => ({ polygon, name: b.name, ...bounds(polygon[0]) })))
 const localRoads = atlas.roads.filter((row) => row[5])
+// The west cabins fit in a narrow gap between the pool facilities and
+// the sprint straight. Include the roof overhang, not just the wall line.
+for (const { building, bars } of yards) {
+  const nearby = walls.filter((wall) => wall.name !== building.name)
+  for (const { x, z, yaw, w, d } of bars) {
+    checkRectangle(x, z, yaw, w / 2 + 0.17, d / 2 + 0.17, nearby)
+    const edge = shape(x, z, w + 0.34, d + 0.34, yaw)
+    spaced([...edge, edge[0]], 0.25, ([u, v]) =>
+      assert(!onPlayingField(u, v), building.name + ' over sports surface')
+    )
+    nearby.push(barrier(edge, building.name))
+  }
+}
 for (const [id, , , width, line] of localRoads) {
   assert(id < -2070 || id > -2067, 'Legacy path through the west labs')
   spaced(line, 0.25, ([x, z]) =>

@@ -4,9 +4,10 @@ import { firstPlan, secondPlan, bridgeOutline, atWaterCourt } from './first-plan
 import { libraryPlan } from './library-plan.js'
 import { gymPlan, swimPlan, sportsApron } from './gym-plan.js'
 import { westBuildings, westRoads, inWestAccess } from './west-plan.js'
-import { paving, clearTrunks } from './paving.js'
+import { paving, clearTrunks, extendPlazas } from './paving.js'
 import { serviceSites, hallBays, hallPortal, quay, storage } from './service-plan.js'
 import { campusPaths } from './paths.js'
+import { yards, yardPads, inYard } from './workyards.js'
 import { classes, classroomWater, oldBasin, inClassroomWay, inCourt } from './classroom-plan.js'
 import { retailFootprint, toStreet } from './shangyuan-plan.js'
 import { researchSites, information, sitePoint, academicDrive, civicCourt } from './research-plan.js'
@@ -440,6 +441,7 @@ for (const { id, from, axis, d, base, h, floors } of facultyLinks) {
   const { name } = buildings.find((b) => b.id === from)
   buildings.push({ id, kind: 'link', name, origin: 0, base, h, f: floors, geo: [[ribbon(axis, d)]] })
 }
+for (const { building } of yards) buildings.push(building)
 
 // Gate 6 uses a common road frame. U points NE along Shangyuan Road,
 // V points out of the campus. The origin is the crossing of the road axes.
@@ -787,6 +789,7 @@ surfaces.plaza = surfaces.plaza.map((polygon) => {
   return polygon
 })
 surfaces.plaza.push(
+  ...extendPlazas(surfaces.plaza, yardPads),
   ...aisles.map((p) => [p]),
   // The shared approach to Building 5 is paved across to the nearby
   // parking bays. The north-south path runs within that wider apron.
@@ -809,7 +812,11 @@ surfaces.plaza.push(
 export const atlas = {
   ...source,
   buildings,
-  trees: clearTrunks(trees, roads, bounds).concat(medianTrees),
+  trees: clearTrunks(
+    trees.filter(([x, z]) => !inYard(x, z)),
+    roads,
+    bounds
+  ).concat(medianTrees),
   roads,
   surfaces,
   water,

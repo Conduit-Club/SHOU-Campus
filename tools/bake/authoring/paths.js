@@ -2,6 +2,7 @@ import { sitePoint } from './research-plan.js'
 import source from '../assets/atlas.json' with { type: 'json' }
 import { len } from './geometry.js'
 import { northFootway } from './north-courts.js'
+import { poolWay } from './workyards.js'
 
 // Approach the open bridge end rather than running into a side parapet.
 function bridgePoint(id, u, v) {
@@ -145,7 +146,7 @@ function align([id, , , , path]) {
         [525, -12],
       ]
     case 386835320:
-      return [path[0], [-350.03, 290.46], [-365.59, 311.44], [-375.73, 345.45], ...path.slice(2)]
+      return [path[0], ...poolWay, ...path.slice(2)]
     // Follow the southern curve on the grass side of the track, then
     // keep to the shore east of the ship. The old diagonal crossed 8 lanes.
     case -2084:

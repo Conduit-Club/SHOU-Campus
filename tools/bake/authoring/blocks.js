@@ -8,6 +8,7 @@ import { minorEntrances } from './side-gates.js'
 import { researchBuildings } from './research.js'
 import { westLab } from './west-labs.js'
 import { parcelCentre, serviceHut, stores } from './service.js'
+import { workyards } from './workyards.js'
 import { administration } from './administration.js'
 import { lakeFaculties } from './faculties.js'
 import { northArc } from './lakefront.js'
@@ -411,6 +412,7 @@ function dormitory(g, b) {
 export function makeLiving(mats) {
   const g = new Kit(mats, 286)
   sharedBuildings(g, atlas.buildings)
+  workyards(g)
   courtyardGardens(g)
   numberPlates(g, atlas.buildings)
   for (const b of atlas.buildings) {

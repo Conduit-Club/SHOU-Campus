@@ -57,6 +57,7 @@
 - 西操场升旗台按使用者指认置于北半圆正中外侧，正对球场。模型台阶距跑道缓冲带外沿 3.85 米，退距为估值。
 - 锦程路、求志路等沿原有道路中线去重。宿舍院内步道按楼间空隙、院门与花坛位置推算。环湖路接在桥头，南园小桥按原路网的高架标记和水面范围补齐桥面。铺装、桥栏和步道宽度均用于模型漫游，未作现场测量。
 - [2026 年 6 月 21 日交通通告](https://hqc.shou.edu.cn/2026/0621/c18824a353832/page.htm)明确求志路全段禁停。按通告清空沿路车辆。保留网球场的固定场地，场地开放状态和临时管制不在模型中模拟。
+- [宿舍维修第二批施工范围图](https://hqc.shou.edu.cn/2026/0616/c18824a353551/page.htm)标明剧院东侧和西体育场西侧的工人生活区。两处临时用房的轮廓参考 [2025 年 5 月高分底图](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89693%2C30.88697%2C19&mode=explore&active=12718)。对比 Sentinel-2 [2026 年 8 月 2 日](https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2A_51RUQ_20260802_1_L2A)、[9 月 14 日](https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_51RUQ_20260914_0_L2A)和[12 月 7 日](https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2A_51RUQ_20261207_0_L2A)的真彩色影像，东侧两排屋面已大面积转蓝。图像分辨率为 10 米，不能确定单栋数量、楼层和改造方式。按一至两层轻型板房近似，平面与配色单列在 [workyards.js](../tools/bake/authoring/workyards.js)。
 - 上元路共享区按[海大侧影像](https://livingatlas.arcgis.com/wayback/#mapCenter=121.8951%2C30.8818%2C19&mode=explore&active=12718)保留四栋的折角、通道、坡屋面和东北端圆厅。[临港街拍](https://www.163.com/dy/article/EAQDROEB0525ELQP.html)和[校方招租公告](https://www.shou.edu.cn/2013/0517/c285a43230/page.htm)用于核对方柱、廊下台阶、上层退台和商铺用途。照片不能逐间确定楼号，招牌、橱窗和停放的自行车均为程序化示意。
 - 11 组实景对照使用项目提供的历史航拍抽帧。机位按地面特征与画面控制点拟合，拍摄时间、位置、屋顶和植物状态可能存在差异。原片不随项目分发。可在 [航拍机位](../tools/bake/assets/frames.json) 查看相对来源标识与帧序。
 - 旧版程序化模型在保留图文信息中心、校园布局、楼体与局部内景的基础上重新导出。外部建筑和室内片段使用不同坐标原点。某栋楼出现在地图上，不表示有整层室内平面图。
