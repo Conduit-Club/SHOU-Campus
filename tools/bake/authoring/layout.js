@@ -63,6 +63,16 @@ export const athletics = {
   eastSprint: { start: -65, end: 65 },
 }
 export const trackEdge = athletics.radius + athletics.lane * athletics.lanes + athletics.runoff
+// Register the outdoor pool against the west pitch. The two centres
+// are about 67 m apart on the overhead image and the MC water section.
+export const westPool = {
+  x: athletics.west[0] - 67.4,
+  z: athletics.west[1] - 0.49,
+  w: 33.2,
+  d: 59.2,
+  basin: 22,
+  length: 50,
+}
 // North apex, on the longitudinal axis. The apron starts 2.30 m beyond
 // the outer run-off. The steps and the poles sit farther back on it.
 export const westFlag = {
@@ -108,7 +118,7 @@ export function onPlayingField(x, z, margin = 0) {
     [athletics.east[0] + 50, athletics.east[1], 8, 82],
     [-180.5, 365.5, 71, 95],
     [11.6, 353.9, 76.8, 76],
-    [-348, 366, 40, 65],
+    [westPool.x, westPool.z, westPool.w, westPool.d],
     [492, -16, 34, 47],
   ].some(([cx, cz, w, d]) => Math.abs(x - cx) < w / 2 + margin && Math.abs(z - cz) < d / 2 + margin)
 }
@@ -416,7 +426,27 @@ buildings.push(residence({ id: 174, name: '第17小区', origin: 0, geo: [[shape
 buildings.push(residence({ id: 175, name: '第17小区', origin: 0, geo: [[shape(-308.4, -335.14, 24.9, 11.74)]] }))
 // The one-storey hipped roof north of the outdoor pool appears in both
 // DJI_0842 and the survey of the MC world. Its use is not labelled.
-export const poolHouse = { x: -346, z: 327.3, w: 32, d: 9.8 }
+export const poolHouse = { x: westPool.x, z: westPool.z - westPool.d / 2 - 7.72, w: 32, d: 9.8 }
+// The low roof south of the outdoor pool and the striped canopy at
+// the landing are separate structures. The former opens to the south.
+export const trackAnnex = { x: -331.8, z: 435.58, w: 13.06, d: 20.66, h: 5.65, opening: 8.72 }
+{
+  const { x, z, w, d, h, opening } = trackAnnex
+  const side = (w - opening) / 2
+  buildings.push({
+    id: 182,
+    name: '西体育场西南侧用房',
+    kind: 'fieldstore',
+    f: 1,
+    origin: 0,
+    h,
+    geo: [[shape(x, z, w, d)]],
+    groundGeo: [
+      [shape(x, z - 3, w, d - 6)],
+      ...[-1, 1].map((s) => [shape(x + (s * (w - side)) / 2, z + d / 2 - 3, side, 6)]),
+    ],
+  })
+}
 buildings.push({
   id: 172,
   kind: 'poolhouse',
@@ -615,6 +645,7 @@ const trees = source.trees
     if (Math.abs(x - 362) < 2 && Math.abs(z - 168) < 2) return false
     if (Math.abs(x - poolHouse.x) < poolHouse.w / 2 + 1 && Math.abs(z - poolHouse.z) < poolHouse.d / 2 + 1)
       return false
+    if (x > -360 && x < -322 && z > 397 && z < 453) return false
     if (x > 67 && x < 92 && Math.abs(z - 86.5) < 4.9) return false
     if (Math.abs(x + z - 564) < 7.5 && x > 505 && x < 525) return false
     if (Math.abs(x + z - 689) < 6.2 && x > 554 && x < 582) return false
@@ -668,6 +699,24 @@ const trees = source.trees
       return [x + b * 0.11, z - a * 0.11, tree[2], tree[3]]
     return tree
   })
+// Tree crowns between the pale pitched roof and the pool. Leave the
+// path beside the sprint fence and the timber apron unobstructed.
+for (const [x, z, h] of [
+  [-366.4, 348.1, 5.6],
+  [-369.9, 367.4, 6.3],
+  [-365.4, 382.2, 6.85],
+  [-365.7, 397.81, 5.84],
+  [-368.73, 407.34, 7.4],
+  [-378.6, 400.42, 4.67],
+  [-383.48, 413.42, 6.1],
+  [-364.49, 424.84, 6.9],
+  [-371.72, 427.17, 5.86],
+])
+  trees.push([x, z, 0, h])
+for (let i = 0; i < 5; i++) {
+  trees.push([-352.63 + 6 * i, 401.95 + (i % 2), 0, 6.23 + (i % 3)])
+  trees.push([-352.04 + 5.89 * i, 417.43 + 1.24 * (i % 2), 0, 7.41 - (i % 3)])
+}
 for (const { x, z, yaw, depth } of gardens) {
   trees.push([x, z, 0, depth > 15 ? 5.7 : 4.7])
   for (const s of [-1, 1]) {

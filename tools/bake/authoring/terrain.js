@@ -1,5 +1,6 @@
 import { Build, PI, TAU, cos, sin, rng, spaced, offset, tint } from './geometry.js'
 import { Kit, flat, atlas, polyHit, shape, bounds } from './fabric.js'
+import { riversideLawn, paveLayer } from './paving.js'
 import { onSideCrossing } from './layout.js'
 import { canvas } from './materials.js'
 import { sculptures } from './art.js'
@@ -130,12 +131,13 @@ export function makeTerrain(mats) {
   a.group('道路与街坊', () => {
     flat(a, 'soil', S.apron, 0.015, 0xb4b0a7)
     flat(a, 'paving', S.plaza, 0.022, 0xcac5bc)
-    flat(a, 'paving', S.walk, 0.031, 0xd1c6b5)
-    flat(a, 'paving', S.lip, 0.038, 0xc3b8a6)
-    flat(a, 'asphalt', S.minor, 0.044, 0x918d87)
-    flat(a, 'paving', S.edges, 0.05, 0xbeb9aa)
+    a.surface('lawn', riversideLawn, 0.026, 0x829652)
+    paveLayer(a, 'paving', S.walk, 0.031, 0xd1c6b5)
+    paveLayer(a, 'paving', S.lip, 0.038, 0xc3b8a6)
+    paveLayer(a, 'asphalt', S.minor, 0.044, 0x918d87)
+    paveLayer(a, 'paving', S.edges, 0.05, 0xbeb9aa)
     flat(a, 'paving', S.axis, 0.057, 0xe6d5bd)
-    flat(a, 'asphalt', S.asphalt, 0.064, 0x666769)
+    paveLayer(a, 'asphalt', S.asphalt, 0.064, 0x666769)
     flat(a, 'asphalt', S.deck, 0.073, 0x858481)
   })
   const land = a.finish('临港 · 地表')

@@ -24,6 +24,8 @@ import { retailPlan, fromStreet, arcadeBays } from '../tools/bake/authoring/shan
 import { offset, mix2, len, spaced } from '../tools/bake/authoring/geometry.js'
 import {
   athletics,
+  trackAnnex,
+  westPool,
   trackClearance,
   onPlayingField,
   onGateApproach,
@@ -112,6 +114,13 @@ const walls = layout.buildings
   .filter((b) => !b.base)
   .flatMap((b) => (b.groundGeo ?? b.geo).map((polygon) => ({ polygon, name: b.name, ...bounds(polygon[0]) })))
 const localRoads = atlas.roads.filter((row) => row[5])
+for (const p of [
+  [-366, 369],
+  [-372, 412],
+  [-359, 408],
+  [-367, 442],
+])
+  assert(!atlas.surfaces.walk.some((pg) => polyHit(p, pg)), 'Oversized paving between the west pool and the river')
 // The west cabins fit in a narrow gap between the pool facilities and
 // the sprint straight. Include the roof overhang, not just the wall line.
 for (const { building, bars } of yards) {
@@ -316,6 +325,9 @@ function dormWalks() {
 }
 function passages() {
   shopWalks()
+  for (const u of [-2.5, 0, 2.5])
+    for (let v = trackAnnex.d / 2 - 4.9; v < 18; v += 0.21)
+      pass(trackAnnex.x + u, trackAnnex.z + v, 'Approach beneath the southwest roof')
   for (const side of [-2.5, 0, 2.5]) {
     let y = 0.083
     for (let x = westPorch.x - 4.2; x < westPorch.door - 0.5; x += 0.1) {
@@ -500,7 +512,68 @@ for (const id of ['east', 'west']) {
   }
 }
 const sports = await meshes('sports')
-const water = (await meshes('land')).find((n) => n.getExtras()?.role === 'water')
+const shed = points(sports, /西体育场 · 西南侧用房 · roof$/)
+for (const [x, y, z] of shed) {
+  assert(trackClearance(x, z, athletics.west) > 3, 'Southwest room on west track')
+  assert(y <= 5.7 && y > 4.4, 'Southwest roof height')
+}
+const basin = bounds(points(sports, /西体育场 · 露天泳池 · skylight$/).map(([x, , z]) => [x, z]))
+assert(Math.abs(basin.w - 22) < 0.06 && Math.abs(basin.d - 50) < 0.06, 'Outdoor pool aspect ratio')
+assert(
+  Math.abs(basin.x - athletics.west[0] + 67.4) < 0.1 && Math.abs(basin.z - athletics.west[1]) < 1,
+  'Outdoor pool position'
+)
+const poolApron = shape(basin.x, basin.z, westPool.w, westPool.d)
+spaced([...poolApron, poolApron[0]], 0.2, ([x, z]) =>
+  assert(trackClearance(x, z, athletics.west) > 3, 'Pool fence on sprint straight')
+)
+const poolHouse = layout.buildings.find((b) => b.id === 172)
+const poolCentre = bounds(poolHouse.geo[0][0])
+assert(
+  Math.abs(poolCentre.x - basin.x) < 0.1 && poolCentre.zmax < basin.z - westPool.d / 2 - 2,
+  'Outdoor pool should align with the northern pavilion'
+)
+const land = await meshes('land')
+// Compare the *exported* terrain against signed ring areas, independent
+// of the triangulator. An oversized face used to pave over the west bank.
+function ringArea(ring) {
+  let twice = 0
+  for (let i = 0; i < ring.length; i++) {
+    const [x, z] = ring[i],
+      [u, v] = ring.at(i - 1)
+    twice += x * v - u * z
+  }
+  return Math.abs(twice) / 2
+}
+for (const [key, y, material] of [
+  ['walk', 0.031, 'paving'],
+  ['lip', 0.038, 'paving'],
+  ['minor', 0.044, 'asphalt'],
+  ['edges', 0.05, 'paving'],
+  ['asphalt', 0.064, 'asphalt'],
+]) {
+  const expected = atlas.surfaces[key].reduce(
+    (sum, [outer, ...holes]) => sum + ringArea(outer) - holes.reduce((n, h) => n + ringArea(h), 0),
+    0
+  )
+  let actual = 0
+  for (const node of land.filter((n) => n.getName().endsWith('道路与街坊 · ' + material))) {
+    for (const part of node.getMesh().listPrimitives()) {
+      const positions = part.getAttribute('POSITION'),
+        indices = part.getIndices().getArray()
+      for (let k = 0; k < indices.length; k += 3) {
+        const [x, h, z] = positions.getElement(indices[k], [])
+        if (Math.abs(h - y) > 0.0001) continue
+        const [u, , v] = positions.getElement(indices[k + 1], []),
+          [a, , b] = positions.getElement(indices[k + 2], [])
+        actual += Math.abs((u - x) * (b - z) - (v - z) * (a - x)) / 2
+      }
+    }
+  }
+  // The baked coordinates are float32 over several kilometres.
+  assert(Math.abs(actual - expected) < 1, key + ' area in GLB differs from plan by ' + (actual - expected) + ' m²')
+}
+const water = land.find((n) => n.getExtras()?.role === 'water')
 const surface = water.getMesh().listPrimitives()[0].getAttribute('POSITION')
 assert.equal(water.getExtras().basins.regions.length, raisedBasins.length)
 for (const ring of raisedBasins)

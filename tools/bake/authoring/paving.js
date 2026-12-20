@@ -1,4 +1,5 @@
 import clipping from 'polygon-clipping'
+import { ShapeUtils, Vector2 } from 'three'
 import { offset, arc, TAU, len, inside } from './geometry.js'
 import { ribbon } from './faculty-plan.js'
 import { parkBridge } from './paths.js'
@@ -62,6 +63,19 @@ function repave(base, before, after, margin, water, ground) {
   return opened(clipping.difference(snap(clipping.union(keep, replacement)), water, ground))
 }
 
+// Follow the inside edge of the walk between the pool and the river.
+export const riversideLawn = [
+  [-359.84, 336.6],
+  [-359.84, 397.65],
+  [-356.26, 397.65],
+  [-356.24, 424.87],
+  [-359.88, 424.87],
+  [-359.88, 450.3],
+  [-391.44, 416.58],
+  [-391.3, 412.8],
+  [-372.6, 345.8],
+  [-371.1, 334],
+]
 export function paving(source, roads, buildings, water) {
   const ground = buildings.filter((b) => !b.base).flatMap((b) => b.groundGeo ?? b.geo)
   const layers = {}
@@ -91,6 +105,37 @@ export function paving(source, roads, buildings, water) {
 // slabs at the same height would flicker in the pedestrian camera.
 export function extendPlazas(plazas, pads) {
   return opened(clipping.difference(clipping.union(...pads.map((ring) => [ring])), plazas))
+}
+
+// Earcut can bridge across an entire hairpin in a long, narrow polygon.
+// Check the area including holes. A quarter turn changes the sweep order
+// without rounding coordinates or moving any of the rendered vertices.
+export function paveLayer(g, material, polygons, y, color) {
+  for (const polygon of polygons) {
+    const [outer, ...holes] = polygon.map((ring) => {
+      const points = ring.map(([x, z]) => new Vector2(x, z))
+      if (points[0].equals(points.at(-1))) points.pop()
+      return points
+    })
+    const points = [...outer, ...holes.flat()]
+    const area = (ring) => Math.abs(ShapeUtils.area(ring))
+    const expected = area(outer) - holes.reduce((sum, ring) => sum + area(ring), 0)
+    const valid = (faces) =>
+      Math.abs(expected - faces.reduce((sum, [a, b, c]) => sum + area([points[a], points[b], points[c]]), 0)) <
+      0.001
+    let faces = ShapeUtils.triangulateShape(outer, holes)
+    if (!valid(faces)) {
+      const turn = (ring) => ring.map(({ x, y }) => new Vector2(-y, x))
+      faces = ShapeUtils.triangulateShape(turn(outer), holes.map(turn))
+      if (!valid(faces)) throw Error('Invalid pavement area near ' + outer[0].toArray())
+    }
+    for (const [a, b, c] of faces)
+      g.face(
+        material,
+        [a, c, b].map((i) => [points[i].x, y, points[i].y]),
+        color
+      )
+  }
 }
 
 export function clearTrunks(trees, roads, bounds) {

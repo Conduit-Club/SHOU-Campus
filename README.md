@@ -43,7 +43,7 @@
 | 下课以后 | [一餐](https://campus.shoumc.com/?room=blueDiner) · [游泳馆](https://campus.shoumc.com/?room=pool) · [海剧场楼座](https://campus.shoumc.com/?room=theatre&angle=2) |
 | 换个角度 | [全校俯视](https://campus.shoumc.com/?view=all&mode=plan&boundary=1) · [明湖黄昏](https://campus.shoumc.com/?view=ming&time=dusk) · [飞行导览](https://campus.shoumc.com/?tour=1) |
 
-目前收录 **115 个室外地点、11 组历史航拍对照、91 个室内场景、204 个室内机位**。69 个室内场景能关联到 31 个室外地点，其中包括三所邻校的图书馆。另有 22 个场景尚未准确定位，单列为独立样本。
+目前收录 **116 个室外地点、11 组历史航拍对照、91 个室内场景、204 个室内机位**。69 个室内场景能关联到 31 个室外地点，其中包括三所邻校的图书馆。另有 22 个场景尚未准确定位，单列为独立样本。
 
 ![二教双榕树中庭](docs/previews/banyan.jpg)
 

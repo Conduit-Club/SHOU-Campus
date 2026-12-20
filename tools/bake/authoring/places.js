@@ -11,6 +11,7 @@ import { westBuildings, westApproach } from './west-plan.js'
 import { quay, inQuay, hallBays, hallPortal } from './service-plan.js'
 import {
   atlas as data,
+  trackAnnex,
   bounds,
   lodgeSetback,
   westFlag,
@@ -473,6 +474,7 @@ places.push({
 })
 const hall4 = hallPortal(hallBays[0])
 const groundViews = {
+  b182: [trackAnnex.x, trackAnnex.z + 17.42, trackAnnex.x, trackAnnex.z + 9, 2.54],
   b2: [54.38, 665.84, 66.8, 678.34, 2.63],
   b4: [-1, -357, -6, -374, 4.7],
   b5: [37.43, 161.4, 18, 165.43, 5.84],

@@ -13,6 +13,16 @@ const minArea = {
   district: 56,
   blocks: 88,
 }
+// Curved roofs are tessellated into small triangles. Culling each one
+// like a window mullion can erase a whole canopy or open the roof edge.
+function faceLimit(id, name, threshold) {
+  if (name.startsWith('西体育场 · 升旗台 · ') || name.startsWith('六号门 · ')) return 0.015
+  if (name.startsWith('西体育场 · 龙舟棚 · ')) return 0.06
+  if (id === 'district' || id === 'blocks') return threshold
+  if (/ · (roof|skylight|tile)$/.test(name)) return 0.15
+  if (name.startsWith('学术文化中心 · 海剧场 · ')) return 0.38
+  return threshold
+}
 export function overview(parts) {
   const root = new T.Group(),
     paints = new Map(),
@@ -37,9 +47,7 @@ export function overview(parts) {
         const source = m.material
         const { position, normal: n, color: rgb, uv } = m.geometry.attributes
         const index = m.geometry.index
-        // Keep the flag and tall thin poles together at the distance switch.
-        const area =
-          m.name.startsWith('西体育场 · 升旗台 · ') || m.name.startsWith('六号门 · ') ? 0.015 : threshold
+        const area = faceLimit(id, m.name, threshold)
         // The facade atlas carries most of the architectural detail at city scale.
         const key = source.userData.windowMap ? source.name : 'massing'
         if (!paints.has(key)) {

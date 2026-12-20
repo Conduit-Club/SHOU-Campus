@@ -1,6 +1,6 @@
 import { PI, TAU, arc, loop } from './geometry.js'
 import { Kit, shape } from './fabric.js'
-import { athletics, trackEdge, poolHouse, stands, westFlag } from './layout.js'
+import { athletics, trackEdge, poolHouse, stands, westFlag, westPool, trackAnnex } from './layout.js'
 import { gymnasium } from './gym.js'
 import { hip } from './details.js'
 import { grandstands } from './stands.js'
@@ -266,30 +266,100 @@ function outdoorPool(g) {
     })
   )
   g.group('西体育场 · 露天泳池', () =>
-    g.frame(-348, 366, 0, () => {
-      rect(g, 0, 0, 39, 64, 0.086, 0xbbb7b1, 'paving')
-      g.trim(0, 0.085, 0, 26.36, 0.128, 51.5, 0xe1e3db)
-      rect(g, 0, 0, 25, 50, 0.217, 0x4796ad, 'skylight')
-      const pitch = 25 / 8
+    g.frame(westPool.x, westPool.z, 0, () => {
+      const { w, d, basin, length } = westPool
+      rect(g, 0, 0, w - 0.2, d - 0.2, 0.086, 0xbbb7b1, 'paving')
+      g.trim(0, 0.085, 0, basin + 1.36, 0.128, length + 1.5, 0xe1e3db)
+      rect(g, 0, 0, basin, length, 0.217, 0x4796ad, 'skylight')
+      // Eight 2.5 m lanes with a buffer strip on either side.
+      const pitch = 2.5
       for (let i = 0; i < 8; i++) {
         const x = (i - 3.5) * pitch
-        rect(g, x, 0, 0.21, 46, 0.226, 0x286a87)
-        for (const s of sides) rect(g, x, 23 * s, 1.16, 0.22, 0.227, 0x286a87)
-        g.trim(x, 0.2, -25.36, 0.56, 0.42, 0.56, ivory)
-        g.trim(x, 0.62, -25.36, 0.72, 0.086, 0.75, 0x5388ae)
+        rect(g, x, 0, 0.21, length - 4, 0.226, 0x286a87)
+        for (const s of sides) rect(g, x, (length / 2 - 2) * s, 1.16, 0.22, 0.227, 0x286a87)
+        g.trim(x, 0.2, -length / 2 - 0.36, 0.56, 0.42, 0.56, ivory)
+        g.trim(x, 0.62, -length / 2 - 0.36, 0.72, 0.086, 0.75, 0x5388ae)
         if (!i) continue
         const u = x - pitch / 2
-        g.trim(u, 0.22, 0, 0.1, 0.108, 50, 0xf1f0e4)
-        for (const s of sides) g.trim(u, 0.217, s * 22.45, 0.141, 0.14, 5.06, 0xd75740)
+        g.trim(u, 0.22, 0, 0.1, 0.108, length, 0xf1f0e4)
+        for (const s of sides) g.trim(u, 0.217, s * (length / 2 - 2.55), 0.141, 0.14, 5.06, 0xd75740)
         for (let j = -9; j <= 9; j++) g.trim(u, 0.22, j * 2.08, 0.13, 0.13, 1, 0x3b6591)
       }
-      fence(g, 40, 65, 2.16)
+      fence(g, w, d, 2.16)
       for (const s of sides) {
-        g.trim(s * 19.96, 0.08, 0, 0.16, 1.14, 65, 0x92b2c3)
-        g.trim(0, 0.08, s * 32.45, 40, 1.14, 0.15, 0x92b2c3)
+        g.trim(s * (w / 2 - 0.04), 0.08, 0, 0.16, 1.14, d, 0x92b2c3)
+        g.trim(0, 0.08, s * (d / 2 - 0.05), w, 1.14, 0.15, 0x92b2c3)
+        g.trim(s * (basin / 2 + 0.44), 0.212, 0, 0.19, 0.019, length, 0x9eabab)
+        for (const t of sides) {
+          for (const k of sides) {
+            const z = t * (length / 2 - 3.12) + k * 0.33
+            const bar = arc(0, 0.63, 0.41, -PI / 2, PI / 2, 10).map(([x, y]) => [s * (basin / 2 + 0.18 + x), y, z])
+            for (let j = 1; j < bar.length; j++) g.beam('metal', bar[j - 1], bar[j], 0.054, 0.054, alum)
+            for (const [x, y] of [bar[0], bar.at(-1)]) g.cyl('metal', x, 0.21, z, 0.032, y - 0.21, alum, 8)
+          }
+        }
       }
     })
   )
+}
+function southAnnex(g) {
+  const { x, z, w, d, h, opening } = trackAnnex
+  // The roof, long windows and recessed opening survive in the MC
+  // cross-section. No unit name is legible from the aerial view.
+  const wall = 0xb2c5c9,
+    eaves = 4.43,
+    end = d / 2
+  g.group('西体育场 · 西南侧用房', () => {
+    rect(g, -341.47, 410.7, 32.06, 25.86, 0.075, 0x809956, 'turf')
+    rect(g, -341.47, 410.51, 32.12, 2.35, 0.08, 0xc1b099, 'paving')
+    rect(g, -347.18, 410.7, 2.11, 26, 0.081, 0xc1b099, 'paving')
+    rect(g, -341.33, 438.37, 34.49, 27.47, 0.076, 0xa28368, 'paving')
+    for (let j = 0; j < 63; j++) rect(g, -341.33, 424.84 + j * 0.43, 34.48, 0.032, 0.079, 0x715945)
+    g.frame(x, z, 0, () => {
+      g.box('stone', 0, 0.08, -end + 0.13, w, eaves, 0.26, wall)
+      g.box('stone', 0, 0.08, end - 6.11, opening, eaves, 0.22, 0x495659)
+      g.trim(0, 0.087, 0, w, 0.09, d, 0x706e66)
+      for (const s of sides) {
+        const side = (w - opening) / 2
+        g.box('stone', (s * (w - side)) / 2, 0.08, end - 3, side, eaves, 6, wall)
+        g.box('stone', s * (w / 2 - 0.13), 0.08, 0, 0.26, eaves, d, wall)
+        g.trim((s * w) / 2, 0.08, 0, 0.31, 0.55, d, 0x677576)
+        for (let j = 0; j < 6; j++) {
+          const u = ((j - 2.5) * d) / 6
+          g.pane(s * (w / 2 + 0.026), 1.16, u, 0.091, 2.1, 2.81, 0x3e565e)
+          for (const v of [-1, 0, 1]) g.trim(s * (w / 2 + 0.089), 1.13, u + 1.36 * v, 0.069, 2.18, 0.076, ivory)
+          g.trim(s * (w / 2 + 0.091), 2.76, u, 0.068, 0.082, 2.81, ivory)
+          g.trim(s * (w / 2 + 0.092), 1.07, u, 0.19, 0.105, 2.97, 0xd1d1ca)
+          g.trim((s * w) / 2, 0.078, u - d / 12, 0.33, eaves, 0.2, ivory)
+        }
+        for (let k = 0; k <= 6; k++) {
+          const u = (s * (w / 2 + 0.45) * k) / 6
+          g.trim(u, h - 0.062 - ((h - eaves) * k) / 6, 0, 0.055, 0.071, d + 1.02, 0xa5bebf)
+        }
+        const a = [0, h, -end - 0.51],
+          b = [s * (w / 2 + 0.47), eaves, -end - 0.51]
+        const c = [b[0], eaves, end + 0.51],
+          f = [0, h, end + 0.51]
+        g.face('roof', s < 0 ? [a, b, c, f] : [f, c, b, a], 0x9cb9ba)
+        g.face(
+          'stone',
+          [
+            [-w / 2, eaves - 0.01, s * end],
+            [w / 2, eaves - 0.01, s * end],
+            [0, h - 0.036, s * end],
+          ],
+          ivory
+        )
+        g.trim(s * (w / 2 + 0.4), eaves - 0.21, 0, 0.2, 0.24, d + 1.1, ivory)
+        g.trim(s * (opening / 2 + 0.08), 0.12, end, 0.28, eaves, 0.28, ivory)
+        g.trim(s * 3.8, 0.1, end - 3, 0.91, 2.79, 5.75, 0x675a46)
+        for (let j = 0; j < 4; j++) g.trim(s * 3.8, 0.37 + j * 0.82, end - 3, 1.01, 0.09, 5.95, 0x9d8765)
+      }
+      g.trim(0, h - 0.061, 0, 0.27, 0.115, d + 1.11, 0xe1e2d9)
+      g.trim(0, 3.54, end, opening, 0.9, 0.28, ivory)
+      for (let j = 0; j < 6; j++) g.trim(0, 3.62 + 0.119 * j, end + 0.16, opening - 0.24, 0.04, 0.09, 0x7c8f91)
+    })
+  })
 }
 function court(g, Tennis) {
   const d = Tennis ? 23.77 : 28,
@@ -344,6 +414,7 @@ export function makeSports(mats) {
     })
   })
   outdoorPool(g)
+  southAnnex(g)
   g.group('小型足球场', () => {
     g.frame(492, -16, 0, () => {
       rect(g, 0, 0, 33.4, 46, 0.088, 0x5a8a49, 'turf')
