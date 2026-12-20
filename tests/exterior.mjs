@@ -3,7 +3,7 @@ import { BufferAttribute } from 'three'
 import { Document, NodeIO } from '@gltf-transform/core'
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
 import { MeshoptDecoder } from 'meshoptimizer'
-import { envelope, planAudit } from '../tools/shared/plan-audit.mjs'
+import { envelope, footprintLayer, planAudit } from '../tools/shared/plan-audit.mjs'
 import layout from '../public/navigation/footprints.json' with { type: 'json' }
 import locations from '../src/content/places.json' with { type: 'json' }
 import { createWalker } from '../src/engine/navigation/walk.js'
@@ -53,7 +53,7 @@ import {
     const { x, z, length, width, bearing } = envelope([ring])
     assert(Math.hypot(x - 31, z + 64, length - 12, width - 5, bearing - 60) < 1e-7)
   }
-  const audit = planAudit([{ id: 1, geo: [[shape(9, -9, 4, 6), shape(9, -9, 2, 2)]] }])
+  const audit = planAudit([{ id: 1, h: 4, geo: [[shape(9, -9, 4, 6), shape(9, -9, 2, 2)]] }])
   function slab(width, height) {
     const doc = new Document()
     const points = new Float32Array([0, 0, 0, width, 0, 0, width, 0, 6, 0, 0, 6])
@@ -75,6 +75,21 @@ import {
   const [row] = audit.rows()
   assert.equal(row.fine, 30)
   assert.equal(row.far, 100)
+  const [court] = footprintLayer([row]).features
+  const [shell, hole] = court.geometry.coordinates[0]
+  for (const ring of [shell, hole]) {
+    assert.deepEqual(ring[0], ring.at(-1))
+    const area = ring.reduce((sum, [lon, lat], i) => {
+      const [a, b] = ring.at(i - 1)
+      return sum + (lon - a) * (lat + b)
+    }, 0)
+    assert(ring === shell ? area < 0 : area > 0, 'GeoJSON boundary orientation')
+  }
+  const joined = footprintLayer(planAudit(layout.buildings.filter((b) => [27, 45].includes(b.id))).rows())
+  for (const { geometry } of joined.features) {
+    assert.equal(geometry.coordinates.length, 1, 'Rotated wings should meet')
+    assert.equal(geometry.coordinates[0].length, 1, 'A wall seam is not a courtyard')
+  }
 }
 
 // Use the same files as the viewer. Reading the generated plan alone would

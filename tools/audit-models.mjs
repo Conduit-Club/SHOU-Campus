@@ -6,7 +6,7 @@ import sharp from 'sharp'
 import fs from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
-import { planAudit, planReport } from './shared/plan-audit.mjs'
+import { footprintLayer, planAudit, planReport } from './shared/plan-audit.mjs'
 
 const read = async (path) => JSON.parse(await fs.readFile(path, 'utf8'))
 const { rooms, sources } = await read('src/content/rooms.json')
@@ -185,6 +185,7 @@ for (const { b, fine, far } of rows)
   )
 console.log('Verified ' + rows.length + ' plan records against both GLB tiers')
 await fs.writeFile('reports/exterior.md', planReport(rows))
+await fs.writeFile('reports/exterior.geojson', JSON.stringify(footprintLayer(rows)) + '\n')
 await fs.writeFile('reports/models.json', JSON.stringify(report, null, 2) + '\n')
 const { files: checked, ...summary } = report
 console.log({ ...summary, models: checked.length })

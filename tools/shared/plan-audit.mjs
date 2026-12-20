@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import clipping from 'polygon-clipping'
 import { Matrix4, Quaternion, Vector3 } from 'three'
 
 // Evaluate edge-aligned envelopes of the convex hull. The axis of the
@@ -183,12 +184,58 @@ function title(b) {
   return [b.name, numbers, labels[b.kind]].filter(Boolean).join(' · ')
 }
 
-// Use the same local tangent-plane approximation as the survey. Link to
-// the dated imagery release, independent of later basemap replacements.
+// The precision of the stored vertices preserves shared edges and narrow
+// gaps. The accuracy of the underlying survey is much lower.
+function geographic([x, z]) {
+  return [121.8921 + x / 95620, 30.8858 - z / 110870]
+}
+
 function reference(x, z) {
-  const lon = (121.8921 + x / 95620).toFixed(5)
-  const lat = (30.8858 - z / 110870).toFixed(5)
+  const [lon, lat] = geographic([x, z]).map((n) => n.toFixed(5))
   return `https://livingatlas.arcgis.com/wayback/#mapCenter=${lon}%2C${lat}%2C19&mode=explore&active=12718`
+}
+
+// Some L-shaped buildings consist of touching, rotated rectangles.
+// Snap a rectilinear plan in its own axes before union to avoid tiny
+// gaps between nominally coincident walls. Keep mixed angles intact.
+function mergedPlan({ b, x, z }) {
+  const [[u, v], [a, d]] = b.geo[0][0]
+  const angle = Math.atan2(d - v, a - u)
+  const c = Math.cos(angle),
+    s = Math.sin(angle)
+  const local = ([i, j]) => [(i - x) * c + (j - z) * s, (j - z) * c - (i - x) * s]
+  const world = ([i, j]) => [x + (i * c - j * s) / 10000, z + (j * c + i * s) / 10000]
+  const parts = b.geo.map((pg) => pg.map((ring) => ring.map((p) => local(p).map((n) => Math.round(n * 10000)))))
+  for (const ring of parts.flat()) {
+    if (ring.some(([i, j], k) => i !== ring.at(k - 1)[0] && j !== ring.at(k - 1)[1]))
+      return clipping.union(...b.geo)
+  }
+  return clipping.union(...parts).map((pg) => pg.map((ring) => ring.map(world)))
+}
+
+export function footprintLayer(rows) {
+  const features = rows.map((row) => {
+    const { b, length, width, bearing } = row
+    const position = (p) => geographic(p).map((n) => +n.toFixed(8))
+    // South-positive Z is inverted in latitude, reversing ring winding.
+    const coordinates = mergedPlan(row).map((pg) => pg.map((ring) => ring.toReversed().map(position)))
+    assert(coordinates.length, 'Empty map geometry ' + b.id)
+    return {
+      type: 'Feature',
+      id: b.id,
+      properties: {
+        name: title(b),
+        kind: b.kind,
+        length_m: +length.toFixed(2),
+        width_m: +width.toFixed(2),
+        bearing_deg: +bearing.toFixed(2) % 180,
+        base_m: b.base ?? 0,
+        height_m: +b.h.toFixed(3),
+      },
+      geometry: { type: 'MultiPolygon', coordinates },
+    }
+  })
+  return { type: 'FeatureCollection', name: '上海海洋大学临港校区 · 模型轮廓（近似位置）', features }
 }
 
 export function planReport(rows) {
@@ -199,7 +246,7 @@ export function planReport(rows) {
     '',
     '共 ' + rows.length + ' 条记录，含院落、连廊与临时用房。同一座楼可能分段记录，同一条记录也可能包括多翼。',
     '',
-    '点建筑名称可在 Esri Wayback 中查看附近的卫星图。定位按模型中心换算，校区影像拍摄于 2025-05-22。较晚的施工和改造可能尚未显示。',
+    '点建筑名称可在 Esri Wayback 中查看附近的卫星图。定位按模型中心换算，校区影像拍摄于 2025-05-22。较晚的施工和改造可能尚未显示。可用[模型轮廓图层](exterior.geojson)与自己的 WGS84 底图对照。',
     '',
     '中心与长宽取平面轮廓的最小面积外接矩形，单位为米。X 向东，Z 向南。长轴自正北顺时针计至 180° 以内。顶高取建模参数，不含另建的附属设备。',
     '',
