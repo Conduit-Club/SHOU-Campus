@@ -331,7 +331,7 @@ export function numberPlates(g, buildings) {
   })
 }
 
-const facesNorth = (b) => b.entryNorth ?? [24, 25].includes(b.id)
+const facesNorth = (b) => b.entryNorth ?? false
 const entryX = (b, w, index) =>
   (b.entries ?? b.northUnits?.length) === 2 ? (index - 0.5) * w * 0.5 * (facesNorth(b) ? -1 : 1) : 0
 export function unitDoors(g, b, w, d) {
@@ -356,7 +356,7 @@ export function unitDoors(g, b, w, d) {
 // flat-roofed buildings in the northern compounds.
 export function tracksideResidence(g, b) {
   const { x, z, w, d } = bounds(b.geo[0][0])
-  const h = 39,
+  const h = b.h - 4.12,
     step = h / b.f
   const plaster = 0xf0ebe1,
     band = 0x877e79,
@@ -405,21 +405,22 @@ export function tracksideResidence(g, b) {
     hip(g, 0, 0, w + 0.5, d + 1.63, h + 0.12, 2.93, w - 11.42, 4.42, 0x464850)
     for (const s of sides) {
       const u = (w / 2 - 1.57) * s
-      g.trim(u, 0.08, -1.68, 3.89, 42.56, d - 3.47, plaster)
-      g.trim(u, 42.64, -1.68, 4.21, 0.48, d - 3.11, 0xc3bdb0)
+      g.trim(u, 0.08, -1.68, 3.89, b.h - 0.56, d - 3.47, plaster)
+      g.trim(u, b.h - 0.48, -1.68, 4.21, 0.48, d - 3.11, 0xc3bdb0)
       g.frame(s * (w / 2 + 0.38), -1.68, (s * PI) / 2, () => {
         const width = d - 3.52
-        for (let i = 0; i < 6; i++) g.trim(0, 0.64 + i * 6.5, 0.03, width, 0.21, 0.13, 0xb5a99b)
+        for (let i = 0; i < 5; i++) g.trim(0, 0.64 + i * step * 2, 0.03, width, 0.21, 0.13, 0xb5a99b)
         g.frame(-s * (width / 2 - 1.18), 0, 0, () => {
           for (let i = 0; i < 21; i++) g.pane(0, 0.99 + (i * step) / 2, 0.05, 1.29, 0.57, 0.12, 0x485a60)
         })
         const x = s * 0.63
-        g.trim(x, 34.55, 0.08, 7.93, 6.62, 0.22, 0xe4d9cb)
-        for (let i = -2; i <= 2; i++) g.trim(x + i * 1.81, 34.62, 0.24, 0.157, 6.41, 0.15, band)
-        for (let i = 0; i <= 4; i++) g.trim(x, 34.62 + 1.56 * i, 0.25, 7.56, 0.147, 0.15, band)
+        const base = b.h - 8.5
+        g.trim(x, base - 0.07, 0.08, 7.93, 6.62, 0.22, 0xe4d9cb)
+        for (let i = -2; i <= 2; i++) g.trim(x + i * 1.81, base, 0.24, 0.157, 6.41, 0.15, band)
+        for (let i = 0; i <= 4; i++) g.trim(x, base + 1.56 * i, 0.25, 7.56, 0.147, 0.15, band)
         for (let i = 0; i < 4; i++)
-          for (let j = 0; j < 4; j++) g.trim(x + (i - 1.5) * 1.81, 34.62 + j * 1.56, 0.24, 0.12, 0.87, 0.14, band)
-        for (let i = -4; i <= 4; i++) g.pane(x + 0.82 * i, 41.45, 0.04, 0.21, 0.74, 0.12, band)
+          for (let j = 0; j < 4; j++) g.trim(x + (i - 1.5) * 1.81, base + j * 1.56, 0.24, 0.12, 0.87, 0.14, band)
+        for (let i = -4; i <= 4; i++) g.pane(x + 0.82 * i, b.h - 1.67, 0.04, 0.21, 0.74, 0.12, band)
       })
     }
     unitDoors(g, b, w, d)

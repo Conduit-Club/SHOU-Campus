@@ -246,7 +246,18 @@ const balconyEntries = new Set([
 // courtyards. Retain one continuous footprint above the two solid sides.
 const throughUnits = new Set([48, 49, 50, 77, 78, 79])
 function apartment(b) {
-  const row = { ...b, eaves: b.h, h: b.h + 2.55, entryNorth: !balconyEntries.has(b.id) }
+  // B12/B13 have eleven door courses in the save and in DJI_0048,
+  // versus six on the facing B9/B10 row. Use the same hip and stair
+  // head clearance on the low and high members of this family.
+  const f = b.id === 11 ? 11 : b.f
+  const eaves = b.kind === 'grad' ? f * 3.24 : b.h
+  const row = {
+    ...b,
+    f,
+    eaves,
+    h: eaves + (b.kind === 'grad' ? 4.12 : 2.55),
+    entryNorth: !balconyEntries.has(b.id),
+  }
   if (!throughUnits.has(b.number)) return row
   const { x, z, w, d } = bounds(b.geo.flat(2))
   const passage = 2.72
@@ -257,6 +268,7 @@ function residence(b) {
   const number = residenceNumbers.indexOf(b.id) + 1
   if (number) b = { ...b, number }
   if (northUnits[b.id]) b = { ...b, northUnits: northUnits[b.id] }
+  if (b.id === 24 || b.id === 25) return { ...b, f: 11, h: 39.76, entryNorth: true }
   // A25 and A35 connect the southern apartment rows across a clear ground
   // passage. In both MC cross sections the deck is four blocks above grade.
   if (number === 25 || number === 35) {
@@ -446,7 +458,9 @@ const buildings = source.buildings.map((b) => {
   if (b.id === 15) return { ...b, h: 20.38 }
   if (b.id === 18) return { ...b, ...libraryPlan }
   if (classes.has(b.id)) return { ...b, ...classes.get(b.id).plan }
-  if (b.id === 58 || b.id === 59) return { ...b, h: 43.12, entryNorth: !balconyEntries.has(b.id), entries: 2 }
+  if (b.id === 58 || b.id === 59)
+    return { ...b, f: 11, h: 39.76, entryNorth: !balconyEntries.has(b.id), entries: 2 }
+  if (b.id === 26) return { ...b, f: 6, h: 25.12 }
   // 2026 community photos explicitly place B16 and B17 in compound 18.
   // B15 and B18 are the two northern bars on the site plan.
   if (b.id >= 46 && b.id <= 49)

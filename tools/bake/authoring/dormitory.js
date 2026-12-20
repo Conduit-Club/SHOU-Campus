@@ -14,7 +14,7 @@ function exposed(x, z) {
   return !rows.some((row) => Math.abs(row.z - z) < 2.3 && x > row.xmin && x < row.xmax)
 }
 
-function door(g) {
+export function stairDoor(g) {
   g.trim(0, 0.08, 0.18, 3.1, 3.36, 0.62, plaster)
   g.pane(0, 0.392, 0.535, 2.37, 2.33, 0.113, 0x3e5254)
   for (const s of sides) {
@@ -111,7 +111,7 @@ function stairs(g, b, w, h, step) {
     g.trim(0, 4.25 + (i * (h - 6.7)) / 8, 0.393, 2.75, i % 2 ? 0.062 : 0.17, 0.096, 0xb2b9b9)
   g.trim(0, h - 2.5, 0.187, 2.85, 4.86, 0.48, white)
   if (b.passage) return
-  if (b.entryNorth) door(g)
+  if (b.entryNorth) stairDoor(g)
   else {
     g.pane(0, 0.47, 0.234, 2.68, 3.74, 0.29, 0x57727c)
     for (const s of sides) g.trim(s * 0.44, 0.47, 0.389, 0.052, 3.74, 0.07, 0xb5bbba)
@@ -176,7 +176,7 @@ function balcony(g, b, w, h, step) {
       if (!opening || x < 0 || x > 6.34) g.trim(x, 0.84, 0.248, 1.44, 0.54, 0.52, white, PI / 2, 1.24)
     }
   }
-  if (!b.entryNorth) door(g)
+  if (!b.entryNorth) stairDoor(g)
 }
 
 function roof(g, w, d, h, hasEnd) {

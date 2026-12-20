@@ -40,6 +40,28 @@ function approaches(blocks) {
 // to walk around a gable, through a loose hinge or out onto the street.
 // Run this with both the initial polygons and the actual GLB section.
 export function checkCourtyards(walker, layout) {
+  // Ground-floor door courses and roof lines of the northern compounds.
+  for (const [floors, ids] of [
+    [11, [11, 24, 25, 58, 59]],
+    [6, [7, 8, 10, 26]],
+  ])
+    for (const id of ids) {
+      const b = layout.buildings.find((q) => q.id === id)
+      assert.equal(b.f, floors, b.name + ' floor count')
+      assert(floors === 11 ? b.h > 35 && b.h < 41 : b.h > 21 && b.h < 26, b.name + ' roof')
+    }
+  // On the training centre the same steps turn from east to north.
+  for (let i = 0; i < 6; i++) {
+    const run = 3.09 - 0.31 * (i + 0.5)
+    for (const p of [
+      [-82.21 + run, -400.05],
+      [-88.21, -404.21 - run],
+      [-82.21 + run, -404.21 - run],
+    ]) {
+      const y = walker.at(...p)
+      assert(Math.abs(y - (0.083 + 0.147 * (i + 1))) < 0.002, 'Training centre stair ' + p)
+    }
+  }
   let total = 0
   for (const name of new Set(courts.map((r) => r.id))) {
     const blocks = layout.buildings.filter((b) => b.name === name)
