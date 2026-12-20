@@ -16,6 +16,7 @@ import { atPond, monument } from '../tools/bake/authoring/first-plan.js'
 import { inGym, sportsSite } from '../tools/bake/authoring/gym-plan.js'
 import { westBuildings, westApproach } from '../tools/bake/authoring/west-plan.js'
 import { parkBridge } from '../tools/bake/authoring/paths.js'
+import { strip } from '../tools/bake/authoring/paving.js'
 import { hallBays, hallPortal, inQuay } from '../tools/bake/authoring/service-plan.js'
 import { parkingRows, pitch, aisles } from '../tools/bake/authoring/parking.js'
 import { retailPlan, fromStreet, arcadeBays } from '../tools/bake/authoring/shangyuan-plan.js'
@@ -143,6 +144,12 @@ for (const { x, z, count, yaw } of parkingRows) {
 const carsAndBuildings = [
   ...ground,
   ...planted,
+  ...localRoads
+    .filter(([, name, type]) => type === 'path' || name === '求志路')
+    .map(([id, , , width, line]) => {
+      const polygon = strip(line, width / 2)
+      return { polygon, name: 'No parking on ' + id, ...bounds(polygon[0]) }
+    }),
   ...layout.water.map((polygon) => ({ polygon, name: 'water', ...bounds(polygon[0]) })),
 ]
 for (const node of street.filter((n) => n.getName() === '车辆 · solid')) {

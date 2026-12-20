@@ -205,7 +205,8 @@ const roofs = atlas.buildings.filter((b) => !b.base).flatMap((b) => b.geo.map((p
 // vehicles sampled on a different street that projects into a junction.
 const access = atlas.roads
   .filter(([, , type, , , local]) => local && type !== 'axis')
-  .map(([, , type, width, line]) => strip(line, type === 'path' ? width / 2 : 0.29))
+  // The June 2026 traffic notice reserves all of Qiuzhi Rd for access.
+  .map(([, name, type, width, line]) => strip(line, type === 'path' || name === '求志路' ? width / 2 : 0.29))
 const noParking = [...roofs, ...[...atlas.water, ...access].map((pg) => ({ pg, ...bounds(pg[0]) }))]
 // Clip wall and bank segments against the actual oriented car box.
 // Checking the centre or just the four corners misses a narrow pier.
@@ -628,6 +629,11 @@ export function streetLife(world) {
     lamps,
 
     parked,
-    count: { cars: parked.length, bicycles: cycles.length, people: people.flat().length, lamps: lamps.length },
+    count: {
+      cars: parkedBoxes.length,
+      bicycles: cycles.length,
+      people: people.flat().length,
+      lamps: lamps.length,
+    },
   }
 }
