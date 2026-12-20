@@ -22,6 +22,7 @@ import { theatreParking } from './theatre-grounds.js'
 import { inBays, parkingRows, pitch } from './parking.js'
 import { northFootway, thirdGate } from './north-courts.js'
 import { atPond } from './first-plan.js'
+import { strip } from './paving.js'
 
 const metal = 0x333b42,
   black = 0x212123
@@ -200,7 +201,12 @@ function streetlamp(g) {
   g.box('light', 0, 7, 1.74, 0.35, 0.109, 0.98, 0xfbf4e6)
 }
 const roofs = atlas.buildings.filter((b) => !b.base).flatMap((b) => b.geo.map((pg) => ({ pg, ...bounds(pg[0]) })))
-const noParking = [...roofs, ...atlas.water.map((pg) => ({ pg, ...bounds(pg[0]) }))]
+// Test the whole car against footways and through routes, including
+// vehicles sampled on a different street that projects into a junction.
+const access = atlas.roads
+  .filter(([, , type, , , local]) => local && type !== 'axis')
+  .map(([, , type, width, line]) => strip(line, type === 'path' ? width / 2 : 0.29))
+const noParking = [...roofs, ...[...atlas.water, ...access].map((pg) => ({ pg, ...bounds(pg[0]) }))]
 // Clip wall and bank segments against the actual oriented car box.
 // Checking the centre or just the four corners misses a narrow pier.
 function fitsCar(x, z, yaw, scale, neighbours) {

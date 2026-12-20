@@ -130,7 +130,6 @@ export function westApproach({ site, door: { x, z, yaw, range } }) {
 
 // Replace sketch paths cutting through the labs. Keep the service loop,
 // parking entrances, perimeter lane and the two walks between the ranges.
-const roads = new Set([376577463, 376577464, 376577465, 376577475, 386835319])
 const newWays = [
   [
     5.21,
@@ -207,16 +206,6 @@ export function westRoads(rows) {
     ),
     ...newWays,
   ]
-}
-export function westSurfaced([id]) {
-  return roads.has(id) || newWays.some(([k]) => k === id)
-}
-export function oldWestWay([p]) {
-  return (
-    (inside([-286, 50.5], p) && inside([-273, 50.5], p)) ||
-    (inside([-318.93, 91], p) && inside([-349.9, 75.25], p)) ||
-    (inside([-490, 199], p) && inside([-396, 289], p))
-  )
 }
 const aisles = newWays.map(([, , , width, p]) => ribbon(p, width + 2.71))
 const approaches = Array.from(westBuildings.values(), (b) => {

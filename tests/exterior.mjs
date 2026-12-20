@@ -14,11 +14,12 @@ import { galleryFive, rearLink, lakeEntries } from '../tools/bake/authoring/lake
 import { inCourt, basins, raisedBasins, basinLevel } from '../tools/bake/authoring/classroom-plan.js'
 import { atPond, monument } from '../tools/bake/authoring/first-plan.js'
 import { inGym, sportsSite } from '../tools/bake/authoring/gym-plan.js'
-import { westBuildings, westApproach, westSurfaced } from '../tools/bake/authoring/west-plan.js'
+import { westBuildings, westApproach } from '../tools/bake/authoring/west-plan.js'
+import { parkBridge } from '../tools/bake/authoring/paths.js'
 import { hallBays, hallPortal, inQuay } from '../tools/bake/authoring/service-plan.js'
 import { parkingRows, pitch, aisles } from '../tools/bake/authoring/parking.js'
 import { retailPlan, fromStreet, arcadeBays } from '../tools/bake/authoring/shangyuan-plan.js'
-import { offset, mix2, len } from '../tools/bake/authoring/geometry.js'
+import { offset, mix2, len, spaced } from '../tools/bake/authoring/geometry.js'
 import {
   athletics,
   trackClearance,
@@ -102,17 +103,21 @@ function checkRectangle(x, z, yaw, halfWidth, halfLength, obstacles) {
   }
 }
 const barrier = (ring, name) => ({ polygon: [ring], name, ...bounds(ring) })
-const westWalls = layout.buildings
-  .filter((b) => westBuildings.has(b.id))
-  .flatMap((b) => b.geo.map(([ring]) => barrier(ring, b.name)))
-for (const road of atlas.roads) {
-  const [id, , , width, line] = road
+// Test every road and footway on campus against actual ground-floor
+// walls. The shop arcade and the elevated galleries are open at grade.
+const walls = layout.buildings
+  .filter((b) => !b.base)
+  .flatMap((b) => (b.groundGeo ?? b.geo).map((polygon) => ({ polygon, name: b.name, ...bounds(polygon[0]) })))
+const localRoads = atlas.roads.filter((row) => row[5])
+for (const [id, , , width, line] of localRoads) {
   assert(id < -2070 || id > -2067, 'Legacy path through the west labs')
-  if (!westSurfaced(road) && id !== 376577468) continue
+  spaced(line, 0.25, ([x, z]) =>
+    assert(!onPlayingField(x, z, width / 2), 'Path ' + id + ' crosses sports surface')
+  )
   for (let j = 1; j < line.length; j++) {
     const a = line[j - 1],
       b = line[j]
-    checkRectangle(...mix2(a, b, 0.5), Math.atan2(b[0] - a[0], b[1] - a[1]), width / 2, len(a, b) / 2, westWalls)
+    checkRectangle(...mix2(a, b, 0.5), Math.atan2(b[0] - a[0], b[1] - a[1]), width / 2, len(a, b) / 2, walls)
   }
 }
 // Never repopulate the former rows in the orchard, waterfront planting
@@ -258,6 +263,17 @@ function shopWalks() {
 }
 function passages() {
   shopWalks()
+  for (const { id, walk } of locations.places) if (walk) pass(walk[0], walk[1], id + ' arrival')
+  for (const [id, , type, , line] of localRoads) {
+    // The ceremonial axis divides into two bridge spans around the median.
+    const routes = type === 'axis' ? [offset(line, -9.9), offset(line, 9.9)] : [line]
+    for (const route of routes) {
+      spaced(route, 0.25, ([x, z]) => pass(x, z, 'Route ' + id))
+      pass(...route.at(-1), 'Route end ' + id)
+    }
+  }
+  for (const dx of [-0.6, 0, 0.6])
+    spaced(offset(parkBridge[4], dx), 0.13, ([x, z]) => pass(x, z, 'South park footbridge'))
   for (const bay of hallBays) {
     const gate = hallPortal(bay)
     for (let u = -1.5; u <= 1.5; u += 0.5)
@@ -662,36 +678,10 @@ for (const [x, y, z] of points(houses, /宿管楼 · /)) assert(y < 4.3, 'Multi-
 for (const i of [1, 2, 3, 4])
   for (const part of ['tile', 'display']) points(houses, new RegExp('共享区' + i + '号楼 · ' + part))
 for (const id of [4, 6, 16, 17, 160]) points(houses, new RegExp(' · entry' + id + '$'))
-for (const { id, walk } of locations.places.filter((p) =>
-  [
-    'shared',
-    'junction',
-    'west',
-    'hall',
-    'b13',
-    'b14',
-    'b4',
-    'b5',
-    'b6',
-    'b15',
-    'b16',
-    'b17',
-    'b160',
-    'b164',
-    'wharf',
-    'b2',
-    'b169',
-    'b161',
-    'gym',
-    'b30',
-    'c6',
-  ].includes(p.id)
-))
-  pass(walk[0], walk[1], id + ' arrival')
-for (const p of locations.places.filter((p) => p.residenceNumbers || p.northUnits))
-  pass(p.walk[0], p.walk[1], p.title)
 console.log(
   'Campus exterior OK — ' +
+    localRoads.length +
+    ' roads and paths, ' +
     lodges.length +
     ' lodges, ' +
     links.length +

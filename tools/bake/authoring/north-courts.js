@@ -24,28 +24,6 @@ export const transportPlan = {
   h: 6.6,
 }
 
-// The pre-construction road continued straight through the office.
-// Trim this spur at the bend into the new north-south drive.
-export function trimSpur(ring, radius) {
-  const cut = ([x, z]) => x < -355 && x > -392 && z < -249 && z > -280
-  if (!ring.some(([x, z]) => Math.hypot(x + 385, z + 273) < 5)) return ring
-  const result = []
-  for (const [i, p] of ring.entries()) {
-    if (!cut(p)) result.push(p)
-    else if (!cut(ring.at(i - 1))) {
-      const x = -353.65,
-        z = -246.32
-      result.push(
-        [x - radius, z + radius * 0.38],
-        [x - radius, -258.3],
-        [x + radius, -258.3],
-        [x + radius, z - radius * 0.45]
-      )
-    }
-  }
-  return result
-}
-
 // Site plan for the four stepped apartment bars between compounds 13/14
 // and Yuanding Road. The old two diagonal access lines crossed three towers.
 // Each new route feeds both the ground surfaces and the two base maps.
@@ -157,19 +135,6 @@ export function northRoad(road) {
     ],
     ...rest,
   ]
-}
-export function oldNorthLane([outer]) {
-  return inside([-320, -333], outer) && inside([-236, -280.4], outer)
-}
-export function northGround(g, roads) {
-  for (const [id, , , width, way] of roads)
-    if (northFootway(id)) g.strip('paving', way, width + 0.58, 0.034, 0xd2c8b8)
-  for (const [i, path] of courtLinks.entries())
-    g.strip('paving', path, i === 0 ? 4.24 : 3.56, 0.035 + i * 0.002, 0xc4baa9)
-  for (const [i, [, , , width, way]] of northDrives.entries()) {
-    g.strip('paving', way, width + 1.26, 0.041 + i * 0.002, 0xc9c0b3)
-    g.strip('asphalt', way, width, 0.054 + i * 0.002, 0x84817c)
-  }
 }
 export function clearNorthBed(x, z) {
   if (x < -359 || x > -191 || z < -345 || z > -225) return true

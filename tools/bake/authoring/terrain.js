@@ -1,6 +1,5 @@
 import { Build, PI, TAU, cos, sin, rng, spaced, offset, tint } from './geometry.js'
 import { Kit, flat, atlas, polyHit, shape, bounds } from './fabric.js'
-import { northGround } from './north-courts.js'
 import { onSideCrossing } from './layout.js'
 import { canvas } from './materials.js'
 import { sculptures } from './art.js'
@@ -134,7 +133,6 @@ export function makeTerrain(mats) {
     flat(a, 'paving', S.walk, 0.031, 0xd1c6b5)
     flat(a, 'paving', S.lip, 0.038, 0xc3b8a6)
     flat(a, 'asphalt', S.minor, 0.044, 0x918d87)
-    northGround(a, atlas.roads)
     flat(a, 'paving', S.edges, 0.05, 0xbeb9aa)
     flat(a, 'paving', S.axis, 0.057, 0xe6d5bd)
     flat(a, 'asphalt', S.asphalt, 0.064, 0x666769)

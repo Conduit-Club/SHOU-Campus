@@ -1,0 +1,110 @@
+import clipping from 'polygon-clipping'
+import { offset, arc, TAU, len, inside } from './geometry.js'
+import { ribbon } from './faculty-plan.js'
+import { parkBridge } from './paths.js'
+
+// The atlas contains both road centrelines and the old merged pavement.
+// Rebuild only where the centrelines changed, including the footprint of
+// deleted roads. A crossing can share one polygon with streets kilometres
+// away, so removing the entire old polygon would open unrelated gaps.
+const round = ([x, z]) => [Math.round(x * 1000) / 1000, Math.round(z * 1000) / 1000]
+const closed = (p) => len(p[0], p.at(-1)) < 0.001
+export function strip(line, radius) {
+  if (!closed(line)) return [ribbon(line, 2 * radius).map(round)]
+  const ring = line.slice(0, -1)
+  const area = ring.reduce(
+    (a, [x, z], i) => a + x * ring[(i + 1) % ring.length][1] - z * ring[(i + 1) % ring.length][0],
+    0
+  )
+  const out = area > 0 ? -radius : radius
+  return [offset(ring, out, true).map(round), offset(ring, -out, true).map(round)]
+}
+function sweep(rows, margin) {
+  const shapes = []
+  for (const [, , , width, line] of rows) {
+    const radius = width / 2 + margin
+    shapes.push(strip(line, radius))
+    if (!closed(line))
+      for (const p of [line[0], line.at(-1)])
+        shapes.push([
+          arc(...p, radius, 0, TAU, 12)
+            .slice(0, -1)
+            .map(round),
+        ])
+  }
+  return clipping.union(...shapes)
+}
+// The geometry builder closes rings itself. Do not leave repeated vertices
+// or tiny zero-width edges after boolean operations at street corners.
+function opened(polygons) {
+  return polygons
+    .map((poly) =>
+      poly
+        .map((ring) => ring.slice(0, -1).filter((p, i) => len(p, ring[i + 1]) > 0.002))
+        .filter((ring) => ring.length > 2)
+    )
+    .filter((p) => p.length)
+}
+const snap = (polys) => polys.map((poly) => poly.map((ring) => ring.map(round)))
+function repave(base, before, after, margin, water, ground) {
+  const oldLines = new Set(before.map((row) => row[4]))
+  const newLines = new Set(after.map((row) => row[4]))
+  // The original teaching ponds had rectangular cutouts under these
+  // three walks. Refill their ends to meet the new stone edges.
+  const refill = new Set([376532795, 376546165, 376547053])
+  const changed = before
+    .filter((row) => !newLines.has(row[4]))
+    .concat(after.filter((row) => !oldLines.has(row[4]) || refill.has(row[0])))
+  if (!changed.length) return base
+  const mask = snap(sweep(changed, margin + 0.62))
+  const keep = snap(clipping.difference(base, mask))
+  const replacement = snap(clipping.intersection(snap(sweep(after, margin)), mask))
+  return opened(clipping.difference(snap(clipping.union(keep, replacement)), water, ground))
+}
+
+export function paving(source, roads, buildings, water) {
+  const ground = buildings.filter((b) => !b.base).flatMap((b) => b.groundGeo ?? b.geo)
+  const layers = {}
+  for (const [key, types, margin] of [
+    ['walk', ['path'], 0],
+    ['minor', ['side'], 0],
+    ['lip', ['side'], 0.78],
+    ['asphalt', ['road', 'ring'], 0],
+    ['edges', ['road', 'ring'], 1.85],
+  ]) {
+    const local = ([, , type, , , here, deck]) => here && !deck && types.includes(type)
+    layers[key] = repave(
+      source.surfaces[key],
+      source.roads.filter(local),
+      roads.filter(local),
+      margin,
+      water,
+      ground
+    )
+  }
+  const [, , , width, path] = parkBridge
+  layers.deck = [...source.surfaces.deck, [ribbon(path, width)]]
+  return layers
+}
+
+export function clearTrunks(trees, roads, bounds) {
+  const lanes = []
+  for (const [, , t, width, line, local] of roads) {
+    // The main avenue and gate drive have planted medians.
+    if (!local || !['path', 'side', 'road'].includes(t)) continue
+    const polygon = strip(line, width / 2 + (t === 'side' ? 0.94 : 0.31))
+    lanes.push({ ...bounds(polygon[0]), polygon })
+  }
+  return trees.filter(
+    ([x, z]) =>
+      !lanes.some(
+        ({ xmin, xmax, zmin, zmax, polygon }) =>
+          x > xmin &&
+          x < xmax &&
+          z > zmin &&
+          z < zmax &&
+          inside([x, z], polygon[0]) &&
+          (!polygon[1] || !inside([x, z], polygon[1]))
+      )
+  )
+}

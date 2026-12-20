@@ -1,5 +1,6 @@
 import { PI, TAU, sin, cos, rng, tint, smooth } from './geometry.js'
-import { Kit } from './fabric.js'
+import { Kit, span } from './fabric.js'
+import { parkBridge } from './paths.js'
 import { shangyuan } from './gate-six.js'
 import { quay } from './service-plan.js'
 import { theatreGround } from './theatre-grounds.js'
@@ -68,6 +69,17 @@ function motto(g) {
 function southernPark(g) {
   const r = rng(7119)
   g.group('海绵城市示范园 · 蓝色雨水花园', () => {
+    const [, , , width, [a, b]] = parkBridge
+    span(g, a, b, (length) => {
+      g.trim(0, -0.25, 0, length, 0.31, width, 0xada899)
+      for (const s of sides) {
+        const z = s * (width / 2 - 0.08)
+        g.trim(0, 0.061, z, length, 0.23, 0.17, 0xb0a592)
+        g.trim(0, 0.96, z, length, 0.087, 0.09, 0x816147)
+        g.trim(0, 0.6, z, length, 0.05, 0.056, 0x807461)
+        for (let j = -2; j <= 2; j++) g.trim(j * length * 0.24, 0.29, z, 0.089, 0.7, 0.083, 0x797168)
+      }
+    })
     const X = -126.6,
       Z = 741
     // Bright porous paths and planted circular islands, not additional open water.

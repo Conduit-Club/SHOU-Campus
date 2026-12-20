@@ -3,8 +3,10 @@ import { PI, arc, cos, sin, smooth } from './geometry.js'
 import { firstPlan, secondPlan, bridgeOutline, atWaterCourt } from './first-plan.js'
 import { libraryPlan } from './library-plan.js'
 import { gymPlan, swimPlan, sportsApron } from './gym-plan.js'
-import { westBuildings, westRoads, westSurfaced, oldWestWay, inWestAccess } from './west-plan.js'
+import { westBuildings, westRoads, inWestAccess } from './west-plan.js'
+import { paving, clearTrunks } from './paving.js'
 import { serviceSites, hallBays, hallPortal, quay, storage } from './service-plan.js'
+import { campusPaths } from './paths.js'
 import { classes, classroomWater, oldBasin, inClassroomWay, inCourt } from './classroom-plan.js'
 import { retailFootprint, toStreet } from './shangyuan-plan.js'
 import { researchSites, information, sitePoint, academicDrive, civicCourt } from './research-plan.js'
@@ -15,12 +17,10 @@ import {
   clearNorthBed,
   northDrives,
   northRoad,
-  oldNorthLane,
   courtLinks,
   transportPlan,
   transport,
   thirdGate,
-  trimSpur,
 } from './north-courts.js'
 
 // Coordinate corrections live here so the baker, map, picking volumes, shadows and
@@ -695,10 +695,11 @@ for (const s of [-1, 1]) {
     trees.push([...inCourt(s * (37.35 + 3.72 * i), i % 2 ? 1.44 : -1.34), 6, 1.72 + (i % 3) * 0.2])
 }
 // Short shrubs on the raised median leave a clear view of the inscription.
+const medianTrees = []
 for (let j = 0; j < 9; j++) {
   const v = -2.96 - 2.63 * j
-  trees.push([...sitePoint(gateOne, 0, v), 3, 2.15 + 0.16 * (j % 3)])
-  for (const s of [-1, 1]) trees.push([...sitePoint(gateOne, 2.39 * s, v), 6, 1.14 + (j % 2) * 0.27])
+  medianTrees.push([...sitePoint(gateOne, 0, v), 3, 2.15 + 0.16 * (j % 3)])
+  for (const s of [-1, 1]) medianTrees.push([...sitePoint(gateOne, 2.39 * s, v), 6, 1.14 + (j % 2) * 0.27])
 }
 for (const s of [-1, 1]) {
   for (let i = 0; i < 3; i++) trees.push([...sitePoint(gateOne, s * 17.49, -10.42 - i * 6.76), 0, 7.84 + 0.45 * i])
@@ -728,7 +729,7 @@ for (const s of [-1, 1]) {
   for (const [u, v, h] of row) trees.push([...fromJunction(s * u, v), 0, h])
   for (let i = 0; i < 11; i++) trees.push([...fromJunction(s * 11.44, -43.3 + i * 1.87), 6, 1.23])
 }
-const roads = westRoads(source.roads)
+const surveyedRoads = westRoads(source.roads)
   .map(northRoad)
   .filter(Boolean)
   .map(([id, name, type, width, line, ...rest]) => [
@@ -739,24 +740,14 @@ const roads = westRoads(source.roads)
     id === -2077 || id === -2079 ? line.map(academicDrive) : line,
     ...rest,
   ])
+const roads = campusPaths(surveyedRoads, buildings, bounds, gardens)
 roads.push(...northDrives)
 for (const [i, path] of courtLinks.entries()) roads.push([-1814 - i, '', 'path', i === 0 ? 4.24 : 3.56, path, 1])
-const surfaces = { ...source.surfaces }
+const water = classroomWater(source.water)
+const surfaces = { ...source.surfaces, ...paving(source, roads, buildings, water) }
 // The raised reflecting pools have their own stone bottom. Close the
 // corresponding cutouts in the old lawn so the lake cannot show through.
 surfaces.grass = surfaces.grass.map(([outer, ...holes]) => [outer, ...holes.filter((r) => !oldBasin(r))])
-for (const [key, radius] of [
-  ['asphalt', 3],
-  ['edges', 4.84],
-])
-  surfaces[key] = surfaces[key].map((polygon) => polygon.map((ring) => trimSpur(ring, radius)))
-for (const key of ['minor', 'lip']) {
-  surfaces[key] = surfaces[key]
-    .filter((polygon) => !oldNorthLane(polygon) && !oldWestWay(polygon))
-    .map((polygon) => polygon.map((ring) => ring.map(academicDrive)))
-  for (const [, , , width, line] of roads.filter(westSurfaced))
-    surfaces[key].push([ribbon(line, width + (key === 'lip' ? 1.56 : 0))])
-}
 // Replace the aprons of the temporary site offices with the occupied parcels.
 surfaces.plaza = surfaces.plaza.map((polygon) => {
   const b = bounds(polygon[0])
@@ -815,4 +806,11 @@ surfaces.plaza.push(
   [shape(-263.3, -292.45, 14.1, 14.6)],
   [shape(-237.15, -243.78, 17.51, 23.11, (52 * PI) / 180)]
 )
-export const atlas = { ...source, buildings, trees, roads, surfaces, water: classroomWater(source.water) }
+export const atlas = {
+  ...source,
+  buildings,
+  trees: clearTrunks(trees, roads, bounds).concat(medianTrees),
+  roads,
+  surfaces,
+  water,
+}
