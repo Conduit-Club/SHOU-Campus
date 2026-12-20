@@ -7,6 +7,7 @@ import { firstGate } from './gate-one.js'
 import { minorEntrances } from './side-gates.js'
 import { researchBuildings } from './research.js'
 import { westLab } from './west-labs.js'
+import { parcelCentre, serviceHut, stores } from './service.js'
 import { administration } from './administration.js'
 import { lakeFaculties } from './faculties.js'
 import { northArc } from './lakefront.js'
@@ -434,7 +435,10 @@ export function makeLiving(mats) {
           g.surface('paving', shape(0, 18.2, 4, 15.6), 0.08, 0xc6bdb2)
         })
       )
-    } else if (b.kind === 'research') {
+    } else if (b.id === 2) g.group(b.name, () => parcelCentre(g, b))
+    else if (b.id === 44 || b.id === 170) g.group(b.name, () => stores(g, b))
+    else if (b.id === 169) g.group(b.name, () => serviceHut(g))
+    else if (b.kind === 'research') {
       westLab(g, b)
     } else if (b.kind === 'service') {
       g.group(b.name, () =>

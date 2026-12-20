@@ -153,6 +153,7 @@ export class Build {
     return b
   }
   face(mat, points, col = 0xffffff, uv = null, normals = null) {
+    if (points.length !== 3 && points.length !== 4) throw Error('Expected triangle or quad in ' + this.part)
     const b = this.batch(mat),
       idx = b.p.length / 3
     const n = faceNormal(points[0], points[1], points[2])

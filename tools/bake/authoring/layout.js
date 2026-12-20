@@ -4,6 +4,7 @@ import { firstPlan, secondPlan, bridgeOutline, atWaterCourt } from './first-plan
 import { libraryPlan } from './library-plan.js'
 import { gymPlan, swimPlan, sportsApron } from './gym-plan.js'
 import { westBuildings, westRoads, westSurfaced, oldWestWay, inWestAccess } from './west-plan.js'
+import { serviceSites, hallBays, hallPortal, quay, storage } from './service-plan.js'
 import { classes, classroomWater, oldBasin, inClassroomWay, inCourt } from './classroom-plan.js'
 import { retailFootprint, toStreet } from './shangyuan-plan.js'
 import { researchSites, information, sitePoint, academicDrive, civicCourt } from './research-plan.js'
@@ -332,7 +333,7 @@ export const sideGates = {
   four: { x: 179.62, z: 586.03, yaw: PI / 2 },
   five: { x: 435.32, z: 323.79, yaw: PI / 4 },
 }
-export const fourthBooth = { u: -8.19, width: 8.78, depth: 5.07, h: 4.47 }
+export const fourthBooth = { u: -9.85, width: 8.78, depth: 5.07, h: 4.47 }
 export const sideCrossings = {
   two: { width: 18.17, v: 24.1, length: 5.75 },
   five: { width: 8.14, v: 7.51, length: 5.28 },
@@ -359,6 +360,7 @@ export function besideGate(x, z, pad = 0) {
 // Two adjoining hipped roofs parallel to the northern dormitories.
 const powerWings = [shape(-78.61, -479.91, 30.12, 18.58), shape(-52.08, -477.24, 22.94, 13.24)]
 const buildings = source.buildings.map((b) => {
+  if (serviceSites.has(b.id)) return { ...b, ...serviceSites.get(b.id) }
   if (westBuildings.has(b.id)) return { ...b, ...westBuildings.get(b.id).plan }
   const campusSite = researchSites.get(b.id)
   if (campusSite) return { ...b, ...campusSite.plan }
@@ -396,7 +398,6 @@ const buildings = source.buildings.map((b) => {
   if (b.id === 30) return { ...b, ...swimPlan }
   if (b.id === 29) return { ...b, ...lakePlan }
   if (b.kind === 'dining') return { ...b, h: 16.8 }
-  if (b.kind === 'fieldhouse') return { ...b, h: 15.45 }
   if (b.kind === 'union') {
     const [east, ...rest] = b.geo[0][0]
     const body = [east, [305.62, 306.99], ...lobby, [283.58, 298.67], [283.58, 307.31], ...rest]
@@ -540,8 +541,32 @@ export function atLodge(x, z, clearance = 0) {
   })
 }
 
+const hallDoors = hallBays.map(hallPortal)
 const trees = source.trees
   .filter(([x, z]) => {
+    if (x > 64.5 && x < 166 && z > 594.8 && z < 669.64 && x + z < 780.18) return false
+    if (
+      x > 52 &&
+      x < 175 &&
+      z > 579 &&
+      z < 660 &&
+      hallDoors.some((p) => Math.abs(p.x - x) < 5.1 && Math.abs(p.z - z) < 9.68)
+    )
+      return false
+    if (Math.abs(x - quay.x) < 24 && Math.abs(z - quay.z) < 24) {
+      const dx = x - quay.x,
+        dz = z - quay.z
+      if (
+        Math.abs(dx * cos(quay.yaw) - dz * sin(quay.yaw)) < 19 &&
+        Math.abs(dx * sin(quay.yaw) + dz * cos(quay.yaw)) < 15.2
+      )
+        return false
+    }
+    if (
+      z < -420 &&
+      storage.some(([u, v, w, d]) => Math.abs(x - u) < w / 2 + 1.65 && Math.abs(z - v) < d / 2 + 1.6)
+    )
+      return false
     if (atLodge(x, z, 2.6)) return false
     if (inClassroomWay(x, z)) return false
     if (atWaterCourt(x, z)) return false
@@ -654,6 +679,12 @@ for (const [x, z, n, step, height] of [
     if (clearNorthBed(u, v) && !trees.some(([a, b]) => Math.hypot(u - a, v - b) < 3.1))
       trees.push([u, v, i % 3 === 1 ? 4 : 0, height + (i % 3) * 0.34])
   }
+}
+// North facade of the fieldhouse. Leave the shutter paths and the
+// service door open, including the gaps in the low hedge.
+for (const x of [71, 78.84, 90.45, 98.8, 107.2, 115.3, 122.6, 128.18, 140.16, 148.04, 154.12, 163.31]) {
+  const z = 592.82 + 0.004 * (x - 67)
+  if (!trees.some(([u, v]) => Math.hypot(x - u, z - v) < 3.86)) trees.push([x, z, 0, 6.67 + (x % 2) * 0.69])
 }
 // Trees frame the arched passage. Keep the two paved lines open.
 for (let j = -2; j <= 2; j++) trees.push([...inCourt(0, -44.28 + j * 1.45), 3, 1.53 + 0.19 * (j % 2)])

@@ -15,6 +15,7 @@ import { inCourt, basins, raisedBasins, basinLevel } from '../tools/bake/authori
 import { atPond, monument } from '../tools/bake/authoring/first-plan.js'
 import { inGym, sportsSite } from '../tools/bake/authoring/gym-plan.js'
 import { westBuildings, westApproach, westSurfaced } from '../tools/bake/authoring/west-plan.js'
+import { hallBays, hallPortal, inQuay } from '../tools/bake/authoring/service-plan.js'
 import { parkingRows, pitch, aisles } from '../tools/bake/authoring/parking.js'
 import { retailPlan, fromStreet, arcadeBays } from '../tools/bake/authoring/shangyuan-plan.js'
 import { offset, mix2, len } from '../tools/bake/authoring/geometry.js'
@@ -257,6 +258,15 @@ function shopWalks() {
 }
 function passages() {
   shopWalks()
+  for (const bay of hallBays) {
+    const gate = hallPortal(bay)
+    for (let u = -1.5; u <= 1.5; u += 0.5)
+      for (let v = 1.07; v <= (bay.edge === 0 ? 6.47 : 2.15); v += 0.21)
+        pass(...sitePoint(gate, u, v), 'Badminton hall shutter')
+  }
+  for (const side of [-1, 1])
+    for (let v = 9.16; v <= 16.43; v += 0.19) pass(...inQuay(0, side * v), 'Dragon boat shelter')
+  for (let x = 76; x < 87.9; x += 0.18) pass(x, 685.32, 'Open sorting shelter')
   for (const [id, site] of westBuildings) {
     const [u, v, x, z] = westApproach(site)
     for (let t = 0; t <= 1 - 1.4 / site.door.range; t += 0.01)
@@ -556,8 +566,8 @@ assert(Math.abs(hallRoof.w - 52.1) < 0.1 && Math.abs(hallRoof.d - 30.7) < 0.1, '
 // A triangular ring drawn over an intact roof used to look convincing
 // at ground level. Test the exported roof triangles over both courtyards.
 const theatreTiles = academics.find((n) => n.getName().endsWith('海剧场 · roof')).getMesh()
-function roofCovers(x, z) {
-  for (const part of theatreTiles.listPrimitives()) {
+function roofCovers(x, z, mesh = theatreTiles) {
+  for (const part of mesh.listPrimitives()) {
     const p = part.getAttribute('POSITION'),
       idx = part.getIndices()?.getArray()
     for (let i = 0; i < (idx?.length ?? p.getCount()); i += 3) {
@@ -630,6 +640,18 @@ for (const [u, v, w, d] of [
 }
 console.log('Gate 6 to near edge of crosswalk (m)', +exitDistance.toFixed(2))
 const houses = await meshes('housing')
+const hallTiles = houses.find((n) => n.getName().endsWith('风雨操场 · roof')).getMesh()
+for (const [x, z] of [
+  [72, 663],
+  [161, 608],
+  [114, 599],
+  [120, 644],
+  [88, 630],
+])
+  assert(roofCovers(x, z, hallTiles), 'Missing fieldhouse slope at ' + [x, z])
+assert(!roofCovers(155, 643, hallTiles), 'Fieldhouse extends beyond the diagonal wall')
+points(houses, /风雨操场 · hallBay$/)
+points(houses, /快递中心 · parcelSign$/)
 for (const id of westBuildings.keys()) points(houses, new RegExp(' · 西区 ' + id + ' · '))
 for (const id of [21, 37, 56]) points(houses, new RegExp(' · westLab' + id + '$'))
 points(houses, /学生小区 · 庭院 · garden/)
@@ -655,6 +677,10 @@ for (const { id, walk } of locations.places.filter((p) =>
     'b16',
     'b17',
     'b160',
+    'b164',
+    'wharf',
+    'b2',
+    'b169',
     'b161',
     'gym',
     'b30',

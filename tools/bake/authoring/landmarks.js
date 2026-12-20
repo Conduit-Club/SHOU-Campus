@@ -1,6 +1,7 @@
 import { PI, TAU, sin, cos, rng, tint, smooth } from './geometry.js'
 import { Kit } from './fabric.js'
 import { shangyuan } from './gate-six.js'
+import { quay } from './service-plan.js'
 import { theatreGround } from './theatre-grounds.js'
 import { signMaterial, sign } from './materials.js'
 import { sides } from './details.js'
@@ -254,14 +255,16 @@ function wharf(g) {
     })
   })
   g.group('西体育场 · 龙舟棚', () => {
-    g.frame(-302, 465, -PI / 4, () => {
+    const { x, z, yaw, w, d } = quay
+    g.frame(x, z, yaw, () => {
       const cloth = 0xf2f0e9
-      g.trim(0, 0.023, 0, 43, 0.096, 24, 0xa7a29a)
+      const step = w / 3
+      g.trim(0, 0.023, 0, w + 1.66, 0.096, d + 1.04, 0xa7a29a)
       for (let i = -1; i <= 1; i++) {
         const pt = (u, v) => [
-          i * 13 + u * 6.5,
+          step * (i + u / 2),
           6.1 + 1.47 * u * u + 1.15 * (1 - v * v) - 0.62 * sin(PI * v),
-          v * 10.4,
+          (v * d) / 2,
         ]
         for (let j = -6; j < 6; j++)
           for (let k = -5; k < 5; k++) {
@@ -274,13 +277,26 @@ function wharf(g) {
             g.face('roof', face.reverse(), cloth)
           }
         for (let s of sides) {
-          g.beam('metal', [13 * i + 4.78 * s, 0, 9.76], [13 * i + 6.5 * s, 7.6, 10.4], 0.119, 0.161, cream)
-          g.beam('metal', [13 * i + 4.78 * s, 0, -9.76], [13 * i + 6.5 * s, 7.6, -10.4], 0.119, 0.161, cream)
-          for (let m = -10; m < 10; m++) g.beam('metal', pt(s, m / 10), pt(s, (m + 1) / 10), 0.12, 0.18, 0xbabbbd)
+          for (const end of sides) {
+            const base = step * (i + s * 0.407)
+            g.beam('metal', [base, 0, (d / 2 - 0.68) * end], pt(s, end), 0.141, 0.173, cream)
+            g.trim(base, 0.12, (d / 2 - 0.68) * end, 0.48, 0.44, 0.51, 0xa7a295)
+          }
+          if (s > 0 || i === -1)
+            for (let m = -10; m < 10; m++)
+              g.beam('metal', pt(s, m / 10), pt(s, (m + 1) / 10), 0.12, 0.18, 0xbabbbd)
         }
         for (let k = -2; k <= 2; k++) {
-          g.trim(13 * i + k * 2, 0.28, 0, 1.42, 0.33, 15.49, 0xc9b38b)
-          g.trim(13 * i + k * 2, 0.61, 0, 1.51, 0.097, 15.98, k % 2 ? 0x972b21 : 0x296864)
+          const u = step * i + k * 1.78
+          for (const t of sides) {
+            g.trim(u, 0.117, t * 4.2, 1.05, 0.2, 0.42, 0x4d4c47)
+            g.trim(u + t * 0.54, 0.55, 0, 0.078, 0.26, 13.5, k % 2 ? 0x972b21 : 0x296864)
+          }
+          g.trim(u, 0.28, 0, 1.14, 0.33, 13.6, 0xc9b38b)
+          for (const s of sides) {
+            g.beam('metal', [u, 0.455, s * 6.72], [u, 0.79, s * 8.21], 0.57, 0.27, k % 2 ? 0x972b21 : 0x296864)
+          }
+          for (let j = -5; j <= 5; j++) g.trim(u, 0.655, j * 1.12, 1.14, 0.081, 0.25, 0x956b49)
         }
       }
     })

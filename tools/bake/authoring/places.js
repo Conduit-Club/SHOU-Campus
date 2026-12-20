@@ -8,6 +8,7 @@ import { inCourt } from './classroom-plan.js'
 import { inGym } from './gym-plan.js'
 import { atPond, monument } from './first-plan.js'
 import { westBuildings, westApproach } from './west-plan.js'
+import { quay, inQuay, hallBays, hallPortal } from './service-plan.js'
 import {
   atlas as data,
   bounds,
@@ -313,9 +314,9 @@ const catalog = [
     'wharf',
     '龙舟码头',
     '芦潮引河',
-    [-306, 7, 463],
-    [-458, 133, 565, -326, 0, 414, 44],
-    [-343, 444, -302, 465, 7],
+    [quay.x, 7, quay.z],
+    [-390, 85, 545, -277, 0, 485, 44],
+    [...inQuay(0, -23.66), quay.x, quay.z, 3.85],
     '河岸 龙舟码头 西岸',
   ],
   [
@@ -450,8 +451,9 @@ places.push({
   walk: [...atPond(monument[0], 71.51), ...atPond(monument[0], 26), 4.39],
   words: '一教 二教 折廊 石像 孔子像 水池 喷泉',
 })
+const hall4 = hallPortal(hallBays[0])
 const groundViews = {
-  b2: [101, 663],
+  b2: [54.38, 665.84, 66.8, 678.34, 2.63],
   b4: [-1, -357, -6, -374, 4.7],
   b5: [37.43, 161.4, 18, 165.43, 5.84],
   b6: [338, 261, 320, 278, 5.2],
@@ -466,12 +468,12 @@ const groundViews = {
   b26: [-77, -375],
   b30: [...inGym(-15.91, -31.96), ...inGym(-4.2, -48.04), 5.63],
   b41: [148, -399, 145.6, -424.4, 7.74],
-  b160: [104, 576, 110, 595, 4.7],
+  b160: [...sitePoint(hall4, 0, 13.93), hall4.x, hall4.z, 3.91],
   b161: [-52.2, -462.13, -71.2, -470.63, 3.58],
   b162: [-364.3, -222.7, -377.9, -253.5, 3.6],
   b163: [-225.85, 185.7, -225.85, 171.57, 3.07],
-  b164: [-325, 477],
-  b169: [-196, 673],
+  b164: [...inQuay(0, 17.76), quay.x, quay.z, 3.42],
+  b169: [-207.8, 705.91, -214.47, 695.79, 1.8],
   two: [...sitePoint(sideGates.two, -0.67, 19.78), sideGates.two.x, sideGates.two.z, 2.83],
   three: [...sitePoint(thirdGate, -1.12, 19.47), thirdGate.x, thirdGate.z, 2.18],
   four: [...sitePoint(sideGates.four, 1.03, 15.38), ...sitePoint(sideGates.four, -2.78, 0), 2.08],
@@ -480,6 +482,11 @@ const groundViews = {
   c6: [345, 201, 371, 194.5, 6.25],
 }
 for (let p of places) {
+  if (p.id === 'b160') {
+    p.pose = [28, 67, 524, 115, 6, 624, 46]
+    p.words += ' 羽毛球馆'
+  }
+  if (p.id === 'b2') p.pose = [38, 25, 697, 75, 2, 676, 41]
   if (p.id === 'two') p.pose = [-54, 23, -558, sideGates.two.x, 1.52, sideGates.two.z, 42]
   if (p.id === 'three') p.pose = [-413, 27, -162, thirdGate.x, 1.3, thirdGate.z, 39]
   if (p.id === 'four') p.pose = [211, 23, 580, 179, 1.5, 588, 43]
