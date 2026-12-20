@@ -10,13 +10,44 @@ const sides = [-1, 1]
 const cream = 0xe5dfd0,
   jamb = 0x716a61,
   sill = 0xc8c1b2
+// Low brick entrance on the older A courts, seen straight on at court 8.
+// Recess the sliding leaves in their pockets to keep the opening clear.
+function brickEntrance(g, key, gap, w, d) {
+  g.frame(0, d / 2, 0, () => {
+    const stone = 0xeee9dc,
+      edge = 0x434342
+    const lintel = gap + 2.43
+    g.box('brick', 0, 2.92, 0.241, lintel, 1.12, 0.65, 0x9b9993)
+    g.trim(0, 3.11, 0.586, lintel + 0.18, 0.165, 0.162, stone)
+    g.trim(0, 4.03, 0.39, lintel + 0.25, 0.132, 0.59, stone)
+    sign(g, key, 0, 3.38, 0.584, 2.98, 0.497)
+    g.pane(0, 2.36, -0.26, gap, 0.58, 0.116, 0x48595d)
+    for (const y of [2.35, 2.89]) g.trim(0, y, -0.26, gap + 0.1, 0.091, 0.164, edge)
+    for (const s of sides) {
+      const x = s * (gap / 2 + 0.53)
+      g.box('brick', x, 0.089, 0.219, 1.13, 2.99, 0.681, 0x918f89)
+      g.trim(x, 0.085, 0.54, 1.16, 0.52, 0.164, 0x777572)
+      g.trim(s * (gap / 2 + 0.011), 0.074, 0.256, 0.106, 2.91, 0.707, edge)
+      g.trim(s * gap * 0.177, 2.35, -0.26, 0.074, 0.58, 0.156, edge)
+      g.pane(x, 0.684, 0.578, 0.445, 2.107, 0.049, 0x303538)
+      for (let j = 1; j <= 5; j++) g.trim(x, 0.666 + 0.362 * j, 0.622, 0.43, 0.039, 0.085, edge)
+      g.trim(s * (gap / 2 + 0.033), 0.17, -0.21, 0.211, 2.23, 0.212, edge)
+      g.trim(s * (w / 2 - 0.342), 0.1, 0.281, 0.299, 3.53, 0.517, stone)
+    }
+    g.trim(0, 0.081, -0.11, gap, 0.031, 0.326, 0x757774)
+  })
+}
 // Low courtyard rooms in DJI_0074. The downsized rear wing has a service
 // door instead of a passage. Both have parapets and no residential storeys.
 export function courtyardRoom(g, b) {
   const { x, z, width: w, depth: d, yaw, gap, apron } = b.plan
   const lodge = gap > 0
   const key = 'residence' + b.id
-  if (lodge) signMaterial(g.mats, key, b.name + '  值班室', '#f8f4e6', 'Microsoft YaHei, sans-serif', 8)
+  const early = lodge && Boolean(b.number)
+  if (early) {
+    const title = b.name.replace(/\d+/, (s) => (s === '11' ? '十一' : '〇一二三四五六七八九十'[+s]))
+    signMaterial(g.mats, key, title, '#f5f0df', 'SimSun, serif', 24)
+  } else if (lodge) signMaterial(g.mats, key, b.name + '  值班室', '#f8f4e6', 'Microsoft YaHei, sans-serif', 8)
   g.group(b.name + (lodge ? ' · 宿管楼' : ' · 院内配套'), () =>
     g.frame(x, z, yaw, () => {
       const top = b.h
@@ -82,6 +113,19 @@ export function courtyardRoom(g, b) {
         g.trim(s * (w / 2 + 0.14), 3.82, 0, 0.25, top - 3.82, d + 0.12, sill)
       }
       if (!lodge) return
+      if (early) {
+        brickEntrance(g, key, gap, w, d)
+        if (apron > 3.5) {
+          const length = (w - gap) / 2 - 1.32
+          for (const s of sides) {
+            const centre = s * (gap / 2 + 1.11 + length / 2)
+            g.surface('garden', shape(centre, d / 2 + 1.12, length, 1.84), 0.091, 0x869f53)
+            g.trim(centre, 0.074, d / 2 + 2.066, length + 0.15, 0.084, 0.114, 0xb2b4ab)
+          }
+        }
+        for (const s of sides) g.unit('illuminated', 0, 3.45, s * d * 0.35, 1.23, 0.065, 0.31, 0xffecd0)
+        return
+      }
       g.trim(0, 3.12, d / 2 + 0.7, gap + 2.3, 0.24, 2.18, 0x45504d)
       g.trim(0, 3.32, d / 2 + 1.72, gap + 2.3, 0.72, 0.28, 0x1f555c)
       sign(g, key, 0, 3.42, d / 2 + 1.87, 4.2, 0.54)
@@ -208,7 +252,7 @@ export function numberPlates(g, buildings) {
         if (b.plan) {
           const { x, z, depth, yaw, gap } = b.plan
           g.frame(x, z, yaw, () => {
-            if (gap) plate(-gap / 2 - 0.52, 1.85, depth / 2 + 1.64)
+            if (gap) plate(-gap / 2 - 0.52, 1.85, depth / 2 + (b.number ? 0.796 : 1.64))
             else plate(0, 3.08, depth / 2 + 0.45)
           })
         } else {
@@ -217,6 +261,7 @@ export function numberPlates(g, buildings) {
           g.frame(x, z, north ? PI : d > w ? PI / 2 : 0, () => {
             const v = Math.min(w, d) / 2
             if (b.kind === 'link') plate(0, b.base + 0.09, v + 0.1)
+            else if (b.eaves) plate(entryX(b, w, index), 2.87, v + 1.382)
             else plate(entryX(b, w, index), 2.78, v + 1.815)
           })
         }
@@ -225,7 +270,7 @@ export function numberPlates(g, buildings) {
   })
 }
 
-const facesNorth = (b) => [7, 8, 24, 25].includes(b.id)
+const facesNorth = (b) => b.entryNorth ?? [24, 25].includes(b.id)
 const entryX = (b, w, index) =>
   b.northUnits?.length === 2 ? (index - 0.5) * w * 0.5 * (facesNorth(b) ? -1 : 1) : 0
 export function unitDoors(g, b, w, d) {
@@ -243,80 +288,6 @@ export function unitDoors(g, b, w, d) {
       })
     }
   })
-}
-
-export function balconies(g, b, w, d, h) {
-  const n = Math.max(4, Math.round(w / 3.53)),
-    pitch = (w - 0.83) / n,
-    step = h / b.f
-  g.frame(0, d / 2 - 0.11, 0, () => {
-    const u = b.id % 8,
-      v = b.id % 4,
-      edge = (w - 0.83) / 2
-    g.face(
-      'brickDorm',
-      [
-        [-edge, 0.07, 0],
-        [edge, 0.07, 0],
-        [edge, h, 0],
-        [-edge, h, 0],
-      ],
-      0xeeeae3,
-      [u, v, u + n, v, u + n, v + b.f, u, v + b.f]
-    )
-    for (let k = 0; k < b.f; k++) {
-      const y = k * step
-      const darkBand = k === b.f - 1 || k === 0
-      g.trim(0, y + 0.1, 0.49, w - 0.61, darkBand ? 0.84 : 0.44, 0.18, darkBand ? 0x847d73 : 0xe5e4db)
-      g.trim(0, y + 1.08, 0.49, w - 0.61, 0.087, 0.16, darkBand ? 0xb69e78 : cream)
-      g.trim(0, y + step - 0.38, 0.21, w - 0.56, 0.061, 0.067, 0x9a9488)
-    }
-    for (let i = 0; i <= n; i++) {
-      const x = pitch * (i - n / 2)
-      const end = i === 0 || i === n,
-        pier = i === 1 || i === n - 1
-      g.trim(x, 0.13, 0.32, end ? 0.48 : 0.32, h - 0.14, 0.89, pier ? 0x938a80 : 0xe4e1d6)
-      if (end) continue
-      g.trim(x, h - step - 0.44, 0.77, 0.24, step + 0.47, 0.19, 0xc6af8b)
-      g.trim(x - pitch / 2, h - step + 0.32, 0.61, 0.48, 0.71, 0.19, 0xd9c39e)
-      g.trim(x, 0.1, 0.4, 0.43, 0.39, 0.96, sill)
-    }
-    for (const s of sides) g.trim(s * 0.73, 0.24, 0.55, 0.052, 2.39, 0.067, 0xaaa99e)
-  })
-}
-
-// The collector rails stop short of the hips and the stairhead sits behind
-// the ridge. Both are visible from above the dormitory courtyards.
-export function solarRoof(g, w, d, h) {
-  g.frame(0, -0.126 * d, 0, () => {
-    g.trim(0, h, 0, 4.72, 2.72, d * 0.45, cream)
-    g.trim(0, h + 2.72, 0, 5.09, 0.15, d * 0.49, 0xbab8af)
-    g.trim(0, h + 2.87, 0, 4.51, 0.055, d * 0.42, 0x858177)
-    for (const s of sides) g.trim(2.38 * s, h + 2.21, 0, 0.16, 0.23, 0.34 * d, 0x616766)
-  })
-  const slope = (z) => h + 2.19 - (1.84 * (z / (d + 0.4) - 0.135)) / 0.365
-  const width = w + 0.08 - 0.73 * (d + 0.4) - 0.21
-  if (width < 2.45) return
-  const n = Math.max(2, Math.round(width / 1.44)),
-    pitch = width / n
-  const top = 0.155 * d,
-    bottom = 0.47 * d
-  for (const z of [top, (bottom + top) / 2, bottom])
-    g.trim(0, slope(z) - 0.041, z, width + 0.19, 0.117, 0.121, 0xa4a7a6)
-  for (let i = 0; i < n; i++) {
-    const x = (i + 0.5 - n / 2) * pitch,
-      half = pitch / 2 - 0.041
-    for (const t of [0, 1]) {
-      const z0 = top + (t * (bottom - top)) / 2,
-        z1 = z0 + (bottom - top) / 2
-      const p = (s, z) => [x + s * half, slope(z), z]
-      g.face('glass', [p(-1, z1), p(1, z1), p(1, z0), p(-1, z0)], i % 4 ? 0x516779 : 0x526472)
-    }
-  }
-  for (let i = 0; i <= n; i += Math.max(1, Math.round(n / 4))) {
-    const x = (i - n / 2) * pitch
-    g.beam('metal', [x, slope(top), top], [x, slope(bottom), bottom], 0.09, 0.073, 0xc6c7c6)
-  }
 }
 
 // The pair just south of the west track in DJI_0842. Their salmon fins,

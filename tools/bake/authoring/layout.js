@@ -199,6 +199,8 @@ function residence(b) {
     return { ...b, kind: 'link', f: 1, h: 7.42, base: 3.22, geo: [[shape(x, z, 19.64, 11.9)]] }
   }
   const entrance = entrances.get(b.id)
+  if (entrance === undefined && !annexes.has(b.id) && b.f === 6 && (b.kind === 'dorm' || b.kind === 'grad'))
+    return { ...b, eaves: b.h, h: b.h + 2.55, entryNorth: b.kind === 'dorm' || b.id === 7 || b.id === 8 }
   if (entrance === undefined && !annexes.has(b.id)) return b
   const { x, z, w, d } = bounds(b.geo[0][0])
   const lodge = entrance !== undefined

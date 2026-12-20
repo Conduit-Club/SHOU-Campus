@@ -69,11 +69,13 @@ export function createWalker(world) {
     .flatMap(([id, h, k, ps]) => ps.map((pg) => ({ id, pg, ...bounds(pg[0]), inferred: approximate.has(id) })))
   const path = atlas.deck.map((pg) => ({ pg, ...bounds(pg[0]) }))
   const theatre = atlas.buildings.find((b) => b.kind === 'theatre')?.site
-  const treads = (atlas.treads ?? []).map(([x, z, w, d, yaw, top]) => ({
+  const treads = (atlas.treads ?? []).map(([x, z, w, d, yaw, top, slope = 0]) => ({
     x,
     z,
     halfW: w / 2,
     halfD: d / 2,
+    radius: (w + d) / 2,
+    slope,
     c: cos(yaw),
     s: sin(yaw),
     top,
@@ -157,10 +159,12 @@ export function createWalker(world) {
     let height = 0.083
     for (const landing of landings) if (inPoly(x, z, landing)) height = Math.max(height, landing.top)
     for (const step of treads) {
-      const dx = x - step.x,
-        dz = z - step.z
-      if (Math.abs(dx * step.c - dz * step.s) <= step.halfW && Math.abs(dx * step.s + dz * step.c) <= step.halfD)
-        height = Math.max(height, step.top)
+      const dx = x - step.x
+      if (Math.abs(dx) > step.radius) continue
+      const dz = z - step.z,
+        u = dx * step.c - dz * step.s
+      if (Math.abs(u) <= step.halfW && Math.abs(dx * step.s + dz * step.c) <= step.halfD)
+        height = Math.max(height, step.top + u * step.slope)
     }
     return height
   }

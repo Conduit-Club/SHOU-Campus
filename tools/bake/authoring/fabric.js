@@ -51,6 +51,34 @@ export class Kit extends Build {
     if (material) this.box(material, x, y, z, w, h, d, color)
     else this.trim(x, y, z, w, h, d, color)
   }
+  // Both endpoints are in the current local frame. The optional seventh
+  // tread value is the rise per metre along local X.
+  ramp(x0, x1, z, d, left, right, color) {
+    const w = x1 - x0,
+      [x, top, v] = this.world((x0 + x1) / 2, (left + right) / 2, z)
+    this.treads.push([x, v, w, d, this.rot, top, (right - left) / w])
+    const a = z - d / 2,
+      b = z + d / 2
+    this.face(
+      'paving',
+      [
+        [x0, left, b],
+        [x1, right, b],
+        [x1, right, a],
+        [x0, left, a],
+      ],
+      color
+    )
+    for (const side of [b, a]) {
+      const points = [
+        [x0, 0.02, side],
+        [x1, 0.02, side],
+        [x1, right, side],
+        [x0, left, side],
+      ]
+      this.face('stone', side === b ? points : points.reverse(), color)
+    }
+  }
   pane(...args) {
     this.unit('pane', ...args)
   }

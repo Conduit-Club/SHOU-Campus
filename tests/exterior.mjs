@@ -282,8 +282,40 @@ function shopWalks() {
   }
   for (let v = -13; v >= -50; v -= 0.25) pass(...fromStreet([-70.12, v]), 'Arcade passage')
 }
+const ramps = layout.treads.filter((row) => row[6])
+assert.equal(ramps.length, 28, 'One side ramp per A row')
+function dormWalks() {
+  let count = 0
+  for (const b of layout.buildings.filter((b) => b.eaves)) {
+    const { x, z, w, d } = bounds(b.geo.flat(2))
+    const units = b.northUnits?.length ?? 1
+    const sign = b.entryNorth ? -1 : 1
+    for (let n = 0; n < units; n++) {
+      count++
+      const cx = x + ((n + 0.5) / units - 0.5) * w
+      for (let k = 0; k < 3; k++) {
+        const y = pass(cx, z + sign * (d / 2 + 1.924 - 0.34 * k), b.name + ' stair ' + b.id)
+        assert(Math.abs(y - (0.17 + k * 0.13)) < 0.002, 'Dorm entrance level ' + b.id)
+      }
+    }
+  }
+  assert.equal(count, 82)
+  for (const [x, z, w, , yaw] of ramps) {
+    for (let t = 0; t <= 1; t += 0.0625) {
+      const y = pass(x + w / 2 + t * 1.56, z, 'Turn onto entrance landing')
+      assert(Math.abs(y - 0.43) < 0.002, 'Slope does not join the top landing')
+    }
+    for (let i = 0; i < 32; i++) {
+      const t = (i + 0.5) / 32,
+        u = (t - 0.5) * w
+      const y = pass(x + u * Math.cos(yaw), z - u * Math.sin(yaw), 'Residence ramp')
+      assert(Math.abs(y - (0.43 - 0.347 * t)) < 0.002, 'Discontinuous ramp surface')
+    }
+  }
+}
 function passages() {
   shopWalks()
+  dormWalks()
   for (const { id, walk } of locations.places) if (walk) pass(walk[0], walk[1], id + ' arrival')
   for (const [id, , type, , line] of localRoads) {
     // The ceremonial axis divides into two bridge spans around the median.

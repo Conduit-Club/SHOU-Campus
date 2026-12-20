@@ -22,11 +22,10 @@ import {
   courtyardLink,
   courtyardGardens,
   numberPlates,
-  balconies,
-  solarRoof,
   unitDoors,
   tracksideResidence,
 } from './residence.js'
+import { studentSection } from './dormitory.js'
 import { sharedBuildings } from './shared.js'
 import { campusLife } from './campus-life.js'
 import { laboratories, suyou } from './laboratories.js'
@@ -332,51 +331,28 @@ function dormitory(g, b) {
   if (b.id === 58 || b.id === 59) return tracksideResidence(g, b)
   if (b.kind === 'newdorm') return phaseFourResidence(g, b)
   const { x, z, w, d } = bounds(b.geo[0][0])
-  const high = b.h > 29,
-    side = d > w,
+  if (b.eaves) return studentSection(g, b, { x, z, w, d })
+  const side = d > w,
     W = side ? d : w,
     L = side ? w : d
   const H = b.h + (b.id % 3) * 0.042,
     step = H / b.f
   g.frame(x, z, side ? PI / 2 : 0, () => {
-    const ps = shape(0, 0, W - 0.27, L - 0.42),
-      wall = high ? 0xf9f7ef : b.id % 7 === 0 ? 0xe8dece : 0xede9dc
-    if (high) subdivision(g, 'paleBalcony', ps, 0.09, H, wall, 3.54, b.f)
-    else {
-      // Glazed stair bays face north, with recessed balcony frames to the south.
-      subdivision(g, 'cityLight', ps, 0.09, H, 0xf2efe7, 3.56, b.f)
-      balconies(g, b, W, L, H)
-      g.trim(0, 0.13, -L / 2, 3.47, H - 0.21, 0.72, 0x928d83)
-      g.pane(0, 0.56, -L / 2 - 0.4, 2.96, H - 1.44, 0.21, 0x4a636d)
-      for (let f = 1; f < b.f; f++) g.trim(0, step * f, -L / 2 - 0.46, 3.03, 0.14, 0.19, 0xbebaae)
-      for (const s of sides) g.trim(s * 0.56, 0.56, -L / 2 - 0.54, 0.089, H - 1.44, 0.08, 0x969c9c)
-    }
-    g.surface('tile', ps, H, high ? 0xa5a19c : 0x595559)
+    const ps = shape(0, 0, W - 0.27, L - 0.42)
+    subdivision(g, 'paleBalcony', ps, 0.09, H, 0xf9f7ef, 3.54, b.f)
+    g.surface('tile', ps, H, 0xa5a19c)
     surround(g, 0, 0, W - 0.18, L - 0.19, 0.05, 0.41, 0.77, 0x695f59)
     surround(g, 0, 0, W, L, H - 0.22, 0.43, 0.42, edge)
     surround(g, 0, 0, W - 0.37, L - 0.6, H + 0.2, 0.2, 0.52, limestone)
     const n = Math.round(W / 3.5)
     for (const s of sides) {
-      if (high || s < 0)
-        for (let j = 0; j <= n; j += 2)
-          g.trim(
-            (j / n - 0.5) * (W - 0.43),
-            0.21,
-            s * (L * 0.5 - 0.02),
-            0.32,
-            H - 0.21,
-            0.56,
-            high ? 0xe0dfd3 : 0xafa79b
-          )
-      for (let k = 1; k <= b.f; k++) {
-        if (s > 0 || high) g.trim(0, k * step - 0.53, (s * L) / 2, W - 0.37, 0.24, 1.29, high ? edge : 0xb1a697)
-      }
-      if (high) {
-        const u = s * (W * 0.5 - 3.61)
-        g.pane(u, 0.47, -L / 2, 3.63, H - 0.68, 0.76, 0x48555a)
-        for (let k = 0; k < b.f; k++) g.trim(u, k * step + 0.41, -L / 2 - 0.37, 3.68, 0.47, 0.3, 0xd8d0c2)
-      }
-      g.trim((W / 2 - 0.27) * s, 0.14, 0, 0.46, H - 0.14, L + 0.33, high ? 0xd9d8cf : 0x948e84)
+      for (let j = 0; j <= n; j += 2)
+        g.trim((j / n - 0.5) * (W - 0.43), 0.21, s * (L * 0.5 - 0.02), 0.32, H - 0.21, 0.56, 0xe0dfd3)
+      for (let k = 1; k <= b.f; k++) g.trim(0, k * step - 0.53, (s * L) / 2, W - 0.37, 0.24, 1.29, edge)
+      const u = s * (W * 0.5 - 3.61)
+      g.pane(u, 0.47, -L / 2, 3.63, H - 0.68, 0.76, 0x48555a)
+      for (let k = 0; k < b.f; k++) g.trim(u, k * step + 0.41, -L / 2 - 0.37, 3.68, 0.47, 0.3, 0xd8d0c2)
+      g.trim((W / 2 - 0.27) * s, 0.14, 0, 0.46, H - 0.14, L + 0.33, 0xd9d8cf)
       g.frame(s * (W / 2 - 0.02), 0, (s * PI) / 2, () => {
         const ink = 0xb8b4a9
         g.trim(0, 0.18, 0, Math.min(L * 0.38, 4.11), H + 0.13, 0.52, ink)
@@ -389,16 +365,16 @@ function dormitory(g, b) {
           }
         }
         g.trim(0, H - 1.85, 0.1, L, 0.32, 0.42, 0xf7f2e5)
-        if (high) g.trim(0, H * 0.27, 0.18, 3.4, H * 0.6, 0.34, 0xb9b5ad)
+        g.trim(0, H * 0.27, 0.18, 3.4, H * 0.6, 0.34, 0xb9b5ad)
       })
-      if (high)
-        for (let j = 0; j < n; j++)
-          g.trim(W * ((j + 0.5) / n - 0.5), H - 5.15, s * (L / 2 + 0.42), 0.42, 5.54, 0.78, 0x645e5d)
+
+      for (let j = 0; j < n; j++)
+        g.trim(W * ((j + 0.5) / n - 0.5), H - 5.15, s * (L / 2 + 0.42), 0.42, 5.54, 0.78, 0x645e5d)
     }
-    if (!high && W > 12) hip(g, 0, 0, W + 0.08, L + 0.4, H + 0.19, 1.84, 0.27, 0x666565)
+
     if (W > 13) {
       unitDoors(g, b, W, L)
-      if (!high) return solarRoof(g, W, L, H)
+
       g.trim(0, H, 0, 4.72, 1.66, L * 0.55, 0x9f998d)
       g.trim(0, H + 1.66, 0, 5.09, 0.19, L * 0.59, 0xc4c0b5)
       g.trim(0, H + 1.87, 0, 4.5, 0.055, L * 0.52, 0x676762)

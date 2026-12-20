@@ -293,9 +293,9 @@ export function campusPaths(rows, buildings, bounds, gardens) {
     if (corner < Infinity) walk(2.14, [east, corner - east], [corner - limits.at(-1), limits.at(-1)])
     for (const [i, bar] of bars.entries()) {
       for (const b of bar.blocks) {
-        const { x, zmax } = bounds(b.geo.flat(2))
+        const { x, zmin } = bounds(b.geo.flat(2))
         if (b.kind === 'link') cross(x, limits[i], limits[i + 1], 3.37)
-        if (b.kind === 'dorm' && limits[i + 1] - zmax > 2.41) cross(x, zmax + 1.59, limits[i + 1], 2.4)
+        if (b.kind === 'dorm' && zmin - limits[i] > 2.41) cross(x, limits[i], zmin - 1.55, 2.4)
       }
     }
     const gate = bars.findIndex((b) => b.blocks.some((k) => k.kind === 'lodge'))
