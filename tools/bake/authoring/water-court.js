@@ -2,8 +2,9 @@ import { PI, TAU, sin, cos, arc } from './geometry.js'
 import { course, shopfront } from './architecture.js'
 import { shape } from './fabric.js'
 import { sign, signMaterial } from './materials.js'
-import { monument, pond, secondFrame } from './first-plan.js'
+import { monument, pond, pondOutline, secondFrame } from './first-plan.js'
 import { basinLevel } from './classroom-plan.js'
+import { entrySteps } from './entry-steps.js'
 
 const grey = 0x585758,
   trim = 0xd7d4c9,
@@ -236,7 +237,93 @@ export function seminarEntrance(g) {
   })
 }
 
+// The garden at the short, west end of the pool is on the campus grid.
+// Its steps descend towards the water, with separate flights from the
+// paths between the two teaching buildings.
+function westGarden(g) {
+  const shore = pondOutline[0][0],
+    z = (pondOutline[0][1] + pondOutline[1][1]) / 2,
+    top = 0.793,
+    rear = 85.32,
+    end = shore - 3.36,
+    half = 6.23
+  g.tread((rear + end) / 2, 0.036, z, end - rear, top - 0.036, half * 2, 0xbfb29d, 'pavers')
+  // Each broad step is also a seat. The final stone course meets the
+  // existing coping at 0.39 m instead of extending into the basin.
+  const depth = (shore - 0.21 - end) / 3
+  for (let i = 0; i < 3; i++) {
+    const h = top - ((top - 0.39) * (i + 1)) / 3,
+      x = end + depth * (i + 0.5)
+    g.tread(x, 0.035, z, depth, h - 0.035, half * 2, 0xbcb4a4, 'stone')
+    g.trim(x + depth / 2 - 0.069, h, z, 0.136, 0.009, half * 2, trim)
+  }
+  g.guard([shore - 0.02, z - half], [shore - 0.02, z + half])
+  g.surface('lawn', shape(83.05, z, 4.52, 15.45), 0.052, 0x839653)
+  g.surface('paving', shape(107.18, 119.59, 1.98, 9.66), 0.075, 0xb3ab9e)
+  g.trim(rear, 0.04, z, 0.48, 1.84, 16.44, grey)
+  g.trim(rear, 1.88, z, 0.57, 0.115, 16.6, trim)
+  g.guard([rear, z - 8.2], [rear, z + 8.2])
+  for (const s of sides) {
+    const center = s > 0 ? 99.75 : 95.45,
+      width = s > 0 ? 5.52 : 3.81,
+      at = z + s * half
+    g.frame(center, at, s > 0 ? 0 : PI, () => {
+      entrySteps(g, { width, front: 2.27, count: 5, top, run: 0.405, ramps: s > 0 ? [] : [-1] })
+      g.surface('paving', shape(0, s > 0 ? 4.57 : 6.58, width + 0.42, s > 0 ? 3.33 : 7.34), 0.076, 0xb3ab9e)
+    })
+    for (const [a, b] of [
+      [rear, center - width / 2 - 0.26],
+      [center + width / 2 + 0.26, shore - 0.25],
+    ]) {
+      const start = s < 0 && a > center ? a + 10.62 : a
+      g.guard([a, at], [b, at])
+      // The low retaining face and brick cap continue below the return.
+      g.trim((a + b) / 2, 0.04, at + s * 0.166, b - a, 0.83, 0.34, grey)
+      g.trim((a + b) / 2, 0.87, at + s * 0.166, b - a, 0.075, 0.368, trim)
+      g.trim((start + b) / 2, 0.055, at + s * 1.17, b - start, 0.87, 1.68, grey)
+      g.box('garden', (start + b) / 2, 0.93, at + s * 1.17, b - start - 0.16, 0.13, 1.46, 0x68753c)
+      for (let j = 0; j < Math.floor((b - start) / 1.7); j++)
+        cycad(g, start + 0.91 + j * 1.7, 1.01, at + s * 1.21, 0.71 + 0.08 * sin(j * 7))
+      g.guard([start, at], [start, at + s * 2], [b, at + s * 2], [b, at])
+    }
+    for (const x of [90.19, 114.73]) {
+      const v = at - s * 0.52
+      for (const side of sides) g.trim(x + side * 1.32, top, v, 0.21, 0.37, 0.54, grey)
+      for (let k = -2; k <= 2; k++) g.trim(x, top + 0.37, v + k * 0.115, 3.68, 0.078, 0.094, 0x92684d)
+      g.guard([x - 1.78, v], [x + 1.78, v])
+    }
+  }
+  // Model the footprint of the pale stone and its reading stand. No
+  // inscription is legible in the plan or oblique reference.
+  g.frame(111.37, z, -PI / 2, () => {
+    g.trim(0, top, 0, 3.54, 0.142, 2.34, grey)
+    g.trim(0, top + 0.142, 0, 2.88, 0.26, 1.85, 0x93877b)
+    g.wall(
+      'stone',
+      [
+        [-1.25, top + 0.4],
+        [-1.2, 1.69],
+        [-0.85, 2.85],
+        [-0.19, 3.96],
+        [0.37, 4.11],
+        [0.67, 3.64],
+        [0.86, 2.76],
+        [1.19, 2.31],
+        [1.25, top + 0.4],
+      ],
+      [],
+      0,
+      0.96,
+      0xcebb99
+    )
+    g.trim(0, top, 1.73, 0.115, 0.76, 0.12, dark)
+    g.frame(0, 1.73, PI / 2, () => g.unit('metal', 0, top + 0.74, 0, 0.49, 0.056, 0.71, 0x836d4a, 0, 0.36))
+    g.guard([-1.75, 1.13], [-1.75, -1.13], [1.75, -1.13], [1.75, 1.13], [0, 1.84], [-1.75, 1.13])
+  })
+}
+
 export function teachingCourt(g) {
+  g.group('一二教 · 水院西岸台地', () => westGarden(g))
   g.group('一二教 · 水院与石像', () =>
     g.frame(...secondFrame, () => {
       course(g, pond, 0.02, 0.37, 0.41, 0x414547)

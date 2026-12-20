@@ -539,7 +539,7 @@ for (let p of places) {
   if (p.id === 'b15') p.pose = [120, 68, 159, -26, 7, 236, 39]
   if (p.id === 'b14') {
     p.pose = [85, 86, 50, 166, 6, 151, 41]
-    p.walk = [111, 137, 104.24, 159.7, 4.56]
+    p.walk = [110.46, 142.15, 104.24, 159.7, 3.75]
     continue
   }
   const lodge = data.buildings.find((q) => q.name === p.title && q.kind === 'lodge')
