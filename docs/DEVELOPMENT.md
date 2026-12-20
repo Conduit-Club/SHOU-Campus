@@ -82,6 +82,12 @@ pixi run pnpm exec node tests/exterior.mjs
 
 斜坡使用 `Kit.ramp`。入口的矩形台阶和平台用 `Kit.tread` 建模，生成器会把同一组件的世界坐标、宽深、朝向和顶面高度写入步行数据。海剧场的扇形台阶使用 `theatreSite.steps`。修改楼体和场地后应全量导出室外分区，同步更新远景、遮蔽图、碰撞和导航。导出只依赖仓库中的输入，不连接原 MC 服务器。
 
+### 入口高差
+
+[楼前踏步](../tools/bake/authoring/entry-steps.js)使用建筑的局部坐标。面朝建筑时，局部 +Z 从门向外，+X 在观察者右手边。参数 `top` 和 `base` 表示模型中的门槛与梯脚标高，`count` 包含最后一级进入平台的高度变化。`ramps: [-1]` 将侧坡放在左边。游泳馆先上前场，再从前场标高起算门前的踏步和侧坡。
+
+`Kit.guard` 把扶手、矮墙和台阶侧挡的折线写入导航数据，解决水平碰撞切面低于或高于局部栏杆时的漏挡。步行时在相邻踏面的边缘保留微小重叠，落脚点取较高的一面。[入口测试](../tests/entrances.mjs)通过导出后的顶面三角形复核落脚高度。
+
 ### 围墙和入口
 
 - [校界](../tools/bake/authoring/campus-limit.js)按校门和河岸分段。[院落与场地](../tools/bake/authoring/enclosure-plan.js)的 `barriers` 只包含实际阻挡行人的开放折线。改门位时移动两端，避免跨过门洞自动闭合。地图填色和可选的范围线使用闭合的 `campusOutline`。
