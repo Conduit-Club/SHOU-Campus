@@ -21,10 +21,10 @@ import {
 } from './layout.js'
 import { bays, edgeOfRoad, streetFrame, fromStreet } from './shangyuan-plan.js'
 import { theatreParking } from './theatre-grounds.js'
-import { inBays, parkingRows, pitch } from './parking.js'
+import { atCycleRow, cycleRows, inBays, parkingRows, pitch } from './parking.js'
 import { nearBarrier } from './enclosure-plan.js'
 import { northFootway, thirdGate } from './north-courts.js'
-import { atPond } from './first-plan.js'
+
 import { strip } from './paving.js'
 
 const metal = 0x333b42,
@@ -290,8 +290,8 @@ export function streetLife(world) {
     root = new T.Group(),
     g = new Kit(mats, 890)
   // Independent streams keep the street population stable when a bay
-  // is added. This seed continues the original stream after the lots.
-  const r = rng(4029914803)
+  // is added. Continue the original stream after the bicycle stands.
+  const r = rng(2750803882)
   const cars = Array.from({ length: 10 }, () => []),
     cycles = [],
     benches = [],
@@ -343,32 +343,14 @@ export function streetLife(world) {
     g.trim(x, 0.05, z, w, y, d, c, a)
     g.trim(x, y + 0.049, z, w * 0.996, 0.13, d * 0.96, tint(c, 1.14), a)
   }
-  for (const [x, z, a, count, sheltered = true] of [
-    [-94, 395, 0, 5],
-    [127, 394, 0, 6],
-    [214, 390, 0, 4],
-    [-61, 469, 0, 6],
-    [-120, 564, 90, 5],
-    [214, 506, 0, 3],
-    [-94, -90, 0, 2],
-    [-24, -27, 0, 3],
-    [-20.17, 181.3, 0, 4],
-    [118, -188, 30, 2],
-    [-277, -338, 0, 4],
-    [44.8, 215.9, 90, 4],
-    [...atPond(-23.48, 27.72), 45, 4, false],
-  ]) {
-    const w = count * 2.8
-    g.frame(x, z, a * D, () => {
-      if (sheltered) g.trim(0, 2.2, 0, w, 0.17, 3.11, 0x337568)
-      for (let i = 0; sheltered && i <= count; i++) {
-        const u = (i - count * 0.5) * 2.8
-        g.trim(u, 0.045, -1, 0.096, 2.24, 0.082, 0x5b6962)
-        g.trim(u, 2.37, 0, 0.066, 0.038, 3.09, 0x91b4ab)
-      }
-      for (let j = 0; j < count * 4; j++) {
-        const [px, _, pz] = g.world((j + 0.5 - count * 2) * 0.68, 0, 0.1 + r() * 0.27)
-        if (r() < 0.8 && clear(px, pz)) cycles.push([px, pz, g.rot + (r() - 0.5) * 0.27, 0.081])
+  for (const { x, z, yaw, n, cover } of cycleRows) {
+    const rand = rng(4029914803 + Math.round(177 * x + 379 * z))
+    const pale = cover === 'white'
+    g.frame(x, z, yaw, () => {
+      for (let j = 0; j < n * 4; j++) {
+        const [px, , pz] = g.world((j + 0.5 - n * 2) * 0.691, 0, 0.06 + rand() * 0.079)
+        if (rand() < (pale ? 0.48 : 0.76) && clear(px, pz))
+          cycles.push([px, pz, g.rot + (rand() - 0.5) * 0.22, 0.081])
       }
     })
   }
@@ -392,6 +374,7 @@ export function streetLife(world) {
               !besideGate(x, z, 1.1) &&
               !onSideCrossing(x, z, 1.2) &&
               !nearBarrier(x, z, 0.56) &&
+              !atCycleRow(x, z, 0.38) &&
               !inBays(x, z, 0.66)
             ) {
               streetlights.push([x, z, yaw, 0.059, far ? 1.22 : 0.92])
@@ -608,6 +591,7 @@ export function streetLife(world) {
       if (
         gates.some(([u, v]) => Math.hypot(x - u, z - v) < 7.13) ||
         nearBarrier(x, z, 0.59) ||
+        atCycleRow(x, z, 0.48) ||
         streetlights.some(([u, v]) => (x - u) ** 2 + (z - v) ** 2 < 0.8 ** 2) ||
         onGateApproach(x, z) ||
         inBays(x, z, 0.41) ||

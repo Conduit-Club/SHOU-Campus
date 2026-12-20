@@ -727,6 +727,9 @@ const trees = source.trees
   })
   .map((tree) => {
     const [x, z] = tree
+    // The trees between the southern dormitories and the paired
+    // shelters stand on the inner lawn, north of the return railing.
+    if (x > 192 && x < 263 && z > 388.7 && z < 394.9) return [x, tree[2] === 6 ? 387.61 : 386.54, tree[2], tree[3]]
     if (x > -209 && x < -180 && z < -152 && z > -156) return [x, -144.6, tree[2], Math.min(tree[3], 5.9)]
     if (x > 107 && x < 116 && z > -421 && z < -410) return [117.8, -395.3, tree[2], tree[3]]
     if (Math.abs(x - information.x) < 84 && Math.abs(z - information.z) < 84) {

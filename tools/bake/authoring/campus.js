@@ -166,7 +166,7 @@ export function campus() {
     mats,
     life,
     shadow: shadeGround(pools),
-    gateBlocks: [...institutes.gateBlocks, ...enclosures.gateBlocks, ...living.gateBlocks],
+    gateBlocks: [...institutes.gateBlocks, ...enclosures.gateBlocks, ...living.gateBlocks, ...plaza.gateBlocks],
     parts,
     collision: [library, institutes, living, sports, plaza],
   }

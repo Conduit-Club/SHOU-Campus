@@ -2,6 +2,7 @@ import { Build, PI, TAU, cos, sin, rng, spaced, offset, tint } from './geometry.
 import { Kit, flat, atlas, polyHit, shape, bounds } from './fabric.js'
 import { riversideLawn, paveLayer } from './paving.js'
 import { onSideCrossing } from './layout.js'
+import { cycleRows } from './parking.js'
 import { canvas } from './materials.js'
 import { sculptures } from './art.js'
 import { barriers, siteTrees } from './enclosure-plan.js'
@@ -212,6 +213,38 @@ export function makeTerrain(mats) {
   land.add(r.finish('城区路面标线'))
   return land
 }
+// The racks remain fixed when people and vehicles are hidden. Keep the
+// knee-high retaining rail in the walk grid below the GLB section cut.
+function cycleStands(g) {
+  g.surface('paving', shape(227.69, 391.87, 70.43, 6.03), 0.074, 0xbdb7a9)
+  for (const { x, z, yaw, n, cover, width, depth } of cycleRows) {
+    const pale = cover === 'white'
+    g.frame(x, z, yaw, () => {
+      const half = width / 2
+      if (cover !== 'white') g.surface('paving', shape(0, 0, width + 0.34, depth + 0.18), 0.074, 0xb2ada0)
+      if (cover) {
+        const steel = pale ? 0x989e9a : 0x586a68
+        const top = pale ? 0xe4e1d4 : 0x49796f
+        // Shallow transverse fall, one pair of eaves and open ends.
+        g.trim(0, 2.26, 0, depth, 0.117, width, top, PI / 2, 0.076)
+        for (const s of [-1, 1])
+          g.trim(0, 2.24 - s * depth * 0.038, s * (depth / 2 - 0.04), width, 0.15, 0.084, steel)
+        for (let i = 0; i <= n; i++) {
+          const u = (i - n / 2) * 2.8
+          g.trim(u, 0.073, -depth * 0.425, 0.083, 2.27, 0.083, steel)
+          g.trim(u, 2.192, 0, depth - 0.11, 0.098, 0.081, steel, PI / 2, 0.076)
+          g.trim(u, 0.074, -depth * 0.425, 0.148, 0.24, 0.151, 0x918e86)
+        }
+      }
+      // Leave the non-roofed rows open to the sky. The two rails and
+      // a narrow strip of paving stay put even at low occupancy.
+      for (const h of [0.24, 0.52]) g.trim(0, h, -0.931, width, 0.039, 0.047, 0x808785)
+      for (let i = 0; i <= n; i++) g.trim(i * 2.8 - half, 0.072, -0.931, 0.053, 0.501, 0.056, 0x686e6f)
+      g.gateBlock(0, -0.931, width + 0.1, 0.22)
+    })
+  }
+}
+
 export function makeCommons(mats) {
   const g = new Kit(mats),
     r = rng(1912)
@@ -409,5 +442,6 @@ export function makeCommons(mats) {
       })
     }
   })
+  g.group('自行车棚与停车架', () => cycleStands(g))
   return g.finish('公共空间')
 }

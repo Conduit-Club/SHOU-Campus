@@ -1,6 +1,51 @@
 import { D, cos, sin, offset, inside } from './geometry.js'
 import { sitePoint, civicCourt } from './research-plan.js'
 import { inGym } from './gym-plan.js'
+import { atPond } from './first-plan.js'
+
+// The white strips south of court 3 form two parallel rows, with
+// breaks between the three runs. The open stands outside the north
+// courts are on the road side of the railings (DJI_0048).
+export const cycleRows = [
+  // x, z, yaw in degrees, number of 2.8 m bays, canopy
+  [-93.5, 390.81, 0, 5, 'green'],
+  [126.94, 393.05, 0, 6, 'green'],
+  ...[390.19, 393.55].flatMap((z) => [
+    [200.3, z, 0, 5, 'white'],
+    [224.61, z, 0, 7, 'white'],
+    [251.36, z, 0, 8, 'white'],
+  ]),
+  [-65, 476.4, 0, 3],
+  [-124.81, 564, 90, 4],
+  [213.5, 503.1, 0, 3],
+  [-20.17, 181.3, 0, 4, 'green'],
+  [118.5, -194.9, 30, 2],
+  [-227.3, -326, 90, 4],
+  [-227.3, -350, 90, 3],
+  [-144.28, -346, 90, 4],
+  [-144.28, -328, 90, 4],
+  [44.8, 215.9, 90, 4, 'green'],
+  [...atPond(-23.48, 27.72), 45, 4],
+].map(([x, z, angle, n, cover]) => ({
+  x,
+  z,
+  yaw: angle * D,
+  n,
+  cover,
+  width: n * 2.8,
+  depth: cover === 'white' ? 2.24 : 2.46,
+}))
+
+export function atCycleRow(x, z, pad = 0) {
+  return cycleRows.some((row) => {
+    const dx = x - row.x,
+      dz = z - row.z
+    if (Math.abs(dx) > 14 + pad || Math.abs(dz) > 14 + pad) return false
+    const c = cos(row.yaw),
+      s = sin(row.yaw)
+    return Math.abs(dx * c - dz * s) < row.width / 2 + pad && Math.abs(dx * s + dz * c) < row.depth / 2 + pad
+  })
+}
 
 // Local X follows a row of bays, positive Z points along the cars.
 // Surveyed strips stop before the trees, footpaths and entrances.

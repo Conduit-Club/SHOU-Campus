@@ -2,8 +2,9 @@ import assert from 'node:assert/strict'
 import { checkAccess, checkBoundaryPlan } from './enclosures.mjs'
 import { checkCourtyards, checkDoorPlates } from './housing.mjs'
 import { checkEntrances, checkEntranceMeshes } from './entrances.mjs'
-import { barriers } from '../tools/bake/authoring/enclosure-plan.js'
-import { BufferAttribute } from 'three'
+import { barriers, siteTrees } from '../tools/bake/authoring/enclosure-plan.js'
+import { BufferAttribute, Matrix4, Quaternion } from 'three'
+import { Population } from '../src/engine/rendering/instances.ts'
 import { Document, NodeIO } from '@gltf-transform/core'
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
 import { MeshoptDecoder } from 'meshoptimizer'
@@ -24,7 +25,7 @@ import { parkBridge } from '../tools/bake/authoring/paths.js'
 import { strip } from '../tools/bake/authoring/paving.js'
 import { yards } from '../tools/bake/authoring/workyards.js'
 import { hallBays, hallPortal, inQuay } from '../tools/bake/authoring/service-plan.js'
-import { parkingRows, pitch, aisles } from '../tools/bake/authoring/parking.js'
+import { parkingRows, pitch, aisles, cycleRows } from '../tools/bake/authoring/parking.js'
 import { retailPlan, fromStreet, arcadeBays } from '../tools/bake/authoring/shangyuan-plan.js'
 import { offset, mix2, len, spaced } from '../tools/bake/authoring/geometry.js'
 import {
@@ -258,6 +259,61 @@ for (const node of street.filter((n) => n.getName() === '车辆 · solid')) {
 assert(cars[0].length > 0)
 assert.deepEqual(cars[0], cars[1], 'Distant and near cars must occupy the same places')
 walker.setObstacles(cars[0], 'props')
+// Check the full area occupied by bicycle shelters and the actual wheel
+// positions. A clear stand centre would miss a roof over a wall or road.
+const lanesAndBuildings = [
+  ...carsAndBuildings,
+  ...localRoads
+    .filter(([, , type]) => type !== 'path')
+    .map(([id, , , width, line]) => {
+      const polygon = strip(line, width / 2)
+      return { polygon, name: 'road ' + id, ...bounds(polygon[0]) }
+    }),
+]
+const trees = siteTrees.map(([x, z]) => barrier(shape(x, z, 0.57, 0.57), 'planting'))
+const racks = []
+for (const { x, z, yaw, width, depth } of cycleRows) {
+  checkRectangle(x, z, yaw, width / 2, depth / 2, lanesAndBuildings)
+  for (const t of [-0.48, 0, 0.48])
+    assert.equal(
+      walker.at(...sitePoint({ x, z, yaw }, t * width, -0.93)),
+      null,
+      'Walked through parking rail at ' + [x, z]
+    )
+  checkRectangle(x, z, yaw, width / 2, depth / 2, trees)
+  checkRectangle(x, z, yaw, width / 2, depth / 2, racks)
+  racks.push(barrier(shape(x, z, width, depth, yaw), 'bicycle shelter'))
+}
+const bikes = [[], []]
+const population = new Population()
+for (const node of street.filter((n) => n.getName() === '校园自行车 · solid')) {
+  const batch = node.getExtension('EXT_mesh_gpu_instancing')
+  const pos = batch.getAttribute('TRANSLATION'),
+    rot = batch.getAttribute('ROTATION')
+  const { lod } = node.getExtras()
+  const transforms = new Float32Array(pos.getCount() * 16)
+  for (let i = 0; i < pos.getCount(); i++) {
+    const [x, y, z] = pos.getElement(i, [])
+    const q = new Quaternion().fromArray(rot.getElement(i, []))
+    new Matrix4()
+      .makeRotationFromQuaternion(q)
+      .setPosition(x, y, z)
+      .toArray(transforms, i * 16)
+    bikes[lod.level].push([x, z])
+    if (!lod.level) checkRectangle(x, z, 2 * Math.atan2(q.y, q.w), 0.29, 0.86, lanesAndBuildings)
+  }
+  const discs = population.register({
+    name: node.getName(),
+    userData: { lod },
+    instanceMatrix: { array: transforms },
+  })
+  assert.equal(discs.length, lod.level === 0 ? pos.getCount() * 3 : 0, 'Bicycle collision layer')
+  walker.setObstacles(discs, 'props')
+}
+assert(bikes[0].length > 0)
+assert.deepEqual(bikes[0], bikes[1], 'Bike positions must match at both distances')
+for (const [x, z] of bikes[0]) assert.equal(walker.at(x, z), null, 'Walked through bicycle')
+for (let x = 192; x < 263; x += 0.1) assert.notEqual(walker.at(x, 391.87), null, 'Blocked bike aisle at ' + x)
 for (const node of await meshes('foliage')) {
   if (node.getExtras().lod?.level !== 0 || node.getName().includes('灌木')) continue
   const instances = node.getExtension('EXT_mesh_gpu_instancing')
@@ -991,5 +1047,7 @@ console.log(
     2 * lanes +
     ' lanes, ' +
     cars[0].length +
-    ' vehicles in both distance tiers'
+    ' vehicles and ' +
+    bikes[0].length +
+    ' bicycles in both distance tiers'
 )
