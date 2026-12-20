@@ -105,11 +105,11 @@ export function checkBoundaryPlan(layout, land) {
       for (const [room] of lodge.geo)
         assert(inside(a, room) !== inside(b, room), id + ' must join both gatehouse wings')
     } else {
-      assert(
-        towerEntries.some((e) => e.id === blocks[0].id),
-        id + ' missing gatehouse'
-      )
-      assert(Math.abs(len(points[0], points.at(-1)) - 3.96) < 0.01)
+      const tower = towerEntries.find((e) => e.id === blocks[0].id)
+      assert(tower, id + ' missing gatehouse')
+      assert.equal(tower.gap, 3.96)
+      for (const room of tower.wings)
+        assert(inside(points[0], room) !== inside(points.at(-1), room), id + ' detached entrance wing')
     }
     for (const b of blocks.filter((b) => b !== lodge))
       for (const [ring] of b.geo)
@@ -171,7 +171,15 @@ export function checkAccess(walker, layout) {
   for (const { name, plan: p } of layout.buildings.filter((b) => b.kind === 'lodge')) {
     through(sitePoint(p, 0, p.depth / 2 + 1.12), sitePoint(p, 0, -p.depth / 2 - 1.12), name)
   }
-  for (const { x, z, id } of towerEntries) through([x, z - 2.5], [x, z + 2.5], 'Tower ' + id)
+  for (const { x, z, id, width, landing, depth } of towerEntries) {
+    assert(Math.abs(x - (id === 25 ? -164.12 : -100.825)) < 0.01, 'North lobby alignment ' + id)
+    for (const dx of [-0.9, 0, 0.9]) through([x + dx, z - 2.5], [x + dx, landing - 2.25], 'Tower ' + id)
+    for (const s of [-1, 1]) {
+      const end = x + s * (width / 2 - 1.5)
+      assert.equal(walker.at(end, z + depth / 2), null, 'Walkable lobby wing ' + id)
+      through([x, landing - 2.25], [end, landing - 2.25], 'Transverse passage ' + id)
+    }
+  }
   for (const [name, p] of Object.entries(sideGates)) through(sitePoint(p, 0, -5), sitePoint(p, 0, 5), name)
   for (const s of [-1, 1]) {
     through(sitePoint(gateOne, s * 11.04, -5), sitePoint(gateOne, s * 11.04, 1.47), 'Main entrance')

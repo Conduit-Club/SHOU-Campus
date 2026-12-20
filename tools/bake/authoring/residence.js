@@ -70,6 +70,27 @@ function brickEntrance(g, key, gap, w, d, signWidth) {
     g.trim(0, 0.081, -0.11, gap, 0.031, 0.326, 0x757774)
   })
 }
+export function dutyFittings(g, s, door, board) {
+  const steel = 0x465457,
+    glass = 0x3f5b62
+  g.trim(door, 0.093, 0.064, 1.14, 2.48, 0.127, 0xe0dacc)
+  g.trim(door, 0.096, 0.128, 0.994, 2.4, 0.083, 0x64574b)
+  g.pane(door, 1.12, 0.179, 0.77, 0.93, 0.038, glass)
+  g.pane(door, 2.16, 0.178, 0.87, 0.29, 0.04, glass)
+  g.trim(door, 0.11, 0.174, 0.99, 0.17, 0.026, jamb)
+  g.trim(door + 0.36, 0.97, 0.216, 0.151, 0.044, 0.102, 0xccc5af)
+  g.trim(board, 0.98, 0.096, 2.22, 1.29, 0.166, 0x264d51)
+  g.trim(board, 1.051, 0.181, 2.08, 1.048, 0.028, 0xbbae90)
+  for (let k = 0; k < 5; k++) {
+    const u = board + (k - 2) * 0.395
+    const y = 1.27 + 0.038 * ((k + 2 + s) % 3)
+    const c = [0xf3efe2, 0xbdcacc, 0xe1d2ab][(k + 2 + s) % 3]
+    g.trim(u, y, 0.203, 0.358, 0.583, 0.013, c)
+    g.trim(u, y + 0.478, 0.213, 0.27, 0.038, 0.009, k % 2 ? 0x7c5752 : steel)
+    g.trim(u, y + 0.21, 0.213, 0.251, 0.163, 0.009, k % 2 ? 0xc5b196 : 0x9cabb1)
+  }
+}
+
 // Both the deep and the short gatehouses have a clear axial route.
 // Keep fittings against the side walls and away from the unit plaque
 // at the street end of the passage. Interior details are indicative.
@@ -93,24 +114,7 @@ function dutyRoom(g, s, gap, d) {
     }
     window(d * 0.244)
     if (deep) window(-d * 0.36)
-    const door = s * (deep ? 1.85 : 0.29)
-    g.trim(door, 0.093, 0.064, 1.14, 2.48, 0.127, 0xe0dacc)
-    g.trim(door, 0.096, 0.128, 0.994, 2.4, 0.083, 0x64574b)
-    g.pane(door, 1.12, 0.179, 0.77, 0.93, 0.038, glass)
-    g.pane(door, 2.16, 0.178, 0.87, 0.29, 0.04, glass)
-    g.trim(door, 0.11, 0.174, 0.99, 0.17, 0.026, jamb)
-    g.trim(door + 0.36, 0.97, 0.216, 0.151, 0.044, 0.102, 0xccc5af)
-    const board = -s * (deep ? 2.92 : d * 0.245)
-    g.trim(board, 0.98, 0.096, 2.22, 1.29, 0.166, 0x264d51)
-    g.trim(board, 1.051, 0.181, 2.08, 1.048, 0.028, 0xbbae90)
-    for (let k = 0; k < 5; k++) {
-      const u = board + (k - 2) * 0.395
-      const y = 1.27 + 0.038 * ((k + 2 + s) % 3)
-      const c = [0xf3efe2, 0xbdcacc, 0xe1d2ab][(k + 2 + s) % 3]
-      g.trim(u, y, 0.203, 0.358, 0.583, 0.013, c)
-      g.trim(u, y + 0.478, 0.213, 0.27, 0.038, 0.009, k % 2 ? 0x7c5752 : steel)
-      g.trim(u, y + 0.21, 0.213, 0.251, 0.163, 0.009, k % 2 ? 0xc5b196 : 0x9cabb1)
-    }
+    dutyFittings(g, s, s * (deep ? 1.85 : 0.29), -s * (deep ? 2.92 : d * 0.245))
     g.trim(0, 2.99, 0.034, d - 0.36, 0.106, 0.141, sill)
   })
 }

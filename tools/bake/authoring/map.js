@@ -112,6 +112,11 @@ export function baseMap(size, span, x, z, withCity) {
   g.stroke()
   for (const [, , , ps] of atlas.town) poly(ps, '#bcc5bd')
   for (const b of atlas.buildings) poly(b.geo, b.id === 18 ? '#245e6a' : '#8e9e9b')
+  for (const { wings } of towerEntries)
+    poly(
+      wings.map((ring) => [ring]),
+      '#8e9e9b'
+    )
   const { sprint, west } = athletics
   g.fillStyle = '#c28070'
   g.fillRect(

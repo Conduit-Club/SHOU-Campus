@@ -5,7 +5,7 @@ import { onSideCrossing } from './layout.js'
 import { cycleRows } from './parking.js'
 import { canvas } from './materials.js'
 import { sculptures } from './art.js'
-import { barriers, siteTrees } from './enclosure-plan.js'
+import { barriers, siteTrees, towerEntries } from './enclosure-plan.js'
 const regions = atlas.water.map((p) => ({ p, ...bounds(p[0]) }))
 export function wet(x, z) {
   return regions.some((r) => x >= r.xmin && x <= r.xmax && z >= r.zmin && z <= r.zmax && polyHit([x, z], r.p))
@@ -71,6 +71,7 @@ export function shadeGround(lights) {
     shade(3, 0.59)
     clear(layer)
     for (const b of atlas.buildings) if (!b.base) for (const poly of b.geo) draw(layer, poly)
+    for (const { wings } of towerEntries) for (const ring of wings) draw(layer, [ring])
     shade(16, 0.3)
     shade(3, 0.51)
     clear(layer)

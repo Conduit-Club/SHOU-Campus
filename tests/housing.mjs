@@ -48,13 +48,16 @@ function approaches(blocks) {
 export function checkCourtyards(walker, layout) {
   // Ground-floor door courses and roof lines of the northern compounds.
   for (const [floors, ids] of [
-    [11, [11, 24, 25, 58, 59]],
+    [12, [11, 25]],
+    [11, [24, 58, 59]],
     [6, [7, 8, 10, 26]],
   ])
     for (const id of ids) {
       const b = layout.buildings.find((q) => q.id === id)
       assert.equal(b.f, floors, b.name + ' floor count')
-      assert(floors === 11 ? b.h > 35 && b.h < 41 : b.h > 21 && b.h < 26, b.name + ' roof')
+      if (id === 24) assert.equal(b.h, 41.5, 'B14 existing height on the 2023 plan')
+      else if (floors === 12) assert(b.h > 42 && b.h < 44, b.name + ' roof')
+      else assert(floors === 11 ? b.h > 35 && b.h < 41 : b.h > 21 && b.h < 26, b.name + ' roof')
     }
   // On the training centre the same steps turn from east to north.
   for (let i = 0; i < 6; i++) {
@@ -75,7 +78,7 @@ export function checkCourtyards(walker, layout) {
     const tower = towerEntries.find((e) => e.id === blocks[0].id)
     const lines = courts.filter((c) => c.id === name)
     const footprint = bounds([...lines.flatMap((c) => c.points), ...blocks.flatMap((b) => b.geo.flat(2))])
-    const entry = lodge?.plan ?? { ...tower, gap: 3.96, yaw: Math.PI, depth: 0 }
+    const entry = lodge?.plan ?? { ...tower, yaw: Math.PI, depth: 0 }
     const [cx, cz] = sitePoint(entry, 0, -entry.depth / 2 - 1.12)
     const [gx, gz] = sitePoint(entry, 0, entry.depth / 2)
     const cos = Math.cos(entry.yaw),

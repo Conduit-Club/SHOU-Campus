@@ -216,10 +216,9 @@ const balconyEntries = new Set(
 // courtyards. Retain one continuous footprint above the two solid sides.
 const throughUnits = new Set([48, 49, 50, 77, 78, 79])
 function apartment(b) {
-  // B12/B13 have eleven door courses in the save and in DJI_0048,
-  // versus six on the facing B9/B10 row. Use the same hip and stair
-  // head clearance on the low and high members of this family.
-  const f = b.id === 11 ? 11 : b.f
+  // The save omits one level on B12/B13. The existing-building label
+  // on the 2023 plan and the balcony stack in DJI_0048 both give 12.
+  const f = b.id === 11 ? 12 : b.f
   const eaves = b.kind === 'grad' ? f * 3.24 : b.h
   const row = {
     ...b,
@@ -238,7 +237,9 @@ function residence(b) {
   const number = residenceNumbers.indexOf(b.id) + 1
   if (number) b = { ...b, number }
   if (northUnits[b.id]) b = { ...b, northUnits: northUnits[b.id] }
-  if (b.id === 24 || b.id === 25) return { ...b, f: 11, h: 39.76, entryNorth: true }
+  // B14's surveyed entrance wing sits east of the middle roof section.
+  if (b.id === 24) return { ...b, f: 11, h: 41.5, entryNorth: true, entryOffset: 9.5 }
+  if (b.id === 25) return { ...b, f: 12, h: 12 * 3.24 + 4.12, entryNorth: true }
   // A25 and A35 connect the southern apartment rows across a clear ground
   // passage. In both MC cross sections the deck is four blocks above grade.
   if (number === 25 || number === 35) {

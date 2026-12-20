@@ -3,6 +3,7 @@ import { Kit, shape, span } from './fabric.js'
 import { PI } from './geometry.js'
 import { canvas, texture, sign, signMaterial } from './materials.js'
 import { barriers, eastEntries, fieldPaths, towerEntries } from './enclosure-plan.js'
+import { dutyFittings } from './residence.js'
 
 const sides = [-1, 1]
 const stone = 0xb3ac9f,
@@ -194,31 +195,74 @@ function serviceGate(g, w) {
   for (const s of sides) g.trim(s * 0.67, 0.72, 0, 1.31, 0.105, 0.27, 0xb34539)
 }
 
-// Two northern towers have no detached lodge in the source. A short
-// open portal marks their single entrance without adding a new building.
-function towerGate(g, { x, z, id, pavement, landing }) {
+// North-facing entrance wings. A single open throat leads to a transverse
+// corridor beneath the roof, connecting both B2/B3 plaques. Its internal
+// partition is inferred from the ground section and the space to the wall.
+function towerGate(g, { x, z, id, pavement, landing, width, gap, depth }) {
   const key = 'court' + id
   signMaterial(g.mats, key, id === 25 ? '第12小区' : '第15小区', '#f7f3dc', 'Microsoft YaHei,sans-serif', 12)
+  const wall = id === 25 ? 0x726e6b : 0xb6afa1
+  const run = landing - z
+  const w = (width - gap) / 2
+  const n = id === 25 ? 4 : 3
   g.frame(x, z, PI, () => {
-    g.surface('paving', shape(0, z - (pavement + landing) / 2, 3.56, landing - pavement), 0.096, 0xc1bdb1)
+    g.surface('paving', shape(0, z - (pavement + landing) / 2, 4.64, landing - pavement), 0.096, 0xc1bdb1)
+    g.surface('paving', shape(0, -run / 2, width + 0.24, run + 0.45), 0.105, 0xbbb5ae)
+    g.trim(0, 3.48, -run / 2, width + 0.42, 0.34, run + 0.89, cap)
+    g.trim(0, 3.82, -run / 2, width + 0.33, 0.08, run + 0.54, 0x586266)
+    g.trim(0, 3.8, 0.26, width + 0.48, 0.31, 0.24, wall)
+    g.trim(0, 4.11, 0.26, width + 0.54, 0.08, 0.29, cap)
     for (const s of sides) {
-      pier(g, s * 1.98, 2.74, 0.44)
-      g.trim(s * 1.98, 2.88, 0, 0.32, 0.24, 0.32, 0xf5edcf)
-      g.trim(s * 1.98, 3.12, 0, 0.39, 0.063, 0.39, slate)
-      // Slide the leaves behind the fence. At B2/B3 the road edge is
-      // only a metre from the posts, too close for an outward swing.
-      g.frame(s * 2.94, -0.31, 0, () => {
-        g.gateBlock(0, 0, 1.76, 0.093)
-        infill(g, 1.76, 0.22, 1.81, iron)
-        for (const t of sides) g.trim(t * 0.88, 0.17, 0, 0.079, 1.67, 0.083, iron)
-        for (const y of [0.19, 1.58]) g.trim(0, y, 0, 1.77, 0.078, 0.081, iron)
-      })
-      g.trim(s * 1.66, 1, 0.31, 0.156, 0.25, 0.17, 0x42555b)
-      g.trim(s * 1.66, 1.15, 0.41, 0.091, 0.026, 0.036, 0x68b5a5)
+      const u = (s * (w + gap)) / 2
+      const post = (s * gap) / 2
+      const edge = (s * width) / 2
+      g.trim(edge, 3.79, -run / 2, 0.24, 0.32, run + 0.57, wall)
+      g.trim(edge, 4.11, -run / 2, 0.31, 0.08, run + 0.64, cap)
+      g.trim(u, 0.06, -depth / 2, w, 3.43, depth, wall)
+      g.gateBlock(u, -depth / 2, w, depth)
+      g.trim(u, 0.08, -depth / 2, w + 0.13, 0.46, depth + 0.18, slate)
+      for (const v of [post, edge - s * 0.21]) {
+        g.trim(v, 0.08, 0.07, 0.41, 3.46, 0.46, stone)
+        g.trim(v, 0.08, 0.07, 0.46, 0.48, 0.5, slate)
+      }
+      const pitch = (w - 0.9) / n
+      for (let j = 0; j < n; j++) {
+        const v = u + pitch * (j + 0.5 - n / 2)
+        const light = j === (s > 0 ? 1 : n - 1)
+        const size = pitch * 0.49
+        g.trim(v, 0.78, 0.04, size + 0.19, 2.18, 0.123, stone)
+        g.unit(light ? 'hot' : 'pane', v, 0.89, 0.116, size, 1.94, 0.059, light ? 0x867d69 : 0x344c56)
+        g.trim(v, 0.88, 0.15, 0.065, 1.98, 0.067, iron)
+        g.trim(v, 2.32, 0.15, size, 0.069, 0.064, iron)
+        g.trim(v, 0.77, 0.09, size + 0.25, 0.11, 0.32, cap)
+      }
+      const side = post - s * 0.05
+      g.pane(side, 1.05, -depth / 2, 0.15, 1.69, depth - 0.68, 0x334c57)
+      g.trim(side, 1.01, -depth / 2, 0.46, 0.09, depth - 0.5, cap)
+      for (const t of [-1, 0, 1])
+        g.trim(side - s * 0.081, 1.05, -depth / 2 + (t * (depth - 0.7)) / 2, 0.071, 1.71, 0.068, iron)
+      // Access reader and a folded grille, clear of the paved lane.
+      g.trim(s * 1.69, 1.04, 0.12, 0.19, 0.29, 0.18, iron)
+      g.unit('illuminated', s * 1.69, 1.22, 0.214, 0.113, 0.04, 0.025, 0x66b99e)
+      for (let i = 0; i < 5; i++) g.trim(s * 1.71, 0.19, -0.21 - i * 0.085, 0.13, 1.91, 0.041, iron)
+      g.gateBlock(s * 1.71, -0.34, 0.16, 0.88)
+      g.unit('illuminated', u, 3.4, -run + 2.26, 1.84, 0.08, 0.28, 0xffedcd)
+      g.frame(u, -depth, PI, () => dutyFittings(g, s, s * (w / 2 - 1.27), 0))
     }
-    g.trim(0, 2.41, 0, 4.55, 0.48, 0.38, blue)
-    g.trim(0, 2.89, 0, 4.65, 0.077, 0.51, cap)
-    sign(g, key, 0, 2.47, 0.205, 1.74, 0.35)
+    if (id === 25) {
+      // Facing south from the street, B002 is on the left.
+      signMaterial(g.mats, 'towerDirections', '← B002   B003 →', '#f2f6ec', 'Arial,sans-serif')
+      g.trim(0, 0.09, -run - 0.36, 3.84, 3.41, 1.62, 0xb0a99f)
+      g.gateBlock(0, -run + 0.274, 3.84, 0.45)
+      g.trim(0, 1.52, -run + 0.5, 3.35, 0.57, 0.14, blue)
+      sign(g, 'towerDirections', 0, 1.63, -run + 0.576, 3.07, 0.36)
+      g.trim(0, 0.07, -run + 0.476, 3.89, 0.36, 0.14, slate)
+    }
+    g.trim(0, 3.27, 0.38, gap + 1.64, 0.22, 1.76, slate)
+    g.trim(0, 3.49, 0.83, gap + 1.7, 0.086, 0.92, cap)
+    g.trim(0, 2.64, 0.186, gap + 0.17, 0.63, 0.26, blue)
+    sign(g, key, 0, 2.73, 0.326, 2.18, 0.438)
+    g.unit('illuminated', 0, 3.39, -run / 2, 0.43, 0.094, 2.24, 0xffedcf)
   })
 }
 function eastGates(g) {

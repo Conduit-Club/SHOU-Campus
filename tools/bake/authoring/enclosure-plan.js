@@ -118,41 +118,36 @@ function apartmentCourt(id) {
   }
 }
 for (const id of [69, 76, 61, 146, 159, 114, 98, 85, 128, 107, 93, 9, 171, 57]) apartmentCourt(id)
-// B2/B3 and B14 are free-standing towers without a detached gatehouse
-// in the available plan. Align the single gate with each north approach.
+// Single-storey entrance wings on the 2023 site plan. The save confirms
+// the central break in the long B2/B3 front wall and four windows on
+// either side. Keep a covered side passage behind the two rooms.
+function towerEntrance(id, z, width, pavement, left, right, rear) {
+  const b = byId.get(id)
+  const base = bounds(b.geo.flat(2))
+  const x = base.x + (b.entryOffset ?? 0)
+  const gap = 3.96
+  const landing = base.zmin
+  const depth = landing - z - 3.46
+  const wings = [-1, 1].map((s) => shape(x + (s * (width + gap)) / 4, z + depth / 2, (width - gap) / 2, depth))
+  return { id, x, z, width, gap, depth, wings, left, right, rear, pavement, landing }
+}
 export const towerEntries = [
-  {
-    id: 25,
-    x: -151.96,
-    z: -411.29,
-    left: -194.08,
-    right: -133.28,
-    rear: -383.87,
-    pavement: -412.39,
-    landing: -407.41,
-  },
-  {
-    id: 24,
-    x: -110.33,
-    z: -453.43,
-    left: -152.01,
-    right: -68.82,
-    rear: -425.93,
-    pavement: -460.24,
-    landing: -449.12,
-  },
+  towerEntrance(25, -411.29, 27.36, -412.39, -194.08, -133.28, -383.87),
+  towerEntrance(24, -453.43, 18.4, -460.24, -152.01, -68.82, -425.93),
 ]
-for (const { id, x, z, left, right, rear } of towerEntries) {
+for (const { id, x, z, width, left, right, rear } of towerEntries) {
   courts.push({
     id: byId.get(id).name,
     kind: 'court',
     points: [
-      [x - 1.98, z],
+      [x - width / 2 + 0.06, z + 0.22],
+      [x - width / 2 - 0.38, z],
       [left, z],
       [left, rear],
       [right, rear],
       [right, z],
-      [x + 1.98, z],
+      [x + width / 2 + 0.38, z],
+      [x + width / 2 - 0.06, z + 0.22],
     ],
   })
 }
@@ -403,9 +398,15 @@ export const poolWater = shape(westPool.x, westPool.z, westPool.basin, westPool.
 const clearances = [
   ...barriers.map((b) => b.points),
   ...eastEntries.map(({ from, to }) => [from, to]),
-  ...towerEntries.map(({ x, z }) => [
-    [x, z - 4],
-    [x, z + 4],
+  ...towerEntries.flatMap(({ x, z, width, pavement, landing }) => [
+    [
+      [x, pavement - 1],
+      [x, landing],
+    ],
+    ...[z, z + 2.5, landing - 1.5].map((v) => [
+      [x - width / 2, v],
+      [x + width / 2, v],
+    ]),
   ]),
   ...fieldPaths.map(({ from, to }) => [from, to]),
 ].flatMap((points, i) =>

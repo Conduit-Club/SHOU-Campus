@@ -16,12 +16,12 @@ const frame = 0x50595b,
 // B4–B5, B7–B10 and B12–B13 share white stair heads, corner balconies
 // and the salmon parapet. DJI_0048 also shows the two taller blocks at
 // the north end of the lane. B14 has three roof sections, one lobby.
-function southFace(g, b, width, d, top, n) {
+function lowBalconies(g, b, width, d, top) {
+  const n = 8
   const depth = d / 2
   const step = top / b.f
   const pitch = (width - 0.4) / n
-  const accentFloors = b.f === 6 ? 1 : 2
-  const accent = top - accentFloors * step
+  const accent = top - step
   g.frame(0, depth, 0, () => {
     const edge = (width - 0.4) / 2
     const u = b.id % 8,
@@ -40,22 +40,19 @@ function southFace(g, b, width, d, top, n) {
     for (let i = 0; i <= n; i++) {
       const x = (i - n / 2) * pitch
       const centre = !b.entryNorth && Math.abs(x) < 1.7
-      const dark = (i === 1 || i === n - 1) && b.id !== 24
+      const dark = i === 1 || i === n - 1
       const y = centre ? 3.28 : 0.08
       g.trim(x, y, -0.32, dark ? 0.59 : 0.456, top - y, 1.5, dark ? 0x817976 : shell)
       if (i === 0 || i === n) continue
       g.trim(x, accent - 0.4, 0.52, 0.284, top - accent + 0.42, 0.36, red)
-      for (let j = 0; j < accentFloors; j++) {
-        const y = accent + j * step + 0.31
-        g.trim(x - pitch / 2, y, 0.439, 0.6, 0.59, 0.23, red)
-        g.trim(x - pitch / 2, y + 0.59, 0.459, 0.65, 0.068, 0.29, coping)
-      }
+      g.trim(x - pitch / 2, accent + 0.31, 0.439, 0.6, 0.59, 0.23, red)
+      g.trim(x - pitch / 2, accent + 0.9, 0.459, 0.65, 0.068, 0.29, coping)
     }
     for (let k = 0; k < b.f; k++) {
       const y = k * step + 0.08
       const gap = !b.entryNorth && !k ? 3.12 : 0
       const span = (width - 0.08 - gap) / (gap ? 2 : 1)
-      const upper = k >= b.f - accentFloors
+      const upper = k === b.f - 1
       for (const s of gap ? sides : [0]) {
         const x = (s * (span + gap)) / 2
         g.trim(x, y, -0.32, span, 0.24, 1.59, coping)
@@ -69,6 +66,91 @@ function southFace(g, b, width, d, top, n) {
           upper ? 0x817872 : !k ? red : shell
         )
         for (const v of [0.87, 1.12]) g.trim(x, y + v, 0.27, span, 0.043, 0.074, frame)
+      }
+    }
+    if (!b.entryNorth) stairDoor(g)
+  })
+}
+
+// DJI_0048, looking north. Each pair of tall blocks has glazed bays
+// below a lower, inset section of roof at the joint. Keep its dark
+// gallery behind the broad white balcony sills on the outer wings.
+function towerBalconies(g, b, w, d, h, first, last) {
+  const half = (w - 0.4) / 2,
+    pitch = (2 * half) / 7
+  const step = h / b.f,
+    accent = h - 2 * step
+  const start = first ? 0 : 1,
+    stop = last ? 7 : 6
+  const at = (i) => -half + pitch * i
+  const left = at(start),
+    right = at(stop)
+  const u = b.id % 8,
+    v = b.id % 4
+  g.frame(0, d / 2, 0, () => {
+    g.face(
+      'brickDorm',
+      [
+        [left, 0.17, -1.02],
+        [right, 0.17, -1.02],
+        [right, h, -1.02],
+        [left, h, -1.02],
+      ],
+      0xfffffb,
+      [u, v, u + stop - start, v, u + stop - start, v + b.f, u, v + b.f]
+    )
+    for (let i = start; i <= stop; i++) {
+      const x = at(i)
+      const outside = ((i === 1 && first) || (i === 6 && last)) && b.id !== 24
+      const joint = (i === 1 && !first) || (i === 6 && !last)
+      const width = joint ? 0.51 : outside ? 0.57 : 0.76
+      g.trim(x, 0.079, -0.326, width, h - 0.08, 1.58, outside ? 0x726a65 : shell)
+      if (i === start || i === stop) continue
+      g.trim(x, accent - 0.51, 0.512, 0.284, h - accent + 0.52, 0.36, red)
+    }
+    for (let k = 0; k < b.f; k++) {
+      const y = step * k + 0.08
+      const upper = k >= b.f - 2
+      const split = !b.entryNorth && !k
+      for (const [a, c] of split
+        ? [
+            [left, -1.56],
+            [1.56, right],
+          ]
+        : [[left, right]]) {
+        const x = (a + c) / 2,
+          span = c - a
+        g.trim(x, y, -0.31, span, 0.24, 1.55, coping)
+        if (k) {
+          g.trim(x, y - 0.34, 0.264, span, upper ? 1.27 : 1.39, 0.342, upper ? 0x847a76 : shell)
+          g.trim(x, y + (upper ? 0.93 : 1.05), 0.289, span, 0.083, 0.367, coping)
+        } else {
+          g.trim(x, 0.21, 0.244, span, 0.28, 0.39, red)
+          for (const v of [0.78, 1.11]) g.trim(x, y + v, 0.299, span, 0.044, 0.074, frame)
+        }
+      }
+      if (upper)
+        for (let j = start; j < stop; j++) {
+          const x = at(j + 0.5)
+          g.trim(x, y + 0.31, 0.49, 0.64, 0.59, 0.21, red)
+          g.trim(x, y + 0.9, 0.5, 0.689, 0.084, 0.247, coping)
+        }
+    }
+    for (const s of sides) {
+      if (s < 0 ? first : last) continue
+      const x = s * (half - pitch / 2 + 0.09),
+        width = pitch + 0.22
+      g.trim(s * (half + 0.046), 0.07, -0.68, 0.289, h - 0.08, 1.02, shell)
+      for (let k = 0; k < b.f; k++) {
+        const y = step * k + 0.08
+        g.pane(x, y, -1.029, width, step, 0.12, glass)
+        g.trim(x, y + 0.08, -0.96, 0.103, step - 0.15, 0.09, frame)
+        g.trim(x, y, -0.582, width, 0.31, 1.048, b.id === 24 ? coping : 0x405159)
+        for (const t of [0.75, 1.23]) g.trim(x, y + t, -0.101, width, 0.062, 0.083, frame)
+        if (b.id === 24 || k >= b.f - 2) {
+          g.trim(x, y + 0.23, -0.129, width, 0.68, 0.18, shell)
+          if (k >= b.f - 2) g.trim(x, y + 0.39, -0.02, 0.53, 0.49, 0.14, red)
+        }
       }
     }
     if (!b.entryNorth) stairDoor(g)
@@ -142,11 +224,33 @@ function roof(g, b, w, d, h, first, last) {
     run = d / 2
   const y = h + 0.24,
     ridge = y + 2.49
-  g.trim(0, h - 0.1, 0, w, 0.34, d + 0.66, coping)
-  hip(g, 0, 0, w + 0.02, d + 1.15, y, 2.49, w - (first || last ? 5.46 : 0.12), 1.38, 0x48474a)
+  const pocket = b.f === 6 ? 0 : (w - 0.4) / 7 + 0.2
+  const a = -e + (first ? 0 : pocket),
+    c = e - (last ? 0 : pocket)
+  const width = c - a,
+    mid = (a + c) / 2
+  g.trim(mid, h - 0.1, 0, width, 0.34, d + 0.66, coping)
+  hip(g, mid, 0, width, d + 1.15, y, 2.49, width - (first || last ? 5.46 : 0.12), 1.38, 0x48474a)
+  if (pocket && !last) {
+    // Build this valley once for both adjoining units.
+    g.trim(e, h - 0.11, -0.246, 2 * pocket, 0.25, d - 0.32, shell)
+    hip(g, e, -0.246, 2 * pocket, d - 0.09, h + 0.14, 1.7, 2 * pocket - 0.07, 1.04, 0x454647)
+  }
   for (const s of sides) {
     if (s < 0 ? first : last) continue
-    const x = s * (e - 0.149)
+    const x = s * (e - pocket - 0.149)
+    if (pocket) {
+      g.trim(x, h - 0.08, 0, 0.31, 0.68, d + 1.42, shell)
+      for (const t of sides) {
+        const tri = [
+          [x, h + 0.44, t * (run + 0.64)],
+          [x, h + 0.44, 0],
+          [x, ridge + 0.19, 0],
+        ]
+        g.face('solid', tri, shell)
+        g.face('solid', tri.toReversed(), shell)
+      }
+    }
     for (const t of sides)
       g.beam('solid', [x, y + 0.15, t * (run + 0.64)], [x, ridge + 0.19, 0], 0.31, 0.38, shell)
     g.trim(x, y, 0, 0.31, 2.8, 0.49, shell)
@@ -180,7 +284,8 @@ export function northApartments(g, b) {
       const u = span * (i - (count - 1) / 2)
       g.frame(u, 0, 0, () => {
         g.trim(0, 0.08, 0, span - 0.015, h - 0.09, d - 2.31, shell)
-        southFace(g, b, span, d, h, b.id === 24 ? 7 : 8)
+        if (b.f === 6) lowBalconies(g, b, span, d, h)
+        else towerBalconies(g, b, span, d, h, i === 0, i === count - 1)
         if (b.eaves) northFace(g, b, span, d, h)
         else {
           g.frame(0, -d / 2, PI, () => {
