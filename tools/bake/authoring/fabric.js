@@ -261,6 +261,70 @@ function dormBay(b, e, x, y, rand) {
   for (const ctx of [b, e]) ctx.restore()
 }
 
+// Phase IV elevations have narrow paired windows on the outer bays
+// and recessed screened openings between the taller grey strips.
+function phaseWindow(b, e, x, y, rand) {
+  const inner = [2, 3, 4, 5, 6, 7].includes(x / 160)
+  const rect = (c, u, v, w, h) => {
+    b.fillStyle = c
+    b.fillRect(x + u, y + v, w, h)
+  }
+  const shade = b.createLinearGradient(x, y, x, y + 75)
+  shade.addColorStop(0, 'rgba(19,28,32,.41)')
+  shade.addColorStop(0.55, 'rgba(21,29,34,.06)')
+  shade.addColorStop(1, 'rgba(31,32,39,0)')
+  const panes = inner
+    ? [
+        [22, 35],
+        [60, 40],
+        [103, 35],
+      ]
+    : [
+        [21, 29],
+        [53, 27],
+        [99, 17],
+        [119, 18],
+      ]
+  rect(inner ? '#b4b2aa' : '#efede8', 0, 0, 160, 192)
+  if (inner) {
+    rect('#837f77', 15, 10, 130, 164)
+    rect('#383e40', 18, 13, 124, 154)
+  } else {
+    rect('#d0cfca', 0, 135, 160, 5)
+    rect('#dddad4', 0, 12, 160, 3)
+  }
+  const lit = rand() < 0.37,
+    bright = Math.floor(108 + rand() * 111)
+  const blind = rand()
+  for (const [u, w] of panes) {
+    const top = inner ? 19 : 26
+    const height = inner ? 134 : 103
+    rect('#e2e1dd', u - 3, top - 3, w + 6, height + 6)
+    rect('#313c41', u - 2, top - 2, w + 4, height + 4)
+    const g = b.createLinearGradient(x, y + top, x, y + top + height)
+    g.addColorStop(0, '#788d9f')
+    g.addColorStop(0.45, rand() > 0.52 ? '#425666' : '#374c5d')
+    g.addColorStop(1, '#212e38')
+    rect(g, u + 1, top, w - 2, height)
+    if (blind > 0.33) rect('rgba(210,206,192,.38)', u + 1, top, w - 2, Math.round(height * (blind - 0.28)))
+    rect('#293338', u - 1, top + 29, w + 2, 3)
+    if (lit) {
+      e.fillStyle = 'rgb(' + bright + ',' + Math.round(bright * 0.85) + ',' + Math.round(bright * 0.67) + ')'
+      e.fillRect(x + u + 1, y + top + 1, w - 2, 27)
+      e.fillRect(x + u + 1, y + top + 33, w - 2, height - 34)
+    }
+  }
+  if (inner) {
+    for (let i = 0; i < 14; i++) rect('#414949', 21 + i * 9, 113, 1.6, 40)
+    rect('#3f4646', 16, 111, 128, 4)
+    rect('#f2efea', 17, 155, 126, 13)
+  } else {
+    rect('#848580', 15, 132, 127, 3)
+    rect('#fbfbf4', 15, 130, 127, 2)
+  }
+  rect(shade, 0, 0, 160, 192)
+}
+
 // Prepaint architectural modules in the browser. Emission uses a separate, sparse room mask.
 export function facade(mats, key, type) {
   const rand = rng(1286 + type * 74),
@@ -273,10 +337,14 @@ export function facade(mats, key, type) {
     g.fillRect(x, y, w, h)
   }
   draw(e, 'black', 0, 0, W, H)
-  const stucco = ['#cdc6bb', '#958e86', '#e4dece', '#c4c3bd', '#c8c7c1', '#ebe3d5', '#c9c9c5'][type]
+  const stucco = ['#cdc6bb', '#958e86', '#e4dece', '#c4c3bd', '#c8c7c1', '#ebe3d5', '#c9c9c5', '#efede8'][type]
   draw(b, stucco, 0, 0, W, H)
   for (let x = 0; x < W; x += 160)
     for (let y = 0; y < H; y += 192) {
+      if (type === 7) {
+        phaseWindow(b, e, x, y, rand)
+        continue
+      }
       if (type === 3) {
         dormBay(b, e, x, y, rand)
         continue

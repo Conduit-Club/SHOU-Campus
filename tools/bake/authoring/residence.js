@@ -203,6 +203,58 @@ function northEntrance(g, key, gap, w, d) {
   })
 }
 
+// Single-storey service building northwest of B015. The public plan
+// marks a west door and a second door on the east half of the south wall.
+function apartmentServices(g, w, d, top) {
+  g.box('brick', 0, 0.05, 0, w, 4.88, d, 0xb7afa5)
+  g.trim(0, 0.075, 0, w + 0.16, 0.5, d + 0.16, 0x716d68)
+  g.trim(0, 4.83, 0, w + 0.34, 0.48, d + 0.37, 0xe9e6df)
+  g.trim(0, 5.31, 0, w + 0.26, 0.13, d + 0.29, 0x8b8a85)
+  for (const [len, depth, yaw, n, door] of [
+    [w, d, 0, 8, 5],
+    [d, w, -PI / 2, 4, 1],
+    [w, d, PI, 8, -1],
+    [d, w, PI / 2, 4, -1],
+  ])
+    g.frame(0, 0, yaw, () => {
+      const pitch = (len - 0.9) / n
+      g.trim(0, 5.34, depth / 2, 0.17 + len, top - 5.36, 0.19, 0xe5e2db)
+      g.trim(0, top - 0.11, depth / 2, 0.21 + len, 0.11, 0.27, 0x949089)
+      for (let j = 0; j < n; j++) {
+        const u = pitch * (j + 0.5 - n / 2)
+        const low = j === door ? 0.17 : 1.1
+        g.pane(u, low, depth / 2 + 0.06, pitch - 0.41, 3.78 - low, 0.13, 0x3d535b)
+        g.trim(u, low, depth / 2 + 0.14, 0.066, 3.78 - low, 0.076, 0x252e31)
+        g.trim(u, 2.66, depth / 2 + 0.14, pitch - 0.37, 0.091, 0.087, 0x362e29)
+        g.trim(u, 4.12, depth / 2 + 0.047, pitch - 0.41, 0.33, 0.13, 0x776d66)
+        if (j === door) {
+          g.trim(u, 3.78, depth / 2 + 0.64, pitch + 0.22, 0.19, 1.69, cream)
+          g.trim(u, 0.08, depth / 2 + 0.61, pitch, 0.11, 1.36, 0x968c82)
+          for (const s of sides) g.trim(u + s * 0.12, 0.89, depth / 2 + 0.21, 0.031, 0.87, 0.077, 0xe1d9c7)
+        } else g.trim(u, 1.01, depth / 2 + 0.03, pitch - 0.28, 0.104, 0.45, 0xbab6ad)
+      }
+    })
+}
+
+// Use a higher, recessed parapet for the two 5.1 m management rooms.
+// The wide lintel is continuous across the clear central passage.
+function phaseFourEntrance(g, key, w, d, gap) {
+  g.trim(0, 4.65, 0, w + 0.42, 0.14, d + 0.42, 0xebe6da)
+  for (const s of sides) {
+    g.trim(0, 3.84, s * (d / 2 + 0.26), w + 0.68, 1.07, 0.12, 0xe4e2d9)
+    g.trim(0, 4.91, s * (d / 2 + 0.26), w + 0.78, 0.19, 0.22, 0x82796f)
+    g.trim(s * (w / 2 + 0.26), 3.84, 0, 0.12, 1.07, d + 0.64, 0xe4e2d9)
+    g.trim(s * (w / 2 + 0.26), 4.91, 0, 0.22, 0.19, d + 0.74, 0x82796f)
+    for (const u of [gap / 2 + 0.16, w / 2 - 0.14]) g.trim(s * u, 0.089, d / 2 + 0.12, 0.27, 3.45, 0.51, cream)
+    for (let k = 0; k < 3; k++)
+      g.trim(s * (gap / 2 + 0.44 + k * 0.143), 0.11, d / 2 + 0.269, 0.086, 3.45, 0.17, 0x6c543e)
+  }
+  g.trim(0, 3.23, d / 2 + 0.59, w + 0.31, 0.23, 1.71, 0x655641)
+  g.trim(0, 3.42, d / 2 + 0.66, w + 0.56, 0.159, 1.8, cream)
+  g.trim(0, 3.66, d / 2 + 0.42, 6.26, 0.94, 0.41, 0x435352)
+  sign(g, key, 0, 3.79, d / 2 + 0.644, 5.27, 0.644)
+}
+
 // Low courtyard rooms in DJI_0074. The downsized rear wing has a service
 // door instead of a passage. Both have parapets and no residential storeys.
 export function courtyardRoom(g, b) {
@@ -217,6 +269,7 @@ export function courtyardRoom(g, b) {
   g.group(b.name + (lodge ? ' · 宿管楼' : ' · 院内配套'), () =>
     g.frame(x, z, yaw, () => {
       const top = early ? 4.05 : b.h
+      if (b.id === 175) return apartmentServices(g, w, d, top)
       if (lodge) {
         const length = d + apron + 3.35,
           mid = (apron - 3.35) / 2
@@ -289,6 +342,7 @@ export function courtyardRoom(g, b) {
       }
       if (!lodge) return
       lodgePassage(g, gap, d)
+      if (b.id === 174 || b.id === 166) return phaseFourEntrance(g, key, w, d, gap)
       if (north) return northEntrance(g, key, gap, w, d)
       if (early) {
         brickEntrance(g, key, gap, w, d, b.id === 69 ? 4.05 : 4.85)

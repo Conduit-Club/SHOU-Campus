@@ -23,7 +23,7 @@ import { bays, edgeOfRoad, streetFrame, fromStreet } from './shangyuan-plan.js'
 import { theatreParking } from './theatre-grounds.js'
 import { atCycleRow, cycleRows, inBays, parkingRows, pitch } from './parking.js'
 import { nearBarrier } from './enclosure-plan.js'
-import { northFootway, thirdGate } from './north-courts.js'
+import { northFootway, thirdGate, fireAprons } from './north-courts.js'
 
 import { strip } from './paving.js'
 
@@ -210,7 +210,8 @@ const access = atlas.roads
   .filter(([, , type, , , local]) => local && type !== 'axis')
   // The June 2026 traffic notice reserves all of Qiuzhi Rd for access.
   .map(([, name, type, width, line]) => strip(line, type === 'path' || name === '求志路' ? width / 2 : 0.29))
-const noParking = [...roofs, ...[...atlas.water, ...access].map((pg) => ({ pg, ...bounds(pg[0]) }))]
+const keptClear = fireAprons.map(([a, b, z, d]) => [shape((a + b) / 2, z, b - a + 0.9, d + 0.75)])
+const noParking = [...roofs, ...[...atlas.water, ...access, ...keptClear].map((pg) => ({ pg, ...bounds(pg[0]) }))]
 // Clip wall and bank segments against the actual oriented car box.
 // Checking the centre or just the four corners misses a narrow pier.
 function fitsCar(x, z, yaw, scale, neighbours) {

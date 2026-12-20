@@ -73,6 +73,7 @@ export function campus() {
     'stoneBays',
     'shops',
     'cityLight',
+    'phaseWindow',
   ].entries())
     facade(mats, name, i)
 

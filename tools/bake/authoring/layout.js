@@ -17,7 +17,7 @@ import { inBays, inAisle, aisles } from './parking.js'
 import {
   clearNorthBed,
   northDrives,
-  phaseFourDoors,
+  phaseFourPlans,
   northRoad,
   courtLinks,
   transportPlan,
@@ -269,7 +269,7 @@ function residence(b) {
     ...b,
     kind: lodge ? 'lodge' : 'annex',
     f: 1,
-    h: lodge && number ? 4.56 : 4.2,
+    h: b.id === 175 ? 6.3 : b.id === 174 || b.id === 166 ? 5.1 : lodge && number ? 4.56 : 4.2,
     geo,
     plan: { x, z, width, depth, yaw, gap, apron: apron[b.id] },
   }
@@ -433,14 +433,11 @@ const buildings = source.buildings.map((b) => {
   if (b.id === 26) return { ...b, f: 6, h: 25.12 }
   // 2026 community photos explicitly place B16 and B17 in compound 18.
   // B15 and B18 are the two northern bars on the site plan.
-  if (b.id >= 46 && b.id <= 49)
+  if (phaseFourPlans.has(b.id))
     return residence({
       ...b,
       name: b.id === 47 || b.id === 49 ? '第18小区' : '第17小区',
-      entryNorth: phaseFourDoors[b.id].entryNorth,
-      entryOffset: phaseFourDoors[b.id].entryOffset,
-      f: 10,
-      h: 35.5,
+      ...phaseFourPlans.get(b.id),
     })
   if (b.id === 166) return residence({ ...b, name: '第18小区', geo: [[shape(-237.15, -243.78, 11.3, 10.75)]] })
   if (b.id === 161) return { ...b, geo: powerWings.map((ring) => [ring]), h: 9.54, heights: [9.54, 8.07] }
@@ -464,8 +461,8 @@ const buildings = source.buildings.map((b) => {
 })
 // B11 (compound 14) is present on the campus plan but missing in the OSM snapshot.
 buildings.push(residence({ id: 171, name: '第14小区', origin: 0, geo: [[shape(-242.1, -339.2, 22.2, 13.8)]] }))
-buildings.push(residence({ id: 174, name: '第17小区', origin: 0, geo: [[shape(-263.3, -292.45, 11.35, 10.4)]] }))
-buildings.push(residence({ id: 175, name: '第17小区', origin: 0, geo: [[shape(-308.4, -335.14, 24.9, 11.74)]] }))
+buildings.push(residence({ id: 174, name: '第17小区', origin: 0, geo: [[shape(-263.3, -292.45, 11.8, 10.4)]] }))
+buildings.push(residence({ id: 175, name: '第17小区', origin: 0, geo: [[shape(-308.4, -335.14, 25.64, 12.28)]] }))
 // The one-storey hipped roof north of the outdoor pool appears in both
 // DJI_0842 and the survey of the MC world. Its use is not labelled.
 export const poolHouse = { x: westPool.x, z: westPool.z - westPool.d / 2 - 7.72, w: 32, d: 9.8 }
@@ -942,7 +939,7 @@ const surveyedRoads = westRoads(source.roads)
 const roads = campusPaths(surveyedRoads, buildings, bounds, gardens)
 roads.push([-1880, '', 'path', 1.46, northTrail, 1])
 roads.push(...northDrives)
-for (const [i, path] of courtLinks.entries()) roads.push([-1814 - i, '', 'path', [4.24, 3.56, 2.24][i], path, 1])
+for (const [i, [width, path]] of courtLinks.entries()) roads.push([-1814 - i, '', 'path', width, path, 1])
 const water = classroomWater(source.water)
 const surfaces = { ...source.surfaces, ...paving(source, roads, buildings, water) }
 // The raised reflecting pools have their own stone bottom. Close the

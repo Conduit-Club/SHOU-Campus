@@ -29,6 +29,8 @@ export const transportPlan = {
 const driveway = (id, width, points) => [id, '', 'side', width, smooth(points), 1]
 export const northDrives = [
   driveway(-2072, 5.5, [
+    [-328.66, -238.13],
+    [-317.93, -228.76],
     [-311.42, -228.6],
     [-300, -228.5],
     [-270, -228.5],
@@ -64,8 +66,8 @@ export const northDrives = [
     [-300, -324.3],
     [-340.3, -324.6],
     [-346.7, -323.7],
-    [-349, -316.5],
-    [-348.2, -285.5],
+    [-349.08, -316.5],
+    [-348.51, -285.5],
   ]),
   driveway(-1813, 4.9, [
     [-294.5, -288],
@@ -74,80 +76,174 @@ export const northDrives = [
   ]),
 ]
 const laneBorder = (path, w) => [...offset(path, w / 2), ...offset(path, -w / 2).reverse()]
-// Off-centre lobby at the west stair core, visible in the phase IV
-// perspective. The fourth bar is across the B19 drive. Use its north
-// apron to reach that drive without going through court 18.
-export const phaseFourDoors = {
-  46: { entryOffset: -8.12, entryNorth: false, path: -2506, lane: -287.3 },
-  47: { entryOffset: -8.12, entryNorth: false, path: -2508, lane: -228.45 },
-  48: { entryOffset: -8.12, entryNorth: true, path: -2509, lane: -291.96 },
-  49: { entryOffset: -8.12, entryNorth: false, path: -2512, lane: -201.84 },
-}
+// The Lingang planning notice of 2023-10-30 marks a main door in the
+// north wall and a smaller exit in the south wall of all four bars.
+// Scale the CAD offsets from the 11.80 m lodge. Align the centres with
+// B019, B020 and the northwest utility room, not the displaced roof edges.
+const phaseFourSites = [
+  // survey id, centre, north approach, south approach
+  [46, -324.15, -308.56, -324.48, -287.29],
+  [47, -298.71, -259.86, -273.26, -245.57],
+  [48, -226.2, -275.36, -291.92, -262.44],
+  [49, -273.64, -211.53, -228.5, -199.74],
+]
+export const phaseFourRing = [
+  [-17.2, -9],
+  [21, -9],
+  [21, -1.06],
+  [19.76, -1.06],
+  [19.76, 9],
+  [-21, 9],
+  [-21, -4.26],
+  [-17.2, -4.26],
+]
+const entryOffset = 9.58
+const rearOffset = -10.69
+export const phaseFourPlans = new Map(
+  phaseFourSites.map(([id, x, z]) => [
+    id,
+    {
+      geo: [[phaseFourRing.map(([u, v]) => [x + u, z + v])]],
+      f: 10,
+      h: 42.6,
+      entryNorth: true,
+      entryOffset,
+      rearOffset,
+    },
+  ])
+)
+export const apartmentGreen = { x: -265.14, z: -259.73, w: 8.88, d: 30.38 }
 export const northFootway = (id) => id <= -2505 && id >= -2512
-export const courtLinks = [
+// The four old rectangular kerb paths cut into the wider stepped
+// outlines. Turn the two eastern corners back inside the fence.
+const perimeterWalks = [
   [
-    [-263.3, -271.03],
-    [-263.3, -256.1],
-    [-267.6, -249],
-    [-275, -246.7],
-    [-297.5, -246.7],
+    [-347.13, -320.46],
+    [-347.13, -296.4],
+    [-301.1, -296.4],
+    [-301.1, -320.46],
   ],
   [
-    [-244, -249.13],
-    [-249, -253.03],
-    [-255.8, -253.1],
-    [-263.3, -253.1],
+    [-321.62, -273.26],
+    [-321.62, -245.57],
+    [-274, -245.57],
+    [-274, -273.26],
   ],
-  // B17 faces the garden inside the south fence. Its walk turns back
-  // along the end wall to meet the lane coming from the B20 lodge.
   [
-    [-281.22, -201.84],
-    [-254, -201.84],
-    [-251.13, -205.4],
-    [-251.13, -222.73],
-    [-258.4, -232.76],
+    [-249.07, -288.05],
+    [-249.07, -262.44],
+    [-205.4, -262.44],
+    [-200.74, -267.77],
+    [-200.74, -288.05],
+  ],
+  [
+    [-296.39, -223.97],
+    [-296.39, -199.74],
+    [-254.3, -199.74],
+    [-251.99, -202.95],
+    [-250.58, -207.83],
+    [-250.58, -223.97],
   ],
 ]
-// Include the paved margin in the planting exclusion.
-const clearways = northDrives.map(([, , , w, p]) => laneBorder(p, w + 2.3))
+export const courtLinks = [
+  [
+    2.86,
+    [
+      [-274, -245.57],
+      [-271, -241.35],
+      [-256.26, -241.35],
+    ],
+  ],
+  [
+    3.56,
+    [
+      [-244, -249.13],
+      [-249, -253.03],
+      [-255.8, -253.1],
+    ],
+  ],
+  [
+    2.18,
+    [
+      [-250.58, -223.97],
+      [-258.4, -232.76],
+    ],
+  ],
+  [
+    2.1,
+    [
+      [-249.07, -288.05],
+      [-249.07, -290.4],
+    ],
+  ],
+]
+// Vehicle access pads seen in the May image, measured between gables.
+// The last one is south of B017, on the street side of the railings.
+export const fireAprons = [
+  [-345.32, -320.12, -285.54, 9.7],
+  [-320.12, -280.6, -285.31, 11.68],
+  [-248.1, -207.2, -291.32, 8.41],
+  [-295.27, -253.65, -191.39, 5.98],
+]
+const clearways = [
+  ...northDrives.map(([, , , w, p]) => laneBorder(p, w + 2.3)),
+  ...courtLinks.map(([w, p]) => laneBorder(p, w + 1.9)),
+]
 export function northRoad(road) {
-  const [id, name, type, width, line, ...rest] = road
-  if (id === -2071)
+  const [id, name, type, width, , ...rest] = road
+
+  // One road wraps around the triangular lawn in front of B017.
+  // The former parallel alignment repeated its western end over grass.
+  if (id === 1507396396)
     return [
       id,
       name,
       type,
-      width,
-      [line[0], line[1], [-348.6, -241.5], [-353.65, -246.32], [-353.65, -258], [-354.65, -279.8]],
+      6.42,
+      smooth([
+        [-299.24, -180.85],
+        [-294.84, -187.86],
+        [-291.29, -191.39],
+        [-280, -191.39],
+        [-258, -191.39],
+        [-251.1, -190.93],
+        [-245.01, -187.54],
+      ]),
       ...rest,
     ]
-  if (id === -2072 || id === -2073) return false
+  if (id === -2071 || id === -2072 || id === -2073) return false
+  if (id <= -2536 && id >= -2539) {
+    const ring = perimeterWalks[-2536 - id]
+    return [id, name, type, width, [...ring, ring[0]], ...rest]
+  }
   if (!northFootway(id)) return road
-  // The imported pair of straight paths for each bar originated in the
-  // middle of its slab. Retain only the one facing the residential lobby.
-  const door = Object.values(phaseFourDoors).find((e) => e.path === id)
-  if (!door) return false
-  const [[x, z]] = line
-  const u = x + door.entryOffset
+  const parts = -2505 - id
+  const [, x, z, north, south] = phaseFourSites[Math.floor(parts / 2)]
+  const rear = parts % 2 === 1
+  const u = x + (rear ? rearOffset : entryOffset)
   return [
     id,
     name,
     type,
-    width,
+    rear ? width : 3.28,
     [
-      [u, z + (door.entryNorth ? -9.5 : 9.5)],
-      [u, door.lane],
+      [u, z + (rear ? 10.8 : -10.8)],
+      [u, rear ? south : north],
     ],
     ...rest,
   ]
 }
 export function clearNorthBed(x, z) {
-  if (x < -359 || x > -191 || z < -345 || z > -225) return true
+  if (x < -359 || x > -191 || z < -345 || z > -182) return true
+  if (fireAprons.some(([a, b, c, d]) => x > a - 1.34 && x < b + 1.34 && Math.abs(z - c) < d / 2 + 1.38))
+    return false
+  const green = apartmentGreen
+  if (Math.abs(x - green.x) < green.w / 2 + 1.96 && Math.abs(z - green.z) < green.d / 2 + 1.09) return false
   if (Math.abs(x + 308.4) < 13.8 && Math.abs(z + 335.14) < 7.1) return false
   if (Math.abs(x + 237.15) < 9.1 && Math.abs(z + 243.78) < 8.5) return false
   if (Math.abs(x + 263.3) < 7.1 && Math.abs(z + 292.45) < 6.5) return false
   if (Math.abs(x + 354) < 4.5 && z > -261 && z < -245) return false
-  if (Math.abs(x + 297.5) < 2.2 && z > -283 && z < -266) return false
+  if (Math.abs(x + 289.13) < 2.85 && z > -278 && z < -266) return false
   if (z > -304.9 && z < -295 && x > -249.9 && x < -196) return false
   if (z > -286 && z < -250.3 && Math.abs(x + 263.3) < 3.1) return false
   if (z > -250 && z < -243.7 && x > -301 && x < -261) return false

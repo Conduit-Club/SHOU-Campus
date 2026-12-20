@@ -12,7 +12,7 @@ import { workyards } from './workyards.js'
 import { administration } from './administration.js'
 import { lakeFaculties } from './faculties.js'
 import { northArc } from './lakefront.js'
-import { transportOffice, phaseFourResidence, powerHouse } from './north-housing.js'
+import { apartmentGrounds, transportOffice, phaseFourResidence, powerHouse } from './north-housing.js'
 import { thirdGate, thirdBooths } from './north-courts.js'
 import { hip as hipDeck } from './details.js'
 import { firstTeaching, secondTeaching } from './first.js'
@@ -336,6 +336,7 @@ export function makeLiving(mats) {
   sharedBuildings(g, atlas.buildings)
   workyards(g)
   courtyardGardens(g)
+  apartmentGrounds(g)
   numberPlates(g, atlas.buildings)
   for (const b of atlas.buildings) {
     if (b.plan) courtyardRoom(g, b)

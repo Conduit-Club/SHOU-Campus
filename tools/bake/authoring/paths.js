@@ -16,7 +16,13 @@ function bridgePoint(id, u, v) {
 function align([id, , , , path]) {
   switch (id) {
     case 1429654264:
-      return [bridgePoint('ting', -16.73, 6.59), bridgePoint('ting', -18.84, 6.75), ...path.slice(1)]
+      return [
+        bridgePoint('ting', -16.73, 6.59),
+        bridgePoint('ting', -18.84, 6.75),
+        ...path
+          .slice(1)
+          .map((p) => (Math.abs(p[0] + 250.08) < 0.02 && Math.abs(p[1] + 201.46) < 0.02 ? [-247.85, -200.62] : p)),
+      ]
     case 376532627:
       return [...path.slice(0, -1), bridgePoint('ting', -18.65, -6.72), bridgePoint('ting', -16.73, -6.54)]
     case 386834750:
@@ -144,10 +150,6 @@ function align([id, , , , path]) {
         [-135.46, -409.58],
         [-192.65, -409.58],
       ]
-    case -2538:
-      return [path[0], path[1], [-203.58, -264.63], [-199.85, -267.53], path[3], path[4]]
-    case -2539:
-      return [path[0], path[1], [-254.14, -201.04], [-251.02, -206.56], path[3], path[4]]
     case -2061:
       return [
         [-122.52, -186],

@@ -1,8 +1,7 @@
 import { PI } from './geometry.js'
 import { bounds, shape, subdivision } from './fabric.js'
 import { hip, sides, parapet } from './details.js'
-import { unitDoors } from './residence.js'
-import { transport, workshops } from './north-courts.js'
+import { apartmentGreen, fireAprons, phaseFourRing, transport, workshops } from './north-courts.js'
 
 const edge = 0xebe9e2,
   glass = 0x364a59,
@@ -47,77 +46,196 @@ export function powerHouse(g, b) {
   })
 }
 
-// B15–B18 have a central stair slit in each otherwise blind end wall,
-// a band of recessed balconies and a setback stairhead at the west end.
-export function phaseFourResidence(g, b) {
-  const { x, z, w, d } = bounds(b.geo[0][0])
-  const h = b.h - 4.12,
-    step = h / b.f,
-    pitch = (w - 0.86) / 10
-  g.frame(x, z, 0, () => {
-    subdivision(g, 'paleBalcony', shape(0, 0, w - 0.28, d - 0.36), step, h, 0xeeeae3, pitch, b.f - 1)
-    g.box('brick', 0, 0.08, 0, w - 0.32, step - 0.06, d - 0.12, 0x989696)
-    g.trim(0, 0.1, 0, w + 0.08, 0.42, d + 0.27, 0x80776e)
+// B015–B018. The site plan's north entrance is offset towards the
+// projecting eastern staircase. The timber-lined opening in the view
+// from the southwest is the secondary door. They are not a throughway.
+function apartmentLobby(g, main) {
+  const half = main ? 3.82 : 3.4
+  const glassWidth = main ? 4.12 : 3.37
+  g.pane(0, 0.15, 0.073, half * 2, 3.12, 0.15, glass)
+  g.trim(0, 0.14, 0.43, glassWidth + 0.33, 2.91, 0.74, 0xb2a89b)
+  g.pane(0, 0.16, 0.869, glassWidth, 2.79, 0.18, glass)
+  for (const s of sides) {
+    for (let i = 0; i < 4; i++) g.trim(s * (half - 0.18 - i * 0.32), 0.13, 0.38, 0.156, 3.06, 0.78, 0x81614b)
+    g.trim(s * (half + 0.068), 0.11, 0.34, 0.21, 3.09, 0.89, 0x70523d)
+    g.pane(s * (half + 0.7), 1.14, 0.12, 0.53, 1.2, 0.13, 0xd5c5a0)
+    g.trim(s * (glassWidth / 2 - 0.08), 0.17, 0.982, 0.09, 2.72, 0.086, slate)
+    g.trim(s * 0.146, 0.86, 1.008, 0.053, 0.78, 0.077, 0xd8c6ac)
+    if (main) g.trim(s * 1.02, 0.163, 0.99, 0.085, 2.72, 0.09, slate)
+  }
+  g.trim(0, 0.16, 0.99, 0.075, 2.71, 0.076, slate)
+  g.trim(0, 2.39, 0.99, glassWidth, 0.084, 0.086, slate)
+  g.trim(0, 3.04, 0.69, 2 * half + 0.37, 0.187, 1.56, 0x604c40)
+  g.trim(0, 3.21, 0.86, 2 * half + 0.58, 0.23, 1.8, edge)
+  if (main) {
+    g.trim(0, 2.73, 1.635, 4.62, 0.61, 0.29, 0xcfc4ad)
     for (const s of sides) {
-      g.frame(0, (s * d) / 2, s > 0 ? 0 : PI, () => {
-        const front = s < 0 === b.entryNorth
-        const entry = s * b.entryOffset
-        for (let i = -5; i <= 5; i++) {
-          const u = (i * (w - 3.5)) / 10
-          if (front && Math.abs(u - entry) < 3.81) continue
-          g.pane(u, 1.02, 0.013, 1.47, 1.53, 0.15, glass)
-          g.trim(u, 0.952, 0.047, 1.73, 0.093, 0.32, edge)
-          g.trim(u, 1.06, 0.103, 0.062, 1.49, 0.068, slate)
-        }
-        if (front) {
-          g.frame(entry, 0, 0, () => {
-            g.pane(0, 0.13, 0.053, 6.74, 2.76, 0.147, glass)
-            for (const t of sides) {
-              for (let i = 0; i < 4; i++) g.trim(t * (2.14 + i * 0.32), 0.12, 0.38, 0.17, 2.84, 0.78, 0x806047)
-              g.trim(t * 3.51, 0.11, 0.34, 0.24, 2.83, 0.89, 0x70523d)
-              g.pane(t * 4.14, 1.02, 0.11, 0.61, 1.35, 0.154, 0xd3bb86)
-            }
-            g.trim(0, 2.86, 0.51, 7.59, 0.17, 1.34, 0x674f42)
-            g.trim(0, 3.01, 0.57, 7.82, 0.21, 1.55, edge)
-          })
-        }
-        for (let j = 1; j < b.f; j++) {
-          const y = j * step
-          g.trim(0, y + 0.12, 0.08, w + 0.16, 0.29, 1.21, edge)
-          g.trim(0, y + 1.04, 0.54, w - 0.8, 0.072, 0.08, slate)
-        }
-        for (let i = -5; i <= 5; i++) {
-          const u = i * pitch,
-            end = Math.abs(i) === 5
-          g.trim(u, step, 0.1, end ? 0.73 : 0.34, h - step, 1.01, edge)
-          if (Math.abs(i) <= 2 && i !== 0) {
-            g.pane(u, step, 0.61, 1.19, h - step - 0.31, 0.21, glass)
-            for (const t of sides) g.trim(u + t * 0.61, step, 0.68, 0.104, h - step, 0.29, 0x9b9492)
-            for (let j = 1; j < b.f; j++) {
-              g.trim(u, j * step - 0.11, 0.73, 1.24, 0.19, 0.09, 0x736f67)
-              g.trim(u, j * step + 0.18, 0.73, 1.22, 0.07, 0.11, 0xb4afab)
-            }
-          }
-        }
-      })
-      g.frame((s * w) / 2, 0, (s * PI) / 2, () => {
-        g.trim(0, 0.08, -0.04, d + 0.12, h, 0.39, 0xe3e1dd)
-        g.pane(0, 0.43, 0.19, 2.21, h - 0.49, 0.16, glass)
-        for (const t of sides) g.trim(t * 1.1, 0.1, 0.22, 0.12, h - 0.07, 0.32, 0x6b6c72)
-        for (let j = 1; j < b.f; j++) {
-          for (const t of sides) g.trim(0, j * step + t * 0.16, 0.16, d, 0.045, 0.036, 0xc0bcb6)
-          g.trim(0, j * step - 0.13, 0.28, 2.08, 0.41, 0.16, 0x60666b)
-        }
-      })
+      g.trim(s * 1.36, 2.96, 1.787, 1.4, 0.025, 0.032, 0x8b8379)
+      g.unit('illuminated', s * 1.62, 2.71, 1.616, 0.42, 0.032, 0.118, 0xffedd1)
     }
-    unitDoors(g, b, w, d)
-    g.trim(0, h, 0, w + 0.96, 0.35, d + 1.1, edge)
-    hip(g, 0, 0, w + 1.25, d + 1.41, h + 0.35, 2.16, w - 7.65, d - 6.68, slate)
-    g.trim(0, h + 2.51, 0, w - 7.83, 0.08, d - 6.84, 0xbdbbb1)
-    parapet(g, 0, 0, w - 7.65, d - 6.68, h + 2.47, 0.27, edge, 0.17)
-    g.trim(-w * 0.318, h + 2.57, 0, 6.72, 1.29, 7.73, edge)
-    g.trim(-w * 0.318, h + 3.86, 0, 6.57, 0.13, 7.64, 0x969796)
-    parapet(g, -w * 0.318, 0, 6.93, 7.9, h + 3.86, 0.17, edge, 0.16)
+  }
+  g.tread(0, 0.062, 1.21, glassWidth + 0.71, 0.105, 1.77, 0xbeb7ab)
+}
+
+function apartmentElevation(g, b, s, lo, hi) {
+  const l = hi - lo,
+    centre = (lo + hi) / 2
+  const floor = 3.62,
+    eaves = 34.22,
+    step = (eaves - floor) / (b.f - 1)
+  const pitch = l / 10
+  const main = s < 0,
+    entry = s * ((main ? b.entryOffset : b.rearOffset) - centre)
+  g.frame(centre, s * 9, main ? PI : 0, () => {
+    for (let i = 0; i < 12; i++) {
+      const u = ((i - 5.5) * (l - 1.99)) / 12
+      if (Math.abs(u - entry) < 5.19) continue
+      g.pane(u, 1.02, 0.04, 1.52, 1.77, 0.16, glass)
+      g.trim(u, 0.95, 0.064, 1.79, 0.096, 0.32, edge)
+      g.trim(u, 1.04, 0.136, 0.075, 1.72, 0.09, slate)
+    }
+    g.frame(entry, 0, 0, () => apartmentLobby(g, main))
+    // One atlas panel per storey and bay. The thin intermediate strips
+    // alternate paired windows with darker vertical glazing in the middle.
+    g.face(
+      'phaseWindow',
+      [
+        [-l / 2, floor, 0],
+        [l / 2, floor, 0],
+        [l / 2, eaves, 0],
+        [-l / 2, eaves, 0],
+      ],
+      0xf8f8f6,
+      [0, 0, 10, 0, 10, b.f - 1, 0, b.f - 1]
+    )
+    g.trim(0, floor - 0.26, 0.16, l + 0.38, 0.29, 0.58, edge)
+    for (let j = 1; j < b.f; j++) {
+      const y = floor + (j - 1) * step
+      g.trim(0, y + 0.029, 0.095, l + 0.17, 0.29, 0.36, edge)
+      g.trim(0, y + 1.03, 0.15, l - 0.33, 0.065, 0.11, 0xbabbb7)
+    }
+    for (let i = -5; i <= 5; i++) {
+      const u = i * pitch
+      g.trim(u, floor, 0.073, Math.abs(i) === 5 ? 0.39 : 0.31, eaves - floor, 0.4, edge)
+      if (Math.abs(i) >= 3 || i === 0) continue
+      g.pane(u, floor, 0.25, 1.27, eaves - floor - 0.16, 0.24, glass)
+      for (const t of sides) g.trim(u + t * 0.69, floor, 0.29, 0.149, eaves - floor, 0.31, 0xa9a298)
+      for (let j = 1; j < b.f; j++) {
+        const y = floor + (j - 1) * step
+        g.trim(u, y, 0.38, 1.34, 0.31, 0.081, 0x726e6a)
+        g.trim(u, y + 1.03, 0.38, 1.3, 0.064, 0.077, slate)
+      }
+    }
+  })
+}
+
+// East and west gables are offset. A pierced white lift tower meets a
+// dark hipped roof. Rooftop equipment heights are approximate.
+function apartmentEnd(g, x, z, width, turn, slot) {
+  const eaves = 34.22
+  g.frame(x, z, turn, () => {
+    g.trim(0, 3.61, -0.065, width, eaves - 3.6, 0.15, 0xe5e3df)
+    g.trim(0, 3.34, 0.05, width, 0.29, 0.18, edge)
+    if (!slot) return
+    g.pane(0, 0.42, 0.039, 2.38, eaves - 0.5, 0.16, glass)
+    for (const t of sides) g.trim(t * 1.21, 0.11, 0.086, 0.12, eaves - 0.08, 0.29, 0x696b70)
+    for (let j = 0; j < 10; j++) {
+      const y = j === 0 ? 0.4 : 3.62 + (j - 1) * 3.4
+      g.trim(0, y, 0.12, 2.32, 0.65, 0.138, 0x555b61)
+      g.trim(0, y + 0.67, 0.184, 2.38, 0.145, 0.32, 0x41464a)
+      g.trim(0, y + 1.8, 0.13, 2.32, 0.06, 0.06, slate)
+      g.trim(0, y + 0.81, 0.138, 0.057, 2.49, 0.047, slate)
+      for (const t of sides)
+        g.trim((t * (width + 2.49)) / 4, y + 0.39, 0.016, (width - 2.49) / 2, 0.054, 0.039, 0xb2b0ac)
+    }
+  })
+}
+
+function apartmentRoof(g, b) {
+  const eaves = 34.22
+  g.prism('stone', phaseFourRing, eaves, 0.38, edge)
+  hip(g, -0.47, 0.08, 35.46, 18.98, eaves + 0.38, 2.49, 27.39, 10.3, slate)
+  g.trim(-0.47, 37.09, 0.08, 27.4, 0.13, 10.32, 0xc4c3ba)
+  parapet(g, -0.47, 0.08, 27.61, 10.63, 37.15, 0.32, edge, 0.18)
+  for (const [x, z, w, d, top] of [
+    [-16.63, 1.2, 8.52, 5.67, 40.06],
+    [16.42, -4.82, 8.7, 8.17, b.h],
+  ]) {
+    g.trim(x, eaves + 0.31, z, w, top - eaves - 0.68, d, edge)
+    for (const t of sides) {
+      g.pane(x, 37.42, z + (t * d) / 2, w - 0.95, 1.47, 0.142, glass)
+      for (let j = 0; j < 5; j++)
+        g.trim(x, 37.5 + j * 0.281, z + t * (d / 2 + 0.07), w - 0.83, 0.093, 0.135, 0x777678)
+    }
+    g.trim(x, top - 0.41, z, w + 0.17, 0.23, d + 0.19, 0xaaaba6)
+    parapet(g, x, z, w + 0.19, d + 0.23, top - 0.28, 0.19, edge, 0.16)
+  }
+  for (const v of [-2.31, 2.14]) {
+    g.trim(-0.43, 37.21, v, 20.42, 0.19, 2.31, 0xaaa9a0)
+    for (let i = -6; i <= 6; i++) g.trim(-0.43 + i * 1.56, 37.4, v, 1.47, 0.086, 2.2, 0x374856)
+  }
+}
+
+export function phaseFourResidence(g, b) {
+  const { x, z } = bounds(b.geo[0][0])
+  g.frame(x, z, 0, () => {
+    g.prism('brick', phaseFourRing, 0.077, 3.55, 0x9a9896)
+    g.prism(
+      'stone',
+      phaseFourRing.map(([u, v]) => [u * 1.004, v * 1.009]),
+      0.077,
+      0.395,
+      0x82796e
+    )
+    apartmentElevation(g, b, -1, -17.2, 21)
+    apartmentElevation(g, b, 1, -21, 19.76)
+    apartmentEnd(g, -21, 2.37, 13.26, -PI / 2, true)
+    apartmentEnd(g, 21, -5.03, 7.94, PI / 2, true)
+    apartmentEnd(g, 19.76, 3.97, 10.06, PI / 2, false)
+    apartmentEnd(g, -17.2, -6.63, 4.74, -PI / 2, false)
+    apartmentEnd(g, -19.1, -4.26, 3.8, PI, false)
+    apartmentEnd(g, 20.38, -1.06, 1.24, 0, false)
+    apartmentRoof(g, b)
+  })
+}
+// The green double court between B016 and the internal drive is also
+// an assembly space on the site plan. Keep it level and free of posts.
+export function apartmentGrounds(g) {
+  const { x, z, w, d } = apartmentGreen
+  g.group('第18小区 · 活动场', () =>
+    g.frame(x, z, 0, () => {
+      g.surface('paving', shape(0, 0, w + 0.72, d + 0.69), 0.069, 0xbebbb0)
+      g.surface('paint', shape(0, 0, w, d), 0.079, 0x4b9982)
+      for (const s of sides) {
+        const centre = s * 7.24
+        g.surface('paint', shape(0, centre, 6.1, 13.4), 0.083, 0x498a7b)
+        const mark = (u, v, dx, dz) => g.surface('paint', shape(u, v + centre, dx, dz), 0.092, 0xede6ce)
+        for (const t of sides) {
+          for (const u of [2.59, 3.05]) mark(t * u, 0, 0.052, 13.45)
+          for (const v of [1.98, 5.94, 6.7]) mark(0, t * v, 6.1, 0.052)
+          mark(0, t * 4.34, 0.05, 4.72)
+        }
+        mark(0, 0, 6.1, 0.055)
+      }
+    })
+  )
+  // Crossed yellow rectangles are discernible on the finished aprons.
+  // Omit stripes under the central access path through each lodge.
+  g.group('四期学生公寓 · 登高场地', () => {
+    for (const [a, b, axis, depth] of fireAprons) {
+      const v = axis - depth / 2,
+        u = axis + depth / 2
+      g.surface('asphalt', shape((a + b) * 0.5, axis, b - a + 0.89, depth + 0.74), 0.068, 0x696766)
+      const p = [
+        [a, v],
+        [a, u],
+        [b, u],
+        [b, v],
+      ]
+      g.strip('paint', p, 0.11, 0.086, 0xe7bf68, true)
+      g.strip('paint', [p[0], p[2]], 0.094, 0.086, 0xdbb567)
+      g.strip('paint', [p[1], p[3]], 0.094, 0.086, 0xdbb567)
+    }
   })
 }
 

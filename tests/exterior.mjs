@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { checkAccess, checkBoundaryPlan } from './enclosures.mjs'
-import { checkCourtyards, checkDoorPlates } from './housing.mjs'
+import { checkCourtyards, checkDoorPlates, checkLodgeRoofs } from './housing.mjs'
 import { checkEntrances, checkEntranceMeshes } from './entrances.mjs'
 import { barriers, siteTrees } from '../tools/bake/authoring/enclosure-plan.js'
 import { BufferAttribute, Matrix4, Quaternion } from 'three'
@@ -13,7 +13,7 @@ import layout from '../public/navigation/footprints.json' with { type: 'json' }
 import locations from '../src/content/places.json' with { type: 'json' }
 import { createWalker } from '../src/engine/navigation/walk.js'
 import { polyHit } from '../src/engine/math.js'
-import { thirdGate, northFootway } from '../tools/bake/authoring/north-courts.js'
+import { thirdGate, northFootway, apartmentGreen, fireAprons } from '../tools/bake/authoring/north-courts.js'
 import { sitePoint, biology, ocean } from '../tools/bake/authoring/research-plan.js'
 import { facultyEntries, facultyLinks } from '../tools/bake/authoring/faculty-plan.js'
 import { galleryFive, rearLink, lakeEntries } from '../tools/bake/authoring/lakefront-plan.js'
@@ -245,6 +245,8 @@ const carsAndBuildings = [
   ...ground,
   ...fixedFences,
   ...planted,
+  ...fireAprons.map(([a, b, z, d]) => barrier(shape((a + b) / 2, z, b - a, d), 'yellow access markings')),
+  barrier(shape(apartmentGreen.x, apartmentGreen.z, apartmentGreen.w, apartmentGreen.d), 'B016 activity space'),
   ...localRoads
     .filter(([, name, type]) => type === 'path' || name === '求志路')
     .map(([id, , , width, line]) => {
@@ -376,7 +378,9 @@ assert.deepEqual(
 )
 for (const b of layout.buildings.filter((b) => b.kind === 'lodge' || b.kind === 'annex')) {
   assert.equal(b.f, 1, b.name)
-  assert(b.h < 5, b.name)
+  if (b.id === 175) assert.equal(b.h, 6.3)
+  else if (b.id === 166 || b.id === 174) assert.equal(b.h, 5.1)
+  else assert(b.h < 5, b.name)
 }
 // Browser and Node trigonometry may disagree in the last decimal place.
 const millimetres = (building) =>
@@ -464,8 +468,8 @@ function dormWalks() {
     }
   }
   assert.equal(count, 82)
-  // The two graduate residences and six taller blocks have a flat
-  // approach in place of a flight of steps.
+  // The two graduate residences and six taller blocks have level
+  // approaches. Both doors of a phase IV unit step up onto a sill.
   for (const b of layout.buildings.filter(
     (b) => !b.eaves && (b.kind === 'newdorm' || (b.kind === 'grad' && b.northUnits))
   )) {
@@ -475,6 +479,15 @@ function dormWalks() {
     for (let n = 0; n < units; n++) {
       const cx = x + ((n + 0.5) / units - 0.5) * w + (b.entryOffset ?? 0)
       pass(cx, z + side * (d / 2 + 2.25), b.name + ' entrance ' + b.id)
+      if (b.rearOffset !== undefined) {
+        for (const [px, s] of [
+          [cx, -1],
+          [x + b.rearOffset, 1],
+        ]) {
+          pass(px, z + s * (d / 2 + 2.25), b.name + ' secondary approach')
+          assert(Math.abs(pass(px, z + s * (d / 2 + 1.72), b.name + ' sill') - 0.167) < 0.002)
+        }
+      }
       count++
     }
   }
@@ -612,11 +625,14 @@ function passages() {
   }
   for (const u of [-4.32, 0, 4.32])
     for (let v = -9; v <= 14; v += 0.2) pass(...sitePoint(thirdGate, u, v), 'Gate 3 approach')
+  let doorPaths = 0
   for (const [id, , , , path] of atlas.roads) {
     if (!northFootway(id)) continue
+    doorPaths++
     const [[x, z], [, end]] = path
     for (let i = 0; i <= 100; i++) pass(x, z + ((end - z) * i) / 100, 'B court path ' + id)
   }
+  assert.equal(doorPaths, 8, 'Both approaches at B015–B018')
   const waterfront = [...facultyEntries.keys()].map((i) => 'b' + i)
   for (const id of ['north', 'b41', 'marine', 'new', 'b163', 'admin', ...waterfront, ...lakeEntries.keys()]) {
     const [x, z, tx, tz] = locations.places.find((p) => p.id === id).walk
@@ -865,7 +881,7 @@ for (const [id, site] of [
 }
 const phaseFour = layout.buildings.filter((b) => b.id >= 46 && b.id <= 49)
 assert.equal(phaseFour.length, 4)
-assert(phaseFour.every((b) => b.f === 10 && b.h < 37 && b.northUnits.length === 1))
+assert(phaseFour.every((b) => b.f === 10 && b.h === 42.6 && b.northUnits.length === 1))
 points(academics, /苏友楼.* · suyou/)
 const labSign = points(academics, /公共实验室.* · labName/)
 // Check the sightline over the projecting canopy from the walking viewpoint.
@@ -1035,17 +1051,32 @@ checkDoorPlates(houses, layout)
 for (const id of [46, 47, 48, 49]) {
   const block = layout.buildings.find((b) => b.id === id)
   const { x, z, w, d } = bounds(block.geo.flat(2))
-  const facade = points(houses, new RegExp(block.name + ' · paleBalcony$'))
-  for (const dx of [-w / 2, w / 2])
-    for (const dz of [-d / 2, d / 2]) {
-      const heights = facade.filter(([u, , v]) => Math.hypot(u - x - dx, v - z - dz) < 0.4).map(([, y]) => y)
-      assert(Math.abs(Math.min(...heights) - 3.14) < 0.05, 'Missing first balcony at ' + id)
-      assert(Math.abs(Math.max(...heights) - 31.38) < 0.05, 'Open top floor at ' + id)
-    }
+  assert(Math.abs(w - 42) < 0.01 && Math.abs(d - 18) < 0.01)
+  assert.equal(block.geo[0][0].length, 8, 'Missing corner setback at ' + id)
+  const facade = points(houses, new RegExp(block.name + ' · phaseWindow$'))
+  for (const [dx, dz] of [
+    [-17.2, -9],
+    [21, -9],
+    [-21, 9],
+    [19.76, 9],
+  ]) {
+    const heights = facade.filter(([u, , v]) => Math.hypot(u - x - dx, v - z - dz) < 0.4).map(([, y]) => y)
+    assert(Math.abs(Math.min(...heights) - 3.62) < 0.05, 'Missing first balcony at ' + id)
+    assert(Math.abs(Math.max(...heights) - 34.22) < 0.05, 'Open top floor at ' + id)
+  }
 }
 for (const b of links) points(houses, new RegExp(b.name + ' · 架空连廊 · paving'))
 assert.equal(houses.filter((n) => /宿管楼 · brick$/.test(n.getName())).length, lodges.length)
-for (const [x, y, z] of points(houses, /宿管楼 · /)) assert(y <= 4.561, 'Multi-storey lodge at ' + [x, z])
+checkLodgeRoofs(houses, layout)
+for (const b of lodges)
+  for (const [, y] of points(houses, new RegExp('^' + b.name + ' · 宿管楼 · ')))
+    assert(y <= b.h + 0.01, 'Walls exceed lodge roof at ' + b.name)
+const green = apartmentGreen
+checkRectangle(green.x, green.z, 0, green.w / 2, green.d / 2, roadside)
+for (const [a, b, z, d] of fireAprons) checkRectangle((a + b) / 2, z, 0, (b - a) / 2, d / 2, roadside)
+const play = points(houses, /第18小区 · 活动场 · paint$/)
+const courtBounds = bounds(play.map(([x, , z]) => [x, z]))
+assert(Math.abs(courtBounds.w - 8.88) < 0.03 && Math.abs(courtBounds.d - 30.38) < 0.03)
 for (const [, y] of points(houses, /宿管楼 · brick$/)) assert(y <= 4.421, 'Wall taller than the entrance parapet')
 for (const i of [1, 2, 3, 4])
   for (const part of ['tile', 'display']) points(houses, new RegExp('共享区' + i + '号楼 · ' + part))
