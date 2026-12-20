@@ -362,6 +362,11 @@ function dormWalks() {
       count++
       const cx = x + ((n + 0.5) / units - 0.5) * w + (b.entryOffset ?? 0)
       if (b.passage) {
+        for (const side of [-1, 1])
+          for (let dz = -d / 2 + 0.06; dz < d / 2; dz += 0.12) {
+            const wall = cx + side * (b.passage / 2 + 0.08)
+            assert.equal(walker.at(wall, z + dz), null, 'Open side wall of passage A' + b.number + ' at ' + dz)
+          }
         for (const offset of [-0.71, 0, 0.71]) {
           const a = [cx + offset, z - d / 2 - 1.65]
           const end = [cx + offset, z + d / 2 + 1.65]

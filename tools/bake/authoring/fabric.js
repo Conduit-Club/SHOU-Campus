@@ -182,6 +182,85 @@ export function subdivision(g, mat, ps, y0, y1, c, nx, ny, holes = []) {
     }
   }
 }
+// One 160 × 192 cell behind the actual balcony. Pair the sliding doors
+// around a service riser. Keep the light mask on the glass only, even
+// when a curtain or laundry hangs in front of the lit room.
+function dormBay(b, e, x, y, rand) {
+  for (const ctx of [b, e]) {
+    ctx.save()
+    ctx.translate(x, y)
+    if ((x / 160) % 2) {
+      ctx.translate(160, 0)
+      ctx.scale(-1, 1)
+    }
+  }
+  function paint(color, x, y, w, h) {
+    b.fillStyle = color
+    b.fillRect(x, y, w, h)
+  }
+  function obscure(color, x, y, w, h) {
+    paint(color, x, y, w, h)
+    e.fillStyle = 'black'
+    e.fillRect(x, y, w, h)
+  }
+  const shade = b.createLinearGradient(0, 0, 0, 192)
+  shade.addColorStop(0, '#928d80')
+  shade.addColorStop(0.39, '#e4dcca')
+  shade.addColorStop(0.85, '#d9d3c5')
+  shade.addColorStop(1, '#888984')
+  paint(shade, 0, 0, 160, 192)
+  paint('#b5ac9e', 0, 159, 160, 33)
+  paint('#9d9b8c', 0, 158, 160, 2)
+  paint('#8b8579', 17, 48, 93, 133)
+  paint('#e3e0d3', 20, 49, 86, 124)
+  paint('#414849', 22, 50, 82, 123)
+  const glass = b.createLinearGradient(0, 45, 0, 178)
+  glass.addColorStop(0, '#586d75')
+  glass.addColorStop(0.53, '#30414a')
+  glass.addColorStop(1, '#485556')
+  const light = Math.round(116 + 128 * rand())
+  const on = rand() < 0.46
+  for (let i = 0; i < 2; i++) {
+    const u = 25 + i * 39
+    paint(glass, u, 53, 36, 117)
+    if (on) {
+      e.fillStyle = 'rgb(' + [light, Math.round(light * 0.89), Math.round(light * 0.69)] + ')'
+      e.fillRect(u, 53, 36, 117)
+    }
+    const width = Math.round(rand() ** 2 * 29)
+    const cx = u + (i ? 36 - width : 0)
+    obscure(rand() < 0.5 ? '#acb9b6' : '#ccbc9f', cx, 75, width, 87)
+    for (let j = 0; j < width; j += 5) paint('rgba(68,59,46,.19)', cx + j, 76, 2, 85)
+    obscure('#363f42', u, 71, 36, 3)
+    obscure('#535d60', u, 133, 36, 3)
+  }
+  // Condenser, fan grille and the drain leading to the dividing pier.
+  paint('#99968a', 135, 27, 25, 5)
+  paint('#bfb8a5', 137, 26, 23, 3)
+  paint('#8d877c', 108, 26, 42, 32)
+  paint('#e3dfce', 110, 23, 41, 29)
+  b.beginPath()
+  b.arc(124, 38, 11, 0, Math.PI * 2)
+  b.fillStyle = '#505253'
+  b.fill()
+  for (let j = 0; j < 7; j++) paint('rgba(240,235,213,.55)', 112, 28 + j * 3, 25, 1)
+  paint('#54727a', 140, 27, 8, 4)
+  paint('#626565', 6, 38, 104, 2)
+  const cloth = ['#e0dbce', '#a7bfc5', '#8c4c50', '#415874', '#bc9987', '#44454c', '#c5aea3', '#91a3ab']
+  const count = rand() < 0.3 ? 0 : 1 + Math.floor(rand() * 4)
+  for (let j = 0; j < count; j++) {
+    const u = 12 + j * 22 + Math.floor(rand() * 9)
+    const h = 29 + Math.floor(rand() * 30)
+    const w = 14 + Math.floor(rand() * 8)
+    const c = cloth[Math.floor(rand() * cloth.length)]
+    obscure('#66665f', u + Math.round(w / 2), 39, 1, 8)
+    obscure(c, u, 47, w, h)
+    if (h < 44) obscure(c, u - 3, 49, w + 6, 11)
+    paint('rgba(22,32,42,.22)', u + Math.round(w * 0.65), 51, 3, h - 5)
+  }
+  for (const ctx of [b, e]) ctx.restore()
+}
+
 // Prepaint architectural modules in the browser. Emission uses a separate, sparse room mask.
 export function facade(mats, key, type) {
   const rand = rng(1286 + type * 74),
@@ -198,10 +277,14 @@ export function facade(mats, key, type) {
   draw(b, stucco, 0, 0, W, H)
   for (let x = 0; x < W; x += 160)
     for (let y = 0; y < H; y += 192) {
+      if (type === 3) {
+        dormBay(b, e, x, y, rand)
+        continue
+      }
       const bright = rand(),
         vertical = type === 2 || type === 4
       draw(b, 'rgba(44,39,32,' + (0.01 + rand() * 0.07) + ')', x, y, 160, 192)
-      if (type === 1 || type === 3 || type === 5) {
+      if (type === 1 || type === 5) {
         for (let j = 0; j < 32; j++) {
           draw(b, 'rgba(48,39,36,.14)', x, y + 6 * j, 160, 1)
           for (let i = 0; i < 8; i++) draw(b, 'rgba(50,47,39,.1)', x + i * 22 + (j % 2 ? 9 : 0), y + j * 6, 1, 6)
@@ -241,25 +324,7 @@ export function facade(mats, key, type) {
       }
       draw(b, '#685e53', l - 6, top + h + 9, w + 12, 4)
       draw(b, '#e8decb', l - 7, top + h + 4, w + 14, 6)
-      if (type === 3) {
-        // South-facing student balconies. The rail itself is modelled in
-        // relief, but its finer bars and the textiles stay in this atlas.
-        draw(b, 'rgba(20,26,29,.48)', x, y, 160, 192)
-        draw(b, '#697276', x, y + 19, 160, 3)
-        const cloth = ['#c9c4b7', '#b8b8bd', '#653e40', '#465363', '#997a66', '#394040', '#bba393', '#ddd4c2']
-        const count = rand() < 0.25 ? 0 : 1 + Math.floor(rand() * 5)
-        for (let j = 0; j < count; j++) {
-          const u = x + 14 + rand() * 102,
-            h = 24 + rand() * 39,
-            w = 9 + rand() * 17
-          const c = cloth[Math.floor(rand() * cloth.length)]
-          draw(b, c, u, y + 24, w, h)
-          draw(b, c, u - 3, y + 27, w + 6, 11)
-          draw(b, 'rgba(24,29,41,.24)', u + w * 0.58, y + 28, w * 0.28, h - 3)
-          draw(e, 'black', u, y + 24, w, h)
-        }
-      }
-      if (type === 2 || type === 3) {
+      if (type === 2) {
         draw(b, 'rgba(43,40,36,.53)', x, y + 139, 160, 33)
         draw(b, '#dddbcd', x, y + 145, 160, 23)
         draw(b, '#afab9f', x, y + 168, 160, 3)

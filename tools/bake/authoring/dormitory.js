@@ -46,6 +46,7 @@ function approach(g) {
 // The stair door is in its side wall. A solid ground floor, or a continuous
 // balcony texture across the portal, would close the route again.
 const soffit = 2.86
+const setback = 1.49
 function wall(g, width, depth, z, top, gap) {
   if (!gap) return g.trim(0, 0.09, z, width, top - 0.09, depth, plaster)
   for (const s of sides) g.trim((s * (width + gap)) / 4, 0.09, z, (width - gap) / 2, top - 0.09, depth, plaster)
@@ -58,8 +59,11 @@ function passage(g, b, d) {
   g.trim(0, soffit, 0, gap, 0.18, d, white)
   for (const s of sides) {
     g.frame(0, (s * d) / 2, s > 0 ? 0 : PI, () => {
+      // The back wall of a recessed balcony is further in on the south.
+      // Extend the jamb to meet the solid side of the passage there.
+      const extra = s > 0 ? setback : 0
       for (const a of sides) {
-        g.trim(a * (gap / 2 + 0.144), 0.08, -0.44, 0.31, soffit, 1.9, white)
+        g.trim(a * (gap / 2 + 0.144), 0.08, -0.44 - extra / 2, 0.31, soffit, 1.9 + extra, white)
         g.trim(a * (gap / 2 + 0.144), 0.08, 0.54, 0.34, 0.52, 0.1, grey)
       }
       g.trim(0, soffit, 0.18, 3.42, 0.46, 0.77, plaster)
@@ -119,13 +123,19 @@ function stairs(g, b, w, h, step) {
   }
 }
 
-function balcony(g, b, w, h, step) {
-  const n = Math.max(6, Math.round(w / 3.49)),
+// Two blocks of setback in the save between neighbouring staircases.
+// Keep one recessed bay on either side of the party wall. At a true
+// gable the last balcony stays flush with the rest of the row.
+function balcony(g, b, w, h, step, hasEnd) {
+  const n = Math.round(w / 3.49),
     pitch = (w - 0.42) / n,
     half = (w - 0.42) / 2
   const u = b.id % 8,
     v = b.id % 4
   const opening = b.passage || (!b.entryNorth ? 3.12 : 0)
+  const first = hasEnd(-1) ? 0 : 1
+  const last = hasEnd(1) ? n : n - 1
+  const at = (i) => (i - n / 2) * pitch
   const bays = (a, c, y, top) =>
     g.face(
       'brickDorm',
@@ -138,47 +148,72 @@ function balcony(g, b, w, h, step) {
       0xfffdfb,
       [a, c, c, a].flatMap((x, i) => [u + (x + half) / pitch, v + (b.f * ((i < 2 ? y : top) - 0.18)) / (h - 0.18)])
     )
-  if (b.passage) {
-    bays(-half, -opening / 2, 0.18, step)
-    bays(opening / 2, half, 0.18, step)
-    bays(-half, half, step, h)
-  } else bays(-half, half, 0.18, h)
-  for (let k = 0; k < b.f; k++) {
-    const y = 0.17 + k * step
-    g.trim(0, y + step - 0.24, -0.33, w - 0.21, 0.041, 0.051, 0x8c8e89)
-    const rail = k === 0 || k === b.f - 1 ? frame : white
-    const gap = k === 0 ? opening : 0
-    const part = (w - 0.24 - gap) / (gap ? 2 : 1)
-    for (const s of gap ? sides : [0]) {
-      const u = s * (part + gap) * 0.5
-      g.trim(u, y, -0.49, part + 0.16, 0.236, 1.41, k ? white : 0xb1afa7)
-      g.trim(u, y + 1.16, 0.066, part, k === 0 ? 0.058 : 0.134, 0.137, rail)
-      for (const dy of [0.52, 0.828]) g.trim(u, y + dy, 0.073, part, 0.044, 0.081, frame)
-    }
-    for (let i = 0; i < n; i++) {
-      const x = (i + 0.5 - n / 2) * pitch
-      if (Math.abs(x) < gap / 2) continue
-      if (k === 0) g.trim(x, y + 0.23, 0.068, 0.041, 0.96, 0.077, frame)
-      else if (i % 3 !== 1) g.trim(x, y + 0.25, 0.073, 0.22, 0.96, 0.16, white)
+  function run(from, to, gap) {
+    const left = at(from),
+      right = at(to)
+    if (gap) {
+      bays(left, -gap / 2, 0.18, step)
+      bays(gap / 2, right, 0.18, step)
+      bays(left, right, step, h)
+    } else bays(left, right, 0.18, h)
+    for (let k = 0; k < b.f; k++) {
+      const y = 0.17 + k * step
+      const iron = k === 0 || k === b.f - 1
+      const split = k === 0 && gap
+      for (const [a, c] of split
+        ? [
+            [left, -gap / 2],
+            [gap / 2, right],
+          ]
+        : [[left, right]]) {
+        const x = (a + c) / 2,
+          width = c - a
+        g.trim(x, y, -0.49, width + 0.13, 0.227, 1.41, k ? white : 0xb1afa7)
+        if (iron) {
+          for (const dy of [0.51, 0.834, 1.16]) g.trim(x, y + dy, 0.073, width, 0.052, 0.078, frame)
+        } else {
+          g.trim(x, y + 1.07, 0.064, width, 0.205, 0.181, white)
+          g.trim(x, y + 0.23, 0.054, width, 0.18, 0.19, white)
+          g.trim(x, y + 0.72, 0.024, width, 0.036, 0.068, frame)
+        }
+      }
+      for (let i = from; i < to; i++) {
+        const x = at(i + 0.5)
+        if (split && Math.abs(x) < gap / 2 + 0.18) continue
+        if (iron) g.trim(x, y + 0.23, 0.068, 0.041, 0.96, 0.077, frame)
+        else {
+          g.trim(x, y + 0.39, 0.061, 0.283, 0.69, 0.177, white)
+          if (i % 2) g.trim(x + 0.514, y + 0.39, 0.061, 0.22, 0.69, 0.177, white)
+        }
+      }
     }
   }
+  run(first, last, opening)
+  if (first) g.frame(0, -setback, 0, () => run(0, 1, 0))
+  if (last < n) g.frame(0, -setback, 0, () => run(last, n, 0))
   for (let i = 0; i <= n; i++) {
-    const x = (i - n / 2) * pitch
-    const wide = i % 2 === 0 || i === n
+    const x = at(i)
+    const wide = i % 2 === 0 || i === first || i === last
+    const joint = (i === 0 && first) || (i === n && last < n)
     const entry = opening && Math.abs(x) < opening / 2 + 0.63
     const y = entry ? 3.29 : 0.13
-    g.trim(x, y, -0.46, wide ? 0.47 : 0.304, h - y, 1.48, white)
-    if (wide && !entry) {
-      g.trim(x, 0.08, 0.22, 0.59, 0.74, 0.84, 0xcccac0)
-      // Splayed feet beneath the long south balcony, visible from the
-      // badminton hall. Roll a box around its local Z axis toward the lawn.
-      // Keep the foot clear of the return ramp along a south entrance.
-      if (!opening || x < 0 || x > 6.34) g.trim(x, 0.84, 0.248, 1.44, 0.54, 0.52, white, PI / 2, 1.24)
+    const front = joint ? 0.28 - setback : 0.28
+    const back = -1.2 - setback
+    g.trim(x, y, (front + back) / 2, wide ? 0.51 : 0.304, h - y, front - back, white)
+    if (wide && !entry && !joint) {
+      g.trim(x, 0.08, 0.22, 0.59, 0.48, 0.84, 0xcccac0)
+      if (!opening || x < 0 || x > 6.34) {
+        // Roll about local Z after turning the long axis out to the
+        // lawn. Keep the splayed foot clear of a south entrance ramp.
+        g.trim(x, 0.88, 0.27, 1.48, 0.54, 0.52, white, PI / 2, 1.24)
+      }
     }
   }
-  if (!b.entryNorth) stairDoor(g)
+  if (!b.entryNorth) {
+    g.trim(0, 0.1, -0.59, 3.1, 3.29, 1.23, plaster)
+    stairDoor(g)
+  }
 }
-
 function roof(g, w, d, h, hasEnd) {
   const front = d / 2 + 0.15,
     back = -d / 2 - 0.14,
@@ -269,7 +304,7 @@ export function studentSection(g, b, { x, z, w, d }) {
     const cx = x + width * (j + 0.5 - count / 2)
     const hasEnd = (s) => exposed(cx + s * (width / 2 + 0.43), z)
     g.frame(cx, z, 0, () => {
-      wall(g, width - 0.021, d - 2.56, 0, h - 0.03, b.passage)
+      wall(g, width - 0.021, d - 2.56 - setback, -setback / 2, h - 0.03, b.passage)
       for (const s of sides) {
         if (!hasEnd(s)) continue
         g.frame(s * (width * 0.5 - 0.09), 0, (s * PI) / 2, () => {
@@ -283,7 +318,7 @@ export function studentSection(g, b, { x, z, w, d }) {
         })
       }
       g.frame(0, -d / 2, PI, () => stairs(g, b, width, h, step))
-      g.frame(0, d / 2, 0, () => balcony(g, b, width, h, step))
+      g.frame(0, d / 2, 0, () => balcony(g, b, width, h, step, hasEnd))
       if (b.passage) passage(g, b, d)
       const ramp = b.kind === 'dorm' && !b.passage && hasEnd(-1)
       const face = b.entryNorth ? -1 : 1
