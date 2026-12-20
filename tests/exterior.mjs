@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { checkAccess, checkBoundaryPlan } from './enclosures.mjs'
-import { checkEntrances } from './entrances.mjs'
+import { checkEntrances, checkEntranceMeshes } from './entrances.mjs'
 import { barriers } from '../tools/bake/authoring/enclosure-plan.js'
 import { BufferAttribute } from 'three'
 import { Document, NodeIO } from '@gltf-transform/core'
@@ -740,6 +740,7 @@ console.log(
 for (const [x, , z] of points(street, / · (asphalt|paint)$/))
   assert(!onPlayingField(x, z), 'Parking pavement on a sports surface')
 const academics = await meshes('academics')
+checkEntranceMeshes(walker, layout, [...academics, ...sports])
 for (const [id, floors, label, key] of [
   [27, 10, '海洋科技大楼', 'oceanName'],
   [41, 9, '文科大楼', 'humanitiesName'],

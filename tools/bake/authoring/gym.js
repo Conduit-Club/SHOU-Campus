@@ -207,7 +207,38 @@ function gallery(g) {
   })
 }
 
+// The light pool apron projects further under the gallery axis. Its
+// short sides turn back to the wall, leaving the darker drive below.
+const apronLevel = 0.219
+function poolApron(g) {
+  const wall = natatorium[1] + natatorium[3] / 2
+  for (const [a, b, edge] of [
+    [-34.74, -27.64, -43.83],
+    [-27.64, -8.65, -38.18],
+    [-8.65, 4.22, -36.82],
+    [4.22, 35.7, -43.83],
+  ]) {
+    g.tread((a + b) / 2, 0.016, (edge + wall) / 2, b - a, apronLevel - 0.016, edge - wall, 0xbcb8af, 'pavers')
+    g.trim((a + b) / 2, apronLevel, edge - 0.113, b - a, 0.006, 0.226, 0x928b80)
+  }
+  // Two lowered sections connect the pool-side walk to the drive. The
+  // left one aligns with the ramp foot when looking towards the pool.
+  for (const [u, v] of [
+    [-25.44, -38.18],
+    [12.25, -43.83],
+  ]) {
+    g.frame(u, v, -PI / 2, () => {
+      g.ramp(0, 1.72, 0, 2.64, apronLevel, 0.083, 0xbdb9ae)
+      for (const s of sides) {
+        g.beam('stone', [0, apronLevel, s * 1.31], [1.72, 0.083, s * 1.31], 0.087, 0.023, 0x928b80)
+        for (let k = 0; k < 3; k++) g.trim(-0.33, apronLevel, s * (0.79 + k * 0.15), 0.29, 0.01, 0.057, 0xb39b66)
+      }
+    })
+  }
+}
+
 function pool(g) {
+  poolApron(g)
   // The seven ribbed bays turn over the short end by the field.
   // The long side faces across the paved court towards the gym.
   const [x, z, w, d, h] = natatorium
@@ -266,7 +297,15 @@ function pool(g) {
         }
         if (s === 1)
           g.frame(-4.68, 0.07, 0, () =>
-            doors(g, 'poolName', 8.63, { width: 10.88, front: 3.6, count: 8, run: 0.41, top: 1.227, ramps: [1] })
+            doors(g, 'poolName', 8.63, {
+              width: 10.88,
+              front: 3.6,
+              count: 7,
+              run: 0.41,
+              base: apronLevel,
+              top: 1.227,
+              ramps: [-1],
+            })
           )
       })
     g.frame(a, 0, PI / 2, () => {
@@ -275,7 +314,7 @@ function pool(g) {
         for (const y of [1.84, 7.61, 13.23]) g.pane(k * pitch + 1.09, y, 0.09, 1.43, 1.84, 0.15, blue)
       }
     })
-    for (const u of [-11.41, 2.07]) g.trim(u, 0.081, b + 5.77, 0.18, 0.014, 4.12, 0x807e79)
+    for (const u of [-11.41, 2.07]) g.trim(u, apronLevel, b + 6.67, 0.18, 0.009, 5.49, 0x807e79)
   })
 }
 export function gymnasium(g) {
