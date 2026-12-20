@@ -92,18 +92,34 @@ const roomText = new Map(
     ),
   ])
 )
+// A community name must match as a whole. Some interior samples apply
+// to a pair of communities (4、5) or an inclusive range (6 至 11).
+const community = /^(\d{1,2})小区$/
+const roomCommunities = new Map(
+  rooms.map((r) => [r.id, /(\d{1,2})(?:([、至])(\d{1,2}))?小区/.exec(normalize(r.building))])
+)
 export function matchesPlace(p: Place, q: string) {
   const query = normalize(q)
+  const court = community.exec(query)
+  if (court) return p.title === '第' + Number(court[1]) + '小区'
   // A residence number identifies one community. Substring search would
   // otherwise make 4号楼 match 14号楼 and 40号楼 as well.
   const residence = /^(?:a区?(?:学生公寓)?(\d{1,3})[楼栋]?|(\d{1,3})[楼栋])$/.exec(query)
   if (residence) return !!p.residenceNumbers?.includes(Number(residence[1] ?? residence[2]))
-  const north = /^b区?(?:学生公寓)?(\d{1,2})[楼栋]?$/.exec(query)
+  const north = /^b区?(?:学生公寓)?(\d{1,3})[楼栋]?$/.exec(query)
   if (north) return !!p.northUnits?.includes(Number(north[1]))
   return !!placeText.get(p.id)?.includes(query)
 }
 export function matchesRoom(p: Room, q: string) {
-  return !!roomText.get(p.id)?.includes(normalize(q))
+  const query = normalize(q)
+  const court = community.exec(query)
+  if (!court) return !!roomText.get(p.id)?.includes(query)
+  const scope = roomCommunities.get(p.id)
+  if (!scope) return false
+  const n = Number(court[1]),
+    first = Number(scope[1]),
+    last = Number(scope[3] ?? scope[1])
+  return scope[2] === '至' ? n >= first && n <= last : n === first || n === last
 }
 export const imageAt = (ref: Reference, index: number) => {
   const caption = ref.articleFigures?.[index]

@@ -47,6 +47,24 @@ const campusKinds = {
   retail: '商业服务',
   service: '配套设施',
 }
+function entranceCaption(b) {
+  if (b.kind === 'lodge') {
+    const side = ['南', '东南', '东', '东北', '北', '西北', '西', '西南']
+    const direction = side[(Math.round((b.plan.yaw * 4) / Math.PI) + 8) % 8]
+    return '单层宿管楼。院门朝' + direction + '，从中间的通道进院。'
+  }
+  if (b.passage) return '首层通道南北贯通，连接两处院子。楼梯间的门在通道侧墙。'
+  if (b.rearOffset != null) return '按四期公示图建模。主门在北侧偏东，次门在南侧偏西，两门之间不能穿楼通行。'
+  if (b.id === 25) return '两栋楼共用北侧门厅。从院外进门，左转到 B2，右转到 B3。'
+  if (b.id === 24) return '楼门朝北，单层门厅在楼身中线以东。横廊和房间分隔为推定。'
+  if (b.kind === 'dorm')
+    return b.entryNorth ? '楼门朝北，开在楼梯窗下。晾晒阳台朝南。' : '楼门朝南，开在院内的阳台下。楼梯窗在北面。'
+  const side = b.entryNorth ? '北' : '南'
+  if (b.id === 58 || b.id === 59)
+    return '两个单元的楼门都朝' + side + '，面向院内。坡屋顶和端墙格栅参考西操场航拍。'
+  return b.f + ' 层学生公寓。两个单元的楼门都朝' + side + '，面向院内。'
+}
+
 export function inspection(model, nav, atlas) {
   const objects = []
   function add(pgs, h, title, kind, id, caption, source, base = 0) {
@@ -74,11 +92,7 @@ export function inspection(model, nav, atlas) {
       continue
     }
     let caption = b.origin ? '按地图轮廓定位，立面和屋顶为近似复原。' : '按校园总平图及参考影像估算位置和外形。'
-    if (b.kind === 'dorm') caption = 'A 区学生公寓。按小区组织楼栋，单元细节为估算。'
-    if (b.northUnits) caption = 'B 区学生公寓。同一轮廓内的单元按校方总平图编号。'
-    if (b.id === 58 || b.id === 59)
-      caption = '第 16 小区学生公寓。坡屋顶、浅红色竖向线脚及端墙格栅参考西操场航拍。'
-    if (b.kind === 'lodge') caption = '小区入口的单层宿管用房，中央通道可步行穿过。'
+    if (b.entryNorth != null || b.kind === 'lodge') caption = entranceCaption(b)
     if (b.kind === 'annex') caption = '院内单层配套用房，功能和立面细节为估算。'
     if (b.id === 41) caption = '文科大楼及第二图书馆。包含九层主楼及低层公共空间。'
     if (b.id === 27) caption = '海洋科技大楼。北侧与东侧的高层楼翼相接，南侧入口通向玻璃顶中庭。'

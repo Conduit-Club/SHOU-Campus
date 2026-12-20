@@ -179,6 +179,22 @@ async function desktop(browser, url) {
       query + ' resolves to ' + place
     )
   }
+  // Use the same padded codes as the gate signs and the entrance table.
+  // Searching a single-digit court must also exclude its teen counterpart.
+  const dormQueries = new Map()
+  for (const place of places.filter((p) => /^第\d+小区$/.test(p.title))) {
+    dormQueries.set(place.title, place.id)
+    for (const n of place.residenceNumbers ?? []) dormQueries.set('A' + String(n).padStart(3, '0'), place.id)
+    for (const n of place.northUnits ?? []) dormQueries.set('B' + String(n).padStart(3, '0'), place.id)
+  }
+  for (const [q, id] of dormQueries) {
+    await field.fill(q)
+    const hits = await p
+      .locator('.place-item [data-place]')
+      .evaluateAll((items) => items.map((el) => el.dataset.place))
+    assert.deepEqual(hits, [id], q + ' must identify one court')
+  }
+  ok(dormQueries.size === 18 + 119, 'all 119 padded dormitory numbers and 18 court names resolve uniquely')
   await field.fill('信息工程大楼')
   ok(
     (await p.locator('[data-place=new]').count()) === 1 && !(await p.locator('.place-inside').count()),
@@ -193,6 +209,17 @@ async function desktop(browser, url) {
   await artifact(p, 'directory')
   await field.fill('第十八小区')
   ok((await p.locator('.room-card').count()) === 2, 'Chinese district numbers')
+  for (const [name, ids] of [
+    ['第一小区', ['commonOne']],
+    ['第四小区', ['energyRoom']],
+    ['第八小区', ['commonEight', 'newLoft', 'washCorner']],
+  ]) {
+    await field.fill(name)
+    const hits = await p
+      .locator('.room-card [data-room]')
+      .evaluateAll((items) => items.map((el) => el.dataset.room))
+    ok(hits.length === ids.length && ids.every((id) => hits.includes(id)), name + ' room list', hits)
+  }
   await field.fill('四教')
   ok((await p.locator('[data-room=fourWest]').count()) === 1, 'abbreviated classroom search')
   await field.fill('不存在的楼层')
