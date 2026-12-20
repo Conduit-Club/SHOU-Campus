@@ -50,7 +50,7 @@ SHOU-Campus/
 
 网页仅请求 GLB 模型。输入的校园平面数据、生成脚本和运行时场景隔离。React 管理离散交互状态，Three.js 的相机和动画在引擎内部更新。导航数据按米制近似，X 向东，Y 向上，Z 向南。室内使用各自的局部坐标。
 
-**首屏**先显示地表、校园远景和远景植被。三者约 6.15 MB，不含 JS、天空、导航图层等。图文信息中心、学院楼、运动场、桥梁和街区按相机位置渐进加载。细节层解码完毕后才隐藏同名远景，加载失败时保留原有轮廓。俯视缩远后重新使用远景层，手机会回收不在使用的细节区。
+**首屏**先显示地表、校园远景和远景植被。三者共约 6.64 MB，不含 JS、天空、导航图层等。图文信息中心、学院楼、运动场、桥梁和街区按相机位置渐进加载。细节层解码完毕后才隐藏同名远景，加载失败时保留原有轮廓。俯视缩远后重新使用远景层，手机会回收不在使用的细节区。
 
 **植被和生活设施**以 GPU 实例存储。树冠、树干和车辆由距离筛选器切换细节。渲染与墙体截线分离，切换 LOD 不会改变门廊和步行通道的位置。移动时降低部分后处理开销，停稳后恢复。自动画质按空闲时的刷新间隔校准。不同设备的表现以实际帧时间为准。
 
@@ -68,6 +68,7 @@ SHOU-Campus/
 | 公寓、食堂、活动中心与风雨操场 | `residence.js`、`dormitory.js`、`campus-life.js`、`service-plan.js`、`workyards.js` |
 | 上元路共享区 | `shangyuan-plan.js`、`shared.js`、`shop-windows.js` |
 | 体育场、看台和体育馆 | `sports.js`、`stands.js`、`gym.js` |
+| 校界、院落与场地围栏 | `campus-limit.js`、`enclosure-plan.js`、`barriers.js` |
 | 校门、过街与停车 | `gate-one.js`、`gate-six.js`、`parking.js`、`street.js` |
 | 桥梁、地面与步道 | `bridges.js`、`terrain.js`、`landmarks.js`、`paths.js`、`paving.js` |
 
@@ -80,6 +81,12 @@ pixi run pnpm exec node tests/exterior.mjs
 各区的坐标基准、影像日期和比对范围见[外景核对记录](SURVEY.md)。校验时用两级 GLB 的俯投影核对导航轮廓，结果写入[建筑坐标和长宽表](../reports/exterior.md)，并输出[可叠加到 WGS84 底图的轮廓](../reports/exterior.geojson)。调试时可搜索「升旗台」和「斑马线」，或使用 `?view=flag` 与 `?view=crosswalk&mode=walk`。
 
 斜坡使用 `Kit.ramp`。入口的矩形台阶和平台用 `Kit.tread` 建模，生成器会把同一组件的世界坐标、宽深、朝向和顶面高度写入步行数据。海剧场的扇形台阶使用 `theatreSite.steps`。修改楼体和场地后应全量导出室外分区，同步更新远景、遮蔽图、碰撞和导航。导出只依赖仓库中的输入，不连接原 MC 服务器。
+
+### 围墙和入口
+
+- [校界](../tools/bake/authoring/campus-limit.js)按校门和河岸分段。[院落与场地](../tools/bake/authoring/enclosure-plan.js)的 `barriers` 只包含实际阻挡行人的开放折线。改门位时移动两端，避免跨过门洞自动闭合。地图填色和可选的范围线使用闭合的 `campusOutline`。
+- [围栏生成器](../tools/bake/authoring/barriers.js)将围墙、网片和门柱放入常驻的 `land.glb`。同一组折线随 `footprints.json` 加入步行碰撞网格。道闸、短护栏等可能低于 1.37 米的碰撞切面，用 `Kit.gateBlock` 在组件的局部坐标系登记占地。加载 `collision.glb` 后，两类阻挡仍然有效。
+- 改动后运行上方室外检查。[出入口测试](../tests/enclosures.mjs)读取导出的双面网片，逐段与平面比对，并在建筑碰撞加载前后模拟双向进出、沿围栏取样和跨栏移动。可用 `?view=east&mode=walk` 复查东操场西北口，用 `?view=b114&mode=walk` 复查第 6 小区。
 
 ### 新增或修改室内
 
