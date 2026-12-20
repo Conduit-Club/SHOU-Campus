@@ -7,7 +7,7 @@ import { firstGate } from './gate-one.js'
 import { minorEntrances } from './side-gates.js'
 import { researchBuildings } from './research.js'
 import { westLab } from './west-labs.js'
-import { parcelCentre, serviceHut, stores } from './service.js'
+import { parcelCentre, serviceHut, stores, weatherLawn } from './service.js'
 import { workyards } from './workyards.js'
 import { administration } from './administration.js'
 import { lakeFaculties } from './faculties.js'
@@ -400,6 +400,7 @@ export function makeLiving(mats) {
     if (b.id === 161) powerHouse(g, b)
     else if (b.id === 162) transportOffice(g, b)
     else if (b.id === 163) {
+      weatherLawn(g)
       const { x, z, w, d } = bounds(b.geo[0][0])
       g.group(b.name, () =>
         g.frame(x, z, 0, () => {

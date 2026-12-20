@@ -9,6 +9,27 @@ export const training = { x: -425, z: 213, yaw: PI / 4 }
 export const inTraining = (u, v) => sitePoint(training, u, v)
 export const nutrition = { x: -363, z: 104, yaw: 0 }
 
+// Two pale north-south strips and four transverse ones are visible
+// between the hedge and the weather building. The lawn turns slightly
+// away from the building's axes.
+export const weatherSite = { x: -225, z: 102, yaw: (-7 * PI) / 180 }
+export const inWeather = (u, v) => sitePoint(weatherSite, u, v)
+export const northTrail = [
+  [-261.63, 94.06],
+  [-256.14, 90.25],
+  inWeather(-24, -13.19),
+  inWeather(-5.11, -13.7),
+  inWeather(11.19, -14.24),
+  [-200.12, 88.01],
+]
+export function inWeatherLawn(x, z) {
+  const dx = x - weatherSite.x,
+    dz = z - weatherSite.z
+  const c = Math.cos(weatherSite.yaw),
+    s = Math.sin(weatherSite.yaw)
+  return Math.abs(dx * c - dz * s + 5.11) < 16.25 && Math.abs(dx * s + dz * c - 12.74) < 23.1
+}
+
 const box = (x, z, w, d, levels, h) => ({ ring: rectangle([x, z, w, d]).reverse(), x, z, w, d, levels, h })
 const pitched = (axis, d, levels, h) => ({ axis, d, ring: ribbon(axis, d).reverse(), levels, h })
 function building(site, parts, door) {

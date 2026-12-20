@@ -14,7 +14,7 @@ import { galleryFive, rearLink, lakeEntries } from '../tools/bake/authoring/lake
 import { inCourt, basins, raisedBasins, basinLevel } from '../tools/bake/authoring/classroom-plan.js'
 import { atPond, monument } from '../tools/bake/authoring/first-plan.js'
 import { inGym, sportsSite } from '../tools/bake/authoring/gym-plan.js'
-import { westBuildings, westApproach } from '../tools/bake/authoring/west-plan.js'
+import { westBuildings, westApproach, inWeather } from '../tools/bake/authoring/west-plan.js'
 import { parkBridge } from '../tools/bake/authoring/paths.js'
 import { strip } from '../tools/bake/authoring/paving.js'
 import { yards } from '../tools/bake/authoring/workyards.js'
@@ -316,6 +316,13 @@ function dormWalks() {
 }
 function passages() {
   shopWalks()
+  for (const [a, b] of [
+    [-13.7, 4.7],
+    [24.32, 36],
+  ])
+    for (let v = a; v <= b; v += 0.15) pass(...inWeather(-5.11, v), 'Weather lawn opening')
+  for (const u of [-9.61, -0.18])
+    for (let v = 4.73; v < 24.32; v += 0.15) pass(...inWeather(u, v), 'Weather instrument aisle')
   dormWalks()
   for (const { id, walk } of locations.places) if (walk) pass(walk[0], walk[1], id + ' arrival')
   for (const [id, , type, , line] of localRoads) {

@@ -3,7 +3,7 @@ import { PI, arc, cos, sin, smooth } from './geometry.js'
 import { firstPlan, secondPlan, bridgeOutline, atWaterCourt } from './first-plan.js'
 import { libraryPlan } from './library-plan.js'
 import { gymPlan, swimPlan, sportsApron } from './gym-plan.js'
-import { westBuildings, westRoads, inWestAccess } from './west-plan.js'
+import { westBuildings, westRoads, inWestAccess, inWeatherLawn, northTrail } from './west-plan.js'
 import { paving, clearTrunks, extendPlazas } from './paving.js'
 import { serviceSites, hallBays, hallPortal, quay, storage } from './service-plan.js'
 import { campusPaths } from './paths.js'
@@ -556,6 +556,7 @@ export function atLodge(x, z, clearance = 0) {
 const hallDoors = hallBays.map(hallPortal)
 const trees = source.trees
   .filter(([x, z]) => {
+    if (inWeatherLawn(x, z)) return false
     if (x > 64.5 && x < 166 && z > 594.8 && z < 669.64 && x + z < 780.18) return false
     if (
       x > 52 &&
@@ -741,6 +742,31 @@ for (const s of [-1, 1]) {
   for (const [u, v, h] of row) trees.push([...fromJunction(s * u, v), 0, h])
   for (let i = 0; i < 11; i++) trees.push([...fromJunction(s * 11.44, -43.3 + i * 1.87), 6, 1.23])
 }
+// Keep the instrument lawn open. The trees visible from the lake
+// cluster beyond its eastern boundary and beside the little roof.
+for (const [x, z, h] of [
+  [-215.5, 96.9, 5.04],
+  [-212.7, 102.5, 6.34],
+  [-208.32, 99.19, 4.21],
+  [-209.6, 107.5, 5.18],
+  [-206.4, 112.39, 4.91],
+  [-211.49, 117.15, 5.43],
+  [-206.15, 122.05, 4.9],
+  [-213.01, 129.4, 4.1],
+  [-205.6, 132.13, 4.73],
+  [-216.4, 147.16, 5.41],
+  [-212.69, 151.45, 6.4],
+  [-216.03, 156.69, 5.16],
+  [-210.93, 159.71, 6.8],
+  [-215.17, 165.46, 6.01],
+  [-206.05, 164.63, 5.47],
+  [-211.69, 170.76, 4.6],
+  [-238.5, 149.43, 5.21],
+  [-243.1, 156.04, 5.8],
+  [-242.29, 162.24, 6.13],
+]) {
+  trees.push([x, z, 1, h], [x + 1.89, z - 1.49, 6, h * 0.22])
+}
 // Tree belts behind the gate and in the triangular space between the
 // pedestrian crossing and the bus driveway.
 for (const side of [-1, 1]) {
@@ -774,6 +800,7 @@ const surveyedRoads = westRoads(source.roads)
     ...rest,
   ])
 const roads = campusPaths(surveyedRoads, buildings, bounds, gardens)
+roads.push([-1880, '', 'path', 1.46, northTrail, 1])
 roads.push(...northDrives)
 for (const [i, path] of courtLinks.entries()) roads.push([-1814 - i, '', 'path', i === 0 ? 4.24 : 3.56, path, 1])
 const water = classroomWater(source.water)

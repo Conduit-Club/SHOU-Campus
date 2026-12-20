@@ -3,9 +3,59 @@ import { shape } from './fabric.js'
 import { shopfront, course } from './architecture.js'
 import { signMaterial, sign } from './materials.js'
 import { storage, southSheds, parkHut } from './service-plan.js'
+import { weatherSite } from './west-plan.js'
 
 const pale = 0xd6d5cf,
   grey = 0x727d7f
+
+// Keep the instruments small. Only the row spacing, hedge and prominent
+// white marks can be read in plan. Slats and supports are illustrative.
+export function weatherLawn(g) {
+  const { x, z, yaw } = weatherSite
+  const paint = 0xebeae2
+  g.group('气象观测场', () =>
+    g.frame(x, z, yaw, () => {
+      g.surface('garden', shape(-5.11, 12.74, 27.6, 43.32), 0.069, 0x87984a)
+      for (const s of [-1, 1]) {
+        g.box('garden', -5.11 + s * 13.8, 0.065, 12.74, 0.75, 1.36, 44, 0x527132)
+        for (const v of [-8.92, 34.4]) {
+          g.box('garden', -5.11 + s * 7.39, 0.065, v, 12.17, 1.36, 0.75, 0x54763a)
+          g.trim(-5.11 + s * 1.34, 0.07, v, 0.174, 1.44, 0.174, pale)
+        }
+      }
+      const path = (u, v, w, d) => g.surface('paving', shape(u, v, w, d), 0.088, 0xc8c7b9)
+      path(-5.11, -4.43, 1.11, 18.78)
+      path(-5.11, 30.41, 1.11, 11.95)
+      const posts = [-9.61, -0.18]
+      for (const u of posts) path(u, 14.75, 0.61, 23.31)
+      for (const v of [4.73, 10.25, 17.32, 24.32]) {
+        g.surface('paving', shape(-5.11, v, 17.66, 0.62), 0.094, 0xd5d2c3)
+      }
+      for (const u of [-16.43, -11.42, -5.73, 1.92]) {
+        g.trim(u, 0.08, 5.41, 0.96, 0.154, 0.88, pale)
+        for (const s of [-1, 1]) g.trim(u + s * 0.226, 0.218, 5.41, 0.07, 1.18, 0.077, paint)
+        for (let j = 0; j < 6; j++) g.trim(u, 1.38 + 0.084 * j, 5.41, 0.71, 0.063, 0.52, paint)
+        g.trim(u, 1.86, 5.41, 0.88, 0.094, 0.66, paint)
+      }
+      for (const u of [-11.7, 1.61]) {
+        g.cyl('metal', u, 0.075, -1.93, 0.335, 0.19, grey, 10)
+        g.cyl('metal', u, 0.24, -1.93, 0.059, 3.2, paint, 8)
+        g.trim(u, 2.47, -1.93, 1.37, 0.081, 0.085, grey)
+        for (const s of [-1, 1]) g.trim(u + s * 0.632, 2.54, -1.93, 0.165, 0.178, 0.17, paint)
+        g.cyl('metal', u, 3.44, -1.93, 0.081, 0.11, grey, 8)
+      }
+      for (const [u, v] of [
+        [-13.31, 18.43],
+        [-4.51, 25.71],
+        [0.78, 18.3],
+      ]) {
+        g.trim(u, 0.07, v, 0.86, 0.141, 0.85, pale)
+        g.cyl('metal', u, 0.21, v, 0.196, 0.51, 0xa2a7a2, 12)
+        g.cyl('metal', u, 0.72, v, 0.177, 0.15, paint, 12, 0.224)
+      }
+    })
+  )
+}
 function panels(g, x, z, w, d, y, color) {
   g.trim(x, y - 0.25, z, w, 0.24, d, grey)
   g.trim(x, y - 0.01, z, w, 0.07, d, color)

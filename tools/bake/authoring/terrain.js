@@ -395,12 +395,6 @@ export function makeCommons(mats) {
         }
       })
     }
-    for (const z of [109, 119])
-      for (let i = -3; i <= 3; i++) g.trim(-216 + i * 3, 0.08, z, 0.064, 2, 0.065, 0xd8d5ca)
-    g.trim(-216, 2, 109, 18, 0.12, 0.13, 0xe3e3cf)
-    g.trim(-216, 2, 119, 18, 0.12, 0.13, 0xe3e3cf)
-    g.trim(-216, 0, 114, 24, 0.07, 16, 0x95a062)
-    for (let i = 0; i < 6; i++) g.trim(-210, 1.6, 112 + i, 0.16, 0.25, 0.19, 0xddd9d0)
   })
   return g.finish('公共空间')
 }
