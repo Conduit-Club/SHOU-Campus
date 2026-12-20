@@ -103,6 +103,30 @@ function wall(g, w, kind, first, last) {
   }
   if (last && !main && !bank && w > 0.8) pier(g, w / 2, h + 0.13, 0.31)
 }
+// A closed double leaf beside the old lodges, not an extra pedestrian
+// entrance. Reuse the full-width picket panel, with no wall under it.
+function courtyardGate(g, w) {
+  const c = 0x313433
+  const centre = -0.64
+  const half = (w - 1.72) / 2
+  infill(g, w, 0.16, 1.94, c)
+  g.surface('paving', shape(centre, 0, 2 * half + 0.26, 3.67), 0.089, 0xb7b1a5)
+  for (const s of sides) {
+    const jamb = centre + s * half
+    const x = centre + s * half * 0.5
+    g.trim(jamb, 0.067, 0, 0.147, 1.95, 0.16, c)
+    g.trim(jamb, 2.01, 0, 0.218, 0.068, 0.23, c)
+    g.trim(centre + s * 0.043, 0.16, 0, 0.065, 1.73, 0.092, c)
+    for (const y of [0.172, 0.52, 0.94, 1.57, 1.79]) g.trim(x, y, 0, half - 0.05, 0.053, 0.072, c)
+    for (const y of [0.47, 1.39]) g.trim(jamb - s * 0.094, y, 0, 0.089, 0.19, 0.112, slate)
+    g.trim(centre + s * 0.112, 0.85, 0, 0.139, 0.29, 0.089, slate)
+    const count = Math.round(half / 0.33)
+    for (let i = 0; i < count; i++) {
+      const u = x + ((i - (count - 1) / 2) * (half - 0.16)) / count
+      for (const t of sides) g.trim(u, 0.558, 0, 0.032, 0.397, 0.041, c, 0, 0.62 * t)
+    }
+  }
+}
 function hoarding(g, w, first, last) {
   const n = Math.ceil(w / 2.76)
   g.trim(0, 0.085, 0, w, 2.03, 0.087, 0xd9dfdc)
@@ -215,7 +239,7 @@ export function makeBarriers(mats) {
   screen(mats, 'pickets', false)
   screen(mats, 'wireMesh', true)
   const g = new Kit(mats, 420)
-  for (const { kind, points } of barriers) {
+  for (const { kind, points, leaf } of barriers) {
     const sports = Object.hasOwn(heights, kind)
     const label = sports
       ? '运动场围网'
@@ -229,7 +253,8 @@ export function makeBarriers(mats) {
         span(g, points[i - 1], points[i], (w) => {
           const first = i === 1,
             last = i === points.length - 1
-          if (kind === 'service') serviceGate(g, w)
+          if (leaf) courtyardGate(g, w)
+          else if (kind === 'service') serviceGate(g, w)
           else if (kind === 'panel') hoarding(g, w, first, last)
           else if (kind === 'hedge') observationHedge(g, w, first, last)
           else if (sports) net(g, w, kind, first, last)

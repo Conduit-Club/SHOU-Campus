@@ -117,9 +117,9 @@ function align([id, , , , path]) {
     // The lane in front of B12/B13 is internal to the 14th court.
     case 376546853:
       return [
-        [-227.31, -349.49],
+        [-233.16, -349.49],
         [-267.67, -349.52],
-        [-284.41, -349.92],
+        [-280.81, -349.92],
       ]
     case 376546862:
       return [...path.slice(0, 6), [-289.44, -311.07], [-286.75, -307.41], [-280.02, -306.94], [-152.3, -306.56]]
@@ -318,40 +318,47 @@ export function campusPaths(rows, buildings, bounds, gardens) {
     const bars = rows.map((r) => ({ ...bounds(r.points), blocks: r.buildings }))
     const limits = [bars[0].zmin - (id === 159 ? 1.82 : id === 76 ? 2.14 : 2.91)]
     for (let i = 1; i < bars.length; i++) limits.push((bars[i - 1].zmax + bars[i].zmin) / 2)
-    const tight = [146, 114, 128].includes(id)
-    limits.push(bars.at(-1).zmax + (tight ? 1.84 : 2.91))
-    const narrow = [61, 69, 76].includes(id)
-    const west = Math.min(...bars.map((b) => b.xmin)) + (narrow ? 1.87 : -2.14)
-    const east = Math.max(...bars.map((b) => b.xmax)) + (id === 69 ? 0.7 : id === 146 ? 1.96 : 2.14)
-    const corner = id === 69 ? 707.41 : id === 76 ? 706.86 : Infinity
     const gate = bars.findIndex((b) => b.blocks.some((k) => k.kind === 'lodge'))
-    for (const [i, z] of limits.entries()) {
-      // The forecourt of 4 and 5 is outside. Do not draw a continuous
-      // footway through its two fences, nor behind the gatehouse wings.
-      if (lodge.yaw === Math.PI && i <= gate) {
-        along(z, west, lodge.x - 7.7)
-        along(z, lodge.x + 7.7, east)
-      } else if (id === 146 && i === limits.length - 1)
-        walk(2.14, [west, z], [161.74, z], [171.36, 577.68], [184.6, 577.68])
-      else along(z, west, Math.min(east, corner - z))
-    }
-    // There is no aisle between the street and the lodge in courts 1–3.
-    // In the others the two side paths stop at the gatehouse walls.
-    for (const side of [-1, 1]) {
-      if ((side < 0 && narrow) || id === 69) continue
-      const u = side < 0 ? west : east
-      const end = side < 0 ? limits.at(-1) : Math.min(limits.at(-1), corner - east)
-      if (lodge.yaw === (side * Math.PI) / 2) {
-        cross(u, limits[0], limits[gate])
-        cross(u, limits[gate + 1], end)
-      } else cross(u, limits[0], id === 146 && side > 0 ? 574.79 : end)
+    // Keep the cross aisle beyond the return rail and the foot of
+    // the three-step approach, even in the short gaps at A28 and A38.
+    limits[gate] = Math.max(limits[gate], bars[gate - 1].zmax + (id === 61 ? 2.32 : 2.53))
+    limits[gate + 1] = Math.min(limits[gate + 1], bars[gate + 1].zmin - 2.53)
+    // Each paved aisle is between two rows. Stop before the railings at
+    // either end. The north and south strips outside the rows are grass.
+    for (let i = 1; i < bars.length; i++) {
+      const z = limits[i]
+      const a = Math.max(bars[i - 1].xmin, bars[i].xmin) + 2.1
+      const b = Math.min(bars[i - 1].xmax, bars[i].xmax) - 2.1
+      if (lodge.yaw === Math.PI) {
+        const left = bars[0].xmin + 2.75
+        const right = bars[0].xmax - 2.75
+        if (i === gate) {
+          along(z, left, lodge.x - 14.2, 1.91)
+          along(z, lodge.x + 14.2, right, 1.91)
+        } else along(z, left, right)
+      } else {
+        // Short southern row and clipped rear corner in courts 1/2.
+        const short = (id === 69 || id === 76) && i === gate
+        const dock = i === gate + 1 ? 12.34 : 0
+        const west = short ? bars[i - 1].xmin + 2 : a
+        const east = short ? bars[i - 1].xmax - 2 : b
+        along(z, west + (lodge.yaw > 0 ? dock : 0), east - (lodge.yaw < 0 ? dock : 0), id === 61 ? 1.72 : 1.94)
+      }
     }
     for (const [i, bar] of bars.entries()) {
       for (const b of bar.blocks) {
-        const { x, zmin } = bounds(b.geo.flat(2))
-        if (b.kind === 'link') cross(x, limits[i], limits[i + 1], 3.37)
-        if (b.kind === 'dorm' && zmin - limits[i] > 2.41) cross(x, limits[i], zmin - 1.55, 2.4)
+        const { x, zmin, zmax } = bounds(b.geo.flat(2))
+        if (b.kind === 'link') cross(x, limits[i], zmax + 3.4, 3.37)
+        if (b.kind !== 'dorm') continue
+        if (b.passage) {
+          cross(x, limits[i], limits[i + 1], 2.24)
+        } else if (b.entryNorth) {
+          if (zmin - limits[i] > 1.75) cross(x, limits[i], zmin - 1.43, 2.42)
+        } else if (limits[i + 1] - zmax > 1.75) cross(x, zmax + 1.43, limits[i + 1], 2.42)
       }
+    }
+    if (lodge.yaw === Math.PI) {
+      for (const s of [-1, 1]) cross(lodge.x + s * (lodge.width / 2 + 3.17), limits[gate], limits[gate + 1], 3.54)
     }
     const forward = lodge.depth / 2 + lodge.apron
     const from = sitePoint(lodge, 0, forward)
@@ -384,17 +391,26 @@ export function campusPaths(rows, buildings, bounds, gardens) {
     walk(2.76, sitePoint(b, 0, -b.depth / 2 - 1.98), sitePoint(b, 0, b.depth / 2 + b.apron))
   }
   // Keep the transverse paths on the inside of both return fences.
-  along(-347.15, -216.65, -156.91)
+  along(-347.15, -212.61, -162.24)
   for (const [a, b, c, d, width] of [
-    [-216.65, -156.91, -347.15, -328.01, 1.94],
-    [-284.41, -227.31, -349.68, -330.36, 2.14],
+    [-212.61, -163.64, -347.15, -328.01, 1.94],
+    [-280.81, -233.91, -349.68, -330.36, 2.14],
   ]) {
     along(d, a, b, width)
     cross(a, c, d)
   }
   for (const x of [-190.32, -264.27]) cross(x, -347.33, -329.22, 4.55)
-  for (const x of [-192.15, -172.22]) cross(x, 456.54, 475.32, 2.41)
-  for (const z of [456.54, 475.32]) along(z, -220.43, -170.47, 2.51)
-  along(465.96, -172.22, -163.06, 2.64)
+  cross(-169.68, 456.54, 475.32, 2.41)
+  for (const z of [456.54, 475.32]) along(z, -217.36, -169.68, 2.51)
+  along(465.94, -169.68, -163.06, 2.64)
+  for (const id of [58, 59]) {
+    const b = buildings.find((q) => q.id === id)
+    const { x, zmin, zmax, w } = bounds(b.geo.flat(2))
+    for (const s of [-1, 1]) {
+      const u = x + (s * w) / 4
+      if (b.entryNorth) cross(u, 475.32, zmin - 1.74, 3.42)
+      else cross(u, zmax + 1.74, 456.54, 3.42)
+    }
+  }
   return result
 }

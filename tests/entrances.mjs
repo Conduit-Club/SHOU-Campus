@@ -128,7 +128,8 @@ export function checkEntrances(walker, layout) {
   walk(walker, inGym(-4.2, -45.3), inGym(-25.44, -45.3), 0.219, 'Pool ramp return')
   for (let u = 2.18; u <= 17.04; u += 0.09)
     close(walker.at(...inGym(u, -45.3)), 0.219, 'Right side of the pool stays clear')
-  assert.equal(layout.treads.filter((row) => row[6]).length, 28 + sections)
+  // A48–50 and A77–79 are level undercrofts, not stepped rows.
+  assert.equal(layout.treads.filter((row) => row[6]).length, 26 + sections)
   walk(walker, [107.18, 114.39], [107.18, 123.39], 0.083, 'North path to the garden ramp')
   walk(walker, [107.18, 123.39], [95.45, 123.39], 0.793, 'Turn up to the garden')
   walk(walker, [95.45, 123.39], [95.45, 130.3], 0.793, 'Across the garden landing')

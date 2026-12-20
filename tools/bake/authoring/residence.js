@@ -1,7 +1,7 @@
 import { MeshStandardMaterial } from 'three'
 import { PI } from './geometry.js'
 import { canvas, texture, sign, signMaterial } from './materials.js'
-import { bounds, shape, gardens } from './layout.js'
+import { atlas, bounds, shape, gardens } from './layout.js'
 import { course } from './architecture.js'
 import { subdivision } from './fabric.js'
 import { hip } from './details.js'
@@ -10,29 +10,62 @@ const sides = [-1, 1]
 const cream = 0xe5dfd0,
   jamb = 0x716a61,
   sill = 0xc8c1b2
+
+// The sign above A67 reads 第八小区 A064-A071. Keep the Chinese title
+// and the narrower unit range on the same baseline, using plan numbers.
+function courtSign(g, key, b) {
+  const units = atlas.buildings.filter((q) => q.number && q.name === b.name).map((q) => q.number)
+  const format = (n) => 'A' + String(n).padStart(3, '0')
+  const title = b.name.replace(/\d+/, (s) => (s === '11' ? '十一' : '〇一二三四五六七八九十'[+s]))
+  const range = format(Math.min(...units)) + '-' + format(Math.max(...units))
+  const ctx = canvas(1456, 156)
+  ctx.textBaseline = 'alphabetic'
+  for (const [dx, dy, c] of [
+    [5, 8, '#393b3b'],
+    [0, 0, '#fffbef'],
+  ]) {
+    ctx.fillStyle = c
+    ctx.font = 'bold 128px SimSun, serif'
+    ctx.fillText(title, 13 + dx, 122 + dy, 602)
+    ctx.font = 'bold 113px Arial, sans-serif'
+    ctx.fillText(range, 655 + dx, 122 + dy, 779)
+  }
+  g.mats[key] = new MeshStandardMaterial({
+    name: title + ' ' + range,
+    map: texture(ctx, 1, 1, false),
+    alphaTest: 0.3,
+    roughness: 0.58,
+  })
+}
 // Low brick entrance on the older A courts, seen straight on at court 8.
 // Recess the sliding leaves in their pockets to keep the opening clear.
 function brickEntrance(g, key, gap, w, d) {
   g.frame(0, d / 2, 0, () => {
     const stone = 0xeee9dc,
       edge = 0x434342
-    const lintel = gap + 2.43
-    g.box('brick', 0, 2.92, 0.241, lintel, 1.12, 0.65, 0x9b9993)
-    g.trim(0, 3.11, 0.586, lintel + 0.18, 0.165, 0.162, stone)
-    g.trim(0, 4.03, 0.39, lintel + 0.25, 0.132, 0.59, stone)
-    sign(g, key, 0, 3.38, 0.584, 2.98, 0.497)
+    const lintel = gap + 3.4
+    g.box('brick', 0, 2.96, 0.241, lintel, 1.46, 0.65, 0xaca89f)
+    g.trim(0, 3.52, 0.586, lintel + 0.18, 0.152, 0.162, stone)
+    g.trim(0, 4.41, 0.39, lintel + 0.25, 0.15, 0.62, stone)
+    sign(g, key, 0, 3.755, 0.59, 4.85, 0.539)
     g.pane(0, 2.36, -0.26, gap, 0.58, 0.116, 0x48595d)
     for (const y of [2.35, 2.89]) g.trim(0, y, -0.26, gap + 0.1, 0.091, 0.164, edge)
     for (const s of sides) {
       const x = s * (gap / 2 + 0.53)
-      g.box('brick', x, 0.089, 0.219, 1.13, 2.99, 0.681, 0x918f89)
+      g.box('brick', x, 0.089, 0.219, 1.13, 2.99, 0.681, 0xa09b95)
       g.trim(x, 0.085, 0.54, 1.16, 0.52, 0.164, 0x777572)
       g.trim(s * (gap / 2 + 0.011), 0.074, 0.256, 0.106, 2.91, 0.707, edge)
       g.trim(s * gap * 0.177, 2.35, -0.26, 0.074, 0.58, 0.156, edge)
       g.pane(x, 0.684, 0.578, 0.445, 2.107, 0.049, 0x303538)
       for (let j = 1; j <= 5; j++) g.trim(x, 0.666 + 0.362 * j, 0.622, 0.43, 0.039, 0.085, edge)
       g.trim(s * (gap / 2 + 0.033), 0.17, -0.21, 0.211, 2.23, 0.212, edge)
-      g.trim(s * (w / 2 - 0.342), 0.1, 0.281, 0.299, 3.53, 0.517, stone)
+      g.trim(s * (w / 2 - 0.342), 0.1, 0.281, 0.299, 3.75, 0.517, stone)
+      const u = s * (gap / 2 - 0.231)
+      g.pane(u, 0.119, -0.25, 0.46, 2.24, 0.082, 0x38545a)
+      g.gateBlock(u, -0.25, 0.46, 0.082)
+      for (const t of sides) g.trim(u + t * 0.227, 0.09, -0.25, 0.044, 2.33, 0.12, edge)
+      g.trim(u, 1.17, -0.25, 0.46, 0.094, 0.108, 0x20648c)
+      g.trim(u - s * 0.151, 0.87, -0.153, 0.029, 0.54, 0.042, 0xbbb6a9)
     }
     g.trim(0, 0.081, -0.11, gap, 0.031, 0.326, 0x757774)
   })
@@ -44,13 +77,11 @@ export function courtyardRoom(g, b) {
   const lodge = gap > 0
   const key = 'residence' + b.id
   const early = lodge && Boolean(b.number)
-  if (early) {
-    const title = b.name.replace(/\d+/, (s) => (s === '11' ? '十一' : '〇一二三四五六七八九十'[+s]))
-    signMaterial(g.mats, key, title, '#f5f0df', 'SimSun, serif', 24)
-  } else if (lodge) signMaterial(g.mats, key, b.name + '  值班室', '#f8f4e6', 'Microsoft YaHei, sans-serif', 8)
+  if (early) courtSign(g, key, b)
+  else if (lodge) signMaterial(g.mats, key, b.name + '  值班室', '#f8f4e6', 'Microsoft YaHei, sans-serif', 8)
   g.group(b.name + (lodge ? ' · 宿管楼' : ' · 院内配套'), () =>
     g.frame(x, z, yaw, () => {
-      const top = b.h
+      const top = early ? 4.05 : b.h
       if (lodge) {
         const length = d + apron + 3.35,
           mid = (apron - 3.35) / 2
@@ -60,10 +91,27 @@ export function courtyardRoom(g, b) {
       for (const s of lodge ? sides : [0]) {
         const u = (s * (w + gap)) / 4,
           L = lodge ? (w - gap) / 2 : w
-        g.box('brick', u, 0.05, 0, L, 3.53, d, 0x847b6e)
+        g.box('brick', u, 0.05, 0, L, 3.53, d, early ? 0xa7a198 : 0x847b6e)
         g.trim(u, 0.06, 0, L + 0.09, 0.43, d + 0.13, 0x67635d)
         for (const t of sides)
           g.frame(u, (t * d) / 2, t === 1 ? 0 : PI, () => {
+            if (early && t === 1 && L < 6) {
+              // Recessed pair of curtained duty windows, narrow stone
+              // slot at each end and a solid corner against the fence.
+              const x = s * 0.21
+              g.pane(x, 1.02, 0.081, 1.65, 1.83, 0.158, 0x324750)
+              for (const a of sides) {
+                g.trim(x + a * 0.394, 1.09, 0.161, 0.688, 1.09, 0.041, 0xd1c9ac)
+                for (let i = -2; i <= 2; i++)
+                  g.trim(x + a * 0.394 + i * 0.13, 1.09, 0.191, 0.061, 1.07, 0.021, 0xbbb49d)
+              }
+              g.trim(x, 1.01, 0.18, 0.081, 1.84, 0.11, jamb)
+              g.trim(x, 2.21, 0.18, 1.69, 0.075, 0.11, jamb)
+              for (const y of [0.93, 2.87]) g.trim(x, y, 0.124, 1.83, 0.141, 0.36, cream)
+              g.trim(s * (L / 2 - 1.03), 0.6, 0.064, 0.256, 2.44, 0.18, cream)
+              g.trim(s * (L / 2 - 1.03), 0.61, 0.161, 0.075, 2.39, 0.027, 0xeee7ce)
+              return
+            }
             const bays = Math.max(1, Math.round(L / 2.45))
             const span = (L - 0.36) / bays
             for (let j = 0; j < bays; j++) {
@@ -155,7 +203,17 @@ export function courtyardGardens(g) {
           [-w, d - 2.2],
           [-w, -d + 2.2],
         ]
-        g.surface('paving', shape(0, 0, width + 10.66, depth > 15 ? 34.85 : depth + 4.93), 0.065, 0xadaaa1)
+        g.surface(
+          'paving',
+          shape(
+            0,
+            0,
+            width + (depth > 15 ? 10.66 : 3.72),
+            depth > 15 ? Math.max(34.85, depth + 4.93) : depth + 2.03
+          ),
+          0.065,
+          0xadaaa1
+        )
         g.prism('stone', outline, 0.066, 0.105, 0xbdb7a8, 'garden', 0x869d52)
         course(g, outline, 0.085, 0.17, 0.28, 0xcac7b7)
         for (const s of sides) {
@@ -252,7 +310,7 @@ export function numberPlates(g, buildings) {
         if (b.plan) {
           const { x, z, depth, yaw, gap } = b.plan
           g.frame(x, z, yaw, () => {
-            if (gap) plate(-gap / 2 - 0.52, 1.85, depth / 2 + (b.number ? 0.796 : 1.64))
+            if (gap) g.frame(-gap / 2, depth / 2 - 1.25, PI / 2, () => plate(0, 1.59, 0.137))
             else plate(0, 3.08, depth / 2 + 0.45)
           })
         } else {
@@ -261,7 +319,10 @@ export function numberPlates(g, buildings) {
           g.frame(x, z, north ? PI : d > w ? PI / 2 : 0, () => {
             const v = Math.min(w, d) / 2
             if (b.kind === 'link') plate(0, b.base + 0.09, v + 0.1)
-            else if (b.eaves) plate(entryX(b, w, index), 2.87, v + 1.382)
+            else if (b.passage) {
+              plate(0, 2.88, v + 0.729)
+              g.frame(0, 0, PI, () => plate(0, 2.88, v + 0.729))
+            } else if (b.eaves) plate(entryX(b, w, index), 2.87, v + 1.382)
             else plate(entryX(b, w, index), 2.78, v + 1.815)
           })
         }
@@ -272,10 +333,10 @@ export function numberPlates(g, buildings) {
 
 const facesNorth = (b) => b.entryNorth ?? [24, 25].includes(b.id)
 const entryX = (b, w, index) =>
-  b.northUnits?.length === 2 ? (index - 0.5) * w * 0.5 * (facesNorth(b) ? -1 : 1) : 0
+  (b.entries ?? b.northUnits?.length) === 2 ? (index - 0.5) * w * 0.5 * (facesNorth(b) ? -1 : 1) : 0
 export function unitDoors(g, b, w, d) {
   g.frame(0, 0, facesNorth(b) ? PI : 0, () => {
-    const n = b.northUnits?.length ?? 1
+    const n = b.entries ?? b.northUnits?.length ?? 1
     for (let i = 0; i < n; i++) {
       g.frame(entryX(b, w, i), d / 2, 0, () => {
         g.trim(0, 0.11, 0.44, 3.85, 2.86, 0.96, 0xbeb6a8)

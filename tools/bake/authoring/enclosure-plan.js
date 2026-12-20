@@ -22,92 +22,102 @@ function housing(id, outline) {
   courts.push({ id: lodge.name, kind: 'court', points: [wings[0], ...outline, wings[1]] })
 }
 
-// The first two courtyards lose a corner to the diagonal service road.
-// At the third, the west facade almost touches the north-south road.
-housing(69, [
-  [274.04, 351.24],
-  [274.04, 328.04],
-  [357.12, 328.04],
-  [356.86, 353.16],
-  [321.33, 388.68],
-  [274.04, 388.68],
-  [274.04, 365.41],
-])
-housing(76, [
-  [198.76, 426.49],
-  [198.76, 404.47],
-  [282.55, 404.47],
-  [282.55, 427.1],
-  [257.38, 452.14],
-  [245.33, 464.18],
-  [198.76, 464.18],
-  [198.76, 440.71],
-])
-housing(61, [
-  [187.18, 350.71],
-  [187.18, 328.25],
-  [267.22, 328.25],
-  [267.22, 388.82],
-  [187.18, 388.82],
-  [187.18, 364.37],
-])
-
-// At 4 and 5 the entrance is recessed between the two northern wings.
-// Keep both the forecourt and the raised A25/A35 southern walk clear.
-for (const id of [146, 159]) {
-  const { plan, name } = byId.get(id)
-  const group = bounds(atlas.buildings.filter((b) => b.name === name).flatMap((b) => b.geo.flat(2)))
-  const { x, z, depth, width } = plan
-  const top = group.zmin - (id === 159 ? 3.1 : 4.26),
-    bottom = group.zmax + (id === 146 ? 2.61 : 4.55)
-  const lip = z - depth / 2 - 0.35
-  housing(id, [
-    [x - width / 2 + 0.06, lip],
-    [x - 6.04, lip],
-    [x - 6.04, top],
-    [group.xmin - 3.85, top],
-    [group.xmin - 3.85, bottom + 1.14],
-    ...(id === 146
-      ? [
-          [164.63, 580.01],
-          [171.36, 579.02],
-          [186.33, 578.98],
-          [189.77, 575.55],
-        ]
-      : [[group.xmax + 3.79, bottom + 1.14]]),
-    [group.xmax + (id === 146 ? 3.36 : 3.79), top],
-    [x + 6.04, top],
-    [x + 6.04, lip],
-    [x + width / 2 - 0.06, lip],
-  ])
+// In the older courts the apartment rows themselves close off the street.
+// Only the gaps between solid end walls have railings. In particular there
+// is no outer fence or public path behind the north staircase windows.
+function apartmentCourt(id) {
+  const { plan: p, name } = byId.get(id)
+  const group = atlas.buildings.filter((b) => b.name === name)
+  const extents = (blocks) => bounds(blocks.flatMap((b) => b.geo.flat(2)))
+  const rows = group.filter((b) => b.eaves || b.kind === 'newdorm')
+  const north = extents(rows.filter((b) => extents([b]).z < p.z))
+  const rest = rows.filter((b) => extents([b]).z > p.z)
+  const mid = rest.filter((b) => b.passage)
+  const south = extents(rest.filter((b) => !b.passage))
+  const annexes = group.filter((b) => b.kind === 'annex').map((b) => extents([b]))
+  const fence = (points, leaf = false) => courts.push({ id: name, kind: 'court', points, leaf })
+  const side = (r, s) => (s < 0 ? r.xmin + 0.19 : r.xmax - 0.19)
+  const pin = (r, s, t) => [
+    side(r, s) - s * (id === 9 ? 0.97 : id === 171 || id === 57 ? 0.32 : 0),
+    t < 0 ? r.zmin + 2.15 : r.zmax - 2.15,
+  ]
+  const wing = (s) => sitePoint(p, s * (p.width / 2 - 0.22), p.depth / 2 - 0.34)
+  if (p.yaw === PI) {
+    // A28/A38 sit in a notch between the two pairs of northern wings.
+    // The walk from the street widens before entering the lodge.
+    for (const s of [-1, 1]) {
+      const row = extents(
+        rows.filter((b) => {
+          const r = extents([b])
+          return r.z < p.z && (r.x - p.x) * s > 0
+        })
+      )
+      const end = pin(row, -s, 1)
+      fence([wing(-s), [end[0] - s * 0.35, p.z - p.depth / 2 - 0.49], end])
+      fence([pin(row, s, 1), pin(south, s, -1)])
+    }
+  } else {
+    const front = Math.sign(p.yaw)
+    // The closed pair of iron leaves next to the glazed entrance has
+    // no opening in the collision line. The other side has a low plinth.
+    fence([wing(front), pin(north, front, 1)], true)
+    fence([wing(-front), pin(mid.length ? extents(mid) : south, front, -1)])
+    const back = -front
+    const a = pin(north, back, 1)
+    const b = pin(mid.length ? extents(mid) : south, back, -1)
+    if (!annexes.length) {
+      if (id === 57) {
+        // The long divider between the two gardens stops in the shared
+        // entrance lobby. Both halves are served by one outside door.
+        const fork = [-220.04, p.z]
+        fence([a, [fork[0], a[1]], fork, [fork[0], b[1]], b])
+        fence([fork, [p.x - p.depth / 2 - 4.13, p.z]])
+      } else fence([a, b])
+    } else {
+      const room = annexes.find((r) => Math.abs(r.z - p.z) < 3)
+      const x = side(room, back)
+      if (id === 69 || id === 76) {
+        // Short southern rows at 1 and 2, stepped return at the diagonal.
+        fence([a, [a[0], room.zmin - 1.27], [x, room.zmin - 1.27], [x, room.zmin + 0.14]])
+        fence([[room.xmin + 0.39, room.zmax - 0.14], b])
+      } else {
+        fence([a, [x, room.zmin + 0.14]])
+        const u = x - back * room.w * 0.68
+        fence([[u, room.zmax - 0.14], [u + back * 2.57, b[1] - 6.41], [b[0], b[1] - 5.75], b])
+      }
+      if (mid.length) {
+        const middle = extents(mid)
+        for (const s of [-1, 1]) {
+          const room = annexes.find((r) => r.z > middle.z && (r.x - middle.x) * s > 0)
+          const x = side(room, s)
+          fence([pin(middle, s, 1), [x, room.zmin + 0.14]])
+          fence([[x, room.zmax - 0.14], pin(south, s, -1)])
+        }
+      }
+    }
+  }
+  // The narrow lawn below the south balconies has its own return. Do
+  // not cut the central passage under A25 or A35 with an end panel.
+  if (id !== 57) {
+    const left = pin(south, -1, 1)
+    const right = pin(south, 1, 1)
+    const depth = { 69: 3.08, 76: 2.94, 146: 2.48, 9: 1.41, 171: 1.04 }
+    const z = south.zmax + (depth[id] ?? (mid.length ? 3.03 : 4.21))
+    fence([
+      left,
+      [left[0], z],
+      ...(id === 146
+        ? [
+            [163.31, z],
+            [172.42, 578.91],
+            [right[0], 578.91],
+          ]
+        : [[right[0], z]]),
+      right,
+    ])
+  }
 }
-
-// A6 and A9 include a third row of apartments. The return is outside the
-// side aisle so it is possible to reach the rear garden without leaving.
-for (const id of [114, 98, 85, 128, 107, 93]) {
-  const { plan, name } = byId.get(id)
-  const group = bounds(atlas.buildings.filter((b) => b.name === name).flatMap((b) => b.geo.flat(2)))
-  const { x, z, width, depth, yaw } = plan
-  const side = Math.sign(yaw)
-  const entry = x + side * (depth / 2 + 0.37)
-  const front = side > 0 ? group.xmax + 3.72 : group.xmin - 3.72
-  const back = side > 0 ? group.xmin - 3.83 : group.xmax + 3.83
-  const top = group.zmin - 4.47,
-    bottom = group.zmax + ([114, 128].includes(id) ? 3.03 : 4.47)
-  const a = z - width / 2 + 0.06,
-    b = z + width / 2 - 0.06
-  housing(id, [
-    [entry, a],
-    [front, a],
-    [front, top],
-    [back, top],
-    [back, bottom],
-    [front, bottom],
-    [front, b],
-    [entry, b],
-  ])
-}
-
+for (const id of [69, 76, 61, 146, 159, 114, 98, 85, 128, 107, 93, 9, 171, 57]) apartmentCourt(id)
 // B2/B3 and B14 are free-standing towers without a detached gatehouse
 // in the available plan. Align the single gate with each north approach.
 export const towerEntries = [
@@ -146,42 +156,6 @@ for (const { id, x, z, left, right, rear } of towerEntries) {
     ],
   })
 }
-housing(9, [
-  [-158.64, -344.36],
-  [-155.53, -344.36],
-  [-155.53, -369.76],
-  [-218.02, -369.76],
-  [-218.02, -310.12],
-  [-155.53, -310.12],
-  [-155.53, -329.32],
-  [-158.64, -329.32],
-])
-housing(171, [
-  [-230.61, -346.04],
-  [-225.19, -346.04],
-  [-225.19, -369.98],
-  [-281.32, -369.98],
-  [-286.54, -366.24],
-  [-286.54, -312.08],
-  [-285.14, -310.49],
-  [-225.19, -310.71],
-  [-225.19, -332.36],
-  [-230.61, -332.36],
-])
-// Follow both bends in the paved footway around the west end of court 16.
-housing(57, [
-  [-154.48, 453.94],
-  [-152.5, 453.94],
-  [-152.5, 431.1],
-  [-220.13, 431.1],
-  [-222.56, 433.78],
-  [-222.56, 501.72],
-  [-219.36, 503.67],
-  [-152.5, 503.67],
-  [-152.5, 477.94],
-  [-154.48, 477.94],
-])
-
 // The two new courts follow the staggered rows and share a service
 // drive. Return to B19 and the angled B20 lodge, not the ring road.
 housing(174, [

@@ -198,6 +198,61 @@ const northUnits = {
   174: [19],
   166: [20],
 }
+
+// The stair windows face north on BOTH rows. Read the openings at grade,
+// not the orientation of the roof. These are survey IDs in west-east order
+// on each court's north row, where the doors interrupt the balcony rail.
+const balconyEntries = new Set([
+  74,
+  73,
+  72,
+  79,
+  78,
+  77,
+  67,
+  66,
+  65, // courts 1–3
+  148,
+  147,
+  145,
+  144,
+  155,
+  154,
+  153,
+  152, // 4–5
+  121,
+  122,
+  123,
+  102,
+  101,
+  100,
+  89,
+  88,
+  87, // 6–8
+  133,
+  132,
+  131,
+  110,
+  109,
+  108,
+  97,
+  96,
+  95, // 9–11
+  10,
+  11,
+  59, // 13, 14, 16
+])
+// A48–50 and A77–79 have open, level ground-floor passages between
+// courtyards. Retain one continuous footprint above the two solid sides.
+const throughUnits = new Set([48, 49, 50, 77, 78, 79])
+function apartment(b) {
+  const row = { ...b, eaves: b.h, h: b.h + 2.55, entryNorth: !balconyEntries.has(b.id) }
+  if (!throughUnits.has(b.number)) return row
+  const { x, z, w, d } = bounds(b.geo.flat(2))
+  const passage = 2.72
+  const groundGeo = [-1, 1].map((s) => [shape(x + (s * (w + passage)) / 4, z, (w - passage) / 2, d)])
+  return { ...row, passage, groundGeo }
+}
 function residence(b) {
   const number = residenceNumbers.indexOf(b.id) + 1
   if (number) b = { ...b, number }
@@ -210,11 +265,12 @@ function residence(b) {
   }
   const entrance = entrances.get(b.id)
   if (entrance === undefined && !annexes.has(b.id) && b.f === 6 && (b.kind === 'dorm' || b.kind === 'grad'))
-    return { ...b, eaves: b.h, h: b.h + 2.55, entryNorth: b.kind === 'dorm' || b.id === 7 || b.id === 8 }
+    return apartment(b)
   if (entrance === undefined && !annexes.has(b.id)) return b
   const { x, z, w, d } = bounds(b.geo[0][0])
   const lodge = entrance !== undefined
-  const yaw = ((entrance ?? 0) * PI) / 180
+  const rearRoom = { 116: 90, 117: -90, 129: -90, 130: 90 }
+  const yaw = ((entrance ?? rearRoom[b.id] ?? 0) * PI) / 180
   const side = Math.abs(yaw) === PI / 2
   const width = side ? d : w
   const depth = side ? w : d
@@ -231,7 +287,7 @@ function residence(b) {
     ...b,
     kind: lodge ? 'lodge' : 'annex',
     f: 1,
-    h: 4.2,
+    h: lodge && number ? 4.56 : 4.2,
     geo,
     plan: { x, z, width, depth, yaw, gap, apron: apron[b.id] },
   }
@@ -390,7 +446,7 @@ const buildings = source.buildings.map((b) => {
   if (b.id === 15) return { ...b, h: 20.38 }
   if (b.id === 18) return { ...b, ...libraryPlan }
   if (classes.has(b.id)) return { ...b, ...classes.get(b.id).plan }
-  if (b.id === 58 || b.id === 59) return { ...b, h: 43.12 }
+  if (b.id === 58 || b.id === 59) return { ...b, h: 43.12, entryNorth: !balconyEntries.has(b.id), entries: 2 }
   // 2026 community photos explicitly place B16 and B17 in compound 18.
   // B15 and B18 are the two northern bars on the site plan.
   if (b.id >= 46 && b.id <= 49)
@@ -552,16 +608,26 @@ export const gardens = buildings
   .filter((b) => [61, 114, 98, 85, 128, 107, 93, 57].includes(b.id))
   .flatMap((b) => {
     const { x, z, yaw } = b.plan
+    if (b.id === 57)
+      return [-1, 1].flatMap((s) =>
+        [-210.28, -196.21, -180.56].map((u, i) => ({
+          x: u,
+          z: z + s * 5.45,
+          yaw,
+          width: 5.43,
+          depth: [10.7, 12.26, 13.74][i],
+        }))
+      )
     const beds =
-      b.id === 57
+      b.id === 114 || b.id === 128
         ? [
-            [16, 5.8, 10.5],
-            [32, 5.8, 14.3],
+            [29.1, 7.7, 16.24, 0],
+            [29.1, 11.12, 32.75, 622.97 - z],
           ]
-        : [[29.1, 7.7, 16.24]]
-    return beds.map(([back, width, depth]) => ({
+        : [[29.1, 7.7, 16.24, 0]]
+    return beds.map(([back, width, depth, shift]) => ({
       x: x - back * sin(yaw),
-      z: z - back * cos(yaw),
+      z: z - back * cos(yaw) + shift,
       yaw,
       width,
       depth,

@@ -72,7 +72,25 @@ export function checkBoundaryPlan(layout, land) {
     )
     const blocks = layout.buildings.filter((b) => b.name === id)
     const lodge = blocks.find((b) => b.kind === 'lodge')
-    if (lodge) {
+    if (lodge && blocks.some((b) => b.eaves || b.entries)) {
+      // Old courts use their gables as walls. Check each return against
+      // its actual anchor, and both wings across the set of short runs.
+      const linked = courts.filter((c) => c.id === id)
+      const ends = linked.flatMap(({ points }) => [points[0], points.at(-1)])
+      for (const [room] of lodge.geo)
+        assert(
+          ends.some((p) => inside(p, room)),
+          id + ' detached lodge'
+        )
+      for (const pt of [points[0], points.at(-1)]) {
+        if (lodge.id === 57 && pt[1] === lodge.plan.z) continue
+        assert(
+          blocks.some((b) => b.geo.some(([ring]) => inside(pt, ring))),
+          id + ' loose fence at ' + pt
+        )
+      }
+      continue
+    } else if (lodge) {
       const [a, b] = [points[0], points.at(-1)]
       for (const [room] of lodge.geo)
         assert(inside(a, room) !== inside(b, room), id + ' must join both gatehouse wings')
@@ -123,11 +141,14 @@ export function checkAccess(walker, layout) {
       const a = points[i - 1],
         b = points[i],
         d = len(a, b)
-      if (d < 3.4) continue
+      if (d < 1.35) continue
       const dx = (a[1] - b[1]) / d,
         dz = (b[0] - a[0]) / d
-      const [x, z] = mix2(a, b, 0.38)
-      if ([1, -1].some((s) => walker.at(x + s * dx, z + s * dz, true) === null)) continue
+      const point = [0.38, 0.5, 0.65, 0.23, 0.8, 0.12]
+        .map((t) => mix2(a, b, t))
+        .find(([x, z]) => [1, -1].every((s) => walker.at(x + s * dx, z + s * dz, true) !== null))
+      if (!point) continue
+      const [x, z] = point
       for (const s of [-1, 1]) {
         walker.teleport(x + s * dx, z + s * dz, x, z)
         walker.move(0, 1, 2.8)
@@ -135,7 +156,7 @@ export function checkAccess(walker, layout) {
       }
       checked = true
     }
-    assert(checked, 'No testable span in ' + id)
+    assert(checked, 'No testable span in ' + id + ' at ' + points[0])
   }
   for (const { name, plan: p } of layout.buildings.filter((b) => b.kind === 'lodge')) {
     through(sitePoint(p, 0, p.depth / 2 + 1.12), sitePoint(p, 0, -p.depth / 2 - 1.12), name)

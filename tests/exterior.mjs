@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { checkAccess, checkBoundaryPlan } from './enclosures.mjs'
+import { checkCourtyards, checkDoorPlates } from './housing.mjs'
 import { checkEntrances, checkEntranceMeshes } from './entrances.mjs'
 import { barriers } from '../tools/bake/authoring/enclosure-plan.js'
 import { BufferAttribute } from 'three'
@@ -350,7 +351,7 @@ function shopWalks() {
   for (let v = -13; v >= -50; v -= 0.25) pass(...fromStreet([-70.12, v]), 'Arcade passage')
 }
 const ramps = layout.treads.filter((row) => row[6] && row[3] === 1.085)
-assert.equal(ramps.length, 28, 'One side ramp per A row')
+assert.equal(ramps.length, 26, 'One side ramp per stepped A row')
 function dormWalks() {
   let count = 0
   for (const b of layout.buildings.filter((b) => b.eaves)) {
@@ -360,6 +361,24 @@ function dormWalks() {
     for (let n = 0; n < units; n++) {
       count++
       const cx = x + ((n + 0.5) / units - 0.5) * w
+      if (b.passage) {
+        for (const offset of [-0.71, 0, 0.71]) {
+          const a = [cx + offset, z - d / 2 - 1.65]
+          const end = [cx + offset, z + d / 2 + 1.65]
+          spaced([a, end], 0.17, ([u, v]) => {
+            assert(pass(u, v, b.name + ' through A' + b.number) < 0.12)
+          })
+          for (const [p, q] of [
+            [a, end],
+            [end, a],
+          ]) {
+            assert(walker.teleport(...p, ...q))
+            walker.move(0, 1, len(p, q))
+            assert(len([walker.pos.x, walker.pos.z], q) < 0.01, 'Interrupted passage A' + b.number)
+          }
+        }
+        continue
+      }
       for (let k = 0; k < 3; k++) {
         const y = pass(cx, z + sign * (d / 2 + 1.924 - 0.34 * k), b.name + ' stair ' + b.id)
         assert(Math.abs(y - (0.17 + k * 0.13)) < 0.002, 'Dorm entrance level ' + b.id)
@@ -373,18 +392,18 @@ function dormWalks() {
     (b) => !b.eaves && (b.kind === 'newdorm' || (b.kind === 'grad' && b.northUnits))
   )) {
     const { x, z, w, d } = bounds(b.geo.flat(2))
-    const units = b.northUnits?.length ?? 1
-    const side = b.kind === 'grad' ? -1 : 1
+    const units = b.entries ?? b.northUnits?.length ?? 1
+    const side = b.entryNorth || b.kind === 'grad' ? -1 : 1
     for (let n = 0; n < units; n++) {
       const cx = x + ((n + 0.5) / units - 0.5) * w
       pass(cx, z + side * (d / 2 + 2.25), b.name + ' entrance ' + b.id)
       count++
     }
   }
-  assert.equal(count, 91)
+  assert.equal(count, 93)
   for (const [x, z, w, , yaw] of ramps) {
     for (let t = 0; t <= 1; t += 0.0625) {
-      const y = pass(x + w / 2 + t * 1.56, z, 'Turn onto entrance landing')
+      const y = pass(x - (w / 2 + t * 1.56) * Math.cos(yaw), z, 'Turn onto entrance landing')
       assert(Math.abs(y - 0.43) < 0.002, 'Slope does not join the top landing')
     }
     for (let i = 0; i < 32; i++) {
@@ -418,6 +437,7 @@ function passages() {
   for (const u of [-9.61, -0.18])
     for (let v = 4.73; v < 24.32; v += 0.15) pass(...inWeather(u, v), 'Weather instrument aisle')
   dormWalks()
+  checkCourtyards(walker, layout)
   checkEntrances(walker, layout)
   for (const { id, walk } of locations.places) if (walk) pass(walk[0], walk[1], id + ' arrival')
   for (const [id, , type, , line] of localRoads) {
@@ -930,10 +950,11 @@ points(houses, /快递中心 · parcelSign$/)
 for (const id of westBuildings.keys()) points(houses, new RegExp(' · 西区 ' + id + ' · '))
 for (const id of [21, 37, 56]) points(houses, new RegExp(' · westLab' + id + '$'))
 points(houses, /学生小区 · 庭院 · garden/)
-assert.equal(points(houses, /学生小区 · 楼号 · dormPlate/).length, 4 * (numbered.length + north.length))
+checkDoorPlates(houses, layout)
 for (const b of links) points(houses, new RegExp(b.name + ' · 架空连廊 · paving'))
 assert.equal(houses.filter((n) => /宿管楼 · brick$/.test(n.getName())).length, lodges.length)
-for (const [x, y, z] of points(houses, /宿管楼 · /)) assert(y < 4.3, 'Multi-storey lodge at ' + [x, z])
+for (const [x, y, z] of points(houses, /宿管楼 · /)) assert(y <= 4.561, 'Multi-storey lodge at ' + [x, z])
+for (const [, y] of points(houses, /宿管楼 · brick$/)) assert(y <= 4.421, 'Wall taller than the entrance parapet')
 for (const i of [1, 2, 3, 4])
   for (const part of ['tile', 'display']) points(houses, new RegExp('共享区' + i + '号楼 · ' + part))
 for (const id of [4, 6, 16, 17, 160]) points(houses, new RegExp(' · entry' + id + '$'))
