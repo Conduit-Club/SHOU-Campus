@@ -7,6 +7,7 @@ import { galleryFive, lakeEntries } from './lakefront-plan.js'
 import { inCourt } from './classroom-plan.js'
 import { inGym } from './gym-plan.js'
 import { atPond, monument } from './first-plan.js'
+import { westBuildings, westApproach } from './west-plan.js'
 import {
   atlas as data,
   bounds,
@@ -459,16 +460,12 @@ const groundViews = {
   b16: [-28.7, 344, -39, 351.6, 4.45],
   b17: [101, 404, 104, 388, 4.4],
   b19: [...inCourt(-4.23, 9.8), ...inCourt(16.24, -19.46), 6.37],
-  b21: [-397, 107],
   b23: [...inCourt(4.23, 9.8), ...inCourt(-16.24, -19.46), 6.37],
   b24: [-113.5, -456, -110.325, -447.38, 4.2],
   b25: [-148.83, -414.6, -151.96, -405.54, 4.3],
   b26: [-77, -375],
   b30: [...inGym(-15.91, -31.96), ...inGym(-4.2, -48.04), 5.63],
-  b37: [-454, 191],
-  b38: [-434.94, 250.57],
   b41: [148, -399, 145.6, -424.4, 7.74],
-  b56: [-328, 102],
   b160: [104, 576, 110, 595, 4.7],
   b161: [-52.2, -462.13, -71.2, -470.63, 3.58],
   b162: [-364.3, -222.7, -377.9, -253.5, 3.6],
@@ -532,6 +529,14 @@ for (let p of places) {
     continue
   }
   const aim = groundViews[p.id]
+  const west = p.id.startsWith('b') && westBuildings.get(Number(p.id.slice(1)))
+  if (west) {
+    p.walk = westApproach(west)
+    if (p.id === 'b56') p.pose = [-201, 47, 86, -309, 7, 49, 41]
+    if (p.id === 'b21') p.pose = [-315, 36, 152, -363, 4, 100, 43]
+    if (p.id === 'b38') p.pose = [-348, 91, 335, -431, 4, 228, 57]
+    continue
+  }
   if (!aim) continue
   p.walk = aim.length === 5 ? aim : [...aim, p.pin[0], p.pin[2], Math.max(3, p.pin[1] * 0.39)]
 }

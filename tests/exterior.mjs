@@ -14,6 +14,7 @@ import { galleryFive, rearLink, lakeEntries } from '../tools/bake/authoring/lake
 import { inCourt, basins, raisedBasins, basinLevel } from '../tools/bake/authoring/classroom-plan.js'
 import { atPond, monument } from '../tools/bake/authoring/first-plan.js'
 import { inGym, sportsSite } from '../tools/bake/authoring/gym-plan.js'
+import { westBuildings, westApproach, westSurfaced } from '../tools/bake/authoring/west-plan.js'
 import { parkingRows, pitch, aisles } from '../tools/bake/authoring/parking.js'
 import { retailPlan, fromStreet, arcadeBays } from '../tools/bake/authoring/shangyuan-plan.js'
 import { offset, mix2, len } from '../tools/bake/authoring/geometry.js'
@@ -100,6 +101,19 @@ function checkRectangle(x, z, yaw, halfWidth, halfLength, obstacles) {
   }
 }
 const barrier = (ring, name) => ({ polygon: [ring], name, ...bounds(ring) })
+const westWalls = layout.buildings
+  .filter((b) => westBuildings.has(b.id))
+  .flatMap((b) => b.geo.map(([ring]) => barrier(ring, b.name)))
+for (const road of atlas.roads) {
+  const [id, , , width, line] = road
+  assert(id < -2070 || id > -2067, 'Legacy path through the west labs')
+  if (!westSurfaced(road) && id !== 376577468) continue
+  for (let j = 1; j < line.length; j++) {
+    const a = line[j - 1],
+      b = line[j]
+    checkRectangle(...mix2(a, b, 0.5), Math.atan2(b[0] - a[0], b[1] - a[1]), width / 2, len(a, b) / 2, westWalls)
+  }
+}
 // Never repopulate the former rows in the orchard, waterfront planting
 // or the lawns between the academic wings and the main streets.
 const planted = [
@@ -243,6 +257,11 @@ function shopWalks() {
 }
 function passages() {
   shopWalks()
+  for (const [id, site] of westBuildings) {
+    const [u, v, x, z] = westApproach(site)
+    for (let t = 0; t <= 1 - 1.4 / site.door.range; t += 0.01)
+      pass(...mix2([u, v], [x, z], t), 'West lab entry ' + id)
+  }
   // Enter from the stadium and cross the open space between the halls.
   for (let u = -56; u <= -12; u += 0.21) pass(...inGym(u, -10.41), 'Gym forecourt')
   for (let v = -39; v <= -2; v += 0.22) pass(...inGym(-17.8, v), 'West of the glass gallery')
@@ -611,6 +630,8 @@ for (const [u, v, w, d] of [
 }
 console.log('Gate 6 to near edge of crosswalk (m)', +exitDistance.toFixed(2))
 const houses = await meshes('housing')
+for (const id of westBuildings.keys()) points(houses, new RegExp(' · 西区 ' + id + ' · '))
+for (const id of [21, 37, 56]) points(houses, new RegExp(' · westLab' + id + '$'))
 points(houses, /学生小区 · 庭院 · garden/)
 assert.equal(points(houses, /学生小区 · 楼号 · dormPlate/).length, 4 * (numbered.length + north.length))
 for (const b of links) points(houses, new RegExp(b.name + ' · 架空连廊 · paving'))

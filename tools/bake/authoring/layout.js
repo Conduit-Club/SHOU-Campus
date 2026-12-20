@@ -3,6 +3,7 @@ import { PI, arc, cos, sin, smooth } from './geometry.js'
 import { firstPlan, secondPlan, bridgeOutline, atWaterCourt } from './first-plan.js'
 import { libraryPlan } from './library-plan.js'
 import { gymPlan, swimPlan, sportsApron } from './gym-plan.js'
+import { westBuildings, westRoads, westSurfaced, oldWestWay, inWestAccess } from './west-plan.js'
 import { classes, classroomWater, oldBasin, inClassroomWay, inCourt } from './classroom-plan.js'
 import { retailFootprint, toStreet } from './shangyuan-plan.js'
 import { researchSites, information, sitePoint, academicDrive, civicCourt } from './research-plan.js'
@@ -358,6 +359,7 @@ export function besideGate(x, z, pad = 0) {
 // Two adjoining hipped roofs parallel to the northern dormitories.
 const powerWings = [shape(-78.61, -479.91, 30.12, 18.58), shape(-52.08, -477.24, 22.94, 13.24)]
 const buildings = source.buildings.map((b) => {
+  if (westBuildings.has(b.id)) return { ...b, ...westBuildings.get(b.id).plan }
   const campusSite = researchSites.get(b.id)
   if (campusSite) return { ...b, ...campusSite.plan }
   const faculty = faculties.get(b.id)
@@ -549,6 +551,7 @@ const trees = source.trees
       if (u > -58 && u < -49 && v > -24 && v < 51) return false
     }
     if (inFacultyWay(x, z)) return false
+    if (inWestAccess(x, z)) return false
     if (
       x > 75 &&
       x < 243 &&
@@ -694,7 +697,7 @@ for (const s of [-1, 1]) {
   for (const [u, v, h] of row) trees.push([...fromJunction(s * u, v), 0, h])
   for (let i = 0; i < 11; i++) trees.push([...fromJunction(s * 11.44, -43.3 + i * 1.87), 6, 1.23])
 }
-const roads = source.roads
+const roads = westRoads(source.roads)
   .map(northRoad)
   .filter(Boolean)
   .map(([id, name, type, width, line, ...rest]) => [
@@ -716,10 +719,13 @@ for (const [key, radius] of [
   ['edges', 4.84],
 ])
   surfaces[key] = surfaces[key].map((polygon) => polygon.map((ring) => trimSpur(ring, radius)))
-for (const key of ['minor', 'lip'])
+for (const key of ['minor', 'lip']) {
   surfaces[key] = surfaces[key]
-    .filter((polygon) => !oldNorthLane(polygon))
+    .filter((polygon) => !oldNorthLane(polygon) && !oldWestWay(polygon))
     .map((polygon) => polygon.map((ring) => ring.map(academicDrive)))
+  for (const [, , , width, line] of roads.filter(westSurfaced))
+    surfaces[key].push([ribbon(line, width + (key === 'lip' ? 1.56 : 0))])
+}
 // Replace the aprons of the temporary site offices with the occupied parcels.
 surfaces.plaza = surfaces.plaza.map((polygon) => {
   const b = bounds(polygon[0])
