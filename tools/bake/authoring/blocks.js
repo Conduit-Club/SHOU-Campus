@@ -444,7 +444,7 @@ export function makeContext(mats, city, approx = false) {
       industrial = kind === 'warehouse' || kind === 'industrial' || height < 8
     for (const [ring, ...holes] of parts) {
       let h = height
-      const floors = Math.max(1, Math.round(h / (industrial ? 4.6 : 3.5)))
+      const floors = kind === 'terminal' ? 2 : Math.max(1, Math.round(h / (industrial ? 4.6 : 3.5)))
       const red = ring[0][0] > -792 && ring[0][0] < 162 && ring[0][1] < -587 && ring[0][1] > -1210
       const white = ring[0][0] > -120 && ring[0][1] > 200 && ring[0][1] < 1650 && ring[0][0] < 1510
       const color = red
@@ -479,7 +479,7 @@ export function makeContext(mats, city, approx = false) {
               ? 'cityBays'
               : 'cityLight'
       subdivision(g, mat, ring, 0.013, h, color, industrial ? 5.4 : 3.83, floors, holes)
-      g.surface('solid', ring, h, roof, holes)
+      g.surface('solid', ring, h, kind === 'terminal' ? 0x569b98 : roof, holes)
       if (distance > 1890) continue
       if (red && b.w > 24 && b.w < 123 && b.d < 38 && b.d > 12 && Math.abs(b.w * b.d) > 1)
         hip(g, b.x, b.z, b.w + 0.89, b.d + 0.89, h + 0.08, Math.min(5, b.d * 0.18), 0.12, 0x686970, roofNoise)

@@ -462,6 +462,14 @@ export const gateSix = {
   curb: 5.1,
   walk: 4.8,
 }
+// The low L-shaped bus station is visible straight from Gate 6. Only
+// adjust that single existing context mass, leaving its footprint intact.
+const town = source.town.map((row) => (row[0] === 270513782 ? [row[0], 9.28, 'terminal', ...row.slice(3)] : row))
+export const stationBays = [
+  [56.7, 44.51],
+  [71.3, 48.37],
+  [71.3, 52.23],
+]
 // Project the straight approaches into two tangent kerb returns. Unlike the
 // old traffic island these are the outside edges of the two footways.
 export function gateCorner(s, inset = 0) {
@@ -733,6 +741,27 @@ for (const s of [-1, 1]) {
   for (const [u, v, h] of row) trees.push([...fromJunction(s * u, v), 0, h])
   for (let i = 0; i < 11; i++) trees.push([...fromJunction(s * 11.44, -43.3 + i * 1.87), 6, 1.23])
 }
+// Tree belts behind the gate and in the triangular space between the
+// pedestrian crossing and the bus driveway.
+for (const side of [-1, 1]) {
+  for (let i = 0; i < 4; i++) {
+    const v = -41 + 6.82 * i
+    trees.push([...fromJunction(side * (20.89 + (i === 3 ? 6.32 : 0)), v), i % 2, 6.9 + i * 0.59])
+  }
+}
+for (const [u, v] of [
+  [30.94, 15.3],
+  [38.52, 16.66],
+  [46.26, 16.89],
+  [48.2, 21.92],
+  [41.17, 23.04],
+  [34.28, 19.63],
+  [11.54, 25.05],
+  [12.71, 32.05],
+  [9.78, 39.76],
+]) {
+  trees.push([...fromJunction(u, v), 1, 6.8 + (u % 2)])
+}
 const surveyedRoads = westRoads(source.roads)
   .map(northRoad)
   .filter(Boolean)
@@ -813,6 +842,7 @@ surfaces.plaza.push(
 )
 export const atlas = {
   ...source,
+  town,
   buildings,
   trees: clearTrunks(
     trees.filter(([x, z]) => !inYard(x, z)),

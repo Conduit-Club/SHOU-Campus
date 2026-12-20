@@ -101,11 +101,15 @@ function crossings(g) {
     line(s * 31.2, -s * 3.44, 0.38, 6.43)
     line(s * 32.5, 0, 5, 0.14, 0xe0be70)
     for (const t of sides) line(s * 32.5, 6.36 * t, 5, 0.13)
-    line(s * 2.54, -31.25, 4.65, 0.32)
     line(s * 0.16, -40.7, 0.11, 17.95, 0xe4be66)
   }
+  // Vehicles leaving campus keep to their right (negative U).
+  line(-2.54, -31.78, 4.65, 0.32)
   line(0.47, 28.35, 6.39, 0.32)
   line(-2.9, 30, 0.15, 5.75, 0xe0be70)
+  // A shorter, oblique crossing continues the footway across the
+  // access to the bus yard, separate from the four street crossings.
+  g.group('站前便道', () => bars(17.36, 17.08, 6, 3.48, PI / 4))
 }
 
 function sidewalk(g, s) {
@@ -223,18 +227,32 @@ export function shangyuan(g) {
         'asphalt',
         [
           [20, 15.4],
-          [27, 22],
-          [32, 27],
-          [33, 30],
-          [28, 29],
+          [31.3, 22.92],
+          [45.62, 26.84],
+          [50.15, 27.84],
+          [50.15, 39.54],
+          [43.72, 43.19],
+          [30.51, 31.27],
           [22, 25],
         ],
         0.088,
         0x737374
       )
-      // Bus bays between the service lane and the terminal, clear of its arcade.
-      g.surface('asphalt', shape(42, 20.6, 24, 19.2), 0.08, 0x908d84)
-      for (let j = 0; j <= 6; j++) g.trim(30.6 + j * 3.8, 0.085, 20, 0.108, 0.016, 13.1, white)
+      g.surface(
+        'asphalt',
+        [
+          [44, 27.15],
+          [84.1, 27.15],
+          [90.1, 32.34],
+          [90.1, 60.54],
+          [47.79, 60.54],
+          [41.82, 44.35],
+        ],
+        0.081,
+        0x797879
+      )
+      for (let j = 0; j < 4; j++) g.trim(64, 0.087, 42.58 + j * 3.86, 28.75, 0.014, 0.11, white)
+      for (let u of [49.66, 64, 78.34]) g.trim(u, 0.087, 48.37, 0.11, 0.014, 11.55, white)
     })
   )
 }

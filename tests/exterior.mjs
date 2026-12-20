@@ -31,6 +31,7 @@ import {
   fromJunction,
   toJunction,
   gateSix,
+  stationBays,
   gateOne,
   sideGates,
   sideCrossings,
@@ -697,6 +698,25 @@ const approach = bounds(zebra.filter(([, v]) => v < -20))
 const exitDistance = approach.zmin - gateRoof.z
 assert(Math.abs(gateRoof.x) < 0.2 && Math.abs(gateRoof.z + 51.3) < 0.5 && Math.abs(gateRoof.w - 31.16) < 0.5)
 assert(Math.abs(exitDistance - 21.3) < 0.5 && Math.abs(approach.d - 6) < 0.1, 'Gate 6 setback')
+const stops = points(plaza, /六号门 · 健行路与上元路 · paint/)
+  .map(project)
+  .filter(([u, v]) => Math.abs(u) > 0.25 && Math.abs(v + 31.78) < 0.8)
+assert(stops.length >= 2 && stops.every(([u]) => u < 0), 'Stop line in inbound lane')
+const terminal = layout.town.find(([id]) => id === 270513782)
+assert(terminal[1] < 10, 'Bus hall obscures Gate 6')
+const coaches = street.find((n) => n.getName() === '公交车 · solid').getExtension('EXT_mesh_gpu_instancing')
+const positions = coaches.getAttribute('TRANSLATION')
+const parkedBays = new Set()
+for (let i = 0; i < positions.getCount(); i++) {
+  const [u, v] = project(positions.getElement(i, []))
+  if (Math.hypot(u, v) > 125) continue
+  const index = stationBays.findIndex((p) => len(p, [u, v]) < 0.1)
+  assert(index >= 0 && u > 49 && v > 40, 'Station coach outside parking apron')
+  const [, s, , c] = coaches.getAttribute('ROTATION').getElement(i, [])
+  assert(Math.abs(Math.cos(2 * Math.atan2(s, c) - gateSix.yaw)) < 0.01, 'Coach across parking bay')
+  parkedBays.add(index)
+}
+assert.equal(parkedBays.size, 3)
 for (const [u, v, w, d] of [
   [0, -27, 9.67, 6],
   [-3, 24, 13.35, 5.8],

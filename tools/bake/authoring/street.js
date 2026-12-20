@@ -13,6 +13,7 @@ import {
   onGateApproach,
   junction,
   gateSix,
+  stationBays,
   fromJunction,
   besideGate,
   onSideCrossing,
@@ -525,15 +526,9 @@ export function streetLife(world) {
     lamps.push([x + sin(yaw) * 1.65, z + cos(yaw) * 1.65, 6.57])
   }
   g.frame(...junction, gateSix.yaw, () => {
-    for (const slot of [1, 3, 4]) {
-      const [x, , z] = g.world(32.5 + slot * 3.8, 0, 20)
-      busStops.push([x, z, g.rot + PI, 0.081])
-    }
-    for (const x of [36, 48]) {
-      g.trim(x, 3.64, 11.8, 11.83, 0.26, 3.12, 0xf4efe0)
-      g.pane(x, 1.12, 12.85, 10.66, 2.3, 0.11, 0x638795)
-      g.trim(x, 0.5, 12.17, 7.1, 0.12, 0.54, 0x97816e)
-      for (let j = -1; j <= 1; j++) g.trim(x + j * 5.3, 0.08, 12.48, 0.17, 3.56, 0.17, 0x53626a)
+    for (const [u, v] of stationBays) {
+      const [x, , z] = g.world(u, 0, v)
+      busStops.push([x, z, g.rot - PI / 2, 0.09])
     }
   })
   for (const [x, z, yaw] of [
