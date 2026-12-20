@@ -8,6 +8,7 @@ import { wet } from './terrain.js'
 import { heightOnBridge } from './bridges.js'
 import {
   atLodge,
+  courtEight,
   onPlayingField,
   inGateDrive,
   onGateApproach,
@@ -297,7 +298,7 @@ export function streetLife(world) {
     people = Array.from({ length: 6 }, () => []),
     busStops = [],
     streetlights = [],
-    lamps = []
+    lamps = [[...courtEight.point(...courtEight.lamp), 4.86]]
   const pick = (a) => a[Math.floor(r() * a.length)]
   const parked = []
   function add(x, z, a, y = 0.078, rand = r) {

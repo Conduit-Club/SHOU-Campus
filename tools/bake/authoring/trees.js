@@ -367,7 +367,9 @@ export function makeGrove(records) {
       mesh.userData.lod = { family: 'trees', level: L, middle: kind !== 'bush' && kind !== 'tower' }
     }
   }
-  for (const [x, z, ty, h] of records) {
+  // The two pruned trees outside A067 are narrower than open-grown
+  // specimens. Apply the same multiplier at each viewing distance.
+  for (const [x, z, ty, h, width = 1] of records) {
     const palette = colors[ty],
       kind = types[ty]
     const key =
@@ -389,7 +391,7 @@ export function makeGrove(records) {
       ty,
       h,
       a: rand() * TAU,
-      aspect: 0.74 + 0.33 * rand(),
+      aspect: width * (0.74 + 0.33 * rand()),
       c: palette[Math.floor(rand() * palette.length)],
     })
   }

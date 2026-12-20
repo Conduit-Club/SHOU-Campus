@@ -588,6 +588,20 @@ export function onGateApproach(x, z, buffer = 0) {
 }
 
 const lodges = buildings.filter((b) => b.kind === 'lodge')
+// A067 faces Qiuzhi Road. The walk-level panorama puts the lamp on
+// the left of the approach and the two tree pits just inside the kerb.
+export const courtEight = {
+  lodge: lodges.find((b) => b.number === 67),
+  pits: [
+    [-3.76, 4.91, 9.74],
+    [3.85, 4.82, 10.06],
+  ],
+  lamp: [-2.23, 4.86],
+  point(u, v) {
+    const p = this.lodge.plan
+    return sitePoint(p, u, p.depth / 2 + v)
+  },
+}
 // Clipped central lawns and paved side paths in compounds 3 and 6–11
 // are visible in the MC survey. Compound 16 has a pair of narrow beds.
 export const gardens = buildings
@@ -621,7 +635,7 @@ export const gardens = buildings
   })
 // Fit both the name board and unit plaque inside a portrait walking view.
 // Across from A4 the opposite fence is only 8.44 m from the lodge.
-export const lodgeSetback = (id) => (id === 69 ? 7.1 : 11.8)
+export const lodgeSetback = (id) => (id === 69 ? 7.79 : 11.8)
 export function atLodge(x, z, clearance = 0) {
   return lodges.some(({ id, plan: p }) => {
     const dx = x - p.x,
@@ -902,6 +916,7 @@ for (const [u, v] of [
 ]) {
   trees.push([...fromJunction(u, v), 1, 6.8 + (u % 2)])
 }
+for (const [u, v, h] of courtEight.pits) trees.push([...courtEight.point(u, v), 0, h, 0.49])
 // Bring the east pavement between the boom post and the folded steel
 // rail, then around the row of cones outside the main gate.
 function gateWalk(id, line) {

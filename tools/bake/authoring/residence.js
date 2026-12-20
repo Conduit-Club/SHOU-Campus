@@ -1,7 +1,7 @@
 import { MeshStandardMaterial } from 'three'
 import { PI } from './geometry.js'
 import { canvas, texture, sign, signMaterial } from './materials.js'
-import { atlas, bounds, shape, gardens } from './layout.js'
+import { atlas, bounds, shape, gardens, courtEight } from './layout.js'
 import { course } from './architecture.js'
 import { subdivision } from './fabric.js'
 import { hip } from './details.js'
@@ -39,7 +39,7 @@ function courtSign(g, key, b) {
 }
 // Low brick entrance on the older A courts, seen straight on at court 8.
 // Recess the sliding leaves in their pockets to keep the opening clear.
-function brickEntrance(g, key, gap, w, d) {
+function brickEntrance(g, key, gap, w, d, signWidth) {
   g.frame(0, d / 2, 0, () => {
     const stone = 0xeee9dc,
       edge = 0x434342
@@ -47,7 +47,7 @@ function brickEntrance(g, key, gap, w, d) {
     g.box('brick', 0, 2.96, 0.241, lintel, 1.46, 0.65, 0xaca89f)
     g.trim(0, 3.52, 0.586, lintel + 0.18, 0.152, 0.162, stone)
     g.trim(0, 4.41, 0.39, lintel + 0.25, 0.15, 0.62, stone)
-    sign(g, key, 0, 3.755, 0.59, 4.85, 0.539)
+    sign(g, key, 0, 3.755, 0.59, signWidth, 0.539)
     g.pane(0, 2.36, -0.26, gap, 0.58, 0.116, 0x48595d)
     for (const y of [2.35, 2.89]) g.trim(0, y, -0.26, gap + 0.1, 0.091, 0.164, edge)
     for (const s of sides) {
@@ -70,6 +70,93 @@ function brickEntrance(g, key, gap, w, d) {
     g.trim(0, 0.081, -0.11, gap, 0.031, 0.326, 0x757774)
   })
 }
+// Both the deep and the short gatehouses have a clear axial route.
+// Keep fittings against the side walls and away from the unit plaque
+// at the street end of the passage. Interior details are indicative.
+function dutyRoom(g, s, gap, d) {
+  g.frame((s * gap) / 2, 0, (-s * PI) / 2, () => {
+    const steel = 0x465457,
+      glass = 0x3f5b62
+    const deep = d > 17
+    const span = deep ? 3.34 : 2.23
+    function window(v) {
+      const u = s * v
+      g.pane(u, 1.02, 0.046, span, 1.72, 0.13, glass)
+      g.trim(u, 0.93, 0.106, span + 0.24, 0.104, 0.291, sill)
+      for (const y of [1.03, 2.26, 2.69]) g.trim(u, y, 0.128, span, 0.062, 0.063, steel)
+      for (let i = -2; i <= 2; i++) g.trim(u + (i * (span - 0.04)) / 4, 1.02, 0.13, 0.055, 1.73, 0.07, steel)
+      for (const t of sides) {
+        g.trim(u + t * span * 0.371, 1.09, 0.118, span * 0.224, 1.16, 0.019, 0xb8b195)
+        for (let i = 0; i < 3; i++)
+          g.trim(u + t * span * (0.297 + i * 0.066), 1.09, 0.129, 0.049, 1.16, 0.018, 0xd5ccb2)
+      }
+    }
+    window(d * 0.244)
+    if (deep) window(-d * 0.36)
+    const door = s * (deep ? 1.85 : 0.29)
+    g.trim(door, 0.093, 0.064, 1.14, 2.48, 0.127, 0xe0dacc)
+    g.trim(door, 0.096, 0.128, 0.994, 2.4, 0.083, 0x64574b)
+    g.pane(door, 1.12, 0.179, 0.77, 0.93, 0.038, glass)
+    g.pane(door, 2.16, 0.178, 0.87, 0.29, 0.04, glass)
+    g.trim(door, 0.11, 0.174, 0.99, 0.17, 0.026, jamb)
+    g.trim(door + 0.36, 0.97, 0.216, 0.151, 0.044, 0.102, 0xccc5af)
+    const board = -s * (deep ? 2.92 : d * 0.245)
+    g.trim(board, 0.98, 0.096, 2.22, 1.29, 0.166, 0x264d51)
+    g.trim(board, 1.051, 0.181, 2.08, 1.048, 0.028, 0xbbae90)
+    for (let k = 0; k < 5; k++) {
+      const u = board + (k - 2) * 0.395
+      const y = 1.27 + 0.038 * ((k + 2 + s) % 3)
+      const c = [0xf3efe2, 0xbdcacc, 0xe1d2ab][(k + 2 + s) % 3]
+      g.trim(u, y, 0.203, 0.358, 0.583, 0.013, c)
+      g.trim(u, y + 0.478, 0.213, 0.27, 0.038, 0.009, k % 2 ? 0x7c5752 : steel)
+      g.trim(u, y + 0.21, 0.213, 0.251, 0.163, 0.009, k % 2 ? 0xc5b196 : 0x9cabb1)
+    }
+    g.trim(0, 2.99, 0.034, d - 0.36, 0.106, 0.141, sill)
+  })
+}
+
+function lodgePassage(g, gap, d) {
+  for (const s of sides) dutyRoom(g, s, gap, d)
+  const n = Math.max(3, Math.round(d / 4.74))
+  for (let i = 0; i < n; i++) {
+    const z = ((i + 0.5) / n - 0.5) * d
+    g.trim(0, 3.37, z, 1.26, 0.13, 0.344, 0x737573)
+    g.unit('illuminated', 0, 3.358, z, 1.164, 0.043, 0.261, 0xfff1d3)
+  }
+}
+
+function eighthForecourt(g) {
+  const metal = 0x424647,
+    enamel = 0xa5473b
+  for (const [u, v] of courtEight.pits) {
+    g.surface('garden', shape(u, v, 1.42, 1.17), 0.107, 0x877859)
+    for (const s of sides) {
+      g.trim(u + s * 0.72, 0.081, v, 0.081, 0.06, 1.24, sill)
+      g.trim(u, 0.081, v + s * 0.59, 1.38, 0.06, 0.081, sill)
+    }
+  }
+  g.frame(...courtEight.lamp, 0, () => {
+    g.gateBlock(0, 0, 0.241, 0.241)
+    g.trim(0, 0.075, 0, 0.241, 1.17, 0.241, metal)
+    g.cyl('metal', 0, 1.21, 0, 0.082, 3.98, metal, 10)
+    for (const s of sides) {
+      const y = 4.86 + s * 0.16
+      g.trim(s * 0.27, y, 0, 0.47, 0.068, 0.083, metal)
+      g.trim(s * 0.51, y, 0, 0.53, 0.076, 0.46, 0x717679)
+      g.unit('illuminated', s * 0.51, y - 0.03, 0, 0.48, 0.033, 0.426, 0xfff5d9)
+    }
+  })
+  g.frame(6.64, 4.71, 0, () => {
+    g.gateBlock(0, 0, 0.41, 0.21)
+    g.cyl('metal', 0, 0.074, 0, 0.123, 0.48, enamel, 12)
+    g.cyl('metal', 0, 0.538, 0, 0.17, 0.055, enamel, 12)
+    g.cyl('metal', 0, 0.593, 0, 0.144, 0.081, enamel, 12, 0.07)
+    g.cyl('metal', 0, 0.671, 0, 0.042, 0.063, 0x843a2d, 6)
+    g.trim(0, 0.31, 0, 0.44, 0.123, 0.128, enamel)
+    for (const s of sides) g.trim(s * 0.204, 0.292, 0, 0.065, 0.16, 0.162, 0x873d30)
+  })
+}
+
 // Low courtyard rooms in DJI_0074. The downsized rear wing has a service
 // door instead of a passage. Both have parapets and no residential storeys.
 export function courtyardRoom(g, b) {
@@ -136,14 +223,6 @@ export function courtyardRoom(g, b) {
             }
             for (const k of sides) g.trim(k * (L / 2 - 0.17), 0.07, 0, 0.35, 3.55, 0.5, cream)
           })
-        if (lodge) {
-          g.pane(s * (gap / 2 - 0.026), 0.96, d * 0.26, 0.13, 1.74, 3.35, 0x34535c)
-          g.trim(s * (gap / 2 - 0.105), 0.91, d * 0.26, 0.31, 0.09, 3.67, sill)
-          for (let j = -1; j <= 1; j++)
-            g.trim(s * (gap / 2 - 0.1), 0.95, d * 0.26 + j * 0.82, 0.084, 1.77, 0.058, jamb)
-          g.trim(s * (gap / 2 - 0.08), 1.03, -d * 0.17, 0.18, 1.33, 2.16, 0x244f53)
-          g.trim(s * (gap / 2 - 0.18), 1.19, -d * 0.17, 0.024, 0.99, 1.79, 0xdedacc)
-        }
       }
       for (const s of sides) {
         const count = Math.max(2, Math.floor(d / 3.7))
@@ -161,8 +240,10 @@ export function courtyardRoom(g, b) {
         g.trim(s * (w / 2 + 0.14), 3.82, 0, 0.25, top - 3.82, d + 0.12, sill)
       }
       if (!lodge) return
+      lodgePassage(g, gap, d)
       if (early) {
-        brickEntrance(g, key, gap, w, d)
+        brickEntrance(g, key, gap, w, d, b.id === 69 ? 4.05 : 4.85)
+        if (b === courtEight.lodge) g.group('第8小区 · 门前', () => g.frame(0, d / 2, 0, () => eighthForecourt(g)))
         if (apron > 3.5) {
           const length = (w - gap) / 2 - 1.32
           for (const s of sides) {
@@ -171,7 +252,6 @@ export function courtyardRoom(g, b) {
             g.trim(centre, 0.074, d / 2 + 2.066, length + 0.15, 0.084, 0.114, 0xb2b4ab)
           }
         }
-        for (const s of sides) g.unit('illuminated', 0, 3.45, s * d * 0.35, 1.23, 0.065, 0.31, 0xffecd0)
         return
       }
       g.trim(0, 3.12, d / 2 + 0.7, gap + 2.3, 0.24, 2.18, 0x45504d)
@@ -179,7 +259,6 @@ export function courtyardRoom(g, b) {
       sign(g, key, 0, 3.42, d / 2 + 1.87, 4.2, 0.54)
       for (const s of sides) {
         g.trim(s * (gap / 2 + 0.52), 0.09, d / 2 + 1.43, 0.21, 3.06, 0.23, 0x645f55)
-        g.unit('illuminated', 0, 3.45, s * d * 0.35, 1.23, 0.065, 0.31, 0xffecd0)
         g.trim(s * (w / 2 - 1.17), 0.1, d / 2 + 0.74, 2.26, 0.44, 0.81, 0x9b9182)
         g.trim(s * (w / 2 - 1.17), 0.54, d / 2 + 0.74, 2.12, 0.46, 0.7, 0x577342)
       }

@@ -84,8 +84,8 @@ export function shadeGround(lights) {
     shade(1.6, 0.36)
     if (o.forest) {
       ctx.globalAlpha = 0.66
-      for (const [x, z, kind, h] of siteTrees) {
-        let r = h * (kind === 1 ? 0.37 : kind === 6 ? 1.1 : 0.56)
+      for (const [x, z, kind, h, width = 1] of siteTrees) {
+        const r = h * width * (kind === 1 ? 0.37 : kind === 6 ? 1.1 : 0.56)
         ctx.drawImage(dot.canvas, x - r, z - r, 2 * r, 2 * r)
       }
       ctx.globalAlpha = 1
