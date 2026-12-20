@@ -50,7 +50,7 @@ SHOU-Campus/
 
 网页仅请求 GLB 模型。输入的校园平面数据、生成脚本和运行时场景隔离。React 管理离散交互状态，Three.js 的相机和动画在引擎内部更新。导航数据按米制近似，X 向东，Y 向上，Z 向南。室内使用各自的局部坐标。
 
-**首屏**先显示地表、校园远景和远景植被。三者约 5.81 MB，不含 JS、天空、导航图层等。图文信息中心、学院楼、运动场、桥梁和街区按相机位置渐进加载。细节层解码完毕后才隐藏同名远景，加载失败时保留原有轮廓。俯视缩远后重新使用远景层，手机会回收不在使用的细节区。
+**首屏**先显示地表、校园远景和远景植被。三者约 6.15 MB，不含 JS、天空、导航图层等。图文信息中心、学院楼、运动场、桥梁和街区按相机位置渐进加载。细节层解码完毕后才隐藏同名远景，加载失败时保留原有轮廓。俯视缩远后重新使用远景层，手机会回收不在使用的细节区。
 
 **植被和生活设施**以 GPU 实例存储。树冠、树干和车辆由距离筛选器切换细节。渲染与墙体截线分离，切换 LOD 不会改变门廊和步行通道的位置。移动时降低部分后处理开销，停稳后恢复。自动画质按空闲时的刷新间隔校准。不同设备的表现以实际帧时间为准。
 
@@ -62,12 +62,14 @@ SHOU-Campus/
 
 | 区域 | 主要文件 |
 | --- | --- |
-| 教学科研与海剧场 | `blocks.js`、`first-plan.js`、`first.js`、`laboratories.js` |
+| 教学科研与海剧场 | `blocks.js`、`first-plan.js`、`first.js`、`water-court.js`、`classroom-plan.js`、`theatre-grounds.js` |
+| 学院、科研楼与行政楼 | `faculty-plan.js`、`lakefront-plan.js`、`research-plan.js`、`west-plan.js`、`north-courts.js` |
 | 图文信息中心 | `library.js`、`tower.js`、`podium.js` |
-| 公寓、食堂、活动中心与风雨操场 | `residence.js`、`campus-life.js` |
+| 公寓、食堂、活动中心与风雨操场 | `residence.js`、`dormitory.js`、`campus-life.js`、`service-plan.js`、`workyards.js` |
 | 上元路共享区 | `shangyuan-plan.js`、`shared.js`、`shop-windows.js` |
 | 体育场、看台和体育馆 | `sports.js`、`stands.js`、`gym.js` |
-| 桥梁、地面、门前广场与道路设施 | `bridges.js`、`terrain.js`、`landmarks.js`、`street.js` |
+| 校门、过街与停车 | `gate-one.js`、`gate-six.js`、`parking.js`、`street.js` |
+| 桥梁、地面与步道 | `bridges.js`、`terrain.js`、`landmarks.js`、`paths.js`、`paving.js` |
 
 ```sh
 pixi run bake campus
@@ -75,7 +77,9 @@ pixi run audit-models
 pixi run pnpm exec node tests/exterior.mjs
 ```
 
-入口的矩形台阶和平台用 `Kit.tread` 建模，生成器会把同一组件的世界坐标、宽深、朝向和顶面高度写入步行数据。海剧场的扇形台阶使用 `theatreSite.steps`。修改楼体和场地后应全量导出室外分区，同步更新远景、遮蔽图、碰撞和导航。导出只依赖仓库中的输入，不连接原 MC 服务器。
+各区的坐标基准、影像日期和比对范围见[外景核对记录](SURVEY.md)。校验时用两级 GLB 的俯投影核对导航轮廓，结果写入[建筑坐标和长宽表](../reports/exterior.md)，并输出[可叠加到 WGS84 底图的轮廓](../reports/exterior.geojson)。调试时可搜索「升旗台」和「斑马线」，或使用 `?view=flag` 与 `?view=crosswalk&mode=walk`。
+
+斜坡使用 `Kit.ramp`。入口的矩形台阶和平台用 `Kit.tread` 建模，生成器会把同一组件的世界坐标、宽深、朝向和顶面高度写入步行数据。海剧场的扇形台阶使用 `theatreSite.steps`。修改楼体和场地后应全量导出室外分区，同步更新远景、遮蔽图、碰撞和导航。导出只依赖仓库中的输入，不连接原 MC 服务器。
 
 ### 新增或修改室内
 
@@ -99,7 +103,7 @@ GLB 以 Meshopt 无损压缩几何数据流，重复部件使用 EXT_mesh_gpu_in
 | `pixi run check` | TypeScript 和 ESLint |
 | `pixi run build` | 校验并生成 dist 静态目录 |
 | `pixi run preview` | 从 dist 启动本地预览 |
-| `pixi run audit-models` | GLB 文件头、自包含性、Meshopt 解码、相机与实例数量、glTF Validator、文件 SHA-256 |
+| `pixi run audit-models` | GLB 文件头、自包含性、Meshopt 解码、相机与实例数量、近远景与建筑轮廓的投影核对、glTF Validator、文件 SHA-256 |
 | `pixi run test` | 构建与模型校验。[室外回归测试](../tests/exterior.mjs) 解码 GLB，检查宿管楼、架空通道、跑道净距、车辆和入口通行。再用浏览器逐房、逐机位、逐地点检查，覆盖手机横竖屏、资源加载失败和无 WebGL 图册 |
 | `pixi run render` | 从正式构建中的 GLB 生成图册和缩略图。接受 rooms、rooms/pool、stops、stops/heart 或 cover。更新后再次构建以带入最新图片。 |
 | `pixi run record` | 完整回归并更新 docs/previews 和 reports/browser.json |

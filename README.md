@@ -65,7 +65,7 @@
 <details>
 <summary>展开查看校内建筑、实景对照与室内俯看</summary>
 
-![上海海洋大学临港校区的学生小区、一教、西操场、海剧场、六号门、共享区、六教和公共实验室](docs/previews/exterior.jpg)
+![上海海洋大学临港校区的西操场升旗台、六号门、学生小区、一教、水院、海剧场、共享区和信息工程大楼](docs/previews/exterior.jpg)
 
 ![实景对照](docs/previews/comparison.jpg)
 
@@ -91,6 +91,7 @@ pixi run dev
 | --- | --- |
 | 修改署名、关于页或感想 | [src/content/about.ts](src/content/about.ts) |
 | 补充室内照片依据 | [src/content/rooms.json](src/content/rooms.json) |
+| 核对室外点位 | [现场与影像依据](docs/SURVEY.md) · [建筑坐标和长宽表](reports/exterior.md) · [GeoJSON 轮廓](reports/exterior.geojson) |
 | 调整建筑和房间 | [程序化建模源码](tools/bake/authoring/) · [开发与导出指南](docs/DEVELOPMENT.md) |
 | 运行 Python 临时脚本 | [scratch](scratch/README.md) |
 | 构建、检查、预览 | `pixi run build`、`pixi run test`、`pixi run preview` |

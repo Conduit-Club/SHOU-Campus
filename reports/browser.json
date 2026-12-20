@@ -16,6 +16,9 @@
     "keyboard gallery paging",
     "return to the original campus location",
     "historic gates are searchable",
+    "升旗台 resolves to flag",
+    "斑马线 resolves to crosswalk",
+    "气象观测场 resolves to b163",
     "4号楼 resolves to b68",
     "A25 resolves to b140",
     "二十五号楼 resolves to b140",
@@ -24,6 +27,12 @@
     "B6 resolves to b7",
     "B区11号楼 resolves to b8",
     "Ｂ区学生公寓十一号楼 resolves to b8",
+    "B15 resolves to b46",
+    "B区16号楼 resolves to b166",
+    "B区17号楼 resolves to b166",
+    "B18 resolves to b46",
+    "B区19号楼 resolves to b46",
+    "B20 resolves to b166",
     "unverified building has no interior action",
     "choose searched location",
     "room catalogue count",
@@ -60,6 +69,11 @@
     "joystick advances in a room",
     "touch look is independent of stick",
     "pinch zoom preserves direction",
+    "phone loads housing for b163 in economy mode",
+    "phone loads housing for b38 in economy mode",
+    "phone loads sports for west in economy mode",
+    "phone loads sports for flag in economy mode",
+    "phone loads plaza for crosswalk in economy mode",
     "toolbar clearance at 320x609",
     "toolbar clearance at 768x1024",
     "toolbar clearance at 844x390",
@@ -224,7 +238,16 @@
         "/models/campus/markings.glb",
         "/models/rooms/theatre.glb",
         "/models/rooms/reading.glb",
-        "/models/rooms/pool.glb"
+        "/models/rooms/pool.glb",
+        "/models/campus/collision.glb",
+        "/models/campus/bridges.glb",
+        "/models/campus/housing.glb",
+        "/models/campus/plaza.glb",
+        "/models/campus/sports.glb",
+        "/models/campus/bridges.glb",
+        "/models/campus/academics.glb",
+        "/models/campus/district.glb",
+        "/models/campus/blocks.glb"
       ]
     },
     {
@@ -348,29 +371,46 @@
         "/models/campus/markings.glb",
         "/models/campus/landmark.glb",
         "/models/campus/housing.glb",
+        "/models/campus/sports.glb",
         "/models/campus/landmark.glb",
         "/models/campus/plaza.glb",
+        "/models/campus/sports.glb",
+        "/models/campus/sports.glb",
         "/models/campus/landmark.glb",
         "/models/campus/housing.glb",
         "/models/campus/district.glb",
+        "/models/campus/blocks.glb",
+        "/models/campus/sports.glb",
         "/models/campus/landmark.glb",
         "/models/campus/bridges.glb",
+        "/models/campus/plaza.glb",
         "/models/campus/housing.glb",
+        "/models/campus/district.glb",
+        "/models/campus/sports.glb",
+        "/models/campus/landmark.glb",
+        "/models/campus/housing.glb",
+        "/models/campus/landmark.glb",
+        "/models/campus/landmark.glb",
+        "/models/campus/sports.glb",
+        "/models/campus/district.glb",
+        "/models/campus/sports.glb",
+        "/models/campus/sports.glb",
         "/models/campus/landmark.glb",
         "/models/campus/housing.glb",
         "/models/campus/landmark.glb",
         "/models/campus/sports.glb",
         "/models/campus/landmark.glb",
-        "/models/campus/sports.glb",
-        "/models/campus/landmark.glb",
+        "/models/campus/housing.glb",
         "/models/campus/landmark.glb",
         "/models/campus/sports.glb",
         "/models/campus/housing.glb",
         "/models/campus/landmark.glb",
         "/models/campus/district.glb",
         "/models/campus/blocks.glb",
+        "/models/campus/housing.glb",
+        "/models/campus/landmark.glb",
         "/models/campus/bridges.glb",
-        "/models/campus/landmark.glb"
+        "/models/campus/academics.glb"
       ]
     }
   ],
@@ -416,7 +456,7 @@
       "id": "banyanCourt",
       "valid": true,
       "cameras": 4,
-      "moved": 4,
+      "moved": 3,
       "errors": 0,
       "geometries": 28,
       "textures": 7
@@ -425,7 +465,7 @@
       "id": "blueDiner",
       "valid": true,
       "cameras": 2,
-      "moved": 2,
+      "moved": 1,
       "errors": 0,
       "geometries": 22,
       "textures": 8
@@ -434,7 +474,7 @@
       "id": "eastLobby",
       "valid": true,
       "cameras": 3,
-      "moved": 2,
+      "moved": 3,
       "errors": 0,
       "geometries": 22,
       "textures": 7
@@ -443,7 +483,7 @@
       "id": "atrium",
       "valid": true,
       "cameras": 3,
-      "moved": 3,
+      "moved": 2,
       "errors": 0,
       "geometries": 32,
       "textures": 9
@@ -461,7 +501,7 @@
       "id": "bunk",
       "valid": true,
       "cameras": 3,
-      "moved": 3,
+      "moved": 2,
       "errors": 0,
       "geometries": 14,
       "textures": 7
@@ -470,7 +510,7 @@
       "id": "first101",
       "valid": true,
       "cameras": 3,
-      "moved": 2,
+      "moved": 3,
       "errors": 0,
       "geometries": 28,
       "textures": 7
@@ -479,7 +519,7 @@
       "id": "third304",
       "valid": true,
       "cameras": 3,
-      "moved": 3,
+      "moved": 2,
       "errors": 0,
       "geometries": 23,
       "textures": 9
@@ -488,7 +528,7 @@
       "id": "student",
       "valid": true,
       "cameras": 3,
-      "moved": 3,
+      "moved": 2,
       "errors": 0,
       "geometries": 29,
       "textures": 7
@@ -497,7 +537,7 @@
       "id": "centreWalk",
       "valid": true,
       "cameras": 2,
-      "moved": 2,
+      "moved": 1,
       "errors": 0,
       "geometries": 22,
       "textures": 14
@@ -533,7 +573,7 @@
       "id": "centre102",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 25,
       "textures": 7
@@ -542,7 +582,7 @@
       "id": "centre102New",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 23,
       "textures": 7
@@ -551,7 +591,7 @@
       "id": "history",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 11,
       "textures": 9
@@ -569,7 +609,7 @@
       "id": "fieldhouse",
       "valid": true,
       "cameras": 3,
-      "moved": 2,
+      "moved": 3,
       "errors": 0,
       "geometries": 12,
       "textures": 5
@@ -596,7 +636,7 @@
       "id": "first1101",
       "valid": true,
       "cameras": 3,
-      "moved": 2,
+      "moved": 3,
       "errors": 0,
       "geometries": 22,
       "textures": 9
@@ -605,7 +645,7 @@
       "id": "second2201",
       "valid": true,
       "cameras": 3,
-      "moved": 2,
+      "moved": 3,
       "errors": 0,
       "geometries": 22,
       "textures": 9
@@ -623,7 +663,7 @@
       "id": "second2111",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 13,
       "textures": 7
@@ -632,7 +672,7 @@
       "id": "third106",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 21,
       "textures": 9
@@ -659,7 +699,7 @@
       "id": "fourWest",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 24,
       "textures": 8
@@ -668,7 +708,7 @@
       "id": "fourWood",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 23,
       "textures": 8
@@ -686,7 +726,7 @@
       "id": "fourLanding",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 16,
       "textures": 8
@@ -695,7 +735,7 @@
       "id": "fourUpper",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 12,
       "textures": 6
@@ -704,7 +744,7 @@
       "id": "studyRoom",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 14,
       "textures": 8
@@ -713,7 +753,7 @@
       "id": "studyBar",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 15,
       "textures": 8
@@ -722,7 +762,7 @@
       "id": "teachers",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 17,
       "textures": 8
@@ -731,7 +771,7 @@
       "id": "fourth104",
       "valid": true,
       "cameras": 3,
-      "moved": 2,
+      "moved": 3,
       "errors": 0,
       "geometries": 14,
       "textures": 7
@@ -740,7 +780,7 @@
       "id": "fourth113",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 21,
       "textures": 9
@@ -749,7 +789,7 @@
       "id": "fifth",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 12,
       "textures": 6
@@ -758,7 +798,7 @@
       "id": "publicHall",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 11,
       "textures": 6
@@ -767,7 +807,7 @@
       "id": "publicIT",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 12,
       "textures": 7
@@ -776,7 +816,7 @@
       "id": "computer",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 15,
       "textures": 7
@@ -785,7 +825,7 @@
       "id": "admin104",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 28,
       "textures": 8
@@ -794,7 +834,7 @@
       "id": "ocean109",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 28,
       "textures": 8
@@ -803,7 +843,7 @@
       "id": "su108",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 23,
       "textures": 7
@@ -812,7 +852,7 @@
       "id": "human510",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 27,
       "textures": 8
@@ -821,7 +861,7 @@
       "id": "human902",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 25,
       "textures": 8
@@ -839,7 +879,7 @@
       "id": "ai112",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 27,
       "textures": 8
@@ -848,7 +888,7 @@
       "id": "ai110",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 23,
       "textures": 7
@@ -857,7 +897,7 @@
       "id": "eng304",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 24,
       "textures": 7
@@ -866,7 +906,7 @@
       "id": "info306",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 28,
       "textures": 8
@@ -875,7 +915,7 @@
       "id": "info310",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 26,
       "textures": 7
@@ -884,7 +924,7 @@
       "id": "sea319",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 23,
       "textures": 7
@@ -893,7 +933,7 @@
       "id": "fish110",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 23,
       "textures": 7
@@ -911,7 +951,7 @@
       "id": "fish102",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 25,
       "textures": 7
@@ -920,7 +960,7 @@
       "id": "food106",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 21,
       "textures": 7
@@ -929,7 +969,7 @@
       "id": "food210",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 25,
       "textures": 8
@@ -947,7 +987,7 @@
       "id": "coralDiner",
       "valid": true,
       "cameras": 3,
-      "moved": 2,
+      "moved": 3,
       "errors": 0,
       "geometries": 19,
       "textures": 5
@@ -956,7 +996,7 @@
       "id": "diningStudy",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 13,
       "textures": 8
@@ -965,7 +1005,7 @@
       "id": "noodleBar",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 10,
       "textures": 5
@@ -983,7 +1023,7 @@
       "id": "windowTable",
       "valid": true,
       "cameras": 1,
-      "moved": 0,
+      "moved": 1,
       "errors": 0,
       "geometries": 9,
       "textures": 5
@@ -992,7 +1032,7 @@
       "id": "newLoft",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 10,
       "textures": 6
@@ -1010,7 +1050,7 @@
       "id": "pale",
       "valid": true,
       "cameras": 3,
-      "moved": 2,
+      "moved": 3,
       "errors": 0,
       "geometries": 14,
       "textures": 7
@@ -1019,7 +1059,7 @@
       "id": "corridor",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 11,
       "textures": 6
@@ -1028,7 +1068,7 @@
       "id": "laundry",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 13,
       "textures": 6
@@ -1037,7 +1077,7 @@
       "id": "commonOne",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 15,
       "textures": 7
@@ -1046,7 +1086,7 @@
       "id": "commonTwo",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 13,
       "textures": 7
@@ -1055,7 +1095,7 @@
       "id": "commonThree",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 14,
       "textures": 6
@@ -1073,7 +1113,7 @@
       "id": "commonSeven",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 21,
       "textures": 7
@@ -1082,7 +1122,7 @@
       "id": "commonEight",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 14,
       "textures": 6
@@ -1091,7 +1131,7 @@
       "id": "commonTen",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 15,
       "textures": 6
@@ -1100,7 +1140,7 @@
       "id": "commonEleven",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 18,
       "textures": 7
@@ -1109,7 +1149,7 @@
       "id": "studioYoga",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 18,
       "textures": 7
@@ -1118,7 +1158,7 @@
       "id": "clubTable",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 17,
       "textures": 6
@@ -1127,7 +1167,7 @@
       "id": "energyRoom",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 17,
       "textures": 6
@@ -1136,7 +1176,7 @@
       "id": "fullMarks",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 17,
       "textures": 7
@@ -1145,7 +1185,7 @@
       "id": "teaRoom",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 14,
       "textures": 8
@@ -1154,7 +1194,7 @@
       "id": "staffRoom",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 16,
       "textures": 8
@@ -1163,7 +1203,7 @@
       "id": "maritime",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 12,
       "textures": 7
@@ -1181,7 +1221,7 @@
       "id": "gench",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 10,
       "textures": 6
@@ -1190,7 +1230,7 @@
       "id": "sdju",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 14,
       "textures": 7
@@ -1459,7 +1499,7 @@
     [
       "b2",
       "b2",
-      "b160",
+      null,
       true,
       0
     ],
@@ -1795,13 +1835,20 @@
     [
       "b166",
       "b166",
-      null,
+      "b166",
       true,
       0
     ],
     [
       "b169",
       "b169",
+      null,
+      true,
+      0
+    ],
+    [
+      "b182",
+      "b182",
       null,
       true,
       0
@@ -1928,6 +1975,27 @@
     [
       "c6",
       "c6",
+      null,
+      true,
+      0
+    ],
+    [
+      "flag",
+      "flag",
+      null,
+      true,
+      0
+    ],
+    [
+      "crosswalk",
+      "crosswalk",
+      null,
+      true,
+      0
+    ],
+    [
+      "pond",
+      "pond",
       null,
       true,
       0
