@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { checkAccess, checkBoundaryPlan } from './enclosures.mjs'
+import { barriers } from '../tools/bake/authoring/enclosure-plan.js'
 import { BufferAttribute } from 'three'
 import { Document, NodeIO } from '@gltf-transform/core'
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
@@ -161,6 +163,12 @@ const walls = layout.buildings
   .filter((b) => !b.base)
   .flatMap((b) => (b.groundGeo ?? b.geo).map((polygon) => ({ polygon, name: b.name, ...bounds(polygon[0]) })))
 const localRoads = atlas.roads.filter((row) => row[5])
+// Test the full width through bends, not just the centre of the path.
+// Check each span separately so the opening between the ends stays clear.
+const fixedFences = barriers
+  .filter((b) => b.kind !== 'service')
+  .flatMap(({ id, points }) => points.slice(1).map((end, i) => barrier([points[i], end], id)))
+const roadside = [...walls, ...fixedFences]
 for (const p of [
   [-366, 369],
   [-372, 412],
@@ -189,7 +197,7 @@ for (const [id, , , width, line] of localRoads) {
   for (let j = 1; j < line.length; j++) {
     const a = line[j - 1],
       b = line[j]
-    checkRectangle(...mix2(a, b, 0.5), Math.atan2(b[0] - a[0], b[1] - a[1]), width / 2, len(a, b) / 2, walls)
+    checkRectangle(...mix2(a, b, 0.5), Math.atan2(b[0] - a[0], b[1] - a[1]), width / 2, len(a, b) / 2, roadside)
   }
 }
 // Never repopulate the former rows in the orchard, waterfront planting
@@ -206,7 +214,7 @@ const planted = [
   [-113, -360, 45, 8, 0],
   [235, -407, 41, 9, -0.4],
 ].map((parts) => barrier(shape(...parts), 'green space'))
-const occupied = [...ground, ...planted, ...aisles.map((ring) => barrier(ring, 'access aisle'))]
+const occupied = [...ground, ...fixedFences, ...planted, ...aisles.map((ring) => barrier(ring, 'access aisle'))]
 for (const { x, z, count, yaw } of parkingRows) {
   const width = count * pitch
   checkRectangle(x, z, yaw, width / 2, 2.65, occupied)
@@ -214,6 +222,7 @@ for (const { x, z, count, yaw } of parkingRows) {
 }
 const carsAndBuildings = [
   ...ground,
+  ...fixedFences,
   ...planted,
   ...localRoads
     .filter(([, name, type]) => type === 'path' || name === '求志路')
@@ -357,6 +366,21 @@ function dormWalks() {
     }
   }
   assert.equal(count, 82)
+  // The two graduate residences and six taller blocks have a flat
+  // approach in place of a flight of steps.
+  for (const b of layout.buildings.filter(
+    (b) => !b.eaves && (b.kind === 'newdorm' || (b.kind === 'grad' && b.northUnits))
+  )) {
+    const { x, z, w, d } = bounds(b.geo.flat(2))
+    const units = b.northUnits?.length ?? 1
+    const side = b.kind === 'grad' ? -1 : 1
+    for (let n = 0; n < units; n++) {
+      const cx = x + ((n + 0.5) / units - 0.5) * w
+      pass(cx, z + side * (d / 2 + 2.25), b.name + ' entrance ' + b.id)
+      count++
+    }
+  }
+  assert.equal(count, 91)
   for (const [x, z, w, , yaw] of ramps) {
     for (let t = 0; t <= 1; t += 0.0625) {
       const y = pass(x + w / 2 + t * 1.56, z, 'Turn onto entrance landing')
@@ -371,6 +395,7 @@ function dormWalks() {
   }
 }
 function passages() {
+  checkAccess(walker, layout)
   shopWalks()
   for (const u of [-2.5, 0, 2.5])
     for (let v = trackAnnex.d / 2 - 4.9; v < 18; v += 0.21)
@@ -397,7 +422,14 @@ function passages() {
     // The ceremonial axis divides into two bridge spans around the median.
     const routes = type === 'axis' ? [offset(line, -9.9), offset(line, 9.9)] : [line]
     for (const route of routes) {
-      spaced(route, 0.25, ([x, z]) => pass(x, z, 'Route ' + id))
+      spaced(route, 0.25, ([x, z]) => {
+        // Road centre lines run under the lowered boom and service gate.
+        if (id === 376546169 && Math.abs(x + z - 760.18) < 0.42 * Math.SQRT2)
+          assert.equal(walker.at(x, z), null, 'Gym service gate')
+        else if (id === 376414394 && Math.abs((x - gateOne.x - z + gateOne.z) * Math.SQRT1_2 + 0.27) < 0.355)
+          assert.equal(walker.at(x, z), null, 'Main gate boom')
+        else pass(x, z, 'Route ' + id)
+      })
       pass(...route.at(-1), 'Route end ' + id)
     }
   }
@@ -451,7 +483,11 @@ function passages() {
   for (let x = -80; x < -76.51; x += 0.17) pass(x, 5.38, 'Moon gate steps')
   assert.equal(walker.at(-75.85, 5.38), null, 'Moon gate glass')
   for (const u of [-8.86, -7.42, 7.42, 8.86])
-    for (let v = -19; v <= 14; v += 0.2) pass(...sitePoint(gateOne, u, v), 'Main gate drive')
+    for (let v = -19; v <= 14; v += 0.2) {
+      const p = sitePoint(gateOne, u, v)
+      if (Math.abs(v + 0.27) < 0.355) assert.equal(walker.at(...p), null, 'Main gate boom')
+      else pass(...p, 'Main gate drive')
+    }
   for (const s of [-1, 0, 1]) {
     for (let v = -17; v <= 28; v += 0.22) pass(...sitePoint(galleryFive, s * 3.94, v), 'Building 5 to Jing Lake')
     for (let u = -12; u < 15; u += 0.22) pass(...sitePoint(rearLink, u, s * 2.45), 'AIEN rear passage')
@@ -528,10 +564,11 @@ function passages() {
   }
   for (const {
     name,
+    id,
     plan: { x, z, yaw, depth, apron },
   } of lodges) {
     for (const u of [-1, 0, 1]) {
-      for (let v = -depth / 2 - 1.5; v <= depth / 2 + Math.max(apron, lodgeSetback); v += 0.25) {
+      for (let v = -depth / 2 - 1.5; v <= depth / 2 + Math.max(apron, lodgeSetback(id)); v += 0.25) {
         pass(x + u * Math.cos(yaw) + v * Math.sin(yaw), z + v * Math.cos(yaw) - u * Math.sin(yaw), name)
       }
     }
@@ -581,6 +618,7 @@ assert(
   'Outdoor pool should align with the northern pavilion'
 )
 const land = await meshes('land')
+checkBoundaryPlan(layout, land)
 // Compare the *exported* terrain against signed ring areas, independent
 // of the triangulator. An oversized face used to pave over the west bank.
 function ringArea(ring) {

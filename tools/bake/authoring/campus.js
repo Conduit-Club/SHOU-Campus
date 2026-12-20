@@ -12,6 +12,9 @@ import { makeLibrary } from './library.js'
 import { librarySite } from './library-plan.js'
 import { atlas, makeSurfaceMats, facade } from './fabric.js'
 import { gateOne } from './layout.js'
+import { campusOutline } from './campus-limit.js'
+import { siteTrees } from './enclosure-plan.js'
+import { makeBarriers } from './barriers.js'
 import { makeBridges } from './bridges.js'
 
 import { makeInstitutes, makeLiving, makeContext } from './blocks.js'
@@ -32,10 +35,10 @@ function siteBoundary() {
   line.userData.noShadow = true
   line.name = '校区边界参考线'
   const g = new Build({ line })
-  const pts = atlas.boundary.slice(0, -1)
+  const pts = campusOutline.slice(0, -1)
   g.strip('line', pts, 4.2, 0.38, 0x164e59, true)
   spaced(
-    atlas.boundary,
+    campusOutline,
     14.6,
     ([x, z], a) =>
       g.frame(x, z, a, () => {
@@ -113,7 +116,7 @@ export function campus() {
     extra = makeContext(mats, atlas.assumed, true)
   city.add(nearby(mats))
 
-  const forest = makeGrove(atlas.trees)
+  const forest = makeGrove(siteTrees)
 
   const life = streetLife({ mats }),
     lights = life.lamps,
@@ -135,6 +138,7 @@ export function campus() {
   pools.push([35, -3], [22, -31], [10, -43], [-4, -56], [-40, -63], [-58, 15], [-41, 23], [19, 60])
 
   const boundary = siteBoundary()
+  const enclosures = makeBarriers(mats)
   const crowns = new T.Group(),
     detail = new T.Group()
   for (const mesh of [...forest.children]) {
@@ -143,7 +147,7 @@ export function campus() {
   const stripes = ground.getObjectByName('城区路面标线')
   ground.remove(stripes)
   const parts = {
-    land: [ground, water, boundary],
+    land: [ground, water, boundary, enclosures],
     markings: [stripes],
     landmark: [library],
     bridges: [bridges],
@@ -162,6 +166,7 @@ export function campus() {
     mats,
     life,
     shadow: shadeGround(pools),
+    gateBlocks: [...institutes.gateBlocks, ...enclosures.gateBlocks],
     parts,
     collision: [library, institutes, living, sports, plaza],
   }

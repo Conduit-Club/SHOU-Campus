@@ -16,13 +16,7 @@ export function weatherLawn(g) {
   g.group('气象观测场', () =>
     g.frame(x, z, yaw, () => {
       g.surface('garden', shape(-5.11, 12.74, 27.6, 43.32), 0.069, 0x87984a)
-      for (const s of [-1, 1]) {
-        g.box('garden', -5.11 + s * 13.8, 0.065, 12.74, 0.75, 1.36, 44, 0x527132)
-        for (const v of [-8.92, 34.4]) {
-          g.box('garden', -5.11 + s * 7.39, 0.065, v, 12.17, 1.36, 0.75, 0x54763a)
-          g.trim(-5.11 + s * 1.34, 0.07, v, 0.174, 1.44, 0.174, pale)
-        }
-      }
+      // The hedge and both openings belong to the permanent site boundary layer.
       const path = (u, v, w, d) => g.surface('paving', shape(u, v, w, d), 0.088, 0xc8c7b9)
       path(-5.11, -4.43, 1.11, 18.78)
       path(-5.11, 30.41, 1.11, 11.95)

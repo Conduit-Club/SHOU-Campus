@@ -31,6 +31,7 @@ function north(g) {
     g.trim(s * 5.31, 4.77, 0, 0.17, 0.48, 13.12, stone)
     g.trim(s * 4.58, 0.08, 0, 0.91, 0.18, 13.06, 0xaaa395)
     for (const z of [-5.7, 0, 5.7]) {
+      g.gateBlock(s * 4.58, z, 0.5, 0.52)
       g.trim(s * 4.58, 0.23, z, 0.5, 4.56, 0.52, stone)
       g.trim(s * 4.58, 0.22, z, 0.62, 0.88, 0.64, 0x8a847b)
       g.beam('metal', [s * 4.58, 3.67, z], [s * 3.48, 4.71, z], 0.16, 0.16, slate)
@@ -67,6 +68,7 @@ function courtyard(g) {
     for (const s of sides) g.trim(0, h - 0.11, s * (d / 2 + 0.13), w + 0.43, 0.11, 0.2, stone)
   })
   g.box('stone', 4.48, 0.1, 0, 0.9, 2.97, 1.14, 0xbbb1a3)
+  g.gateBlock(4.48, 0, 0.9, 1.14)
   g.trim(4.48, 3.06, 0, 1.22, 0.2, 1.43, stone)
   g.trim(4.49, 0.11, 0, 1.13, 0.4, 1.39, 0x726659)
 }
@@ -77,14 +79,17 @@ function track(g) {
   crossing(g, sideCrossings.five)
   for (const s of sides) {
     g.box('stone', s * 4.81, 0.09, 0, 0.87, 2.76, 1.18, 0xbeb7aa)
+    g.gateBlock(s * 4.81, 0, 0.87, 1.18)
     g.trim(s * 4.81, 2.83, 0, 1.1, 0.2, 1.49, stone)
     g.unit('illuminated', s * 4.81, 2.08, 0.6, 0.62, 0.1, 0.11, 0xffebcc)
     for (const t of sides) {
       g.cyl('metal', s * 3.83, 0.09, t * 1.72, 0.096, 0.87, slate, 10)
+      g.gateBlock(s * 3.83, t * 1.72, 0.192, 0.192)
       g.cyl('metal', s * 3.83, 0.69, t * 1.72, 0.1, 0.09, stone, 10)
     }
   }
   g.trim(7.5, 0.08, 0, 4.7, 1.46, 0.49, 0xa79783)
+  g.gateBlock(7.5, 0, 4.7, 0.49)
   g.trim(7.5, 1.52, 0, 4.79, 0.17, 0.62, stone)
   plaque(g, 'five', 7.5, 0.5, 0.31, 3.59)
   g.frame(7.5, 0, PI, () => plaque(g, 'five', 0, 0.5, 0.31, 3.59))

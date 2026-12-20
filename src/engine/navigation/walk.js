@@ -54,6 +54,12 @@ function collider() {
 export function createWalker(world) {
   const atlas = world.layout
   const { bridges, bridgeHalfWidth, bridgeCenter, heightOnBridge } = bridgeProfiles(atlas)
+  // Load the centre lines with the ground plan. The later building
+  // collision asset replaces only the coarse building footprints.
+  const fences = collider()
+  for (const line of atlas.barriers ?? [])
+    for (let i = 1; i < line.length; i++) fences.segment(...line[i - 1], ...line[i])
+  const gates = (atlas.gateBlocks ?? []).map((outline) => ({ pg: [outline], ...bounds(outline) }))
   let block
   const regions = atlas.water.map((pg) => ({ pg, ...bounds(pg[0]) }))
   const wet = (x, z) => regions.some((b) => inPoly(x, z, b))
@@ -118,6 +124,7 @@ export function createWalker(world) {
   }
   function at(x, z, entry = false) {
     if (x < -1550 || x > 1700 || z < -1400 || z > 1710) return null
+    if (fences.clash(x, z, 0.42) || gates.some((b) => inPoly(x, z, b))) return null
     const floor = deck(x, z)
     if (floor !== null) return floor < 0 ? null : floor
     if (

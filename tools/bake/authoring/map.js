@@ -1,5 +1,16 @@
 import { atlas } from './fabric.js'
 import { thirdBooths, thirdGate } from './north-courts.js'
+import { campusOutline, perimeter } from './campus-limit.js'
+import {
+  ballCourts,
+  courts,
+  eastEntries,
+  fieldPaths,
+  facilities,
+  poolWater,
+  sportsFences,
+  towerEntries,
+} from './enclosure-plan.js'
 import { PI } from './geometry.js'
 import {
   athletics,
@@ -36,7 +47,7 @@ export function baseMap(size, span, x, z, withCity) {
       g.fill('evenodd')
     }
   }
-  poly([[atlas.boundary]], '#f1f3dc')
+  poly([[campusOutline]], '#f1f3dc')
   for (const [, , t, w, p, local] of atlas.roads) {
     if (t === 'path' && (!local || withCity)) continue
     g.lineWidth = Math.max(w * 1.19, 1.32 / k)
@@ -89,13 +100,16 @@ export function baseMap(size, span, x, z, withCity) {
     g.lineTo(x + c, z - s)
     g.stroke()
   }
-  g.strokeStyle = '#659d88'
-  g.lineWidth = 2.9
-  g.setLineDash([10, 7])
+  g.strokeStyle = '#ffffff'
+  g.lineWidth = 3.3
   g.beginPath()
-  path(atlas.boundary)
+  for (const { from, to } of [...eastEntries, ...fieldPaths]) path([from, to])
+  for (const { x, pavement, landing } of towerEntries)
+    path([
+      [x, pavement],
+      [x, landing],
+    ])
   g.stroke()
-  g.setLineDash([])
   for (const [, , , ps] of atlas.town) poly(ps, '#bcc5bd')
   for (const b of atlas.buildings) poly(b.geo, b.id === 18 ? '#245e6a' : '#8e9e9b')
   const { sprint, west } = athletics
@@ -106,8 +120,7 @@ export function baseMap(size, span, x, z, withCity) {
     trackEdge - athletics.radius + athletics.runoff,
     sprint.end - sprint.start
   )
-  g.fillStyle = '#83c6cd'
-  g.fillRect(-360.5, 341, 25, 50)
+  poly([[poolWater]], '#83c6cd')
   g.fillStyle = '#b4a493'
   g.fillRect(westFlag.x - westFlag.width / 2, westFlag.z - westFlag.depth / 2, westFlag.width, westFlag.depth)
   for (const [x, z] of [athletics.east, athletics.west]) {
@@ -120,7 +133,19 @@ export function baseMap(size, span, x, z, withCity) {
     }
   }
   g.fillStyle = '#a6bf85'
-  g.fillRect(-215, 317, 69, 91)
-  g.fillRect(-26, 316, 74, 76)
+  for (const { x, z, w, d, kind } of ballCourts) if (kind !== 'pool') g.fillRect(x - w / 2, z - d / 2, w, d)
+  function outlines(lines, color, width) {
+    g.strokeStyle = color
+    g.lineWidth = width
+    g.beginPath()
+    for (const { points } of lines) path(points)
+    g.stroke()
+  }
+  outlines(perimeter, '#548675', 2.08)
+  if (!withCity) {
+    outlines(courts, '#748d82', 1.19)
+    outlines(sportsFences, '#477c73', 1.35)
+    outlines(facilities, '#859580', 1.15)
+  }
   return map
 }

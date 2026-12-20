@@ -147,6 +147,7 @@ function gateway(g) {
   g.group('校门 3', () =>
     g.frame(thirdGate.x, thirdGate.z, thirdGate.yaw, () => {
       for (const [x, w] of thirdBooths) {
+        g.gateBlock(x, 0, w, 4.25)
         g.box('stone', x, 0.08, 0, w, 1.15, 4.25, 0xb3ad9e)
         g.pane(x, 1.23, 0, w - 0.38, 1.9, 3.92, glass)
         for (const s of sides) {
@@ -161,6 +162,8 @@ function gateway(g) {
       sign(g, 'gateInk', -9.54, 2.64, 2.36, 5.41, 0.76)
       for (const s of sides) {
         g.trim(3.55 * s, 0.08, 0, 0.39, 1.11, 0.43, 0x626967)
+        g.gateBlock(3.55 * s, 0, 0.39, 0.43)
+        g.gateBlock(3.63 * s, 0, 0.11, 4.39)
         g.trim(3.55 * s, 1.19, 0, 0.29, 0.17, 0.31, 0xe0bb61)
         for (const t of sides) {
           g.trim(3.63 * s, 0.09, t * 2.14, 0.11, 0.94, 0.11, 0x90948c)

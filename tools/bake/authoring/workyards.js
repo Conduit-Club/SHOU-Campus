@@ -90,6 +90,43 @@ const poolYard = compound(
   ]
 )
 export const yards = [theatreYard, poolYard]
+// Temporary panel returns follow the edges of the hardstanding. The
+// public walk to the pool runs between two separate groups of cabins.
+export const yardFences = [
+  apron(east, [
+    [-28.09, 11.06],
+    [-28.09, -17.66],
+    [-13.25, -64.26],
+    [13.54, -64.26],
+    [13.54, -34.8],
+    [27.54, -34.8],
+    [27.54, 49.1],
+    [-28.09, 49.1],
+    [-28.09, 17.07],
+  ]),
+  apron(west, [
+    [11.46, -2.15],
+    [11.46, -30.73],
+    [-13.15, -30.73],
+    [-13.15, -12.42],
+    [-25.22, -12.42],
+    [-25.22, 37.84],
+    [-12.5, 37.84],
+    [-12.5, 11.14],
+    [11.46, 11.14],
+    [11.46, 1.71],
+  ]),
+  [
+    [-354.33, 289.05],
+    sitePoint(west, 14.63, -26.14),
+    sitePoint(west, 14.63, 11.16),
+    sitePoint(west, 24, 11.16),
+    [-358.44, 321.92],
+    [-327.47, 321.92],
+    [-327.47, 289.05],
+    [-348.63, 289.05],
+  ],
+]
 export const yardPads = yards.flatMap((site) => site.pads)
 export const inYard = (x, z) => yardPads.some((r) => inside([x, z], r))
 export const poolWay = apron(west, [

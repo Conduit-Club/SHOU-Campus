@@ -139,15 +139,21 @@ export function paveLayer(g, material, polygons, y, color) {
 }
 
 export function clearTrunks(trees, roads, bounds) {
-  const lanes = []
+  const lanes = [],
+    ends = []
   for (const [, , t, width, line, local] of roads) {
     // The main avenue and gate drive have planted medians.
     if (!local || !['path', 'side', 'road'].includes(t)) continue
     const polygon = strip(line, width / 2 + (t === 'side' ? 0.94 : 0.31))
     lanes.push({ ...bounds(polygon[0]), polygon })
+    // The path surface also has round ends. A trunk on the outside of a
+    // right-angle joint can still obstruct the turn between the two strips.
+    if (t === 'path' && !closed(line))
+      for (const p of [line[0], line.at(-1)]) ends.push([...p, (width / 2 + 0.22) ** 2])
   }
   return trees.filter(
     ([x, z]) =>
+      !ends.some(([u, v, r2]) => (x - u) ** 2 + (z - v) ** 2 < r2) &&
       !lanes.some(
         ({ xmin, xmax, zmin, zmax, polygon }) =>
           x > xmin &&

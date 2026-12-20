@@ -7,6 +7,7 @@ import { galleryFive, lakeEntries } from './lakefront-plan.js'
 import { inCourt } from './classroom-plan.js'
 import { inGym } from './gym-plan.js'
 import { atPond, monument } from './first-plan.js'
+import { eastEntries, fieldPaths } from './enclosure-plan.js'
 import { westBuildings, westApproach } from './west-plan.js'
 import { quay, inQuay, hallBays, hallPortal } from './service-plan.js'
 import {
@@ -23,6 +24,10 @@ import {
 
 export const initial = 'heart'
 const [gateX, gateZ] = fromJunction(0, gateSix.gate)
+function fieldApproach(name) {
+  const { from, to } = fieldPaths.find((p) => p.id === name)
+  return [...from, ...to, 2.33]
+}
 // Eye, focal point, vertical field of view. Ground positions are separate from
 // architectural anchors so that arriving at a place never drops you onto a roof.
 const catalog = [
@@ -81,8 +86,8 @@ const catalog = [
     '东体育场',
     [459, 3, 194],
     [762, 184, 392, 461, 1, 188, 41],
-    [449, 224, 384, 197, 9],
-    '第六教学楼 东操场 六教 看台',
+    [eastEntries[0].x - 11.8, eastEntries[0].z, ...eastEntries[0].to, 2.5],
+    '第六教学楼 东操场 六教 看台 东操场入口 西北入口',
     'stadium',
   ],
   [
@@ -128,8 +133,8 @@ const catalog = [
     '西体育场',
     [-274, 1, 367],
     [-415, 150, 556, -269, 1, 366, 42],
-    [westFlag.x, 309, westFlag.x, westFlag.z, 5.4],
-    '西操场 体育场 田径场',
+    fieldApproach('西体育场'),
+    '西操场 体育场 田径场 西操场入口',
   ],
   [
     'region',
@@ -253,8 +258,8 @@ const catalog = [
     '网球场',
     [11, 1, 354],
     [122, 109, 461, 8, 0, 350, 42],
-    [2, 390, 10, 329, 4],
-    '室外网球场 运动场',
+    fieldApproach('网球场'),
+    '室外网球场 运动场 网球场入口',
   ],
   [
     'basket',
@@ -262,8 +267,8 @@ const catalog = [
     '篮球场',
     [-180, 1, 365],
     [-105, 100, 460, -179, 1, 365, 39],
-    [-149, 342, -193, 372, 4],
-    '室外篮球场',
+    fieldApproach('篮球场'),
+    '室外篮球场 篮球场入口',
   ],
   ['pear', '果园', '果园', [303, 5, 87], [426, 113, 196, 275, 1, 76, 40], [284, 176, 297, 63, 6], '桃园 梨园'],
   [
@@ -485,8 +490,8 @@ const groundViews = {
   b17: [101, 404, 104, 388, 4.4],
   b19: [...inCourt(-4.23, 9.8), ...inCourt(16.24, -19.46), 6.37],
   b23: [...inCourt(4.23, 9.8), ...inCourt(-16.24, -19.46), 6.37],
-  b24: [-113.5, -456, -110.325, -447.38, 4.2],
-  b25: [-148.83, -414.6, -151.96, -405.54, 4.3],
+  b24: [-110.325, -461.24, -110.325, -447.38, 3.04],
+  b25: [-151.96, -419.14, -151.96, -405.54, 3.04],
   b26: [-77, -375],
   b30: [...inGym(-15.91, -31.96), ...inGym(-4.2, -48.04), 5.63],
   b41: [148, -399, 145.6, -424.4, 7.74],
@@ -540,7 +545,7 @@ for (let p of places) {
   const lodge = data.buildings.find((q) => q.name === p.title && q.kind === 'lodge')
   if (lodge) {
     const { x, z, yaw, depth } = lodge.plan
-    const front = depth / 2 + lodgeSetback
+    const front = depth / 2 + lodgeSetback(lodge.id)
     p.walk = [x + front * Math.sin(yaw), z + front * Math.cos(yaw), x, z, 3.2]
     continue
   }

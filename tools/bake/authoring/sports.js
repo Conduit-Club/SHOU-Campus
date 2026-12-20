@@ -17,20 +17,6 @@ function stripe(g, p, w = 0.14, y = 0.119, c = ivory) {
 function perimeter(g, x, z, w, d, h = 0.13, y = 0.12) {
   stripe(g, loop(shape(x, z, w, d)), h, y)
 }
-function fence(g, w, d, h = 3.6) {
-  const c = 0x3f625d
-  for (const [W, L, a] of [
-    [w, d, 0],
-    [d, w, PI / 2],
-  ])
-    g.frame(0, 0, a, () => {
-      for (const s of sides) {
-        const n = Math.ceil(W / 3.35)
-        for (let j = 0; j <= n; j++) g.trim((j / n - 0.5) * W, 0, s * L * 0.5, 0.086, h, 0.086, c)
-        for (let k = 1; k <= 4; k++) g.trim(0, (k * h) / 4, s * L * 0.5, W, 0.053, 0.056, c)
-      }
-    })
-}
 function flood(g, x, z, a, h = 22) {
   g.frame(x, z, a, () => {
     g.cyl('metal', 0, 0.04, 0, 0.37, h, 0x837e76, 10, 0.16)
@@ -149,39 +135,8 @@ function track(g, east) {
   if (!east) westPerimeter(g)
 }
 function westPerimeter(g) {
-  const { straightHalf: L, sprint } = athletics
-  const r = trackEdge + 1.25
-  const north = sprint.start - 1.25,
-    south = sprint.end + 1.25
-  const opening = Math.asin(westFlag.width / 2 / r)
-  const fence = [
-    [-r, south],
-    ...arc(0, L, r, -Math.acos((south - L) / r), PI / 2, 43),
-    ...arc(0, -L, r, PI / 2, PI - opening, 25),
-    ...arc(0, -L, r, PI + opening, PI + Math.acos((-north - L) / r), 15),
-    [-r, north],
-  ]
-  let lastPost
-  for (let i = 0; i < fence.length; i++) {
-    const p = fence[i],
-      q = fence[(i + 1) % fence.length]
-    const d = Math.hypot(q[0] - p[0], q[1] - p[1]),
-      n = Math.ceil(d / 3.4)
-    for (let j = 0; j < n; j++) {
-      const dx = (q[0] - p[0]) / n,
-        dz = (q[1] - p[1]) / n
-      const x = p[0] + dx * j,
-        z = p[1] + dz * j
-      // Access from the basketball courts, the pool and the two ends.
-      if (Math.abs(z + dz / 2) < 3.6 || Math.abs(x + dx / 2) < (z < 0 ? westFlag.width / 2 : 3.6)) continue
-      if (!lastPost || Math.hypot(lastPost[0] - x, lastPost[1] - z) > 0.1)
-        g.trim(x, 0.07, z, 0.088, 2.13, 0.088, 0x405e58)
-      lastPost = [x + dx, z + dz]
-      if (i !== fence.length - 1 || j !== n - 1) g.trim(x + dx, 0.07, z + dz, 0.088, 2.13, 0.088, 0x405e58)
-      for (const y of [0.19, 1.07, 2.13])
-        g.trim(x + dx / 2, y, z + dz / 2, d / n + 0.03, 0.049, 0.052, 0x4f645b, Math.atan2(-dz, dx))
-    }
-  }
+  const { straightHalf: L } = athletics
+  const opening = Math.asin(westFlag.width / 2 / (trackEdge + 1.25))
   const front = westFlag.z - athletics.west[1] + westFlag.depth / 2
   // Short fan of paving between the centred opening and the curved run-off.
   g.surface(
@@ -285,10 +240,7 @@ function outdoorPool(g) {
         for (const s of sides) g.trim(u, 0.217, s * (length / 2 - 2.55), 0.141, 0.14, 5.06, 0xd75740)
         for (let j = -9; j <= 9; j++) g.trim(u, 0.22, j * 2.08, 0.13, 0.13, 1, 0x3b6591)
       }
-      fence(g, w, d, 2.16)
       for (const s of sides) {
-        g.trim(s * (w / 2 - 0.04), 0.08, 0, 0.16, 1.14, d, 0x92b2c3)
-        g.trim(0, 0.08, s * (d / 2 - 0.05), w, 1.14, 0.15, 0x92b2c3)
         g.trim(s * (basin / 2 + 0.44), 0.212, 0, 0.19, 0.019, length, 0x9eabab)
         for (const t of sides) {
           for (const k of sides) {
@@ -402,15 +354,14 @@ export function makeSports(mats) {
       rect(g, 0, 0, 70.2, 94.7, 0.08, 0x486c86)
       for (let i = 0; i < 4; i++)
         for (let j = 0; j < 3; j++) g.frame(17.24 * (i - 1.5), 30.8 * (j - 1), 0, () => court(g, false))
-      fence(g, 71, 95, 4.3)
       for (const s of sides) for (let j = -1; j <= 1; j++) flood(g, 35 * s, j * 31, (-s * PI) / 2, 13.5)
     })
     g.frame(11.6, 353.9, 0, () => {
       rect(g, 0, 0, 76.4, 75.8, 0.084, 0x53856e)
       for (let i = 0; i < 4; i++)
         for (let j = 0; j < 2; j++) g.frame((i - 1.5) * 18.8, (j - 0.5) * 37, 0, () => court(g, true))
-      fence(g, 76.8, 76, 4.5)
-      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) flood(g, i * 37.7, j * 37.6, PI, 11.7)
+      for (let i = -1; i <= 1; i++)
+        for (let j = -1; j <= 1; j++) flood(g, i * 37.7, j ? j * 37.6 : -2.85, PI, 11.7)
     })
   })
   outdoorPool(g)
@@ -421,7 +372,6 @@ export function makeSports(mats) {
       perimeter(g, 0, 0, 30, 43)
       stripe(g, arc(0, 0, 4.2, 0, TAU, 30))
       rect(g, 0, 0, 30, 0.14, 0.124, ivory)
-      fence(g, 34, 47, 3.4)
     })
   })
   gymnasium(g)

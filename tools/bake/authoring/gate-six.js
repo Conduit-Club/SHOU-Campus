@@ -15,6 +15,7 @@ function gatehouse(g, s) {
     mullion = 0xd7d5cc
   g.surface('paving', shape(s * 10.77, -0.2, 11.3, 14.3), 0.104, walk)
   g.frame(x, 0, 0, () => {
+    g.gateBlock(0, 0, 5.08, 4.34)
     g.box('stone', 0, 0.105, 0, 5.36, 0.17, 5.46, 0x938b80)
     g.box('stone', 0, 0.27, 0, 5.08, 0.99, 4.34, stone)
     g.pane(0, 1.26, 0, 5.02, 1.73, 4.29, 0x344c55)
@@ -45,6 +46,8 @@ function gatehouse(g, s) {
   const post = 5.49 * s
   g.trim(post, 0.092, 0, 0.95, 0.18, 7.6, 0xc7bdac)
   g.trim(post, 0.27, 0, 0.5, 1.05, 0.59, 0xb24e35)
+  g.gateBlock(post, 0, 0.5, 0.59)
+  g.gateBlock(s * (5.04 - 2 * 0.82), 0, 5 * 0.82, 0.104)
   for (let k = 0; k < 5; k++)
     g.trim(s * (5.04 - 0.82 * k), 1.21, 0, 0.82, 0.125, 0.104, k % 2 ? 0xb2412f : 0xede9d9)
   for (const t of sides) {
@@ -53,6 +56,7 @@ function gatehouse(g, s) {
     g.unit('illuminated', s * 7.8, 3.4, t * 1.17, 1.62, 0.093, 0.21, 0xf1e9cf)
     for (let j = 0; j < 3; j++) {
       const u = s * (6.18 + j * 1.68)
+      g.gateBlock(u, t * 4.26, 0.176, 0.176)
       g.cyl('metal', u, 0.1, t * 4.26, 0.088, 0.78, charcoal, 10)
       g.cyl('metal', u, 0.69, t * 4.26, 0.095, 0.067, 0xf1dfb3, 10)
     }
@@ -75,6 +79,7 @@ export function sixthGate(g) {
       for (let i = -6; i <= 6; i++) g.trim(i * 0.96, 4.74, 0, 0.053, 0.06, 4.72, white)
       g.trim(12.86, 0.11, 5.23, 7.32, 0.23, 1.1, 0x827a71)
       g.box('stone', 12.86, 0.34, 5.23, 6.89, 1.33, 0.67, 0xd0c4b2)
+      g.gateBlock(12.86, 5.23, 6.89, 0.67)
       sign(g, 'gateInk', 12.86, 0.62, 5.58, 5.58, 0.84)
     })
   )

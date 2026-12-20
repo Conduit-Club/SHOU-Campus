@@ -13,6 +13,10 @@ const sand = 0xdeceb5,
 function pavilion(g, s) {
   // The two high masonry frames are on the traffic side of the low roofs.
   g.frame(s * gateOne.pavilion, 0, 0, () => {
+    g.gateBlock(s * 1.16, 0, 6.58, 4.79)
+    g.gateBlock(-s * 3.36, 0, 3.62, 4.94)
+    g.gateBlock(s * 7.27, 1.09, 5.63, 1.14)
+    g.gateBlock(s * 10.14, 1.04, 1.45, 1.77)
     g.trim(0, 0.1, 0, 10.94, 0.16, 6.43, stone)
     g.box('brick', s * 1.16, 0.26, 0, 6.58, 1.13, 4.79, brick)
     g.pane(s * 1.16, 1.39, 0, 6.48, 2.15, 4.76, glass)
@@ -59,6 +63,7 @@ function nameWall(g) {
   g.prism('stone', bed, 0.103, 0.21, stone, 'garden', 0x82974d)
   g.trim(0, 0.105, 1.13, 10.65, 0.31, 1.57, 0x8d806f)
   g.box('stone', 0, 0.415, 1.17, 10.36, 1.78, 1.18, 0xcabca6)
+  g.gateBlock(0, 1.17, 10.36, 1.18)
   g.trim(0, 2.17, 1.15, 10.49, 0.14, 1.28, sand)
   for (const s of sides) {
     g.beam('stone', [0, 2.57, 1.76], [s * 0.97, 2.18, 1.76], 0.11, 0.39, sand)
@@ -93,6 +98,8 @@ function approach(g) {
   for (const s of sides) {
     g.surface('paving', shape(s * 20.12, -0.14, 18.99, 9.33), 0.103, 0xc2b6a7)
     g.trim(s * 10.31, 0.12, -0.27, 0.38, 1.14, 0.34, 0xb22e25)
+    g.gateBlock(s * 10.31, -0.27, 0.38, 0.34)
+    g.gateBlock(s * (10.13 - 4 * 0.46), -0.27, 9 * 0.46, 0.11)
     for (let j = 0; j < 9; j++)
       g.trim((10.13 - j * 0.46) * s, 1.09, -0.27, 0.46, 0.088, 0.11, j % 2 ? 0xce4536 : 0xf8f4e5)
     for (let i = 0; i < 5; i++) {
@@ -100,8 +107,10 @@ function approach(g) {
         z = 3.18 + i * 1.32
       g.trim(x, 0.103, z, 0.42, 0.091, 0.42, red)
       g.cyl('solid', x, 0.19, z, 0.19, 0.54, 0xcd4335, 8, 0.079)
+      g.gateBlock(x, z, 0.38, 0.38)
       g.cyl('solid', x, 0.39, z, 0.161, 0.14, 0xf8eee6, 8, 0.13)
     }
+    g.gateBlock(s * (11.56 + 7 * 0.077), 1.09, 15 * 0.077, 0.21)
     for (let i = 0; i < 15; i++) {
       const x = s * (11.56 + 0.077 * i)
       g.trim(x, 0.16, 1.09, 0.033, 1.03, 0.13, 0x9c9a8f)

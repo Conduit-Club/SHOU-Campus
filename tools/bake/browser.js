@@ -3,6 +3,8 @@ import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js'
 import { campus } from './authoring/campus.js'
 import { walkEdges } from './authoring/collision.js'
 import { atlas } from './authoring/fabric.js'
+import { campusOutline } from './authoring/campus-limit.js'
+import { barriers, poolWater } from './authoring/enclosure-plan.js'
 import { baseMap } from './authoring/map.js'
 import { places, photos, pins, highlights } from './authoring/places.js'
 import { builders } from './authoring/interior/index.js'
@@ -223,9 +225,20 @@ const mapImage = (far) =>
     .toDataURL('image/png')
     .split(',')[1]
 function site() {
-  const { buildings, water, bridges, town, assumed, boundary } = atlas
+  const { buildings, water, bridges, town, assumed } = atlas
   const treads = exterior().collision.flatMap((model) => model.treads ?? [])
-  const layout = { buildings, water, bridges, town, assumed, boundary, deck: atlas.surfaces.deck, treads }
+  const layout = {
+    buildings,
+    water: [...water, [poolWater]],
+    bridges,
+    town,
+    assumed,
+    boundary: campusOutline,
+    barriers: barriers.map((b) => b.points),
+    gateBlocks: exterior().gateBlocks,
+    deck: atlas.surfaces.deck,
+    treads,
+  }
   return { layout, places, photos, pins: pins.map((p) => p.id), highlights: highlights.map((p) => p.id) }
 }
 const { sin, hypot } = Math

@@ -4,6 +4,7 @@ import { riversideLawn, paveLayer } from './paving.js'
 import { onSideCrossing } from './layout.js'
 import { canvas } from './materials.js'
 import { sculptures } from './art.js'
+import { barriers, siteTrees } from './enclosure-plan.js'
 const regions = atlas.water.map((p) => ({ p, ...bounds(p[0]) }))
 export function wet(x, z) {
   return regions.some((r) => x >= r.xmin && x <= r.xmax && z >= r.zmin && z <= r.zmax && polyHit([x, z], r.p))
@@ -71,9 +72,19 @@ export function shadeGround(lights) {
     for (const b of atlas.buildings) if (!b.base) for (const poly of b.geo) draw(layer, poly)
     shade(16, 0.3)
     shade(3, 0.51)
+    clear(layer)
+    layer.beginPath()
+    for (const { points } of barriers) {
+      layer.moveTo(...points[0])
+      for (let i = 1; i < points.length; i++) layer.lineTo(...points[i])
+    }
+    layer.lineWidth = 0.85
+    layer.strokeStyle = 'black'
+    layer.stroke()
+    shade(1.6, 0.36)
     if (o.forest) {
       ctx.globalAlpha = 0.66
-      for (const [x, z, kind, h] of atlas.trees) {
+      for (const [x, z, kind, h] of siteTrees) {
         let r = h * (kind === 1 ? 0.37 : kind === 6 ? 1.1 : 0.56)
         ctx.drawImage(dot.canvas, x - r, z - r, 2 * r, 2 * r)
       }

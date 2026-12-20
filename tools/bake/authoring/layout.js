@@ -545,7 +545,7 @@ export function onGateApproach(x, z, buffer = 0) {
   return Math.hypot(x - junction[0], z - junction[1]) < 30.5 + buffer || inGateDrive(x, z, buffer)
 }
 
-const lodges = buildings.filter((b) => b.kind === 'lodge').map((b) => b.plan)
+const lodges = buildings.filter((b) => b.kind === 'lodge')
 // Clipped central lawns and paved side paths in compounds 3 and 6–11
 // are visible in the MC survey. Compound 16 has a pair of narrow beds.
 export const gardens = buildings
@@ -568,9 +568,10 @@ export const gardens = buildings
     }))
   })
 // Fit both the name board and unit plaque inside a portrait walking view.
-export const lodgeSetback = 11.8
+// Across from A4 the opposite fence is only 8.44 m from the lodge.
+export const lodgeSetback = (id) => (id === 69 ? 7.1 : 11.8)
 export function atLodge(x, z, clearance = 0) {
-  return lodges.some((p) => {
+  return lodges.some(({ id, plan: p }) => {
     const dx = x - p.x,
       dz = z - p.z
     const u = dx * cos(p.yaw) - dz * sin(p.yaw),
@@ -578,7 +579,7 @@ export function atLodge(x, z, clearance = 0) {
     return (
       Math.abs(u) < p.gap / 2 + clearance &&
       v > -p.depth / 2 - 2 &&
-      v < p.depth / 2 + Math.max(p.apron, lodgeSetback + 0.7)
+      v < p.depth / 2 + Math.max(p.apron, lodgeSetback(id) + 0.7)
     )
   })
 }
@@ -837,6 +838,14 @@ for (const [u, v] of [
 ]) {
   trees.push([...fromJunction(u, v), 1, 6.8 + (u % 2)])
 }
+// Bring the east pavement between the boom post and the folded steel
+// rail, then around the row of cones outside the main gate.
+function gateWalk(id, line) {
+  const p = (u, v) => sitePoint(gateOne, u, v)
+  if (id === 376414386) return [...line.slice(0, -1), p(11.04, -3.38), p(11.04, 1.31)]
+  if (id === 1429654266) return [p(11.04, 1.31), p(10.51, 2.96), p(9.61, 9.18), ...line.slice(1)]
+  return line
+}
 const surveyedRoads = westRoads(source.roads)
   .map(northRoad)
   .filter(Boolean)
@@ -845,7 +854,7 @@ const surveyedRoads = westRoads(source.roads)
     name,
     type,
     width,
-    id === -2077 || id === -2079 ? line.map(academicDrive) : line,
+    id === -2077 || id === -2079 ? line.map(academicDrive) : gateWalk(id, line),
     ...rest,
   ])
 const roads = campusPaths(surveyedRoads, buildings, bounds, gardens)

@@ -31,7 +31,40 @@ function align([id, , , , path]) {
         [413.53, -356.42],
       ]
     case 618745152:
-      return [path[0], [185.19, 580.21], [174.5, 580.13], path.at(-1)]
+      return [path[0], [191.21, 576.13], [187.13, 580.14], [174.5, 580.13], path.at(-1)]
+    case 376530517:
+      // Keep the service lane between the diagonal residence returns
+      // and the rear wall of the shared street.
+      return [
+        path[0],
+        [361.36, 334.18],
+        [359.92, 355.54],
+        [355.21, 361.86],
+        [308.67, 407.29],
+        [220.53, 495.21],
+        path.at(-1),
+      ]
+    case 1378255905:
+      // The pond walk and the loop round court 16 have the same source
+      // way ID. They meet on the street side of the western fence.
+      if (len(path[0], path.at(-1)) < 0.1)
+        return [
+          [-225.39, 451.29],
+          [-225.66, 497.42],
+          [-224.29, 503.14],
+          [-219.44, 506.24],
+          [-151.32, 506.24],
+          ...path.slice(5, 11),
+          [-221.56, 429.09],
+          [-225.39, 433.87],
+          [-225.39, 451.29],
+        ]
+      return [[-225.39, 451.29], ...path.slice(1)]
+    // Two pavements previously bypassed Gate 2 through the fence.
+    case 1429654267:
+      return [...path.slice(0, 6), [-43.27, -526.96], [-36.87, -514.5], ...path.slice(-2)]
+    case 386824702:
+      return [...path.slice(0, -4), [-50.77, -528.72], [-42.09, -511.82], ...path.slice(-3)]
     case 376532795:
       return [path[0], [205.52, 64.51], [185.83, 44.97], path.at(-1)]
     case 386836316:
@@ -73,7 +106,7 @@ function align([id, , , , path]) {
         [60.06, 398.85],
         [182.4, 399.62],
         [300.89, 400.64],
-        [307.29, 406.26],
+        [308.67, 407.29],
       ]
     case 376530529:
       return path.slice(0, -1)
@@ -81,23 +114,40 @@ function align([id, , , , path]) {
       return [...path.slice(0, -1), [-238.12, -98.92], [-244.35, -93.69]]
     case 376532636:
       return [path[0], [-28.02, -255.46], [-26.93, -246.1], [-21.12, -237.54], [-12.2, -230.3], ...path.slice(5)]
-    // Short return between compounds 13 and 14. The section in front of
-    // B7 and B8 is a footway, not a second through street.
+    // The lane in front of B12/B13 is internal to the 14th court.
     case 376546853:
       return [
-        [-221.24, -349.49],
+        [-227.31, -349.49],
         [-267.67, -349.52],
-        [-290.54, -349.92],
+        [-284.41, -349.92],
       ]
     case 376546862:
-      return [...path.slice(0, 6), [-289.26, -312.11], [-285.24, -307.76], [-280.02, -306.94], [-152.3, -306.56]]
+      return [...path.slice(0, 6), [-289.44, -311.07], [-286.75, -307.41], [-280.02, -306.94], [-152.3, -306.56]]
     case -2074:
       return [
         [-249.84, -302.29],
-        [-286.74, -302.43],
-        [-287.92, -380.19],
+        [-284.93, -302.43],
+        [-289.52, -309.62],
+        [-290.26, -366.71],
+        [-283.1, -380.19],
         [-199.03, -380.62],
       ]
+    case -2075:
+      return [[-197.17, -415.36], [-157.42, -419.89], [-157.42, -462.18], path.at(-1)]
+    case -2076:
+      return [[-38.71, -511.3], [-16.58, -522.27], [1.12, -535.39], [78.12, -562.55], ...path.slice(3)]
+    case -2534:
+      return [
+        [-192.65, -409.58],
+        [-192.65, -386.21],
+        [-135.46, -385.79],
+        [-135.46, -409.58],
+        [-192.65, -409.58],
+      ]
+    case -2538:
+      return [path[0], path[1], [-203.58, -264.63], [-199.85, -267.53], path[3], path[4]]
+    case -2539:
+      return [path[0], path[1], [-254.14, -201.04], [-251.02, -206.56], path[3], path[4]]
     case -2061:
       return [
         [-122.52, -186],
@@ -179,7 +229,7 @@ function align([id, , , , path]) {
       ]
     case -2086:
       return [
-        [-220.65, 465.74],
+        [-225.66, 465.74],
         [-255.57, 467.39],
         [-273.49, 462.22],
         [-276.13, 469.01],
@@ -194,20 +244,20 @@ function align([id, , , , path]) {
         [61.35, 683.84],
         [62.91, 692.47],
         [73.52, 695.08],
-        [87.69, 694.7],
+        [85.37, 694.18],
       ]
     case -2088:
       return [
-        [189.54, 585.96],
-        [187.26, 598.64],
-        [171.46, 613.54],
-        [112.78, 670.22],
-        [89.65, 693.58],
-        [58, 720],
+        [174.98, 586.18],
+        [173.44, 600.21],
+        [169.93, 610.21],
+        [112.78, 669.12],
+        [85.37, 694.18],
+        [57.53, 718.9],
         [-26, 800],
         [-110, 863],
-        [-186.44, 800.05],
-        [-227.4, 762.18],
+        [-183.42, 795.16],
+        [-225.49, 752.17],
         [-250.41, 644.32],
         [-259.43, 581.86],
         [-267.95, 552.92],
@@ -230,8 +280,9 @@ function adjust(row) {
   const line = align(row)
   if (!line) return []
   if (line === row[4]) return [row]
-  const [id, name, t, w, , , deck, level] = row
-  return [[id, name, t, id === 376546853 ? 4.18 : w, line, 1, deck, level]]
+  const [id, name, t, w, , local, deck, level] = row
+  const width = id === 376546853 ? 3.84 : id === 618745152 ? 1.96 : w
+  return [[id, name, t, width, line, local, deck, level]]
 }
 
 // The repeated south courts have two or three accommodation rows. Fit
@@ -251,7 +302,7 @@ export function campusPaths(rows, buildings, bounds, gardens) {
     courts.set(b.name, court)
   }
   for (const group of courts.values()) {
-    const lodge = group.find((b) => b.kind === 'lodge').plan
+    const { id, plan: lodge } = group.find((b) => b.kind === 'lodge')
     const rows = []
     for (const b of group) {
       const info = bounds(b.geo.flat(2))
@@ -265,32 +316,36 @@ export function campusPaths(rows, buildings, bounds, gardens) {
     }
     rows.sort((a, b) => a.z - b.z)
     const bars = rows.map((r) => ({ ...bounds(r.points), blocks: r.buildings }))
-    const limits = [bars[0].zmin - 2.91]
+    const limits = [bars[0].zmin - (id === 159 ? 1.82 : id === 76 ? 2.14 : 2.91)]
     for (let i = 1; i < bars.length; i++) limits.push((bars[i - 1].zmax + bars[i].zmin) / 2)
-    limits.push(bars.at(-1).zmax + 2.91)
-    const west = Math.min(...bars.map((b) => b.xmin)) - 2.14
-    const east = Math.max(...bars.map((b) => b.xmax)) + 2.14
-    // The two eastern courts stop at the diagonal edge of Shangyuan Road.
-    // The old rectangular loops ran through the retail arcades.
-    const corner = group.some((b) => b.id === 69) ? 724 : group.some((b) => b.id === 76) ? 721 : Infinity
-    for (const z of limits) {
-      // Shallow dogleg in the break between the two north wings. The
-      // entrance canopy posts on courts 4 and 5 sit in this narrow aisle.
-      if (lodge.yaw === Math.PI && z === limits[1])
-        walk(
-          2.14,
-          [west, z],
-          [lodge.x - 7.4, z],
-          [lodge.x - 4.21, z - 0.71],
-          [lodge.x + 4.21, z - 0.71],
-          [lodge.x + 7.4, z],
-          [east, z]
-        )
+    const tight = [146, 114, 128].includes(id)
+    limits.push(bars.at(-1).zmax + (tight ? 1.84 : 2.91))
+    const narrow = [61, 69, 76].includes(id)
+    const west = Math.min(...bars.map((b) => b.xmin)) + (narrow ? 1.87 : -2.14)
+    const east = Math.max(...bars.map((b) => b.xmax)) + (id === 69 ? 0.7 : id === 146 ? 1.96 : 2.14)
+    const corner = id === 69 ? 707.41 : id === 76 ? 706.86 : Infinity
+    const gate = bars.findIndex((b) => b.blocks.some((k) => k.kind === 'lodge'))
+    for (const [i, z] of limits.entries()) {
+      // The forecourt of 4 and 5 is outside. Do not draw a continuous
+      // footway through its two fences, nor behind the gatehouse wings.
+      if (lodge.yaw === Math.PI && i <= gate) {
+        along(z, west, lodge.x - 7.7)
+        along(z, lodge.x + 7.7, east)
+      } else if (id === 146 && i === limits.length - 1)
+        walk(2.14, [west, z], [161.74, z], [171.36, 577.68], [184.6, 577.68])
       else along(z, west, Math.min(east, corner - z))
     }
-    cross(west, limits[0], limits.at(-1))
-    cross(east, limits[0], Math.min(limits.at(-1), corner - east))
-    if (corner < Infinity) walk(2.14, [east, corner - east], [corner - limits.at(-1), limits.at(-1)])
+    // There is no aisle between the street and the lodge in courts 1–3.
+    // In the others the two side paths stop at the gatehouse walls.
+    for (const side of [-1, 1]) {
+      if ((side < 0 && narrow) || id === 69) continue
+      const u = side < 0 ? west : east
+      const end = side < 0 ? limits.at(-1) : Math.min(limits.at(-1), corner - east)
+      if (lodge.yaw === (side * Math.PI) / 2) {
+        cross(u, limits[0], limits[gate])
+        cross(u, limits[gate + 1], end)
+      } else cross(u, limits[0], id === 146 && side > 0 ? 574.79 : end)
+    }
     for (const [i, bar] of bars.entries()) {
       for (const b of bar.blocks) {
         const { x, zmin } = bounds(b.geo.flat(2))
@@ -298,7 +353,6 @@ export function campusPaths(rows, buildings, bounds, gardens) {
         if (b.kind === 'dorm' && zmin - limits[i] > 2.41) cross(x, limits[i], zmin - 1.55, 2.4)
       }
     }
-    const gate = bars.findIndex((b) => b.blocks.some((k) => k.kind === 'lodge'))
     const forward = lodge.depth / 2 + lodge.apron
     const from = sitePoint(lodge, 0, forward)
     const centre = sitePoint(lodge, 0, -29.1)
@@ -329,16 +383,14 @@ export function campusPaths(rows, buildings, bounds, gardens) {
     const b = buildings.find((q) => q.id === id).plan
     walk(2.76, sitePoint(b, 0, -b.depth / 2 - 1.98), sitePoint(b, 0, b.depth / 2 + b.apron))
   }
-  // The western court already opens onto the east-west access road.
-  // The eastern path narrows between the lodge and the B7 steps.
-  along(-347.15, -218.56, -156.91)
+  // Keep the transverse paths on the inside of both return fences.
+  along(-347.15, -216.65, -156.91)
   for (const [a, b, c, d, width] of [
-    [-218.56, -156.91, -347.15, -328.21, 1.94],
-    [-287.55, -227.1, -349.68, -330.36, 2.14],
+    [-216.65, -156.91, -347.15, -328.01, 1.94],
+    [-284.41, -227.31, -349.68, -330.36, 2.14],
   ]) {
     along(d, a, b, width)
     cross(a, c, d)
-    cross(b, c, d)
   }
   for (const x of [-190.32, -264.27]) cross(x, -347.33, -329.22, 4.55)
   for (const x of [-192.15, -172.22]) cross(x, 456.54, 475.32, 2.41)

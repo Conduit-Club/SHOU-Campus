@@ -24,52 +24,43 @@ export const transportPlan = {
   h: 6.6,
 }
 
-// Site plan for the four stepped apartment bars between compounds 13/14
-// and Yuanding Road. The old two diagonal access lines crossed three towers.
-// Each new route feeds both the ground surfaces and the two base maps.
+// Internal circulation behind B19 and B20. End each lane on its own
+// side of the dividing fences. There is no through drive across the two.
 const driveway = (id, width, points) => [id, '', 'side', width, smooth(points), 1]
 export const northDrives = [
   driveway(-2072, 5.5, [
-    [-353.4, -250.5],
-    [-331, -235.4],
-    [-320, -229.2],
+    [-311.42, -228.6],
     [-300, -228.5],
     [-270, -228.5],
     [-261, -230],
     [-256.8, -235.2],
     [-256, -248],
-    [-256, -276],
-    [-255.3, -284.2],
-    [-250, -290.4],
-    [-241, -291.9],
-    [-199, -291.9],
+    [-256.61, -268.56],
   ]),
   driveway(-2073, 6, [
-    [-353.65, -257.2],
-    [-354.5, -269.4],
-    [-353, -280.7],
     [-348.4, -285.5],
     [-340, -287.25],
     [-317, -287.25],
     [-299, -283.3],
     [-288, -282.8],
-    [-255, -282.8],
+    [-259.53, -282.8],
+    [-254.82, -284.93],
+    [-250, -290.4],
+    [-241, -291.9],
+    [-202.72, -291.9],
   ]),
   driveway(-1811, 5.1, [
     [-256, -244.8],
     [-253.7, -250.5],
     [-247, -254.85],
-    [-232, -255.45],
-    [-204, -255.43],
-    [-197, -255.2],
-    [-194.4, -256.2],
+    [-242.37, -254.86],
   ]),
   driveway(-1812, 4.8, [
     [-300, -283.6],
     [-295.9, -287.7],
-    [-294.3, -296.2],
-    [-294.5, -320.3],
-    [-295.5, -323.5],
+    [-295.24, -296.2],
+    [-297.41, -320.3],
+    [-297.87, -323.5],
     [-300, -324.3],
     [-340.3, -324.6],
     [-346.7, -323.7],
@@ -79,16 +70,15 @@ export const northDrives = [
   driveway(-1813, 4.9, [
     [-294.5, -288],
     [-289.6, -294.6],
-    [-288.4, -302.7],
-    [-285.1, -308.9],
+    [-286.29, -295.26],
   ]),
 ]
 const laneBorder = (path, w) => [...offset(path, w / 2), ...offset(path, -w / 2).reverse()]
-const ends = [-324.53, -287.3, -282.85, -228.45, -291.96, -255.4, -228.55, -194.2]
+const ends = [-324.53, -287.3, -273.62, -228.45, -291.96, -263.74, -228.55, -200.61]
 export const northFootway = (id) => id <= -2505 && id >= -2512
 export const courtLinks = [
   [
-    [-263.3, -285.95],
+    [-263.3, -271.03],
     [-263.3, -256.1],
     [-267.6, -249],
     [-275, -246.7],
@@ -99,10 +89,6 @@ export const courtLinks = [
     [-249, -253.03],
     [-255.8, -253.1],
     [-263.3, -253.1],
-  ],
-  [
-    [-221.4, -308.9],
-    [-221.4, -291.9],
   ],
 ]
 // Include the paved margin in the planting exclusion.

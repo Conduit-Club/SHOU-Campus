@@ -21,6 +21,7 @@ import {
 import { bays, edgeOfRoad, streetFrame, fromStreet } from './shangyuan-plan.js'
 import { theatreParking } from './theatre-grounds.js'
 import { inBays, parkingRows, pitch } from './parking.js'
+import { nearBarrier } from './enclosure-plan.js'
 import { northFootway, thirdGate } from './north-courts.js'
 import { atPond } from './first-plan.js'
 import { strip } from './paving.js'
@@ -389,6 +390,7 @@ export function streetLife(world) {
               !onGateApproach(x, z, 1.1) &&
               !besideGate(x, z, 1.1) &&
               !onSideCrossing(x, z, 1.2) &&
+              !nearBarrier(x, z, 0.56) &&
               !inBays(x, z, 0.66)
             ) {
               streetlights.push([x, z, yaw, 0.059, far ? 1.22 : 0.92])
@@ -566,6 +568,7 @@ export function streetLife(world) {
           !onGateApproach(x, z, 2.75) &&
           !besideGate(x, z, 3.2) &&
           !onSideCrossing(x, z, 2.6) &&
+          !nearBarrier(x, z, 2.76) &&
           Math.hypot(x - thirdGate.x, z - thirdGate.z) > 15 &&
           fitsCar(x, z, yaw, scale, parkedBoxes)
       ),
@@ -583,10 +586,15 @@ export function streetLife(world) {
     g.box('solid', 0, 0, 0, 0.154, 7.02, 0.154, 0x636560)
     g.box('light', 0, 6.95, 0.96, 0.24, 0.22, 2.05, 0xfbf4e6)
   })
-  props.place(seat, benches, '路椅', 132)
+  props.place(
+    seat,
+    benches.filter(([x, z]) => !nearBarrier(x, z, 1.19)),
+    '路椅',
+    132
+  )
   props.place(
     (g) => bicycle(g, 0x307e89),
-    cycles,
+    cycles.filter(([x, z]) => !nearBarrier(x, z, 1.13)),
     '校园自行车',
     82,
     (g) => g.box('solid', 0, 0.18, 0, 0.32, 0.73, 1.58, 0x456466)
@@ -596,6 +604,7 @@ export function streetLife(world) {
       const [x, z] = group[i]
       if (
         gates.some(([u, v]) => Math.hypot(x - u, z - v) < 7.13) ||
+        nearBarrier(x, z, 0.59) ||
         streetlights.some(([u, v]) => (x - u) ** 2 + (z - v) ** 2 < 0.8 ** 2) ||
         onGateApproach(x, z) ||
         inBays(x, z, 0.41) ||
