@@ -21,12 +21,12 @@ function approaches(blocks) {
     const north = b.number
       ? !southDoors.includes(b.number)
       : b.northUnits
-        ? [2, 3, 4, 5, 9, 10, 14].includes(b.northUnits[0])
+        ? [2, 3, 4, 5, 9, 10, 14, 18].includes(b.northUnits[0])
         : b.id === 58
     assert.equal(Boolean(b.passage), through, 'A' + b.number + ' undercroft')
-    if (b.eaves || b.entries) assert.equal(b.entryNorth, north, b.name + ' orientation ' + b.id)
+    assert.equal(b.entryNorth, north, b.name + ' orientation ' + b.id)
     for (let i = 0; i < units; i++) {
-      const u = x + w * ((i + 0.5) / units - 0.5)
+      const u = x + w * ((i + 0.5) / units - 0.5) + (b.entryOffset ?? 0)
       const label = b.number ? 'A' + b.number : b.northUnits ? 'B' + b.northUnits[i] : b.id + ' unit ' + i
       for (const s of through ? [-1, 1] : [north ? -1 : 1])
         targets.push({ x: u, z: z + s * (d / 2 + (b.eaves ? 1.92 : 2.25)), label })
@@ -146,10 +146,29 @@ export function checkDoorPlates(houses, layout) {
       const vertices = faces.get(key)
       const through = passages.includes(key)
       assert.equal(vertices?.length, through ? 8 : 4, 'Plate count ' + key)
-      if (b.plan || b.kind === 'link') continue
+      if (b.plan) {
+        const { yaw, gap, depth } = b.plan
+        // The plate on a lodge faces into the passage, on the entrant's
+        // left. An annex has its plate outside over the service door.
+        const [u, v] = sitePoint(b.plan, gap ? -gap / 2 + 0.14 : 0, depth / 2 + (gap ? -1.25 : 0.45))
+        const direction = yaw + (gap ? Math.PI / 2 : 0)
+        for (const [x, , z, nx, , nz] of vertices) {
+          assert(Math.hypot(x - u, z - v) < 0.42, 'Detached plate ' + key)
+          assert(nx * Math.sin(direction) + nz * Math.cos(direction) > 0.99, 'Reversed plate ' + key)
+        }
+        if (b.number && gap) {
+          const sign = houses.find((n) => n.getName().endsWith(' · residence' + b.id))
+          const units = layout.buildings.filter((u) => u.name === b.name && u.number).map((u) => u.number)
+          const format = (n) => 'A' + String(n).padStart(3, '0')
+          const range = format(Math.min(...units)) + '-' + format(Math.max(...units))
+          const text = sign.getMesh().listPrimitives()[0].getMaterial().getName()
+          assert(text.endsWith(' ' + range), b.name + ' gate sign must include ' + range)
+        }
+        continue
+      }
       const { x, z, w, d } = bounds(b.geo.flat(2))
-      const centre = x + w * ((i + 0.5) / numbers.length - 0.5)
-      const north = b.entryNorth ?? [24, 25].includes(b.id)
+      const centre = x + w * ((i + 0.5) / numbers.length - 0.5) + (b.entryOffset ?? 0)
+      const north = b.entryNorth ?? false
       for (const s of through ? [-1, 1] : [north ? -1 : 1]) {
         const corners = vertices.filter(
           ([u, , v, , , nz]) =>

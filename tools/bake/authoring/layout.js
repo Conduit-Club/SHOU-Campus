@@ -17,6 +17,7 @@ import { inBays, inAisle, aisles } from './parking.js'
 import {
   clearNorthBed,
   northDrives,
+  phaseFourDoors,
   northRoad,
   courtLinks,
   transportPlan,
@@ -202,46 +203,15 @@ const northUnits = {
 // The stair windows face north on BOTH rows. Read the openings at grade,
 // not the orientation of the roof. These are survey IDs in west-east order
 // on each court's north row, where the doors interrupt the balcony rail.
-const balconyEntries = new Set([
-  74,
-  73,
-  72,
-  79,
-  78,
-  77,
-  67,
-  66,
-  65, // courts 1–3
-  148,
-  147,
-  145,
-  144,
-  155,
-  154,
-  153,
-  152, // 4–5
-  121,
-  122,
-  123,
-  102,
-  101,
-  100,
-  89,
-  88,
-  87, // 6–8
-  133,
-  132,
-  131,
-  110,
-  109,
-  108,
-  97,
-  96,
-  95, // 9–11
-  10,
-  11,
-  59, // 13, 14, 16
-])
+const balconyEntries = new Set(
+  [
+    [74, 73, 72, 79, 78, 77, 67, 66, 65], // courts 1–3
+    [148, 147, 145, 144, 155, 154, 153, 152], // 4–5
+    [121, 122, 123, 102, 101, 100, 89, 88, 87], // 6–8
+    [133, 132, 131, 110, 109, 108, 97, 96, 95], // 9–11
+    [10, 11, 59], // 13, 14, 16
+  ].flat()
+)
 // A48–50 and A77–79 have open, level ground-floor passages between
 // courtyards. Retain one continuous footprint above the two solid sides.
 const throughUnits = new Set([48, 49, 50, 77, 78, 79])
@@ -467,6 +437,8 @@ const buildings = source.buildings.map((b) => {
     return residence({
       ...b,
       name: b.id === 47 || b.id === 49 ? '第18小区' : '第17小区',
+      entryNorth: phaseFourDoors[b.id].entryNorth,
+      entryOffset: phaseFourDoors[b.id].entryOffset,
       f: 10,
       h: 35.5,
     })
@@ -952,7 +924,7 @@ const surveyedRoads = westRoads(source.roads)
 const roads = campusPaths(surveyedRoads, buildings, bounds, gardens)
 roads.push([-1880, '', 'path', 1.46, northTrail, 1])
 roads.push(...northDrives)
-for (const [i, path] of courtLinks.entries()) roads.push([-1814 - i, '', 'path', i === 0 ? 4.24 : 3.56, path, 1])
+for (const [i, path] of courtLinks.entries()) roads.push([-1814 - i, '', 'path', [4.24, 3.56, 2.24][i], path, 1])
 const water = classroomWater(source.water)
 const surfaces = { ...source.surfaces, ...paving(source, roads, buildings, water) }
 // The raised reflecting pools have their own stone bottom. Close the

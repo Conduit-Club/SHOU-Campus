@@ -333,7 +333,8 @@ export function numberPlates(g, buildings) {
 
 const facesNorth = (b) => b.entryNorth ?? false
 const entryX = (b, w, index) =>
-  (b.entries ?? b.northUnits?.length) === 2 ? (index - 0.5) * w * 0.5 * (facesNorth(b) ? -1 : 1) : 0
+  ((b.entries ?? b.northUnits?.length) === 2 ? (index - 0.5) * w * 0.5 : (b.entryOffset ?? 0)) *
+  (facesNorth(b) ? -1 : 1)
 export function unitDoors(g, b, w, d) {
   g.frame(0, 0, facesNorth(b) ? PI : 0, () => {
     const n = b.entries ?? b.northUnits?.length ?? 1

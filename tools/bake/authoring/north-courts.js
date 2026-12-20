@@ -74,7 +74,15 @@ export const northDrives = [
   ]),
 ]
 const laneBorder = (path, w) => [...offset(path, w / 2), ...offset(path, -w / 2).reverse()]
-const ends = [-324.53, -287.3, -273.62, -228.45, -291.96, -263.74, -228.55, -200.61]
+// Off-centre lobby at the west stair core, visible in the phase IV
+// perspective. The fourth bar is across the B19 drive. Use its north
+// apron to reach that drive without going through court 18.
+export const phaseFourDoors = {
+  46: { entryOffset: -8.12, entryNorth: false, path: -2506, lane: -287.3 },
+  47: { entryOffset: -8.12, entryNorth: false, path: -2508, lane: -228.45 },
+  48: { entryOffset: -8.12, entryNorth: true, path: -2509, lane: -291.96 },
+  49: { entryOffset: -8.12, entryNorth: false, path: -2512, lane: -201.84 },
+}
 export const northFootway = (id) => id <= -2505 && id >= -2512
 export const courtLinks = [
   [
@@ -89,6 +97,15 @@ export const courtLinks = [
     [-249, -253.03],
     [-255.8, -253.1],
     [-263.3, -253.1],
+  ],
+  // B17 faces the garden inside the south fence. Its walk turns back
+  // along the end wall to meet the lane coming from the B20 lodge.
+  [
+    [-281.22, -201.84],
+    [-254, -201.84],
+    [-251.13, -205.4],
+    [-251.13, -222.73],
+    [-258.4, -232.76],
   ],
 ]
 // Include the paved margin in the planting exclusion.
@@ -106,18 +123,20 @@ export function northRoad(road) {
     ]
   if (id === -2072 || id === -2073) return false
   if (!northFootway(id)) return road
-  // The original short paths began in the middle of a building.
-  const [[x, z], [, end]] = line
-  const side = Math.sign(end - z)
+  // The imported pair of straight paths for each bar originated in the
+  // middle of its slab. Retain only the one facing the residential lobby.
+  const door = Object.values(phaseFourDoors).find((e) => e.path === id)
+  if (!door) return false
+  const [[x, z]] = line
+  const u = x + door.entryOffset
   return [
     id,
     name,
     type,
     width,
     [
-      // South doors project into the apron. Start on the open landing.
-      [x, z + (side > 0 ? 9.41 : -8.99)],
-      [x, ends[-2505 - id]],
+      [u, z + (door.entryNorth ? -9.5 : 9.5)],
+      [u, door.lane],
     ],
     ...rest,
   ]

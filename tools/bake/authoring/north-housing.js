@@ -55,22 +55,44 @@ export function phaseFourResidence(g, b) {
     step = h / b.f,
     pitch = (w - 0.86) / 10
   g.frame(x, z, 0, () => {
-    subdivision(g, 'paleBalcony', shape(0, 0, w - 0.28, d - 0.36), 0.08, h, 0xeeeae3, pitch, b.f)
+    subdivision(g, 'paleBalcony', shape(0, 0, w - 0.28, d - 0.36), step, h, 0xeeeae3, pitch, b.f - 1)
+    g.box('brick', 0, 0.08, 0, w - 0.32, step - 0.06, d - 0.12, 0x989696)
     g.trim(0, 0.1, 0, w + 0.08, 0.42, d + 0.27, 0x80776e)
     for (const s of sides) {
       g.frame(0, (s * d) / 2, s > 0 ? 0 : PI, () => {
-        for (let j = 0; j < b.f; j++) {
+        const front = s < 0 === b.entryNorth
+        const entry = s * b.entryOffset
+        for (let i = -5; i <= 5; i++) {
+          const u = (i * (w - 3.5)) / 10
+          if (front && Math.abs(u - entry) < 3.81) continue
+          g.pane(u, 1.02, 0.013, 1.47, 1.53, 0.15, glass)
+          g.trim(u, 0.952, 0.047, 1.73, 0.093, 0.32, edge)
+          g.trim(u, 1.06, 0.103, 0.062, 1.49, 0.068, slate)
+        }
+        if (front) {
+          g.frame(entry, 0, 0, () => {
+            g.pane(0, 0.13, 0.053, 6.74, 2.76, 0.147, glass)
+            for (const t of sides) {
+              for (let i = 0; i < 4; i++) g.trim(t * (2.14 + i * 0.32), 0.12, 0.38, 0.17, 2.84, 0.78, 0x806047)
+              g.trim(t * 3.51, 0.11, 0.34, 0.24, 2.83, 0.89, 0x70523d)
+              g.pane(t * 4.14, 1.02, 0.11, 0.61, 1.35, 0.154, 0xd3bb86)
+            }
+            g.trim(0, 2.86, 0.51, 7.59, 0.17, 1.34, 0x674f42)
+            g.trim(0, 3.01, 0.57, 7.82, 0.21, 1.55, edge)
+          })
+        }
+        for (let j = 1; j < b.f; j++) {
           const y = j * step
           g.trim(0, y + 0.12, 0.08, w + 0.16, 0.29, 1.21, edge)
-          if (j > 0) g.trim(0, y + 1.04, 0.54, w - 0.8, 0.072, 0.08, slate)
+          g.trim(0, y + 1.04, 0.54, w - 0.8, 0.072, 0.08, slate)
         }
         for (let i = -5; i <= 5; i++) {
           const u = i * pitch,
             end = Math.abs(i) === 5
-          g.trim(u, 0.13, 0.1, end ? 0.73 : 0.34, h - 0.16, 1.01, edge)
+          g.trim(u, step, 0.1, end ? 0.73 : 0.34, h - step, 1.01, edge)
           if (Math.abs(i) <= 2 && i !== 0) {
-            g.pane(u, 0.5, 0.61, 1.19, h - 0.84, 0.21, glass)
-            for (const t of sides) g.trim(u + t * 0.61, 0.39, 0.68, 0.104, h - 0.51, 0.29, 0x9b9492)
+            g.pane(u, step, 0.61, 1.19, h - step - 0.31, 0.21, glass)
+            for (const t of sides) g.trim(u + t * 0.61, step, 0.68, 0.104, h - step, 0.29, 0x9b9492)
             for (let j = 1; j < b.f; j++) {
               g.trim(u, j * step - 0.11, 0.73, 1.24, 0.19, 0.09, 0x736f67)
               g.trim(u, j * step + 0.18, 0.73, 1.22, 0.07, 0.11, 0xb4afab)

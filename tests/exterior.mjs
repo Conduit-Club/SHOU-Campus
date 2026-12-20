@@ -360,7 +360,7 @@ function dormWalks() {
     const sign = b.entryNorth ? -1 : 1
     for (let n = 0; n < units; n++) {
       count++
-      const cx = x + ((n + 0.5) / units - 0.5) * w
+      const cx = x + ((n + 0.5) / units - 0.5) * w + (b.entryOffset ?? 0)
       if (b.passage) {
         for (const offset of [-0.71, 0, 0.71]) {
           const a = [cx + offset, z - d / 2 - 1.65]
@@ -395,7 +395,7 @@ function dormWalks() {
     const units = b.entries ?? b.northUnits?.length ?? 1
     const side = b.entryNorth || b.kind === 'grad' ? -1 : 1
     for (let n = 0; n < units; n++) {
-      const cx = x + ((n + 0.5) / units - 0.5) * w
+      const cx = x + ((n + 0.5) / units - 0.5) * w + (b.entryOffset ?? 0)
       pass(cx, z + side * (d / 2 + 2.25), b.name + ' entrance ' + b.id)
       count++
     }
@@ -951,6 +951,19 @@ for (const id of westBuildings.keys()) points(houses, new RegExp(' · 西区 ' +
 for (const id of [21, 37, 56]) points(houses, new RegExp(' · westLab' + id + '$'))
 points(houses, /学生小区 · 庭院 · garden/)
 checkDoorPlates(houses, layout)
+// The nine residential floors above each phase IV lobby have one
+// continuous recessed wall. Missing its last storey leaves an open roof.
+for (const id of [46, 47, 48, 49]) {
+  const block = layout.buildings.find((b) => b.id === id)
+  const { x, z, w, d } = bounds(block.geo.flat(2))
+  const facade = points(houses, new RegExp(block.name + ' · paleBalcony$'))
+  for (const dx of [-w / 2, w / 2])
+    for (const dz of [-d / 2, d / 2]) {
+      const heights = facade.filter(([u, , v]) => Math.hypot(u - x - dx, v - z - dz) < 0.4).map(([, y]) => y)
+      assert(Math.abs(Math.min(...heights) - 3.14) < 0.05, 'Missing first balcony at ' + id)
+      assert(Math.abs(Math.max(...heights) - 31.38) < 0.05, 'Open top floor at ' + id)
+    }
+}
 for (const b of links) points(houses, new RegExp(b.name + ' · 架空连廊 · paving'))
 assert.equal(houses.filter((n) => /宿管楼 · brick$/.test(n.getName())).length, lodges.length)
 for (const [x, y, z] of points(houses, /宿管楼 · /)) assert(y <= 4.561, 'Multi-storey lodge at ' + [x, z])
@@ -965,7 +978,9 @@ console.log(
     lodges.length +
     ' lodges, ' +
     links.length +
-    ' passages, ' +
+    ' raised galleries, ' +
+    layout.buildings.filter((b) => b.passage).length +
+    ' ground-floor passages, ' +
     (numbered.length + north.length) +
     ' numbers, ' +
     2 * lanes +

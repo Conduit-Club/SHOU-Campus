@@ -82,8 +82,18 @@ export function checkBoundaryPlan(layout, land) {
           ends.some((p) => inside(p, room)),
           id + ' detached lodge'
         )
+      if (lodge.id === 57 && points.every(([, z]) => z === lodge.plan.z)) {
+        // A common forecourt connects the two gardens in court 16.
+        const [west, east] = points
+        assert(
+          linked.some((l) => l.points !== points && l.points.some((p) => len(p, west) < 0.01)),
+          'Loose garden divider'
+        )
+        const clearance = lodge.plan.x - lodge.plan.depth / 2 - east[0]
+        assert(clearance > 3.85 && clearance < 4.45, 'Wrong garden access width')
+        continue
+      }
       for (const pt of [points[0], points.at(-1)]) {
-        if (lodge.id === 57 && pt[1] === lodge.plan.z) continue
         assert(
           blocks.some((b) => b.geo.some(([ring]) => inside(pt, ring))),
           id + ' loose fence at ' + pt
