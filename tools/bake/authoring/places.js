@@ -128,7 +128,7 @@ const catalog = [
     [-274, 1, 367],
     [-415, 150, 556, -269, 1, 366, 42],
     [westFlag.x, 309, westFlag.x, westFlag.z, 5.4],
-    '西操场 体育场 田径场 升旗台',
+    '西操场 体育场 田径场',
   ],
   [
     'region',
@@ -441,6 +441,26 @@ for (const [id, title, x, z] of [
     words: '校内 ' + title.replace(/第(.)教学楼/, '$1教'),
   })
 }
+places.push({
+  id: 'flag',
+  title: '西操场升旗台',
+  short: '升旗台',
+  pin: [westFlag.x, 14.5, westFlag.z - 0.4],
+  pose: [westFlag.x, 38, westFlag.z + 88, westFlag.x, 3, westFlag.z + 9, 42],
+  walk: [westFlag.x, westFlag.z + 26, westFlag.x, westFlag.z, 6.6],
+  words: '升旗台 旗杆 国旗 北弯道 西体育场',
+})
+const [stripeX, stripeZ] = fromJunction(0, gateSix.crossing)
+const [exitX, exitZ] = fromJunction(0, gateSix.gate - 30)
+places.push({
+  id: 'crosswalk',
+  title: '六号门外人行横道',
+  short: '出校过街',
+  pin: [stripeX, 0.3, stripeZ],
+  pose: [exitX, 32, exitZ, stripeX, 0.1, stripeZ, 52],
+  walk: [...fromJunction(-7.1, gateSix.gate + 1.97), ...fromJunction(-7.1, gateSix.crossing), 0.42],
+  words: '6号门 六号门 斑马线 上元路 公交站 出校',
+})
 const [stoneX, stoneZ] = atPond(...monument)
 places.push({
   id: 'pond',

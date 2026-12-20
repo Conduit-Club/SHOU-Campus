@@ -153,7 +153,10 @@ async function desktop(browser, url) {
   const field = p.locator('input[aria-label=搜索]')
   await field.fill('七道门')
   ok((await p.locator('.place-item').count()) === 7, 'historic gates are searchable')
-  for (const [number, community] of [
+  for (const [query, place] of [
+    ['升旗台', 'flag'],
+    ['斑马线', 'crosswalk'],
+    ['气象观测场', 'b163'],
     ['4号楼', 'b68'],
     ['A25', 'b140'],
     ['二十五号楼', 'b140'],
@@ -169,11 +172,11 @@ async function desktop(browser, url) {
     ['B区19号楼', 'b46'],
     ['B20', 'b166'],
   ]) {
-    await field.fill(number)
+    await field.fill(query)
     ok(
       (await p.locator('.place-item').count()) === 1 &&
-        (await p.locator('[data-place=' + community + ']').count()) === 1,
-      number + ' resolves to ' + community
+        (await p.locator('[data-place=' + place + ']').count()) === 1,
+      query + ' resolves to ' + place
     )
   }
   await field.fill('信息工程大楼')

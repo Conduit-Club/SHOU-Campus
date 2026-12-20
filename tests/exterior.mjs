@@ -438,6 +438,19 @@ function passages() {
         )
     }
   }
+  const [x, z, tx, tz] = locations.places.find((p) => p.id === 'crosswalk').walk
+  spaced(
+    [
+      [x, z],
+      [tx, tz],
+    ],
+    0.13,
+    (p) => {
+      const [u] = toJunction(...p)
+      assert(u < -gateSix.curb && u > -gateSix.curb - gateSix.walk, 'Exit view leaves the footway')
+      pass(...p, 'Walk straight ahead to the Gate 6 crossing')
+    }
+  )
   for (const u of [-8.8, -7.1, 7.1, 8.8]) {
     for (let v = gateSix.gate - 9; v <= gateSix.crossing; v += 0.25)
       pass(...fromJunction(u, v), 'Gate 6 pedestrian access')
