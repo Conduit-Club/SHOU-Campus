@@ -65,7 +65,7 @@ SHOU-Campus/
 | 教学科研与海剧场 | `blocks.js`、`first-plan.js`、`first.js`、`water-court.js`、`classroom-plan.js`、`theatre-grounds.js` |
 | 学院、科研楼与行政楼 | `faculty-plan.js`、`lakefront-plan.js`、`research-plan.js`、`west-plan.js`、`north-courts.js` |
 | 图文信息中心 | `library.js`、`tower.js`、`podium.js` |
-| 公寓、食堂、活动中心与风雨操场 | `residence.js`、`dormitory.js`、`campus-life.js`、`service-plan.js`、`workyards.js` |
+| 公寓、食堂、活动中心与风雨操场 | `residence.js`、`dormitory.js`、`graduate.js`、`north-housing.js`、`campus-life.js`、`service-plan.js`、`workyards.js` |
 | 上元路共享区 | `shangyuan-plan.js`、`shared.js`、`shop-windows.js` |
 | 体育场、看台和体育馆 | `sports.js`、`stands.js`、`gym.js` |
 | 校界、院落与场地围栏 | `campus-limit.js`、`enclosure-plan.js`、`barriers.js` |
@@ -87,6 +87,18 @@ pixi run pnpm exec node tests/exterior.mjs
 [楼前踏步](../tools/bake/authoring/entry-steps.js)使用建筑的局部坐标。面朝建筑时，局部 +Z 从门向外，+X 在观察者右手边。参数 `top` 和 `base` 表示模型中的门槛与梯脚标高，`count` 包含最后一级进入平台的高度变化。`ramps: [-1]` 将侧坡放在左边。游泳馆先上前场，再从前场标高起算门前的踏步和侧坡。
 
 `Kit.guard` 把扶手、矮墙和台阶侧挡的折线写入导航数据，解决水平碰撞切面低于或高于局部栏杆时的漏挡。步行时在相邻踏面的边缘保留微小重叠，落脚点取较高的一面。[入口测试](../tests/entrances.mjs)通过导出后的顶面三角形复核落脚高度。
+
+### 学生小区
+
+先对照[逐院门向表](SURVEY.md#学生小区与楼门朝向)。`layout.js` 中的 `id` 对应测绘轮廓，`number` 是 A 区楼号，`northUnits` 按从西到东记录同一轮廓上的 B 区楼号。门向、门位和院门朝向分别控制。
+
+- `entryNorth` 仅决定单元门朝哪面。A 区屋面、北侧楼梯窗、南侧阳台各自建模。带 `passage` 的单元在首层拆成两片 `groundGeo`，楼上仍用完整轮廓。与之不同，A025、A035 的整段连廊由 `base` 架空。
+- `entryOffset` 是主门中心相对单元中心的东西向偏移，向西取负值。四期楼在 [north-courts.js](../tools/bake/authoring/north-courts.js) 另用 `rearOffset` 标出南侧次门。主门和次门之间保留实体首层。改门位时同步检查门牌、铺装、立面开口和步行进路。
+- 宿管楼的 `plan.yaw` 从门内朝街确定。[小区围栏](../tools/bake/authoring/enclosure-plan.js)从宿管楼两翼接到山墙或配套房。钢制侧门按关闭建模。第 12、15 小区的 `towerEntries` 从楼房北墙算出前室、横廊与院门的位置，`wings` 提供围栏接点和地图轮廓。
+
+[小区测试](../tests/housing.mjs)按楼号独立核对门向，解码门牌纹理坐标并检查牌面朝向。暂时封住每院唯一入口，从内侧搜索 93 个住宿单元的 103 处门前落脚点，包括 6 处反向通道口、4 处独立次门。初始轮廓和精细碰撞两种状态下都应能走到每一处，同时不能绕到街上。[室外测试](../tests/exterior.mjs)另查 26 道侧坡、穿楼门洞的双向移动、固定车架、车辆和行人双脚的落地高度。位置可用 `?view=b82&mode=walk`、`?view=b25&mode=walk` 和 `?view=b166&mode=walk` 复查。
+
+[地点与室内搜索](../src/content/catalog.ts)接受带前导零的楼号。室内样本有共用的房间和适用范围，按完整小区编号匹配。[浏览器测试](../tests/smoke.mjs)逐一检查 119 个带前导零或满三位的楼号与 18 个小区名。点击楼栋时，建筑信息从同一份轮廓数据读取楼门朝向。
 
 ### 围墙和入口
 
