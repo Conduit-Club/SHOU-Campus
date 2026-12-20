@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import { BufferAttribute } from 'three'
-import { NodeIO } from '@gltf-transform/core'
+import { Document, NodeIO } from '@gltf-transform/core'
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
 import { MeshoptDecoder } from 'meshoptimizer'
+import { envelope, planAudit } from '../tools/shared/plan-audit.mjs'
 import layout from '../public/navigation/footprints.json' with { type: 'json' }
 import locations from '../src/content/places.json' with { type: 'json' }
 import { createWalker } from '../src/engine/navigation/walk.js'
@@ -44,6 +45,37 @@ import {
   gardens,
   shape,
 } from '../tools/bake/authoring/layout.js'
+
+// Detect a bad projection even when both real exports contain the same error.
+{
+  const outline = shape(31, -64, 12, 5, Math.PI / 6)
+  for (const ring of [outline, outline.toReversed()]) {
+    const { x, z, length, width, bearing } = envelope([ring])
+    assert(Math.hypot(x - 31, z + 64, length - 12, width - 5, bearing - 60) < 1e-7)
+  }
+  const audit = planAudit([{ id: 1, geo: [[shape(9, -9, 4, 6), shape(9, -9, 2, 2)]] }])
+  function slab(width, height) {
+    const doc = new Document()
+    const points = new Float32Array([0, 0, 0, width, 0, 0, width, 0, 6, 0, 0, 6])
+    const pos = doc.createAccessor().setType('VEC3').setArray(points)
+    const indices = doc
+      .createAccessor()
+      .setType('SCALAR')
+      .setArray(new Uint16Array([0, 1, 2, 0, 2, 3]))
+    const part = doc.createPrimitive().setAttribute('POSITION', pos).setIndices(indices)
+    const node = doc.createNode().setMesh(doc.createMesh().addPrimitive(part)).setTranslation([2, height, -5])
+    doc.createNode().setTranslation([5, 0, -7]).addChild(node)
+    return doc.getRoot()
+  }
+  // The roof strip covers 6 of 20 square metres after the courtyard
+  // is excluded. Full-width paving below it must not count as a roof.
+  audit.add('academics', slab(1, 4))
+  audit.add('plaza', slab(4, 0.1))
+  audit.add('overview', slab(4, 4))
+  const [row] = audit.rows()
+  assert.equal(row.fine, 30)
+  assert.equal(row.far, 100)
+}
 
 // Use the same files as the viewer. Reading the generated plan alone would
 // miss a misplaced car, a stale collision mesh or an old distant instance.

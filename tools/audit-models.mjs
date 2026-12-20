@@ -6,10 +6,12 @@ import sharp from 'sharp'
 import fs from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
+import { planAudit, planReport } from './shared/plan-audit.mjs'
 
 const read = async (path) => JSON.parse(await fs.readFile(path, 'utf8'))
 const { rooms, sources } = await read('src/content/rooms.json')
 const { places, photos, highlights } = await read('src/content/places.json')
+const survey = planAudit((await read('public/navigation/footprints.json')).buildings)
 const ids = new Set(places.map((p) => p.id))
 const io = new NodeIO()
   .registerExtensions(ALL_EXTENSIONS)
@@ -98,6 +100,7 @@ for (const info of files.sort((a, b) => a.name.localeCompare(b.name))) {
   )
   const d = await io.readBinary(raw)
   const root = d.getRoot()
+  if (group === 'campus') survey.add(id, root)
   const data = root
     .listNodes()
     .map((n) => n.getExtras())
@@ -170,6 +173,18 @@ assert(!missing.size && !missingRooms.size, 'GLB catalogue incomplete')
 report.errors = report.files.reduce((s, r) => s + r.errors, 0)
 report.warnings = report.files.reduce((s, r) => s + r.warnings, 0)
 await fs.mkdir('reports', { recursive: true })
+const rows = survey.rows()
+assert(
+  rows.length > 0 && new Set(rows.map((r) => r.b.id)).size === rows.length,
+  'Missing or duplicate campus outlines'
+)
+for (const { b, fine, far } of rows)
+  assert(
+    fine >= 98 && far >= 98,
+    b.id + ' ' + b.name + ' projection coverage: detail ' + fine.toFixed(2) + '%, overview ' + far.toFixed(2) + '%'
+  )
+console.log('Verified ' + rows.length + ' plan records against both GLB tiers')
+await fs.writeFile('reports/exterior.md', planReport(rows))
 await fs.writeFile('reports/models.json', JSON.stringify(report, null, 2) + '\n')
 const { files: checked, ...summary } = report
 console.log({ ...summary, models: checked.length })
