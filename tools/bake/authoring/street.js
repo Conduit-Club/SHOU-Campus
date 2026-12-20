@@ -286,9 +286,8 @@ function pool(mats) {
   return { place, root }
 }
 
-export function streetLife(world) {
-  const { mats } = world,
-    root = new T.Group(),
+export function streetLife({ mats, treads }) {
+  const root = new T.Group(),
     g = new Kit(mats, 890)
   // Independent streams keep the street population stable when a bay
   // is added. Continue the original stream after the bicycle stands.
@@ -586,6 +585,24 @@ export function streetLife(world) {
     82,
     (g) => g.box('solid', 0, 0.18, 0, 0.32, 0.73, 1.58, 0x456466)
   )
+  // The figures have a fixed stride on level ground. An offset companion
+  // can land on a step even when the sampled route is clear. Check the
+  // final positions against each rotated tread, including the shoe tips.
+  const steps = treads.map(([x, z, w, d, yaw]) => ({
+    x,
+    z,
+    c: cos(yaw),
+    s: sin(yaw),
+    a: w / 2 + 0.43,
+    b: d / 2 + 0.43,
+  }))
+  function onSteps(x, z) {
+    return steps.some((p) => {
+      const dx = x - p.x,
+        dz = z - p.z
+      return Math.abs(dx * p.c - dz * p.s) <= p.a && Math.abs(dx * p.s + dz * p.c) <= p.b
+    })
+  }
   for (let group of people) {
     for (let i = group.length - 1; i >= 0; i--) {
       const [x, z] = group[i]
@@ -593,6 +610,7 @@ export function streetLife(world) {
         gates.some(([u, v]) => Math.hypot(x - u, z - v) < 7.13) ||
         nearBarrier(x, z, 0.59) ||
         atCycleRow(x, z, 0.48) ||
+        onSteps(x, z) ||
         streetlights.some(([u, v]) => (x - u) ** 2 + (z - v) ** 2 < 0.8 ** 2) ||
         onGateApproach(x, z) ||
         inBays(x, z, 0.41) ||

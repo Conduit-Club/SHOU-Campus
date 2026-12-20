@@ -119,7 +119,8 @@ export function campus() {
 
   const forest = makeGrove(siteTrees)
 
-  const life = streetLife({ mats }),
+  const collision = [library, institutes, living, sports, plaza]
+  const life = streetLife({ mats, treads: collision.flatMap((model) => model.treads ?? []) }),
     lights = life.lamps,
     props = life.root
 
@@ -169,6 +170,6 @@ export function campus() {
     shadow: shadeGround(pools),
     gateBlocks: [...institutes.gateBlocks, ...enclosures.gateBlocks, ...living.gateBlocks, ...plaza.gateBlocks],
     parts,
-    collision: [library, institutes, living, sports, plaza],
+    collision,
   }
 }

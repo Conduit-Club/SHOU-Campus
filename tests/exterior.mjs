@@ -697,6 +697,32 @@ passages()
 const collision = (await meshes('collision'))[0].getMesh().listPrimitives()[0].getAttribute('POSITION')
 walker.loadEdges(new BufferAttribute(collision.getArray(), 3))
 passages()
+// Check both feet of the exported full-detail figures. The other tier
+// uses one silhouette at the same position. The walkway surface and the
+// shoe origins can differ by a few centimetres, less than one riser.
+const pedestrians = [[], []]
+for (const node of street.filter((n) => n.getName() === '行人 · solid')) {
+  const batch = node.getExtension('EXT_mesh_gpu_instancing')
+  const pos = batch.getAttribute('TRANSLATION'),
+    rot = batch.getAttribute('ROTATION'),
+    scale = batch.getAttribute('SCALE')
+  const { level } = node.getExtras().lod
+  for (let i = 0; i < pos.getCount(); i++) {
+    const [x, y, z] = pos.getElement(i, [])
+    pedestrians[level].push([x, y, z])
+    if (!level) continue
+    const q = new Quaternion().fromArray(rot.getElement(i, []))
+    const yaw = 2 * Math.atan2(q.y, q.w),
+      k = scale.getElement(i, [])[0]
+    for (const side of [-1, 1]) {
+      const foot = sitePoint({ x, z, yaw }, 0.13 * side * k, (0.19 * side + 0.032) * k)
+      const ground = pass(...foot, 'Pedestrian at ' + [x, z])
+      assert(Math.abs(ground - y) < 0.06, 'Uneven footing at ' + foot + ' height ' + ground)
+    }
+  }
+}
+assert(pedestrians[0].length)
+assert.deepEqual(pedestrians[0], pedestrians[1], 'Pedestrian positions must match at both distances')
 const { straightHalf: half, radius, lane, lanes } = athletics
 for (const id of ['east', 'west']) {
   const [x, z] = athletics[id]
@@ -1096,7 +1122,9 @@ console.log(
     2 * lanes +
     ' lanes, ' +
     cars[0].length +
-    ' vehicles and ' +
+    ' vehicles, ' +
     bikes[0].length +
-    ' bicycles in both distance tiers'
+    ' bicycles and ' +
+    pedestrians[0].length +
+    ' pedestrians in both distance tiers'
 )
