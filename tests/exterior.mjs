@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { checkAccess, checkBoundaryPlan } from './enclosures.mjs'
+import { checkEntrances } from './entrances.mjs'
 import { barriers } from '../tools/bake/authoring/enclosure-plan.js'
 import { BufferAttribute } from 'three'
 import { Document, NodeIO } from '@gltf-transform/core'
@@ -348,7 +349,7 @@ function shopWalks() {
   }
   for (let v = -13; v >= -50; v -= 0.25) pass(...fromStreet([-70.12, v]), 'Arcade passage')
 }
-const ramps = layout.treads.filter((row) => row[6])
+const ramps = layout.treads.filter((row) => row[6] && row[3] === 1.085)
 assert.equal(ramps.length, 28, 'One side ramp per A row')
 function dormWalks() {
   let count = 0
@@ -417,6 +418,7 @@ function passages() {
   for (const u of [-9.61, -0.18])
     for (let v = 4.73; v < 24.32; v += 0.15) pass(...inWeather(u, v), 'Weather instrument aisle')
   dormWalks()
+  checkEntrances(walker, layout)
   for (const { id, walk } of locations.places) if (walk) pass(walk[0], walk[1], id + ' arrival')
   for (const [id, , type, , line] of localRoads) {
     // The ceremonial axis divides into two bridge spans around the median.
@@ -775,10 +777,6 @@ for (const [x, y] of labSign) {
 for (let i = 0; i < 5; i++) {
   const y = pass(34.9 - i * 0.345, 237.45, '公共实验室入口')
   assert(Math.abs(y - (0.233 + i * 0.14)) < 0.001, 'Laboratory steps do not match their mesh')
-}
-for (let i = 0; i < 3; i++) {
-  const y = pass(104.24, 156.1 + i * 0.46, '第一教学楼入口')
-  assert(Math.abs(y - (0.217 + i * 0.14)) < 0.001, 'Classroom steps do not match their mesh')
 }
 assert(points(academics, /跨学海路连楼/).every(([, y]) => y >= 5))
 const heights = points(academics, /第一教学楼/).map((p) => p[1])

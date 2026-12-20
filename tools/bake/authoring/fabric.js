@@ -23,6 +23,7 @@ export class Kit extends Build {
     this.sector = sector
     this.kits = new Map()
     this.treads = []
+    this.guards = []
     this.gateBlocks = []
     this.boxCount = 0
     this.inset = ''
@@ -49,6 +50,16 @@ export class Kit extends Build {
   gateBlock(x, z, w, d) {
     const [X, , Z] = this.world(x, 0, z)
     this.gateBlocks.push(shape(X, Z, w + 0.6, d + 0.6, this.rot))
+  }
+  // The collision slice can miss an entire handrail, or just its lower
+  // end. Keep its path in the same frame as the sloped or stepped mesh.
+  guard(...points) {
+    this.guards.push(
+      points.map(([x, z]) => {
+        const [X, , Z] = this.world(x, 0, z)
+        return [X, Z]
+      })
+    )
   }
   // Export the top surface from the very same local frame as the mesh.
   // Only tag low entrance steps and landings, never benches or roof slabs.
@@ -119,6 +130,7 @@ export class Kit extends Build {
     }
     root.userData.instances = this.boxCount
     root.treads = this.treads
+    root.guards = this.guards
     root.gateBlocks = this.gateBlocks
     this.kits.clear()
     return root

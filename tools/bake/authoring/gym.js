@@ -1,4 +1,5 @@
 import { PI, arc, lerp } from './geometry.js'
+import { entrySteps } from './entry-steps.js'
 import { shape, subdivision } from './fabric.js'
 import { sign, signMaterial } from './materials.js'
 import { parapet, shopfront, condensers } from './architecture.js'
@@ -28,22 +29,29 @@ function rib(g, [x, y, z], [u, v], width, thickness, color) {
   )
 }
 
-function doors(g, name, width) {
-  const n = Math.round(width / 3.21)
+// The gallery, the recessed long stand and the pool each have a
+// different apron. The glass starts on the top step, under the canopy.
+function doors(g, name, width, approach) {
+  const n = Math.round(width / 3.21),
+    { top, front } = approach,
+    cover = Math.min(front - 0.12, 3.44),
+    beam = top + 2.86
+  entrySteps(g, approach)
   for (let i = 0; i < n; i++)
     g.frame(width * ((i + 0.5) / n - 0.5), 0, 0, () => {
-      shopfront(g, width / n - 0.12, 0.29, 0.15, 2.9, i, true)
+      shopfront(g, width / n - 0.12, top, 0.15, 2.88, i, true)
+      g.trim(0, top + 1.2, 0.304, width / n - 0.16, 0.071, 0.016, 0xc5d1cc)
     })
-  g.tread(0, 0.085, 1, width + 1.9, 0.19, 3.42, 0xaea8a0)
-  g.trim(0, 3.21, 1.37, width + 1.72, 0.26, 3.11, 0x727b7d)
-  g.trim(0, 3.13, 2.87, width + 1.76, 0.83, 0.16, 0x354d56)
-  sign(g, name, 0, 3.21, 2.97, 3.1, 0.64)
+  g.trim(0, beam, cover / 2, width + 1.72, 0.22, cover, 0x727b7d)
+  g.trim(0, beam - 0.11, cover, width + 1.76, 0.76, 0.16, 0x354d56)
+  g.trim(0, beam + 0.65, cover, width + 1.83, 0.054, 0.23, zinc)
+  sign(g, name, 0, beam - 0.042, cover + 0.097, 3.1, 0.62)
   for (const s of sides) {
-    g.trim(s * (width / 2 + 0.37), 0.11, 1, 0.37, 3.21, 0.81, zinc)
-    g.unit('illuminated', (s * width) / 4, 3.15, 1.58, 1.16, 0.084, 0.25, 0xe6dcb8)
+    g.trim(s * (width / 2 + 0.37), top, 0.79, 0.32, 2.87, 1.55, zinc)
+    g.trim(s * (width / 2 + 0.37), top, 1.57, 0.34, 0.34, 0.09, seam)
+    g.unit('illuminated', (s * width) / 4, beam - 0.051, cover * 0.54, 1.16, 0.064, 0.25, 0xe6dcb8)
   }
 }
-
 // Cross-section through the zinc rainscreen. The return at the base and
 // the much larger turn at roof level share a continuous standing seam.
 function hall(g, [x, z, w, d], main) {
@@ -112,14 +120,23 @@ function hall(g, [x, z, w, d], main) {
         g.beam('metal', point(i, -0.5), point(i, 0.5), 0.079, 0.074, seam)
       // Recess beneath the projecting upper floor.
       g.frame((a - 4.48) * s, 0, (s * PI) / 2, () => {
-        const cols = Math.round(d / 6.42)
+        const entrance = s < 0 && main,
+          cols = Math.round(d / 6.42)
         for (let j = 0; j <= cols; j++) {
           const u = (j / cols - 0.5) * (d - 1.61)
-          g.trim(u, 0.11, 0.29, 0.74, 4.47, 0.91, 0x464b4e)
-          if (j < cols)
+          if (!entrance || Math.abs(u) > 5.8) g.trim(u, 0.11, 0.29, 0.74, 4.47, 0.91, 0x464b4e)
+          if (j < cols && (!entrance || Math.abs(u + (d - 1.61) / (2 * cols)) > 5.8))
             g.pane(u + (d - 1.61) / (2 * cols), 0.63, 0.04, (d - 1.61) / cols - 0.9, 2.84, 0.19, 0x384853)
         }
-        if (s < 0 && main) doors(g, 'sportsCentre', 11.23)
+        if (entrance)
+          doors(g, 'sportsCentre', 11.23, {
+            width: 14.46,
+            front: 4.13,
+            count: 4,
+            top: 0.643,
+            run: 0.43,
+            ramps: sides,
+          })
       })
       // The sill at each end rises smoothly over the dark podium.
       g.frame(0, s * (b - 0.54), s < 0 ? PI : 0, () => {
@@ -178,7 +195,14 @@ function gallery(g) {
       g.frame(0, s * b, s === 1 ? 0 : PI, () => {
         for (let k = -3; k <= 3; k++) g.trim(k * 1.49, 0.18, 0.02, 0.13, 13.51, 0.18, seam)
         for (let j = 0; j <= 7; j++) g.trim(0, 4.81 + j * 1.36, 0.02, 10.36, 0.12, 0.19, seam)
-        doors(g, 'sportsCentre', 7.75)
+        doors(
+          g,
+          'sportsCentre',
+          7.75,
+          s < 0
+            ? { width: 9.53, front: 2.44, run: 0.36, count: 4, top: 0.643 }
+            : { width: 9.53, front: 3.27, count: 4, top: 0.643 }
+        )
       })
   })
 }
@@ -240,7 +264,10 @@ function pool(g) {
             if (j < 2) g.trim(l, y, 0.16, 0.09, wh, 0.07, zinc)
           }
         }
-        if (s === 1) g.frame(-4.68, 0.07, 0, () => doors(g, 'poolName', 8.63))
+        if (s === 1)
+          g.frame(-4.68, 0.07, 0, () =>
+            doors(g, 'poolName', 8.63, { width: 10.88, front: 3.6, count: 8, run: 0.41, top: 1.227, ramps: [1] })
+          )
       })
     g.frame(a, 0, PI / 2, () => {
       for (let k = -3; k <= 3; k++) {
@@ -248,7 +275,7 @@ function pool(g) {
         for (const y of [1.84, 7.61, 13.23]) g.pane(k * pitch + 1.09, y, 0.09, 1.43, 1.84, 0.15, blue)
       }
     })
-    for (const u of [-11.41, 2.07]) g.trim(u, 0.081, b + 3.84, 0.18, 0.014, 7.62, 0x807e79)
+    for (const u of [-11.41, 2.07]) g.trim(u, 0.081, b + 5.77, 0.18, 0.014, 4.12, 0x807e79)
   })
 }
 export function gymnasium(g) {
@@ -272,11 +299,28 @@ export function gymnasium(g) {
       const court = shape(-51, 23, 12, 53)
       g.surface('paving', court, 0.091, 0xbcb6ad)
       for (let k = 0; k < 7; k++)
-        g.surface('paint', shape(-50.92, 23.8 + (k - 3) * 1.28, 12, 0.16), 0.103, 0x837e76)
-      for (const z of [5.07, 13.76, 30.85, 39.05]) {
-        g.trim(-52.37, 0.096, z, 5.12, 0.22, 2.46, 0xddcfbc)
-        for (let j = 0; j < 4; j++)
-          g.trim(-54.06 + j * 1.17, 0.32, z, 1.17, j % 2 ? 0.52 : 0.46, 2.14, j % 3 ? 0x884235 : 0x733b34)
+        g.surface('paint', shape(-53.15, 24.39 + (k - 3) * 1.28, 7.54, 0.16), 0.103, 0x837e76)
+      for (const z of [5.07, 13.76, 34.97, 43.21]) {
+        g.trim(-52.37, 0.096, z, 5.08, 0.32, 2.38, 0xad9d8d)
+        g.trim(-52.37, 0.416, z, 5.17, 0.084, 2.48, 0xddcfbc)
+        g.box('garden', -52.37, 0.5, z, 4.82, 0.12, 2.09, 0x545f39)
+        for (let j = -3; j <= 3; j++)
+          for (const s of sides) {
+            const h = 0.25 + 0.073 * Math.sin(j * 7 + s * z)
+            g.cyl(
+              'garden',
+              -52.37 + j * 0.661,
+              0.55,
+              z + s * 0.464,
+              0.562,
+              h,
+              (j + s) % 3 ? 0x7a3f35 : 0x894d37,
+              8,
+              0.45
+            )
+          }
+        const rim = shape(-52.37, z, 4.83, 2.18)
+        g.guard(...rim, rim[0])
       }
     })
     g.group('游泳馆 · 蓝顶与外廊', () => pool(g))

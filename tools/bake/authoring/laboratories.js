@@ -3,6 +3,7 @@ import { groups, shape, span, bounds } from './fabric.js'
 import { hip } from './details.js'
 import { condensers, course, parapet, planter, shopfront } from './architecture.js'
 import { sign, signMaterial } from './materials.js'
+import { entrySteps } from './entry-steps.js'
 
 const sides = [-1, 1],
   chalk = 0xeae6dc,
@@ -114,40 +115,84 @@ function podium(g, ring) {
   course(g, ring, 13.49, 0.145, 0.77, stone)
 }
 
+// The moon opening on the lawn is a screen in front of a high window.
+// Below the widest point its sides curve in before meeting the stone feet.
 function moonGate(g) {
-  const opening = arc(0, 1.81, 2.51, -PI / 2, PI / 2, 26)
-  const profile = [
-    [-4.42, 0.09],
-    [-2.51, 0.09],
-    ...opening,
-    [2.51, 0.09],
-    [4.42, 0.09],
-    [4.42, 4.02],
-    [3.56, 4.28],
-    [2.94, 4.75],
-    [2.53, 5.51],
-    [-2.53, 5.51],
-    [-2.94, 4.75],
-    [-3.56, 4.28],
-    [-4.42, 4.02],
+  const angle = 2.34,
+    r = 2.39,
+    neck = r * Math.sin(angle)
+  const rim = [[-neck, 0.036], ...arc(0, 2.94, r, -angle, angle, 40), [neck, 0.036]]
+  const eave = [
+    [4.52, 5.64],
+    [4.07, 5.76],
+    [3.6, 6.01],
+    [3.14, 6.4],
+    [2.78, 6.94],
+    [2.51, 7.56],
+    [2.44, 8.05],
   ]
-  g.wall('brick', profile, [], 1.75, 0.64, 0x79716d)
-  const rim = [[-2.51, 0.09], ...opening, [2.51, 0.09]]
+  const crown = [...eave, ...eave.map(([x, y]) => [-x, y]).reverse()]
+  const profile = [[-4.52, 0.036], ...rim, [4.52, 0.036], ...crown]
+  g.wall('brick', profile, [], 2.03, 0.67, 0x787270)
   const trace = (ps, w, h, color) =>
     ps.slice(1).forEach(([x, y], i) => {
-      g.beam('stone', [...ps[i], 2.09], [x, y, 2.09], w, h, color)
+      g.beam('stone', [...ps[i], 2.386], [x, y, 2.386], w, h, color)
     })
-  trace(rim, 0.19, 0.23, chalk)
-  trace(profile.slice(31), 0.27, 0.18, stone)
+  trace(rim, 0.23, 0.188, chalk)
+  trace(crown, 0.27, 0.154, stone)
   for (const s of sides) {
-    g.trim(s * 3.48, 0.09, 0.76, 1.85, 3.93, 1.53, wall)
-    g.trim(s * 3.35, 0.09, 1.54, 1.63, 0.59, 1.21, stone)
+    g.trim(s * 3.68, 0.04, 0.84, 1.68, 5.53, 1.73, wall)
+    // A short dado follows the returns of the opening.
+    const length = 4.56 - neck
+    for (let i = 0; i < 3; i++)
+      g.trim(s * (neck + (length * (i + 0.5)) / 3), 0.04, 2.082, length / 3 - 0.018, 1.168, 0.65, stone)
+    g.trim(s * (neck + length / 2), 1.215, 2.096, length, 0.14, 0.69, chalk)
+    g.trim(s * 3.43, 0.056, 1.01, 2.16, 1.27, 1.52, stone)
+    g.guard([s * neck, 2.06], [s * 4.5, 2.06], [s * 4.5, 0])
   }
-  shopfront(g, 4.87, 0.13, 0.05, 3.83, 1, true)
-  g.surface('paving', shape(0, 13.4, 5.16, 26.8), 0.104, 0xc3bdb0)
-  sign(g, 'suyou', 0, 4.55, 2.097, 2.46, 0.68)
+  sign(g, 'suyou', 0, 6.05, 2.398, 3.27, 1.14)
+  // A continuous stone sill and window behind the screen; no through
+  // door or paved shortcut across the grass on this elevation.
+  g.trim(0, 0.047, 0.12, 5.71, 1.41, 0.39, stone)
+  g.trim(0, 1.44, 0.18, 2.98, 0.16, 0.56, chalk)
+  curtain(g, 2.64, 1.59, 11.76, 0.17)
+  for (const y of [4.39, 8.79, 12.99]) g.trim(0, y, 0.209, 2.83, 0.342, 0.38, iron)
+  g.surface('lawn', shape(0, 3.36, 16.7, 6.64), 0.041, 0x849753)
 }
 
+function suyouPorch(g, west) {
+  const width = west ? 3.76 : 5.83,
+    top = 0.683,
+    depth = west ? 3.56 : 2.8
+  g.trim(0, 0.052, 0.19, width + 0.98, 4.13, 0.49, wall)
+  shopfront(g, width - 0.42, top, 0.562, 2.88, 3, true)
+  for (const s of sides) {
+    g.trim((s * width) / 2, top, 0.66, 0.38, 3.17, 1.14, stone)
+    g.trim((s * width) / 2, top, 0.94, 0.414, 0.45, 0.69, base)
+    g.trim((s * width) / 2, 3.56, depth / 2, 0.26, 0.33, depth, iron)
+    g.unit('illuminated', s * (width / 2 - 0.34), 3.58, depth / 2, 0.19, 0.07, 0.88, 0xf0ddb4)
+  }
+  g.pane(0, 3.76, depth / 2, width + 0.92, 0.13, depth + 0.32, 0x819999)
+  for (let j = -2; j <= 2; j++) g.trim((j * width) / 4, 3.7, depth / 2, 0.071, 0.2, depth + 0.34, iron)
+  g.trim(0, 3.64, depth + 0.17, width + 0.96, 0.32, 0.16, iron)
+  const foot = entrySteps(g, {
+    width: width + 0.67,
+    front: depth + 0.22,
+    count: 4,
+    top,
+    run: 0.407,
+    ramps: west ? [] : [-1],
+    rails: !west,
+  })
+  if (west) {
+    // The narrow approach crosses the belt of trees beside the west road.
+    g.surface('paving', shape(0, 9.66, 3.74, 11.02), 0.078, 0xbdb7a7)
+    for (const s of sides) g.trim(s * 1.88, 0.045, (15.17 + foot) / 2, 0.132, 0.11, 15.17 - foot, stone)
+  } else {
+    g.surface('paving', shape(-4.38, 4.39, 16.34, 5.54), 0.079, 0xc0b9ac)
+    g.surface('paving', shape(0, 8.98, 7.97, 3.66), 0.079, 0xc0b9ac)
+  }
+}
 export function suyou(g) {
   signMaterial(g.mats, 'suyou', '苏友楼', '#faf7ea')
   const site = groups[5].geo[0][0]
@@ -165,21 +210,31 @@ export function suyou(g) {
       for (const s of sides) {
         g.trim(s * (w / 2 - 2.34), 0.69, 0.13, 4.43, 13.44, 0.49, wall)
         for (let j = 0; j < 3; j++) g.pane(s * (w / 2 - 2.12), 1.3 + j * level, 0.39, 0.62, 1.72, 0.12, 0x41565c)
-        g.trim(s * 3.26, 4.76, 0.14, 1.57, 9.05, 0.39, stone)
-        g.trim(s * 3.26, 5.43, 0.34, 1.07, 7.87, 0.064, 0x4c5351)
+        g.box('brick', s * 3.39, 0.48, 0.19, 3.21, 13.47, 0.56, wall)
+        g.trim(s * 3.39, 13.95, 0.29, 3.34, 0.19, 0.91, stone)
+        g.trim(s * 3.39, 14.14, 0.14, 3.36, 0.084, 1.21, chalk)
+        g.trim(s * 3.39, 7.01, 0.49, 1.14, 5.18, 0.22, sash)
+        g.trim(s * 3.39, 12.19, 0.55, 1.46, 0.31, 0.32, chalk)
+        for (const y of [8.62, 10.78]) g.trim(s * 3.39, y, 0.612, 1.14, 0.105, 0.074, iron)
       }
-      g.frame(0, 0.25, 0, () => curtain(g, 3, 4.49, 8.93))
       moonGate(g)
     })
     on(2, (w) => bays(g, w - 1.1, 3))
     on(4, (w) => {
-      bays(g, w - 1.25, 7, (x) => Math.abs(x) < 2.2)
+      bays(g, w - 1.25, 7, (x) => Math.abs(x) < 2.2 || x > 7)
       curtain(g, 3.8, 0.75, 11.93, 0.14)
+      g.frame(w / 2 - 5.21, 0, 0, () => {
+        curtain(g, 5.69, 4.33, 8.35, 0.16)
+        suyouPorch(g, false)
+      })
     })
-    on(5, (w) => bays(g, w - 1.05, 4))
+    on(5, (w) => {
+      bays(g, w - 1.05, 5, (x) => Math.abs(x) < 2.95)
+      curtain(g, 2.62, 4.57, 8.24, 0.15)
+      suyouPorch(g, true)
+    })
     parapet(g, shape(11.16, 165.42, 13.22, 16.17), terrace, 0x8a837a, 0.27, 0.52)
     condensers(g, 6.9, 166.72, terrace, 2, -PI / 2)
-    for (const s of sides) planter(g, 21.28, 165.4 + s * 7.04, 4.2, 1.92, 0x596c3f, PI / 2)
     // The transverse path joins the lake walk and the laboratory forecourt.
     g.surface('paving', shape(44.57, 211.96, 5.33, 151.78), 0.083, 0xc1bdb0)
     g.surface('paving', shape(39.65, 165.44, 10.96, 13.91), 0.089, 0xc9c3b7)

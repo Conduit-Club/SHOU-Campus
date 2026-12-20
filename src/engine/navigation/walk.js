@@ -57,7 +57,7 @@ export function createWalker(world) {
   // Load the centre lines with the ground plan. The later building
   // collision asset replaces only the coarse building footprints.
   const fences = collider()
-  for (const line of atlas.barriers ?? [])
+  for (const line of [...(atlas.barriers ?? []), ...(atlas.guards ?? [])])
     for (let i = 1; i < line.length; i++) fences.segment(...line[i - 1], ...line[i])
   const gates = (atlas.gateBlocks ?? []).map((outline) => ({ pg: [outline], ...bounds(outline) }))
   let block
@@ -78,8 +78,10 @@ export function createWalker(world) {
   const treads = (atlas.treads ?? []).map(([x, z, w, d, yaw, top, slope = 0]) => ({
     x,
     z,
-    halfW: w / 2,
-    halfD: d / 2,
+    // The same seam can round just outside both rotated rectangles.
+    // Overlap them by a micron so the higher tread wins at that edge.
+    halfW: w / 2 + 1e-6,
+    halfD: d / 2 + 1e-6,
     radius: (w + d) / 2,
     slope,
     c: cos(yaw),

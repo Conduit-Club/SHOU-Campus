@@ -235,6 +235,7 @@ function site() {
     assumed,
     boundary: campusOutline,
     barriers: barriers.map((b) => b.points),
+    guards: exterior().collision.flatMap((model) => model.guards ?? []),
     gateBlocks: exterior().gateBlocks,
     deck: atlas.surfaces.deck,
     treads,

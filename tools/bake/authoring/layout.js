@@ -757,6 +757,18 @@ for (const s of [-1, 1]) {
   for (let i = 0; i < 5; i++)
     trees.push([...inCourt(s * (37.35 + 3.72 * i), i % 2 ? 1.44 : -1.34), 6, 1.72 + (i % 3) * 0.2])
 }
+// Two groups frame the opening on the lake end of Suyou. Keep the
+// foreground clear between them and the path along the east lawn.
+for (const s of [-1, 1]) {
+  for (const [x, off, h] of [
+    [21.78, 3.54, 2.61],
+    [22.71, 5.14, 2.26],
+    [21.06, 6.62, 2.95],
+    [23.67, 4.26, 1.68],
+    [23.08, 2.84, 1.44],
+  ])
+    trees.push([x, 165.44 + s * off, 3, h])
+}
 // Short shrubs on the raised median leave a clear view of the inscription.
 const medianTrees = []
 for (let j = 0; j < 9; j++) {

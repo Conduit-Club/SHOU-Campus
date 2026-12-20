@@ -1,5 +1,5 @@
 import { PI, TAU, arc, len, mix2, offset } from './geometry.js'
-import { span, subdivision } from './fabric.js'
+import { shape, span, subdivision } from './fabric.js'
 import {
   drum,
   firstPlan,
@@ -20,6 +20,7 @@ import {
 import { condensers, course, edges, parapet, shopfront } from './architecture.js'
 import { signMaterial, sign } from './materials.js'
 import { seminarEntrance, teachingCourt } from './water-court.js'
+import { entrySteps } from './entry-steps.js'
 
 const white = 0xece8dc,
   ledge = 0xd8d4c9,
@@ -177,6 +178,26 @@ function range(g, wall) {
     })
 }
 
+// On the south walk, the stairs repeat at the bays in the straight
+// wing and follow the change in bearing at the elbow. The last door
+// faces across the recessed corner of the lower return.
+const firstFloor = 0.923
+function sidePorch(g, width, recessed = false) {
+  const h = firstFloor,
+    front = recessed ? 1.72 : 2.06
+  g.trim(0, 0.07, 0.21, width + 0.27, 3.87, 0.5, 0x918477)
+  g.trim(0, h, 0.482, width - 0.34, 2.9, 0.12, 0x353b3c)
+  shopfront(g, width - 0.73, h, 0.603, 2.91, 2, true)
+  for (const s of [-1, 1]) {
+    g.trim(s * (width / 2 - 0.125), h, 0.589, 0.29, 2.9, 0.39, white)
+    g.trim(s * (width / 2 - 0.125), 3.74, 0.99, 0.14, 0.13, 1.95, iron)
+  }
+  g.pane(0, 3.87, 1.08, width + 0.59, 0.096, 1.91, 0x8da4a8)
+  g.trim(0, 3.78, 2.02, width + 0.67, 0.19, 0.09, iron)
+  entrySteps(g, { width, front, top: h, count: 6, run: recessed ? 0.315 : 0.35, rails: false })
+  if (!recessed) g.surface('paving', shape(0, 5.37, width + 0.38, 6.04), 0.067, 0xc1bcb3)
+}
+
 function roundHall(g) {
   const [x, z, r] = drum
   g.prism('brick', vestibule, 0.065, 7.66, 0x807567, 'pave', 0xcec5af)
@@ -200,13 +221,15 @@ function roundHall(g) {
       )
     })
   const turn = (m, a, b, y, h, c) => g.ring(m, x, z, a, b, -PI, -1.67, y, h, c, 22)
-  turn('glass', 11.39, 12.54, 0.37, 5.72, 0x455862)
+  turn('stone', 11.38, 12.63, 0.047, firstFloor - 0.047, 0xa29b92)
+  turn('stone', 12.46, 12.76, firstFloor - 0.12, 0.12, ledge)
+  turn('glass', 11.39, 12.54, firstFloor, 6.09 - firstFloor, 0x455862)
   turn('brick', 11.31, 12.74, 6.08, 0.84, 0x7c5f55)
   turn('skylight', 11.18, 12.73, 6.92, 0.19, 0xb4c9cb)
   turn('metal', 12.59, 12.86, 7.09, 0.11, 0xb4b3a9)
   for (let i = 0; i <= 14; i++)
     g.frame(x, z, -PI + (1.47 * i) / 14, () => {
-      g.trim(0, 0.36, 12.55, 0.091, 5.78, 0.17, iron)
+      g.trim(0, firstFloor, 12.55, 0.091, 6.14 - firstFloor, 0.17, iron)
       g.trim(0, 7.06, 12, 0.086, 0.105, 1.52, ledge)
       for (const y of [2.12, 4.72]) g.trim(0, y, 12.55, 1.34, 0.079, 0.135, iron)
     })
@@ -220,10 +243,12 @@ function roundHall(g) {
     for (const s of [-1, 1]) {
       g.trim(6.68 * s, 0.16, 1.02, 4.52, 7.43, 0.78, 0xd2c7b1)
       if (s < 0) for (let j = -1; j <= 1; j++) g.pane(6.68 * s + j * 1.18, 0.79, 1.43, 0.61, 5.83, 0.15, 0x42525a)
-      g.frame(s * 2.12, 1.05, 0, () => shopfront(g, 4.18, 0.48, 0.1, 3.94, 3 + s, true))
+      g.frame(s * 2.12, 1.05, 0, () => shopfront(g, 4.18, firstFloor, 0.1, 4.36 - firstFloor, 3 + s, true))
     }
-    for (let i = 0; i < 3; i++)
-      g.tread(0, 0.077 + i * 0.14, 2.14 - i * 0.24, 10.46 - i * 0.3, 0.14, 3.12 - i * 0.44, ledge)
+    entrySteps(g, { width: 10.62, front: 3.84, top: firstFloor, count: 6, run: 0.405, ramps: [1] })
+    g.surface('paving', shape(0, 6.27, 11.28, 4.43), 0.069, 0xc5beb2)
+    g.surface('paving', shape(12.5, 3.11, 10.87, 2.62), 0.064, 0xc6bfb3)
+    for (const s of [-1, 1]) g.trim(s * 5.48, 0.069, 7.26, 0.19, 0.018, 2.42, 0x857d77)
     g.trim(0, 4.32, 1.56, 9.04, 0.37, 1.83, 0x6e665f)
     g.trim(0, 4.75, 1.07, 8.81, 1.41, 0.59, 0x5c5147)
     sign(g, 'firstName', 0, 4.94, 1.38, 5.62, 1.09)
@@ -233,9 +258,10 @@ function roundHall(g) {
   g.frame(110.14, 178.46, 0, () => {
     g.pane(0, 4.57, 0.19, 6.01, 1.91, 0.42, 0x758e95)
     for (let j = -3; j <= 3; j++) g.trim(j * 0.93, 4.53, 0.43, 0.057, 2.01, 0.096, iron)
-    shopfront(g, 5.97, 0.36, 0.39, 3.04, 1)
-    g.pane(0, 3.47, 1.22, 6.22, 0.16, 2.19, 0x67808a)
-    for (let k = 0; k < 2; k++) g.tread(0, 0.083 + k * 0.13, 1.46 - k * 0.19, 6.54, 0.14, 2.69 - k * 0.33, ledge)
+    shopfront(g, 5.97, firstFloor, 0.39, 3.04, 1)
+    g.pane(0, 4.01, 1.22, 6.22, 0.16, 2.19, 0x67808a)
+    entrySteps(g, { width: 6.08, front: 2.73, top: firstFloor, count: 6, run: 0.385 })
+    g.surface('paving', shape(0, 7.39, 6.41, 7.88), 0.067, 0xbeb9ad)
   })
 }
 
@@ -253,6 +279,18 @@ export function firstTeaching(g) {
     })
   })
   g.group('第一教学楼 · 圆厅', () => roundHall(g))
+  g.group('第一教学楼 · 南侧与折角门廊', () => {
+    const [start, elbow, end] = firstPlan.geo[0][0]
+    span(g, start, elbow, (length) => {
+      for (const [index, width] of [
+        [6, 6.22],
+        [12, 4.88],
+      ])
+        g.frame(((index + 0.5) / 15 - 0.5) * length, 0, 0, () => sidePorch(g, width))
+    })
+    span(g, elbow, end, (length) => g.frame((3.5 / 13 - 0.5) * length, 0, 0, () => sidePorch(g, 5.27)))
+    g.frame(...terraceFrame, () => g.frame(3.8, 13.98, -PI / 2, () => sidePorch(g, 4.21, true)))
+  })
   g.group('一二教 · 露天折廊', () => walkway(g))
   teachingCourt(g)
 }
