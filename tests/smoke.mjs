@@ -408,6 +408,28 @@ async function mobile(browser, url) {
   await artifact(p, 'mobile-pool')
   await btn(p, '返回校园').tap()
   await waitRoom(p)
+  await p.evaluate(() => window.campusDiagnostics.option('quality', 'economy'))
+  for (const [id, mode, layer] of [
+    ['b163', 'walk', 'housing'],
+    ['b38', 'orbit', 'housing'],
+    ['west', 'orbit', 'sports'],
+    ['flag', 'walk', 'sports'],
+    ['crosswalk', 'walk', 'plaza'],
+  ]) {
+    // Start from the far model so the unload margin cannot hide a missing district.
+    await p.evaluate(() => window.campusDiagnostics.choose('all', 'plan', true))
+    await p.waitForFunction((key) => window.campusDiagnostics.inspect().detail.proxies.includes(key), layer)
+    await p.evaluate(([id, mode]) => window.campusDiagnostics.choose(id, mode, true), [id, mode])
+    await p.waitForFunction((key) => window.campusDiagnostics.inspect().detail.active.includes(key), layer, {
+      timeout: 30000,
+    })
+    const target = await inspect(p)
+    ok(
+      target.view.place === id && target.quality === 0 && !target.detail.proxies.includes(layer),
+      'phone loads ' + layer + ' for ' + id + ' in economy mode'
+    )
+  }
+  await p.evaluate(() => window.campusDiagnostics.option('quality', 'auto'))
   for (const [width, height] of [
     [320, 609],
     [768, 1024],

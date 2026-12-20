@@ -8,6 +8,7 @@ import { lampHalos } from './lamps.js'
 import { asset } from '../../content/catalog'
 import { fetchModel, disposeTree } from '../assets/models'
 import { compactDevice } from './performance'
+import { bounds } from '../math.js'
 
 // Distances are measured from the eye to the edge of each district. The base
 // tier remains resident. A replacement is made visible only after decoding.
@@ -23,21 +24,58 @@ const sectors = {
 }
 const permanent = new Set(['land', 'overview', 'foliage'])
 const detailed = Object.keys(sectors)
-function wantsDetail(key, eye, tier, wasActive, mode, focus) {
+// The living layer also contains the west-bank laboratories, service
+// buildings and temporary compounds, well outside the residence clusters.
+// Use their actual outlines for close visits, even on the lowest tier.
+const livingKinds = new Set([
+  'service',
+  'research',
+  'temporary',
+  'newdorm',
+  'grad',
+  'dorm',
+  'lodge',
+  'annex',
+  'retail',
+  'fieldhouse',
+  'dining',
+  'union',
+])
+function wantsDetail(key, eye, tier, wasActive, mode, focus, living) {
   if (mode === 'plan') return false
   const h = wasActive ? 1.16 : 1
   const margin = h * (tier === 2 ? 1.25 : tier === 0 ? 0.72 : 1)
   const distanceTo = (cx, cz) => Math.hypot(focus.x - cx, focus.z - cz)
+  // Portrait framing pulls the camera back by up to 1.63x. Keep the
+  // selected building in detail while it still fills the narrow viewport.
+  const range = () => Math.hypot(distanceTo(eye.x, eye.z), eye.y)
+  if (key === 'housing' && range() < 290 * h) {
+    const gap = 86 * margin
+    if (
+      living.some(
+        ({ xmin, xmax, zmin, zmax }) =>
+          focus.x >= xmin - gap && focus.x <= xmax + gap && focus.z >= zmin - gap && focus.z <= zmax + gap
+      )
+    )
+      return true
+  }
   const urban = focus.x > 495 || focus.x < -285 || focus.z < -475 || focus.z > 710
   if (key === 'district' || key === 'blocks')
     return (urban || (!compactDevice && eye.y > 490)) && eye.y < 1280 * margin
   if (compactDevice || tier < 2) {
-    if (
-      key === 'sports' &&
-      Math.min(distanceTo(459, 194), distanceTo(570, 42), distanceTo(-255, 368), distanceTo(68, 522)) >
-        248 * margin
-    )
-      return false
+    if (key === 'sports') {
+      // The two tracks sit on opposite sides of the campus. Measure a
+      // dedicated field view from its target, not the district centre.
+      const offset = Math.min(
+        distanceTo(459, 194),
+        distanceTo(570, 42),
+        distanceTo(-274, 367),
+        distanceTo(68, 522),
+        distanceTo(8, 350)
+      )
+      if (offset > 248 * margin) return false
+      if (offset < 94 * margin && range() < 480 * h) return true
+    }
     if (
       key === 'housing' &&
       Math.min(distanceTo(110, 460), distanceTo(-145, -348), distanceTo(328, 417)) > 286 * margin
@@ -95,6 +133,7 @@ export async function loadCampus(renderer, policy, options, signal, changed, pro
   ])
   signal.throwIfAborted()
   const { scene, env, sky } = world
+  const living = layout.buildings.filter((b) => livingKinds.has(b.kind)).map((b) => bounds(b.geo.flat(2)))
   Object.assign(world, { shading, layout, options })
   shading.flipY = false
   env.trees = { value: 1 }
@@ -218,7 +257,7 @@ export async function loadCampus(renderer, policy, options, signal, changed, pro
     for (const key of detailed) {
       if (!layerOn(key)) continue
       const inPlan = mode === 'plan' && !overview && nav.plan.zoom > (tier === 0 ? 2.6 : 1.42)
-      if (inPlan || wantsDetail(key, eye, tier, previous.has(key), mode, target)) wanted.add(key)
+      if (inPlan || wantsDetail(key, eye, tier, previous.has(key), mode, target, living)) wanted.add(key)
     }
     const far = Math.max(eye.y, 0)
     if (options.forest && mode !== 'plan' && far < [120, 238, 455][tier]) wanted.add('canopy')
