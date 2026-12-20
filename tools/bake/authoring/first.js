@@ -11,6 +11,8 @@ import {
   bridgeOutline,
   vestibule,
   secondFrame,
+  westPorch,
+  atPond,
   ranges,
   atrium,
   pavilions,
@@ -266,9 +268,20 @@ function atriumRoof(g) {
     g.beam('metal', point(p), peak, 0.13, 0.17, iron)
     g.beam('metal', peak, point(q), 0.13, 0.17, iron)
   }
-  const cut = 0.48
-  const p = mix2(a, b, cut),
-    q = mix2(f, e, cut)
+  const cutAt = (x, l, r) => {
+    const start = atPond(...l)[0]
+    return mix2(l, r, (x - start) / (atPond(...r)[0] - start))
+  }
+  const { deckEnd, skylight } = westPorch
+  const p = cutAt(skylight, a, b),
+    q = cutAt(skylight, f, e),
+    m = cutAt(deckEnd, a, b),
+    n = cutAt(deckEnd, f, e)
+  g.surface('roof', [m, p, q, n], 15.76, 0x595b60)
+  span(g, m, n, (w) => {
+    g.trim(0, 15.68, 0, w, 0.44, 0.32, iron)
+    g.trim(0, 16.12, 0, w, 0.071, 0.39, ledge)
+  })
   for (const [l, r, s, t] of [
     [p, b, q, e],
     [b, c, e, d],
@@ -287,7 +300,7 @@ function atriumRoof(g) {
   glassEdge(p, q)
   glassEdge(c, d)
   for (const [l, r, base] of [
-    [p, q, 8.92],
+    [m, n, 8.92],
     [d, c, 0.11],
   ])
     span(g, l, r, (w) => {
@@ -299,7 +312,8 @@ function atriumRoof(g) {
 }
 
 function moonGate(g) {
-  g.frame(90.88, 86.49, -PI / 2, () => {
+  const { x, z, deckEnd } = westPorch
+  g.frame(x, z, -PI / 2, () => {
     g.surface(
       'paving',
       [
@@ -328,6 +342,22 @@ function moonGate(g) {
       [-5.62, 5.54],
     ]
     g.wall('brick', outline, [], 0.44, 1.17, 0x837871)
+    // Carry the entrance vault back to the recessed glass doors.
+    for (let i = 1; i < arch.length; i++) {
+      const [a, h] = arch[i - 1],
+        [b, k] = arch[i]
+      g.face(
+        'skylight',
+        [
+          [a, h, 1.17],
+          [b, k, 1.17],
+          [b, k, -2.82],
+          [a, h, -2.82],
+        ],
+        0x627982
+      )
+      if (i % 3 === 1) g.beam('metal', [a, h, 1.17], [a, h, -2.82], 0.062, 0.06, iron)
+    }
     for (const s of [-1, 1]) {
       g.trim(4.17 * s, 0.33, 1.04, 0.34, 0.91, 0.21, white)
       g.trim(s * 5.53, 0.27, 1.06, 0.19, 5.35, 0.21, ledge)
@@ -354,7 +384,9 @@ function moonGate(g) {
     for (let i = -4; i <= 4; i++) g.trim(1.21 * i, 3.67, -2.97, 0.083, 5.42, 0.19, iron)
     for (const y of [4.25, 5.61, 7.26, 8.83]) g.trim(0, y, -2.96, 11.56, 0.097, 0.17, iron)
     shopfront(g, 6.94, 0.51, -2.88, 3.61, 1, true)
-    g.trim(0, 8.87, -6.77, 11.82, 0.43, 8.14, ledge)
+    const back = x - deckEnd
+    g.trim(0, 8.87, (back - 2.7) / 2, 11.82, 0.43, -back - 2.7, ledge)
+    g.trim(0, 9.3, (back - 2.92) / 2, 11.28, 0.062, -back - 2.92, 0x625f60)
     for (let i = 0; i <= 8; i++) g.trim(1.37 * (i - 4), 9.27, -2.85, 0.064, 1.11, 0.057, iron)
     for (let j = 0; j < 3; j++) g.trim(0, 9.52 + j * 0.41, -2.85, 11.4, 0.062, 0.061, iron)
     g.tread(0, 0.1, -1.26, 13.11, 0.43, 5.35, ledge)

@@ -67,6 +67,9 @@ export const firstPlan = {
 // In the diagonal frame of the pond, the second teaching building has
 // two folded ranges around a glazed atrium and two low seminar pavilions.
 export const secondFrame = [129, 70, PI / 4]
+// The stair and moon gate face west. The upper deck ends against a
+// glazed wall, followed by a narrow dark roof before the skylight.
+export const westPorch = { x: 90.88, z: 86.49, door: 93.58, deckEnd: 102, skylight: 106.5 }
 export const ranges = [
   [
     [-30.18, -23.36],
@@ -139,17 +142,40 @@ export function atWaterCourt(x, z) {
     v = (x - 129 + z - 70) * Math.SQRT1_2
   return u >= -54 && u <= 55 && v >= 26.5 && v <= 69
 }
+const secondFootprint = [
+  ...ranges.map((axis) => foldedOutline(0, axis, 6)),
+  atrium,
+  ...pavilions,
+  [
+    [10.275, 19.345],
+    [16.085, 19.345],
+    [16.085, 24.955],
+    [10.275, 24.955],
+  ],
+].map((ring) => [rotateSecond(ring)])
 export const secondPlan = {
-  geo: [
-    ...ranges.map((axis) => foldedOutline(0, axis, 6)),
-    atrium,
-    ...pavilions,
-    [
-      [10.275, 19.345],
-      [16.085, 19.345],
-      [16.085, 24.955],
-      [10.275, 24.955],
-    ],
-  ].map((ring) => [rotateSecond(ring)]),
+  geo: secondFootprint,
+  groundGeo: secondFootprint.map((polygon, i) => {
+    if (i !== 2) return polygon
+    // Recess the lobby behind the arch until the detailed edges load.
+    const [a, b, c, d, e, f] = polygon[0]
+    const { x, z, door } = westPorch
+    return [
+      [
+        a,
+        b,
+        c,
+        d,
+        e,
+        f,
+        [x - 1.17, z + 5.36],
+        [x - 1.17, z + 3.95],
+        [door, z + 3.95],
+        [door, z - 3.95],
+        [x - 1.17, z - 3.95],
+        [x - 1.17, z - 5.36],
+      ],
+    ]
+  }),
   heights: [18.8, 18.8, 16.12, 10.61, 10.61, 14.26, 17.92],
 }

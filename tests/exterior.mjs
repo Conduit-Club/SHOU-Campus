@@ -12,7 +12,7 @@ import { sitePoint, biology, ocean } from '../tools/bake/authoring/research-plan
 import { facultyEntries, facultyLinks } from '../tools/bake/authoring/faculty-plan.js'
 import { galleryFive, rearLink, lakeEntries } from '../tools/bake/authoring/lakefront-plan.js'
 import { inCourt, basins, raisedBasins, basinLevel } from '../tools/bake/authoring/classroom-plan.js'
-import { atPond, monument } from '../tools/bake/authoring/first-plan.js'
+import { atPond, monument, westPorch } from '../tools/bake/authoring/first-plan.js'
 import { inGym, sportsSite } from '../tools/bake/authoring/gym-plan.js'
 import { westBuildings, westApproach, inWeather } from '../tools/bake/authoring/west-plan.js'
 import { parkBridge } from '../tools/bake/authoring/paths.js'
@@ -316,6 +316,15 @@ function dormWalks() {
 }
 function passages() {
   shopWalks()
+  for (const side of [-2.5, 0, 2.5]) {
+    let y = 0.083
+    for (let x = westPorch.x - 4.2; x < westPorch.door - 0.5; x += 0.1) {
+      const top = pass(x, westPorch.z + side, 'Second teaching building west arch')
+      assert(top >= y && top - y <= 0.161, 'Uneven rise at the moon gate')
+      y = top
+    }
+    assert(Math.abs(y - 0.53) < 0.001, 'Missing west porch landing')
+  }
   for (const [a, b] of [
     [-13.7, 4.7],
     [24.32, 36],
