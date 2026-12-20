@@ -157,6 +157,52 @@ function eighthForecourt(g) {
   })
 }
 
+// The older B gatehouses have a broad flat entrance surround, low
+// stone parapets, end piers and a side door facing the internal lane.
+// The courtyard 13 approach is visible in DJI_0048.
+function northEntrance(g, key, gap, w, d) {
+  const ashlar = 0xbfb6a7,
+    surround = 0xe4dfd2,
+    dark = 0x514d47
+  g.frame(0, d / 2, 0, () => {
+    g.trim(0, 3.13, 0.32, w + 0.15, 0.72, 0.78, ashlar)
+    g.trim(0, 3.72, 0.43, w + 0.22, 0.14, 0.85, surround)
+    g.trim(0, 3.03, 0.42, w - 0.43, 0.093, 0.67, dark)
+    g.trim(0, 2.79, 0.43, gap + 2.32, 0.2, 1.1, surround)
+    g.trim(0, 2.99, 0.59, gap + 2.09, 0.58, 0.45, 0x65635c)
+    sign(g, key, 0, 3.042, 0.838, 2.84, 0.424)
+    for (const s of sides) {
+      const u = s * (gap / 2 + 0.37)
+      g.trim(u, 0.09, 0.52, 0.36, 2.83, 0.71, surround)
+      g.trim(u, 0.07, 0.52, 0.46, 0.43, 0.79, 0x8d8477)
+      g.gateBlock(u, 0.52, 0.46, 0.79)
+      for (const x of [gap / 2 + 0.88, w / 2 - 0.98]) {
+        g.trim(s * x, 0.18, 0.32, 0.47, 3.01, 0.53, ashlar)
+        g.trim(s * x, 0.52, 0.61, 0.19, 2.41, 0.068, surround)
+      }
+      g.trim(s * (w / 2 - 0.21), 0.06, 0.22, 0.49, 3.86, 0.71, surround)
+      g.trim(s * (w / 2 - 0.21), 0.07, 0.26, 0.53, 0.5, 0.763, 0x898177)
+      g.pane(s * gap * 0.25, 2.4, 0.023, gap / 2, 0.41, 0.09, 0x475359)
+      g.trim(s * (gap / 2 - 0.014), 0.08, 0.02, 0.095, 2.76, 0.177, dark)
+    }
+    g.trim(0, 2.36, 0.06, gap, 0.11, 0.18, dark)
+    g.trim(0, 2.42, 0.06, 0.07, 0.38, 0.16, dark)
+    g.trim(0, 0.105, 0.31, gap, 0.032, 0.57, 0x86847d)
+  })
+  // Closed door on the inner side of the railing.
+  g.frame(w / 2, 0, PI / 2, () => {
+    g.trim(0, 0.08, 0.11, 2.66, 3.02, 0.34, ashlar)
+    g.pane(0, 0.106, 0.29, 1.97, 2.52, 0.14, 0x394949)
+    g.trim(0, 0.1, 0.367, 0.066, 2.59, 0.076, dark)
+    for (const s of sides) {
+      g.trim(s * 1.17, 0.104, 0.279, 0.22, 2.85, 0.39, surround)
+      g.trim(s * 0.123, 0.94, 0.38, 0.032, 0.62, 0.067, 0xbdb295)
+    }
+    g.trim(0, 2.87, 0.43, 3.04, 0.192, 1.06, surround)
+    g.trim(0, 2.24, 0.37, 2.11, 0.055, 0.065, dark)
+  })
+}
+
 // Low courtyard rooms in DJI_0074. The downsized rear wing has a service
 // door instead of a passage. Both have parapets and no residential storeys.
 export function courtyardRoom(g, b) {
@@ -164,7 +210,9 @@ export function courtyardRoom(g, b) {
   const lodge = gap > 0
   const key = 'residence' + b.id
   const early = lodge && Boolean(b.number)
+  const north = b.id === 9 || b.id === 171
   if (early) courtSign(g, key, b)
+  else if (north) signMaterial(g.mats, key, b.name, '#fff8e9', 'Microsoft YaHei, sans-serif', 4)
   else if (lodge) signMaterial(g.mats, key, b.name + '  值班室', '#f8f4e6', 'Microsoft YaHei, sans-serif', 8)
   g.group(b.name + (lodge ? ' · 宿管楼' : ' · 院内配套'), () =>
     g.frame(x, z, yaw, () => {
@@ -178,7 +226,7 @@ export function courtyardRoom(g, b) {
       for (const s of lodge ? sides : [0]) {
         const u = (s * (w + gap)) / 4,
           L = lodge ? (w - gap) / 2 : w
-        g.box('brick', u, 0.05, 0, L, 3.53, d, early ? 0xa7a198 : 0x847b6e)
+        g.box('brick', u, 0.05, 0, L, 3.53, d, early ? 0xa7a198 : north ? 0xb8aea0 : 0x847b6e)
         g.trim(u, 0.06, 0, L + 0.09, 0.43, d + 0.13, 0x67635d)
         for (const t of sides)
           g.frame(u, (t * d) / 2, t === 1 ? 0 : PI, () => {
@@ -241,6 +289,7 @@ export function courtyardRoom(g, b) {
       }
       if (!lodge) return
       lodgePassage(g, gap, d)
+      if (north) return northEntrance(g, key, gap, w, d)
       if (early) {
         brickEntrance(g, key, gap, w, d, b.id === 69 ? 4.05 : 4.85)
         if (b === courtEight.lodge) g.group('第8小区 · 门前', () => g.frame(0, d / 2, 0, () => eighthForecourt(g)))

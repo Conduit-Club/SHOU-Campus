@@ -954,6 +954,13 @@ surfaces.plaza = surfaces.plaza.map((polygon) => {
   // Retain the inner promenade but taper the apron as it meets the
   // approach road. The old rectangular ends ran across the lawns.
   const p = polygon[0]
+  // Both graduate courtyards have a rectangular lawn at their west
+  // end. The old recess nearly reached the B006 lodge at court 13
+  // and left little grass at B011. Keep the entrance axis paved.
+  if (p.length === 12 && Math.hypot(b.x + 187.78, b.z + 338.47) < 0.1)
+    return [p.map(([u, v]) => (Math.abs(u + 193.54) < 0.01 ? [-201.7, v] : [u, v]))]
+  if (p.length === 12 && Math.hypot(b.x + 256.97, b.z + 338.65) < 0.1)
+    return [p.map(([u, v]) => (Math.abs(u + 274.54) < 0.01 ? [-269.84, v] : [u, v]))]
   if (p.length === 20 && Math.hypot(p[0][0] - 481.87, p[0][1] - 25.92) < 0.17) return [sportsApron]
   const start = sitePoint(gateOne, 17.95, -23.6)
   if (p.length === 21 && Math.hypot(p[3][0] - start[0], p[3][1] - start[1]) < 0.08) {

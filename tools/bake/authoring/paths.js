@@ -386,9 +386,14 @@ export function campusPaths(rows, buildings, bounds, gardens) {
     }
   }
   // North gatehouses, apartment forecourts and the two lawns in court 16.
+  const northAisles = new Map([
+    [9, -190.32],
+    [171, -264.27],
+  ])
   for (const id of [9, 171, 57, 174, 166]) {
     const b = buildings.find((q) => q.id === id).plan
-    walk(2.76, sitePoint(b, 0, -b.depth / 2 - 1.98), sitePoint(b, 0, b.depth / 2 + b.apron))
+    const inside = northAisles.has(id) ? [northAisles.get(id), b.z] : sitePoint(b, 0, -b.depth / 2 - 1.98)
+    walk(2.76, inside, sitePoint(b, 0, b.depth / 2 + b.apron))
   }
   // Keep the transverse paths on the inside of both return fences.
   along(-347.15, -212.61, -162.24)
@@ -399,7 +404,7 @@ export function campusPaths(rows, buildings, bounds, gardens) {
     along(d, a, b, width)
     cross(a, c, d)
   }
-  for (const x of [-190.32, -264.27]) cross(x, -347.33, -329.22, 4.55)
+  for (const x of northAisles.values()) cross(x, -347.33, -329.22, 4.55)
   cross(-169.68, 456.54, 475.32, 2.41)
   for (const z of [456.54, 475.32]) along(z, -217.36, -169.68, 2.51)
   along(465.94, -169.68, -163.06, 2.64)

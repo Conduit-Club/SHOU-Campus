@@ -179,6 +179,24 @@ for (const p of [
   [-367, 442],
 ])
   assert(!atlas.surfaces.walk.some((pg) => polyHit(p, pg)), 'Oversized paving between the west pool and the river')
+// Keep grass at the west ends while joining the two B lodges to the cross paths.
+for (const [lawn, approach] of [
+  [
+    [-209, -338],
+    [-186.9, -336.84],
+  ],
+  [
+    [-272, -338],
+    [-258.4, -339.2],
+  ],
+])
+  for (const layer of ['plaza', 'walk']) {
+    assert(!atlas.surfaces[layer].some((pg) => polyHit(lawn, pg)), 'Paved over courtyard lawn at ' + lawn)
+    assert(
+      atlas.surfaces[layer].some((pg) => polyHit(approach, pg)),
+      'Incomplete lodge approach at ' + approach
+    )
+  }
 // The west cabins fit in a narrow gap between the pool facilities and
 // the sprint straight. Include the roof overhang, not just the wall line.
 for (const { building, bars } of yards) {
@@ -313,7 +331,6 @@ for (const node of street.filter((n) => n.getName() === '校园自行车 · soli
 assert(bikes[0].length > 0)
 assert.deepEqual(bikes[0], bikes[1], 'Bike positions must match at both distances')
 for (const [x, z] of bikes[0]) assert.equal(walker.at(x, z), null, 'Walked through bicycle')
-for (let x = 192; x < 263; x += 0.1) assert.notEqual(walker.at(x, 391.87), null, 'Blocked bike aisle at ' + x)
 for (const node of await meshes('foliage')) {
   if (node.getExtras().lod?.level !== 0 || node.getName().includes('灌木')) continue
   const instances = node.getExtension('EXT_mesh_gpu_instancing')
@@ -476,6 +493,7 @@ function dormWalks() {
   }
 }
 function passages() {
+  for (let x = 192; x < 263; x += 0.1) pass(x, 391.87, 'Bike aisle at court 3')
   checkAccess(walker, layout)
   shopWalks()
   for (const u of [-2.5, 0, 2.5])
