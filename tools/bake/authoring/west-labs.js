@@ -114,7 +114,10 @@ function trainingCentre(g, [part]) {
     for (const u of [12.68, 20.57, 32.08]) condensers(g, u, v, 12.26, 5, PI / 2)
     g.trim(22.21, 12.28, v + 6.13, 27.38, 0.32, 0.84, frame)
   }
-  g.surface('garden', shape(27.61, -30.28, 42.4, 19.96), 0.081, 0x769149)
+  // Follow the inner faces of the two classroom wings. The entrance
+  // opposite the central garden meets the outer service aisle.
+  g.surface('garden', shape(27.89, -30.45, 41.98, 19.92), 0.081, 0x769149)
+  g.surface('paving', shape(73.86, -30.43, 7.78, 8.92), 0.082, 0xc3bdb2)
   g.surface('paving', shape(27.73, -30.28, 42.26, 3.41), 0.087, 0xc3bdb2)
   for (const s of sides)
     for (let i = 0; i < 5; i++)

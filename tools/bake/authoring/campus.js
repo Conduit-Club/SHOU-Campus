@@ -9,11 +9,14 @@ import { raisedBasins, basinLevel } from './classroom-plan.js'
 import { streetLife } from './street.js'
 
 import { makeLibrary } from './library.js'
-import { librarySite } from './library-plan.js'
+import { librarySite, libraryBase } from './library-plan.js'
 import { atlas, makeSurfaceMats, facade } from './fabric.js'
 import { gateOne } from './layout.js'
 import { campusOutline } from './campus-limit.js'
-import { siteTrees } from './enclosure-plan.js'
+import { siteTrees, barriers, poolWater } from './enclosure-plan.js'
+import { walkEdges } from './collision.js'
+import { returnStair } from './first-plan.js'
+import { deckAccess } from './service-plan.js'
 import { makeBarriers } from './barriers.js'
 import { makeBridges } from './bridges.js'
 
@@ -107,7 +110,7 @@ export function campus() {
 
   const library = makeLibrary(mats)
   library.rotation.y = librarySite.yaw
-  library.position.set(librarySite.x, 0.01, librarySite.z)
+  library.position.set(librarySite.x, libraryBase, librarySite.z)
 
   const institutes = makeInstitutes(mats),
     living = makeLiving(mats)
@@ -119,8 +122,28 @@ export function campus() {
 
   const forest = makeGrove(siteTrees)
 
+  // Use one snapshot for the exported walk grid and for the placement
+  // of people. A projecting sill is often absent from the roof outline.
   const collision = [library, institutes, living, sports, plaza]
-  const life = streetLife({ mats, treads: collision.flatMap((model) => model.treads ?? []) }),
+  const edges = walkEdges(collision)
+  const enclosures = makeBarriers(mats)
+  const { buildings, bridges: bridgeData, town, assumed } = atlas
+  const layout = {
+    buildings,
+    water: [...atlas.water, [poolWater]],
+    bridges: bridgeData,
+    town,
+    assumed,
+    boundary: campusOutline,
+    barriers: barriers.map((b) => b.points),
+    guards: collision.flatMap((m) => m.guards ?? []),
+    gateBlocks: [...institutes.gateBlocks, ...enclosures.gateBlocks, ...living.gateBlocks, ...plaza.gateBlocks],
+    landings: collision.flatMap((m) => m.landings ?? []),
+    // The boarding platform is above the narrow waterside walk.
+    deck: [...atlas.surfaces.deck, [deckAccess], [returnStair]],
+    treads: collision.flatMap((m) => m.treads ?? []),
+  }
+  const life = streetLife({ mats, layout, edges, forest }),
     lights = life.lamps,
     props = life.root
 
@@ -140,7 +163,6 @@ export function campus() {
   pools.push([35, -3], [22, -31], [10, -43], [-4, -56], [-40, -63], [-58, 15], [-41, 23], [19, 60])
 
   const boundary = siteBoundary()
-  const enclosures = makeBarriers(mats)
   const crowns = new T.Group(),
     detail = new T.Group()
   for (const mesh of [...forest.children]) {
@@ -168,8 +190,8 @@ export function campus() {
     mats,
     life,
     shadow: shadeGround(pools),
-    gateBlocks: [...institutes.gateBlocks, ...enclosures.gateBlocks, ...living.gateBlocks, ...plaza.gateBlocks],
+    layout,
     parts,
-    collision,
+    edges,
   }
 }

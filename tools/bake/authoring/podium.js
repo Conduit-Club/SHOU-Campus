@@ -2,7 +2,7 @@ import { PI, D, cos, sin, lerp, offset } from './geometry.js'
 import { C, signMaterial, sign } from './materials.js'
 import { windows, keyGrid, sides, parapet, plantPot, skylight } from './details.js'
 
-import { entry, podiumPlan } from './library-plan.js'
+import { entry, podiumPlan, mainStairs } from './library-plan.js'
 export { entry }
 export const lobbyPoint = (u, v) => [
   entry.x + u * cos(entry.angle) + v * sin(entry.angle),
@@ -50,12 +50,20 @@ function entrance(g) {
         g.ring('stone', 0, 0, 24.05, 26.23, f, t, 1, 0.6, C.stone, 16)
         g.ring('stone', 0, 0, 24.22, 26.26, f, t, 1.59, 0.095, C.sand, 16)
       }
-      for (let j = 0; j < 6; j++) {
-        const outer = 30.16 - j * 0.49
-        band('stone', 23.82, outer, 0.092 + j * 0.158, 0.16, 0xada8a1, 32.6 * D, 42)
-        band('solid', outer - 0.35, outer + 0.032, 0.213 + j * 0.158, 0.049, C.lightPave, 32.6 * D, 42)
+      for (const { radius, top, half, segments } of mainStairs) {
+        const last = radius === mainStairs.at(-1).radius
+        band(
+          last ? 'pave' : 'stone',
+          23.82,
+          radius - 0.34,
+          top - 0.16,
+          0.16,
+          last ? 0xc3bcb0 : 0xada8a1,
+          half,
+          segments
+        )
+        band('solid', radius - 0.34, radius + 0.032, top - 0.16, 0.16, C.lightPave, half, segments)
       }
-      band('pave', 23, 27.45, 1.005, 0.042, 0xc3bcb0, 32.6 * D, 42)
       // Glass portal, reveals, door transoms and black metal handles.
       windows(g, 0, 1.05, 24.96, 14.3, 5.36, 10, {
         transom: 0.72,

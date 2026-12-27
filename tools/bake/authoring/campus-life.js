@@ -1,7 +1,11 @@
 import { arc, PI, lerp, mix2 } from './geometry.js'
+import { entrySteps } from './entry-steps.js'
+import { diningLight } from './dining-roofs.js'
+import { firstCourt, secondCourt } from './dining-courts.js'
+import { courtsideArch, secondStair, southArch, towerBase, westPortal, westWings } from './dining-entries.js'
 import { shape, span } from './fabric.js'
 import { lobby, auditorium } from './layout.js'
-import { hallBays, hallPortal } from './service-plan.js'
+import { hallBays, hallPortal, hallTrees } from './service-plan.js'
 import { sign, signMaterial } from './materials.js'
 import { condensers, course, edges, parapet, planter, shopfront } from './architecture.js'
 
@@ -39,13 +43,11 @@ function glazing(g, w, y, h, n, z = 0.08, lit = false) {
     g.trim(0, y + (h * k) / Math.ceil(h / 1.88), z + 0.14, w, 0.069, 0.1, dark)
 }
 
-function entrance(g, key, w, wide = false) {
-  g.box('pavers', 0, 0.072, 3.23, w + 5, 0.08, 7.4, 0xc3b7a3)
-  for (let i = 0; i < 2; i++)
-    g.tread(0, 0.14 + 0.11 * i, 1.24 - 0.32 * i, w + 2.1 - i * 0.47, 0.12, 3.03 - i * 0.66, lintel)
-  const count = wide ? 3 : 2
-  for (let i = 0; i < count; i++)
-    g.frame(w * ((i + 0.5) / count - 0.5), 0.18, 0, () => shopfront(g, w / count - 0.04, 0.35, 0, 3.17, i, true))
+function entrance(g, key, w) {
+  g.surface('pavers', shape(0, 3.23, w + 5, 7.4), 0.084, 0xc3b7a3)
+  entrySteps(g, { width: w + 2.1, front: 2.19, count: 2, top: 0.363, rails: false })
+  for (const i of [0, 1])
+    g.frame(w * ((i + 0.5) / 2 - 0.5), 0.18, 0, () => shopfront(g, w / 2 - 0.04, 0.363, 0, 3.17, i, true))
   for (const s of sides) {
     const x = s * (w / 2 + 0.32)
     g.trim(x, 0.15, 0.33, 0.63, 4.4, 1.04, ivory)
@@ -57,8 +59,8 @@ function entrance(g, key, w, wide = false) {
   g.pane(0, 4.03, 1.67, w + 2.16, 0.102, 3.85, 0x65838c)
   for (let j = -4; j <= 4; j++) g.trim((j * (w + 1.95)) / 8, 3.94, 1.72, 0.091, 0.18, 3.74, 0xa09d96)
   g.trim(0, 3.98, 3.62, w + 2.28, 0.18, 0.12, 0xd5d7d3)
-  g.trim(0, 3.56, 3.72, w + 1.55, 0.99, 0.16, wide ? 0x30545e : 0x5d4c41)
-  sign(g, key, 0, 3.65, 3.812, wide ? 5.67 : 3.98, 0.79)
+  g.trim(0, 3.56, 3.72, w + 1.55, 0.99, 0.16, 0x5d4c41)
+  sign(g, key, 0, 3.65, 3.812, 3.98, 0.79)
   for (let i = -1; i <= 1; i++) g.unit('illuminated', i * w * 0.33, 3.89, 2.25, 1.03, 0.074, 0.23, 0xf4d8af)
 }
 
@@ -93,27 +95,6 @@ function well(g, x, z, width, depth, yaw = 0) {
   })
 }
 
-function skylight(g, x, z, w, d, h, yaw = 0) {
-  g.frame(x, z, yaw, () => {
-    g.trim(0, h, 0, w + 0.51, 0.43, d + 0.38, lintel)
-    for (const s of sides) {
-      const roofPoint = (u, v) => [u * w, h + 0.45 + 1.54 * v, s * d * (1 - v) * 0.5]
-      g.face('skylight', [roofPoint(-0.5, 0), roofPoint(0.5, 0), roofPoint(0.5, 1), roofPoint(-0.5, 1)], 0x9fb8ba)
-      const n = Math.round(w / 1.56)
-      for (let i = 0; i <= n; i++)
-        g.beam('metal', roofPoint(i / n - 0.5, 0), roofPoint(i / n - 0.5, 1), 0.089, 0.115, 0xb1b4b0)
-      for (let j = 0; j < 4; j++)
-        g.beam('metal', roofPoint(-0.5, j / 4), roofPoint(0.5, j / 4), 0.105, 0.11, ivory)
-      g.face(
-        'glass',
-        [[(s * w) / 2, h + 0.4, -d / 2], [(s * w) / 2, h + 0.4, d / 2], roofPoint(s * 0.5, 1)],
-        0x67838e
-      )
-    }
-    g.trim(0, h + 1.94, 0, w + 0.12, 0.16, 0.18, ivory)
-  })
-}
-
 function diningWindow(g, w, k, top) {
   const y = 0.94 + k * 4.34
   if (top) g.trim(0, y - 0.53, 0.042, w + 0.48, 3.84, 0.12, ivory)
@@ -127,8 +108,7 @@ function diningFacade(g, b, key) {
   const ring = b.geo[0][0],
     first = b.id === 17,
     second = b.id === 16
-  const main = first ? 20 : second ? 11 : 2
-  const side = first ? 25 : second ? 13 : 4
+  const doors = first ? [] : second ? [11, 13] : [2, 4]
   g.prism('brick', ring, 0.08, eave - 0.08, brick, 'concrete', second ? 0x656262 : 0xd2ccbf)
   course(g, ring, 0.08, 0.61, 0.37, 0x888178)
   course(g, ring, 8.84, 0.19, 0.43, lintel)
@@ -147,17 +127,26 @@ function diningFacade(g, b, key) {
     }
     const n = Math.max(1, Math.round(l / 4.72))
     const pitch = l / n
-    const door = i === main || i === side
+    if (first && i === 25) return westPortal(g, key)
+    if (first && i === 27) courtsideArch(g)
+    if (first && i >= 15 && i <= 17) return towerBase(g, l)
+    if (first && i === 18) return southArch(g)
+    const door = doors.includes(i)
     const band = (first && [0, 6, 20, 22, 27].includes(i)) || (second && [6, 9, 10, 11, 12, 14].includes(i))
     if (door) entrance(g, key, Math.min(9.85, l - 3.02))
     if (second && i === 9) {
-      glazing(g, l - 2.5, 6.41, 2.04, 10)
+      g.frame(-3.56, 0, 0, () => glazing(g, 12.63, 6.41, 2.04, 8))
       return
     }
     for (let j = 0; j < n; j++) {
       const x = ((j + 0.5) / n - 0.5) * l
       g.frame(x, 0, 0, () => {
         for (let k = 0; k < 3; k++) {
+          if (first && i === 22) continue
+          if (first && i === 27 && k < 2 && Math.abs(x) < 5.6) {
+            if (k === 1) glazing(g, pitch - 0.51, 6.36, 2.37, 3)
+            continue
+          }
           if (k === 0 && door && Math.abs(x) < 6.1 + pitch / 2) continue
           if (k === 2 && band) {
             g.trim(0, 9.05, 0.071, pitch, 4.01, 0.178, ivory)
@@ -218,52 +207,52 @@ function lantern(g) {
 
 function dining(g, b, key) {
   diningFacade(g, b, key)
+  diningLight(g, b.id, eave)
   if (b.id === 17) {
     well(g, 96.97, 330.8, 43.24, 21.05)
     well(g, 104.19, 377.13, 44.64, 22.58)
     well(g, 157.23, 341.58, 30.5, 16.2, PI / 2)
-    skylight(g, 131.56, 354.25, 20.9, 11.84, eave)
     lantern(g)
     condensers(g, 128.1, 322, eave, 6)
     condensers(g, 141.45, 323, eave, 3)
     g.trim(133.1, eave, 325.64, 23.85, 0.61, 1.22, 0xa49f98)
-    planter(g, 92.2, 389.77, 8.54)
-    planter(g, 116.2, 389.86, 8.54)
+    westWings(g)
+    firstCourt(g)
   } else if (b.id === 16) {
     well(g, -94.49, 328.93, 62.55, 19.75)
     well(g, -78.03, 351.62, 78.37, 17.99)
-    skylight(g, -99.05, 367.52, 13.15, 10.77, eave)
     condensers(g, -112.38, 363.14, eave, 3)
     condensers(g, -85, 371.74, eave, 4, PI / 2)
     condensers(g, -77.91, 366.89, eave, 3, PI / 2)
-    // Outside stair to the upper dining room facing the north-east forecourt.
-    g.frame(-62.29, 331.48, PI / 2, () => {
-      const n = 28,
-        run = 0.345,
-        rise = 0.162
-      for (let i = 0; i < n; i++)
-        g.trim(1.42 + i * run - 6.28, 0.106, 1.45, run + 0.006, rise * (i + 1), 2.95, 0xb1a99d)
-      g.trim(6.93, 0.1, 1.45, 4.18, rise * n, 2.95, brick)
-      g.frame(6.93, 0, 0, () => shopfront(g, 3, 4.64, 0.1, 3.62, 1))
-      for (const s of [0.41, 1.24]) {
-        const a = [-5, 0.1 + s, 2.96],
-          b = [4.9, 4.65 + s, 2.96]
-        g.beam('metal', a, b, 0.16, 0.13, ivory)
-        g.trim(7.04, 4.6 + s, 2.96, 4.32, 0.13, 0.16, ivory)
-      }
-      for (let i = 0; i <= 14; i++) g.trim(-4.86 + 2 * i * run, 0.1 + 2 * i * rise, 2.96, 0.07, 1.23, 0.07, dark)
-      for (let i = 0; i <= 4; i++) g.trim(5 + i, 4.65, 2.96, 0.076, 1.23, 0.076, dark)
-    })
+    secondStair(g)
+    secondCourt(g)
     planter(g, -35.65, 343.53, 5.31, 1.44, 0x607444, PI / 2)
     planter(g, -35.65, 359.81, 5.31, 1.44, 0x728549, PI / 2)
   } else {
-    well(g, -29.02, -416.05, 38.95, 19.64)
-    skylight(g, -18.12, -389.25, 18.6, 8.78, eave, PI / 2)
-    condensers(g, -36.2, -398.33, eave, 4)
-    condensers(g, -40.01, -368.79, eave, 5)
     planter(g, -17.32, -372.52, 7.28)
     planter(g, 5, -372.3, 7.28)
   }
+}
+
+function centrePortal(g, width) {
+  // Three glazed entrances in a continuous light stone surround.
+  const pitch = 5.24,
+    top = 0.643
+  signMaterial(g.mats, 'unionStone', '学生活动中心', '#274e50', 'KaiTi,STKaiti,serif', 69)
+  entrySteps(g, { width: 17.32, front: 3.36, count: 4, top, rails: false })
+  for (const i of [-1, 0, 1])
+    g.frame(i * pitch, 0, 0, () => shopfront(g, pitch - 0.61, top, 0.56, 3.56, i + 1, true))
+  for (const i of [-1.5, -0.5, 0.5, 1.5]) {
+    const x = i * pitch
+    g.box('stone', x, 0.33, 1.35, 0.74, 4.25, 2.43, ivory)
+    g.trim(x, 0.53, 1.48, 0.86, 0.46, 2.39, 0x99948e)
+    for (let k = 0; k < 5; k++) g.trim(x, 1.46 + 0.6 * k, 2.565, 0.74, 0.018, 0.022, lintel)
+  }
+  const w = Math.min(17.85, width - 0.81)
+  g.box('stone', 0, 4.15, 1.21, w, 1.96, 2.94, ivory)
+  g.trim(0, 6.12, 1.35, w + 0.4, 0.17, 3.39, 0xb3aaa0)
+  sign(g, 'unionStone', 0, 4.64, 2.705, 6.82, 0.94)
+  for (const x of [-pitch, 0, pitch]) g.unit('illuminated', x, 4.096, 1.73, 1.17, 0.061, 0.24, 0xffebc8)
 }
 
 function activityCentre(g, b, key) {
@@ -276,12 +265,14 @@ function activityCentre(g, b, key) {
   // Shallow drum between the dark south wall and the vertical roof screen.
   edges(
     g,
-    lobby,
+    // This boundary runs east to west in the footprint. Walk it in
+    // reverse so the doors and mullions project outside the curved wall.
+    [...lobby].reverse(),
     (l, i) => {
       glazing(g, l + 0.04, 0.34, 11.46, 1, 0.07)
       g.trim(l / 2, 0.14, 0.19, 0.13, 11.93, 0.21, dark)
       for (const y of [4.1, 8.14]) g.trim(0, y, 0.11, l + 0.06, 0.17, 0.28, dark)
-      if (i >= 2 && i <= 5) shopfront(g, l - 0.07, 0.27, 0.29, 3.38, i, true)
+      if (i >= 6 && i <= 9) shopfront(g, l - 0.07, 0.139, 0.29, 3.51, i, true)
     },
     false
   )
@@ -309,7 +300,7 @@ function activityCentre(g, b, key) {
     if (i === 8) {
       glazing(g, l - 0.87, 0.43, 10.73, Math.round(l / 1.65))
       g.trim(0, 4.58, 0.38, l - 0.63, 0.42, 0.74, lintel)
-      entrance(g, key, 13.2, true)
+      centrePortal(g, l)
       for (const s of sides) g.trim(s * (l / 2 - 1.45), 0.15, 0.31, 1.57, 12.44, 0.89, ivory)
       g.trim(0, 11.14, 0.31, l, 1, 0.92, ivory)
       return
@@ -494,6 +485,10 @@ function fieldhouse(g, b, key) {
     }
   })
   signMaterial(g.mats, 'hallBay', '4号门', '#f7f7ee', 'Microsoft YaHei,sans-serif', 8)
+  for (const [x, z] of hallTrees) {
+    g.box('stone', x, 0.028, z, 1.76, 0.055, 1.65, 0xbab2a6)
+    g.box('garden', x, 0.082, z, 1.54, 0.012, 1.43, 0x757e46)
+  }
   for (const bay of hallBays) hallShutter(g, bay)
   const east = pt(r, lerp(y, high, (r[1] - q[1]) / (c[1] - q[1])))
   g.face('roof', [pt(p), pt(a, high), pt(c, high), pt(q)], 0xe1dfdc)
@@ -528,7 +523,8 @@ function fieldhouse(g, b, key) {
 }
 export function campusLife(g, b) {
   const key = 'entry' + b.id
-  signMaterial(g.mats, key, b.name, '#f4ecdb', 'KaiTi,STKaiti,serif', 25)
+  const stone = b.id === 17
+  signMaterial(g.mats, key, b.name, stone ? '#35373b' : '#f4ecdb', 'KaiTi,STKaiti,serif', stone ? 100 : 25)
   if (b.kind === 'union') activityCentre(g, b, key)
   else if (b.kind === 'fieldhouse') fieldhouse(g, b, key)
   else dining(g, b, key)

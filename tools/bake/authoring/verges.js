@@ -1,0 +1,79 @@
+// Corrections to the old survey points, in campus metres. These are the
+// trees whose original positions fall on a new kerb, flight or forecourt.
+// Avoid pushing a whole row, particularly on the narrow lab side walks.
+const shifts = new Map(
+  [
+    // At the avenue crossings keep the alternating pitch of all four rows.
+    [244, -144.9, 244.37, -145.27],
+    [127.2, -28.1, 126.44, -27.34],
+    [137.1, -18.2, 136.34, -17.44],
+    [74.5, 72.6, 74.5, 71.32],
+    [74.5, 290.1, 74.5, 289.43],
+    // Faculty and service lots. Use the verges at the ends of the bays.
+    [-135.4, -255.7, -133.34, -256.81],
+    [-132.5, -250.4, -130.72, -251.25],
+    [-154.7, -225.5, -156.83, -224.69],
+    [-152.4, -223.2, -155.68, -223.13],
+    [-363.4, -222.9, -360.68, -225.62],
+    [-99.7, -55.4, -98.42, -56.67],
+    [-285, 42.1, -285.2, 41.13],
+    [-277.7, 45.6, -274.71, 45.27],
+    [336.9, 216.1, 354.61, 234.08],
+    [-53.4, 200.7, -54.22, 201.73],
+    [-53, 225.3, -53.91, 225.3],
+    [-52.9, 223.4, -53.79, 223.4],
+    [-54, 284.7, -54.67, 284.7],
+    [-40.2, 284.8, -42.9, 284.8],
+    [-40.4, 288, -42.9, 288],
+    [-40.2, 283.5, -42.9, 282.6],
+    [-56.6, 307, -59.46, 307.12],
+    [-64.8, 307, -62.14, 306.88],
+    [53, 308.6, 50.42, 311.35],
+    // West of the second dining hall and on the rain garden path.
+    [-93.2, 393.2, -93.26, 392.06],
+    [-54.8, 392.4, -56.83, 392.18],
+    [-43.4, 389.9, -39.8, 389.82],
+    [-42.7, 392.8, -39.77, 392.08],
+    [-194, 654.3, -193.24, 655.35],
+  ].map(([x, z, u, v]) => [x + ',' + z, [u, v]])
+)
+
+export const westWells = [
+  [-232.69, 456.35, 4.51],
+  [-227.64, 456.34, 4.29],
+  [-232.75, 466.72, 4.84],
+  [-227.64, 466.69, 5.16],
+]
+export const courtNineWells = [
+  [-125.8, 608.7],
+  [-125.9, 650.7],
+]
+
+// The tree between the two stairs stands on the verge. Only these trees
+// interrupt the paving in front of the first dining hall.
+export const treeWells = [
+  ...westWells,
+  ...courtNineWells,
+  [68.3, 328.2],
+  [68.1, 344.4],
+  [67.8, 353.4],
+  [67.4, 361.8],
+  [67.5, 369.8],
+  [67.9, 378.1],
+  [67.2, 387],
+  [67.1, 393.1],
+  [75.8, 393.2],
+]
+
+// Keep the openings along the walk outside Court 16. Remove the old
+// scattered shrubs before registering the four visible planting wells.
+export function clearedVerge(x, z) {
+  if (x > -234.5 && x < -225 && z > 451 && z < 469) return true
+  return (x === -53.5 && z === -417.1) || (x === -127.2 && z === -234.2) || (x === -87.5 && z === 664.8)
+}
+export function vergePoint(x, z) {
+  if (x > -310 && x < -302 && Math.abs(z + 343) < 0.12) return [x, z - 1.53]
+  if (x > 237 && x < 246 && Math.abs(x - z - 119.8) < 0.21) return [x + 0.71, z - 0.71]
+  if (x > 284 && x < 299 && Math.abs(z - 405) < 0.4) return [x, z + 1.95]
+  return shifts.get(x + ',' + z)
+}

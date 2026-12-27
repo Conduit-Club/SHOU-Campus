@@ -265,7 +265,19 @@ function southAnnex(g) {
     rect(g, -341.47, 410.7, 32.06, 25.86, 0.075, 0x809956, 'turf')
     rect(g, -341.47, 410.51, 32.12, 2.35, 0.08, 0xc1b099, 'paving')
     rect(g, -347.18, 410.7, 2.11, 26, 0.081, 0xc1b099, 'paving')
-    rect(g, -341.33, 438.37, 34.49, 27.47, 0.076, 0xa28368, 'paving')
+    // The brown apron continues south in a triangle all the way
+    // to the riverside path, ending at the dragon boat shelter.
+    g.surface(
+      'paving',
+      [
+        [-358.575, 424.635],
+        [-324.085, 424.635],
+        [-324.085, 486.93],
+        [-358.575, 452.105],
+      ],
+      0.076,
+      0xa28368
+    )
     for (let j = 0; j < 63; j++) rect(g, -341.33, 424.84 + j * 0.43, 34.48, 0.032, 0.079, 0x715945)
     g.frame(x, z, 0, () => {
       g.box('stone', 0, 0.08, -end + 0.13, w, eaves, 0.26, wall)

@@ -389,17 +389,12 @@ export function courtyardGardens(g) {
           [-w, d - 2.2],
           [-w, -d + 2.2],
         ]
-        g.surface(
-          'paving',
-          shape(
-            0,
-            0,
-            width + (depth > 15 ? 10.66 : 3.72),
-            depth > 15 ? Math.max(34.85, depth + 4.93) : depth + 2.03
-          ),
-          0.065,
-          0xadaaa1
-        )
+        // The south aisles at courts 6–11 sit up to 10.44 m from the
+        // centre. Carry the apron to the inner kerb of the 1.94 m walk.
+        const large = depth > 15
+        const across = large ? Math.max(19.2, width + 10.66) : width + 3.72
+        const along = large ? Math.max(34.85, depth + 4.93) : depth + 2.03
+        g.surface('paving', shape(0, 0, across, along), 0.065, 0xadaaa1)
         g.prism('stone', outline, 0.066, 0.105, 0xbdb7a8, 'garden', 0x869d52)
         course(g, outline, 0.085, 0.17, 0.28, 0xcac7b7)
         for (const s of sides) {

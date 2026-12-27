@@ -5,6 +5,11 @@ import { C } from './materials.js'
 import { sides } from './details.js'
 import { gates } from './heritage.js'
 import { wet } from './terrain.js'
+import { createWalker } from '../../../src/engine/navigation/walk.js'
+import { Population } from '../../../src/engine/rendering/instances.ts'
+import { sitePoint, ocean, atOcean } from './research-plan.js'
+import { terraceHeight } from '../../../src/engine/navigation/terrace.js'
+import { inShelter } from './bridge-plan.js'
 import { heightOnBridge } from './bridges.js'
 import {
   atLodge,
@@ -17,12 +22,17 @@ import {
   stationBays,
   fromJunction,
   besideGate,
+  sideGates,
   onSideCrossing,
+  onCrossing,
+  inTraffic,
 } from './layout.js'
 import { bays, edgeOfRoad, streetFrame, fromStreet } from './shangyuan-plan.js'
 import { theatreParking } from './theatre-grounds.js'
+import { onLibraryBed } from './plaza-plan.js'
+import { hallBays } from './service-plan.js'
 import { atCycleRow, cycleRows, inBays, parkingRows, pitch } from './parking.js'
-import { nearBarrier } from './enclosure-plan.js'
+import { nearBarrier, siteTrees } from './enclosure-plan.js'
 import { northFootway, thirdGate, fireAprons } from './north-courts.js'
 
 import { strip } from './paving.js'
@@ -255,6 +265,7 @@ function clear(x, z, d = 0) {
     atLodge(x, z, 0.78) ||
     onPlayingField(x, z, 0.55) ||
     Math.hypot(x - 329, z + 286) < 23 ||
+    inShelter(x, z) ||
     wet(x, z) ||
     heightOnBridge(x, z) !== null
   )
@@ -286,7 +297,31 @@ function pool(mats) {
   return { place, root }
 }
 
-export function streetLife({ mats, treads }) {
+// Use the same stride, walls, bollards, vehicles and tree trunks on
+// both detail levels. Check after sampling so the rejection of one
+// companion cannot move the rest of the population.
+function footing(layout, edges, forest, street) {
+  const walker = createWalker({ layout, options: { city: true, extra: true, forest: true, props: true } })
+  walker.loadEdges(edges.geometry.getAttribute('position'))
+  const population = new Population()
+  for (const [root, layer] of [
+    [forest, 'forest'],
+    [street, 'props'],
+  ]) {
+    root.traverse((mesh) => {
+      if (mesh.isInstancedMesh && mesh.userData.lod?.level === 0)
+        walker.setObstacles(population.register(mesh), layer)
+    })
+  }
+  return ([x, z, yaw, y, k = 1]) =>
+    sides.every((s) => {
+      const point = sitePoint({ x, z, yaw }, 0.13 * s * k, (0.19 * s + 0.032) * k)
+      const surface = walker.at(...point, true)
+      return surface !== null && Math.abs(surface - y) < 0.058
+    })
+}
+
+export function streetLife({ mats, layout, edges, forest }) {
   const root = new T.Group(),
     g = new Kit(mats, 890)
   // Independent streams keep the street population stable when a bay
@@ -301,7 +336,7 @@ export function streetLife({ mats, treads }) {
     lamps = [[...courtEight.point(...courtEight.lamp), 4.86]]
   const pick = (a) => a[Math.floor(r() * a.length)]
   const parked = []
-  function add(x, z, a, y = 0.078, rand = r) {
+  function add(x, z, a, y = 0.078, rand = r, roadId) {
     if (
       onPlayingField(x, z, 2.75) ||
       atLodge(x, z, 2.75) ||
@@ -312,8 +347,13 @@ export function streetLife({ mats, treads }) {
       parked.some(([u, v]) => (x - u) ** 2 + (z - v) ** 2 < 5.16)
     )
       return
+    const batch = cars[Math.floor(rand() * cars.length)],
+      scale = 0.96 + rand() * 0.076
+    // Keep the complete length of even a static road car out of
+    // intersecting lanes, without reseeding the adjacent parking rows.
+    if (roadId !== undefined && inTraffic(x, z, 2.59, roadId)) return
     parked.push([x, z])
-    cars[Math.floor(rand() * cars.length)].push([x, z, a, y, 0.96 + rand() * 0.076])
+    batch.push([x, z, a, y, scale])
   }
   for (const { x, z, yaw, count, occupancy, covered } of parkingRows) {
     const fill = rng(3718 + Math.round(x * 1463 + z * 281))
@@ -373,6 +413,17 @@ export function streetLife({ mats, treads }) {
               !onGateApproach(x, z, 1.1) &&
               !besideGate(x, z, 1.1) &&
               !onSideCrossing(x, z, 1.2) &&
+              !onCrossing(x, z, 1.35) &&
+              !inTraffic(x, z, 0.48) &&
+              id !== -2054 &&
+              !(x > 28 && x < 50 && z > 663 && z < 667) &&
+              !(
+                x > 64 &&
+                x < 66 &&
+                z > 596 &&
+                z < 667 &&
+                hallBays.some((b) => b.edge === 4 && Math.abs(z - b.centre) < 3.83)
+              ) &&
               !nearBarrier(x, z, 0.56) &&
               !atCycleRow(x, z, 0.38) &&
               !inBays(x, z, 0.66)
@@ -396,7 +447,7 @@ export function streetLife({ mats, treads }) {
           far ? 41 : 33,
           ([x, z], angle) => {
             if (Math.abs(x) > 1410 || Math.abs(z) > 1450 || r() > (far ? 0.69 : 0.31) || !clear(x, z)) return
-            add(x, z, angle + (s > 0 ? PI : 0))
+            add(x, z, angle + (s > 0 ? PI : 0), 0.078, r, id)
           },
           15
         )
@@ -408,8 +459,12 @@ export function streetLife({ mats, treads }) {
         36,
         ([x, z], a) => {
           if (r() > 0.48 || !clear(x, z)) return
-          pick(people).push([x, z, a, 0.072, 0.95 + r() * 0.09])
-          if (r() < 0.23) pick(people).push([x + 0.8 * cos(a), z - 0.8 * sin(a), a, 0.072, 0.92 + r() * 0.12])
+          const pedestrian = (u, v, scale) => {
+            const y = terraceHeight(u, v)
+            if (y !== null) pick(people).push([u, v, a, y ?? 0.072, scale])
+          }
+          pedestrian(x, z, 0.95 + r() * 0.09)
+          if (r() < 0.23) pedestrian(x + 0.8 * cos(a), z - 0.8 * sin(a), 0.92 + r() * 0.12)
         },
         northFootway(id) ? 2.6 : 10
       )
@@ -433,50 +488,44 @@ export function streetLife({ mats, treads }) {
       7.21
     )
   }
+  // The former isolated seats in the grass had no path or landing.
   for (const [x, z, a] of [
-    [-62, 28, 1.8],
-    [-71, 54, 1.23],
     [-72, 115, -1],
     [-199, 15, -1.43],
-    [100, -141, 1.7],
-    [21, -90, 0.5],
-    [-222, 562, 0.73],
-    [-177, 680, 1.3],
-    [102, 413, 0.63],
   ]) {
     if (clear(x, z)) benches.push([x, z, a, 0.08])
   }
   for (let i = 0; i < 36; i++) {
     const x = 13 + r() * 94,
       z = -74 + r() * 70
-    if (clear(x, z)) pick(people).push([x, z, r() * TAU, 0.12, 0.92 + r() * 0.16])
+    if (!clear(x, z)) continue
+    const group = pick(people),
+      yaw = r() * TAU,
+      scale = 0.92 + r() * 0.16
+    if (atlas.surfaces.plaza.some((p) => polyHit([x, z], p))) group.push([x, z, yaw, 0.12, scale])
   }
-  // Buffers and low planting soften the joint between the rendered court and brick wings.
-  for (const [x, z, a, w, d] of [
-    [-35, 60, 0, 3, 25],
-    [-61, 59, 0, 3, 17],
-    [9, 73, 0, 37, 1],
-    [-25, -68, 0, 28, 1.2],
-    [66, 18, 43, 17, 1.6],
-    [-88, 153, 0, 32, 1.3],
-    // Keep Suyou's south steps and the turn at the foot of the ramp clear.
-    [-18.93, 185, 0, 10.74, 2.1],
-    [14.13, 185, 0, 21.74, 2.1],
-    [-58, 196, 0, 32, 1],
-    [-88, 193, 0, 44, 1.4],
-    [-172, -99, 0, 45, 2],
-    [-71, -99, 0, 28, 2],
-    [147, 193, 0, 34, 1.6],
-    [233, 136, 45, 83, 1.7],
-    [310, 59, 45, 114, 2],
-    [49.6, -392.5, 18, 15, 1.4],
-  ])
-    hedge(x, z, w, d, 0x587136, 0.66, a * D)
-  // Shared bus bays, bike stands and the student plaza stage.
+  // Suyou has a short hedge along the back of its four parking bays.
+  // Keep both the drive and the slope to the door clear.
+  hedge(-17.85, 180.89, 10.69, 0.88, 0x587136, 0.66)
+  hedge(14.13, 185, 21.74, 2.1, 0x587136, 0.66)
+  // Shared bus bays and bike stands.
   for (const [start, count] of bays) {
     for (let i = 1; i < count - 1; i += 5) {
       const u = start + 3.07 * (i + 0.5) + 1.105
       add(...fromStreet([u, edgeOfRoad(u) - 2.72]), streetFrame[2] - Math.atan2(2.21, 5.01), 0.096)
+    }
+  }
+  // Open bicycle parking in DJI_0047. Leave the three steps and
+  // the clear line to the centre pair of doors free of bikes.
+  for (const [u, v, n] of [
+    [-34.87, 37.48, 8],
+    [-25.21, 37.48, 6],
+    [-12.21, 30.23, 5],
+    [-11.73, 36.43, 6],
+  ]) {
+    for (let i = 0; i < n; i++) {
+      const [x, z] = atOcean(u + i * 0.91, v + 0.19 * Math.sin(3.7 * i))
+      if (clear(x, z)) cycles.push([x, z, ocean.yaw + 0.13 * Math.cos(i * 5), v > 37 ? 0.051 : 0.082])
     }
   }
   // Short rows on the shop side of the footpath leave the staircase and
@@ -531,10 +580,6 @@ export function streetLife({ mats, treads }) {
       busStops.push([px, pz, g.rot + PI * 0.5, 0.073])
     })
   }
-  g.trim(173, 0.08, 418, 5.8, 0.74, 12.7, 0x913e30)
-  g.trim(175, 0.82, 418, 0.64, 5.8, 9.3, 0xe1dacc)
-  g.pane(174.56, 1.06, 418, 0.34, 5.15, 8.92, 0x22262b)
-  for (let s of sides) for (let i = 0; i < 5; i++) hedge(82 + i * 18, 418 + s * 12, 13.5, 1.8, 0x61753a, 0.63)
   root.name = '校园生活'
   root.add(g.finish('停车带、花坛、灯座与站台'))
   theatreParking(add)
@@ -553,7 +598,15 @@ export function streetLife({ mats, treads }) {
         ([x, z, yaw, , scale]) =>
           !onGateApproach(x, z, 2.75) &&
           !besideGate(x, z, 3.2) &&
+          !Object.values(sideGates).some((gate) => {
+            const dx = x - gate.x,
+              dz = z - gate.z,
+              c = cos(gate.yaw),
+              s = sin(gate.yaw)
+            return Math.abs(dx * c - dz * s) < 5.3 && Math.abs(dx * s + dz * c) < 20.5
+          }) &&
           !onSideCrossing(x, z, 2.6) &&
+          !onCrossing(x, z, 2.51) &&
           !nearBarrier(x, z, 2.76) &&
           Math.hypot(x - thirdGate.x, z - thirdGate.z) > 15 &&
           fitsCar(x, z, yaw, scale, parkedBoxes)
@@ -574,7 +627,9 @@ export function streetLife({ mats, treads }) {
   })
   props.place(
     seat,
-    benches.filter(([x, z]) => !nearBarrier(x, z, 1.19)),
+    benches.filter(
+      ([x, z]) => !nearBarrier(x, z, 1.19) && !siteTrees.some(([u, v]) => Math.hypot(x - u, z - v) < 1.42)
+    ),
     '路椅',
     132
   )
@@ -585,24 +640,7 @@ export function streetLife({ mats, treads }) {
     82,
     (g) => g.box('solid', 0, 0.18, 0, 0.32, 0.73, 1.58, 0x456466)
   )
-  // The figures have a fixed stride on level ground. An offset companion
-  // can land on a step even when the sampled route is clear. Check the
-  // final positions against each rotated tread, including the shoe tips.
-  const steps = treads.map(([x, z, w, d, yaw]) => ({
-    x,
-    z,
-    c: cos(yaw),
-    s: sin(yaw),
-    a: w / 2 + 0.43,
-    b: d / 2 + 0.43,
-  }))
-  function onSteps(x, z) {
-    return steps.some((p) => {
-      const dx = x - p.x,
-        dz = z - p.z
-      return Math.abs(dx * p.c - dz * p.s) <= p.a && Math.abs(dx * p.s + dz * p.c) <= p.b
-    })
-  }
+  const supported = footing(layout, edges, forest, root)
   for (let group of people) {
     for (let i = group.length - 1; i >= 0; i--) {
       const [x, z] = group[i]
@@ -610,7 +648,8 @@ export function streetLife({ mats, treads }) {
         gates.some(([u, v]) => Math.hypot(x - u, z - v) < 7.13) ||
         nearBarrier(x, z, 0.59) ||
         atCycleRow(x, z, 0.48) ||
-        onSteps(x, z) ||
+        !supported(group[i]) ||
+        onLibraryBed(x, z) ||
         streetlights.some(([u, v]) => (x - u) ** 2 + (z - v) ** 2 < 0.8 ** 2) ||
         onGateApproach(x, z) ||
         inBays(x, z, 0.41) ||

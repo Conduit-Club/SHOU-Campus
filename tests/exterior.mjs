@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { checkAccess, checkBoundaryPlan } from './enclosures.mjs'
 import { checkCourtyards, checkDoorPlates, checkLodgeRoofs } from './housing.mjs'
+import { checkForecourts } from './forecourts.mjs'
 import { checkEntrances, checkEntranceMeshes } from './entrances.mjs'
 import { barriers, siteTrees } from '../tools/bake/authoring/enclosure-plan.js'
 import { BufferAttribute, Matrix4, Quaternion } from 'three'
@@ -165,6 +166,29 @@ const barrier = (ring, name) => ({ polygon: [ring], name, ...bounds(ring) })
 const walls = layout.buildings
   .filter((b) => !b.base)
   .flatMap((b) => (b.groundGeo ?? b.geo).map((polygon) => ({ polygon, name: b.name, ...bounds(polygon[0]) })))
+// A hedge can clip a path even with its centre clear. Check the exported
+// instanced box against entire walking surfaces, not only road axes.
+const plantingObstacles = [
+  ...walls,
+  ...['walk', 'minor', 'asphalt', 'deck'].flatMap((key) =>
+    atlas.surfaces[key].map((polygon) => ({ polygon, name: key, ...bounds(polygon[0]) }))
+  ),
+  ...layout.water.map((polygon) => ({ polygon, name: 'water', ...bounds(polygon[0]) })),
+]
+let hedgeCount = 0
+for (const node of street.filter((n) => n.getName() === '停车带、花坛、灯座与站台 · 线脚与柱梁')) {
+  const batch = node.getExtension('EXT_mesh_gpu_instancing')
+  const tr = batch.getAttribute('TRANSLATION')
+  for (let i = 0; i < tr.getCount(); i++) {
+    const [x, y, z] = tr.getElement(i, [])
+    const [w, h, d] = batch.getAttribute('SCALE').getElement(i, [])
+    if (y < 0.2 || h < 0.4 || w < 1) continue
+    const [, s, , c] = batch.getAttribute('ROTATION').getElement(i, [])
+    checkRectangle(x, z, 2 * Math.atan2(s, c), w / 2, d / 2, plantingObstacles)
+    hedgeCount++
+  }
+}
+assert.equal(hedgeCount, 2, 'Both planted strips beside Suyou remain')
 const localRoads = atlas.roads.filter((row) => row[5])
 // Test the full width through bends, not just the centre of the path.
 // Check each span separately so the opening between the ends stays clear.
@@ -540,7 +564,10 @@ function passages() {
         // Road centre lines run under the lowered boom and service gate.
         if (id === 376546169 && Math.abs(x + z - 760.18) < 0.42 * Math.SQRT2)
           assert.equal(walker.at(x, z), null, 'Gym service gate')
-        else if (id === 376414394 && Math.abs((x - gateOne.x - z + gateOne.z) * Math.SQRT1_2 + 0.27) < 0.355)
+        else if (
+          (id === 376414382 || id === 376414394) &&
+          Math.abs((x - gateOne.x - z + gateOne.z) * Math.SQRT1_2 + 0.27) < 0.355
+        )
           assert.equal(walker.at(x, z), null, 'Main gate boom')
         else pass(x, z, 'Route ' + id)
       })
@@ -603,8 +630,18 @@ function passages() {
       else pass(...p, 'Main gate drive')
     }
   for (const s of [-1, 0, 1]) {
-    for (let v = -17; v <= 28; v += 0.22) pass(...sitePoint(galleryFive, s * 3.94, v), 'Building 5 to Jing Lake')
-    for (let u = -12; u < 15; u += 0.22) pass(...sitePoint(rearLink, u, s * 2.45), 'AIEN rear passage')
+    for (let v = -17; v <= 28; v += 0.11) {
+      const p = sitePoint(galleryFive, s * 3.94, v)
+      if (s === 0 && Math.abs(p[1] + 269.61) <= 3.96)
+        assert.equal(walker.at(...p), null, 'Fifth teaching flower bed')
+      else pass(...p, 'Building 5 to Jing Lake')
+    }
+    // The service aisle ends at the west doors of the rear hall.
+    for (let u = -13; u < -8; u += 0.15) pass(...sitePoint(rearLink, u, s * 2.45), 'Rear porch')
+    // When the collision mesh is ready, the walls themselves block
+    // movement. Interiors of sealed buildings have no filled volume.
+    for (const u of [-6.68, 6.68])
+      assert.equal(walker.at(...sitePoint(rearLink, u, s * 2.45)), null, 'Rear hall wall')
   }
   for (const { id, axis, d } of facultyLinks) {
     for (let u = -d / 2 - 1; u <= d / 2 + 1; u += 0.19) {
@@ -776,8 +813,8 @@ function ringArea(ring) {
 for (const [key, y, material] of [
   ['walk', 0.031, 'paving'],
   ['lip', 0.038, 'paving'],
-  ['minor', 0.044, 'asphalt'],
-  ['edges', 0.05, 'paving'],
+  ['edges', 0.044, 'paving'],
+  ['minor', 0.05, 'asphalt'],
   ['asphalt', 0.064, 'asphalt'],
 ]) {
   const expected = atlas.surfaces[key].reduce(
@@ -881,7 +918,6 @@ console.log(
 for (const [x, , z] of points(street, / · (asphalt|paint)$/))
   assert(!onPlayingField(x, z), 'Parking pavement on a sports surface')
 const academics = await meshes('academics')
-checkEntranceMeshes(walker, layout, [...academics, ...sports])
 for (const [id, floors, label, key] of [
   [27, 10, '海洋科技大楼', 'oceanName'],
   [41, 9, '文科大楼', 'humanitiesName'],
@@ -1056,6 +1092,26 @@ for (const [u, v, w, d] of [
 }
 console.log('Gate 6 to near edge of crosswalk (m)', +exitDistance.toFixed(2))
 const houses = await meshes('housing')
+const vessel = points(plaza, /^中国渔政206 .* · roof$/)
+const hullBounds = bounds(vessel.map(([x, , z]) => [x, z]))
+assert(Math.abs(hullBounds.w - 7.2) < 0.005 && Math.abs(hullBounds.d - 41) < 0.005, 'Vessel overall dimensions')
+checkEntranceMeshes(walker, layout, [...academics, ...sports, ...houses, ...plaza])
+checkForecourts(
+  walker,
+  [
+    ...land,
+    ...academics,
+    ...sports,
+    ...houses,
+    ...plaza,
+    ...(await meshes('landmark')),
+    ...(await meshes('bridges')),
+  ],
+  locations.places,
+  layout,
+  street,
+  await meshes('markings')
+)
 const hallTiles = houses.find((n) => n.getName().endsWith('风雨操场 · roof')).getMesh()
 for (const [x, z] of [
   [72, 663],
@@ -1114,7 +1170,7 @@ console.log(
     lodges.length +
     ' lodges, ' +
     links.length +
-    ' raised galleries, ' +
+    ' dormitory galleries, ' +
     layout.buildings.filter((b) => b.passage).length +
     ' ground-floor passages, ' +
     (numbered.length + north.length) +

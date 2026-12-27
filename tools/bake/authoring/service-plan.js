@@ -17,6 +17,9 @@ export const hallBays = [
   { edge: 4, centre: 611.71 },
   { edge: 4, centre: 644.4 },
 ]
+export const hallTrees = [71, 78.84, 90.45, 98.8, 107.2, 115.3, 122.6, 128.18, 140.16, 148.04, 154.12, 163.31].map(
+  (x) => [x, 592.82 + 0.004 * (x - 67)]
+)
 export const hallPlan = { geo: [[hallCorners]], h: 17.25, f: 1 }
 // Compute each portal from the same wall segment used for cladding.
 export function hallPortal({ edge, centre }) {
@@ -43,17 +46,65 @@ export const parcelPlan = {
     ],
   ],
 }
-// Three narrow sheds west of the northern accommodation hall, clear of
-// the junction that was occupied by a placeholder at (-83, -414).
+// On the June 2026 campus plan the post office shares the north
+// frontage with the low bay to the west. The MC section has one
+// wide opening, a smaller east door and a split red/green fascia.
+export const postFront = 665.65
+export const postDoor = 38.57
+const postRing = [
+  [28.13, postFront],
+  [49.84, postFront],
+  [49.84, 674.21],
+  [45.68, 674.21],
+  [45.68, 677.98],
+  [39.51, 677.98],
+  [39.51, 674.21],
+  [28.13, 674.21],
+]
+const postPlan = {
+  name: '中国邮政',
+  h: 4.91,
+  geo: [[postRing]],
+  groundGeo: [
+    [
+      [
+        ...postRing.slice(0, 1),
+        [36.64, postFront],
+        [36.64, 666.86],
+        [40.5, 666.86],
+        [40.5, postFront],
+        ...postRing.slice(1),
+      ],
+    ],
+  ],
+}
+// The three adjoining metal roofs step back from a single paved
+// approach. Their rear faces back onto the perimeter tree belt.
 export const storage = [
-  [-177.23, -431.84, 4.95, 18.33],
-  [-171.89, -433.52, 5.04, 21.69],
-  [-166.41, -435.87, 5.23, 26.39],
+  [-177.11, -431.84, 5.19, 18.33],
+  [-171.89, -433.52, 5.25, 21.69],
+  [-166.53, -435.87, 5.47, 26.39],
 ]
-export const southSheds = [
-  [41.98, 671.78, 5.01, 12.39],
-  [47.28, 669.71, 5.12, 8.12],
+export const storageYard = [
+  [-199.36, -415.65],
+  [-199.36, -430.57],
+  [-194.91, -433.08],
+  [-179.44, -433.08],
+  [-179.44, -422.98],
+  [-159.66, -422.98],
+  [-159.66, -416.73],
+  [-174.93, -416.73],
+  [-174.93, -420.14],
+  [-194.21, -420.14],
+  [-194.21, -415.65],
 ]
+// The ship is moored nearly north-south with the bow to the south.
+// Local +X faces the curved promenade. The boarding platform joins
+// the starboard rail to the west quay beside the dragon boat shed.
+export const vessel = { x: -269.61, z: 505.33, deck: 1.909, length: 41, beam: 7.2 }
+export const launchCourt = { x: -245.01, z: 533.54, r: 9.06 }
+export const boarding = [-5.13, 0.21, 3.26, 2]
+export const deckAccess = rectangle(boarding).map(([u, v]) => [vessel.x + u, vessel.z + v])
 export const quay = { x: -295.93, z: 478.66, yaw: (62 * PI) / 180, w: 32.31, d: 24.91 }
 export const inQuay = (u, v) => sitePoint(quay, u, v)
 const quayside = (x, z, w, d) => [rectangle([x, z, w, d]).map(([u, v]) => inQuay(u, v))]
@@ -62,16 +113,17 @@ export const quayPlan = {
   h: 8.96,
   groundGeo: [-1, 0, 1].map((i) => quayside((i * quay.w) / 3, 0, 8.57, 16.6)),
 }
-// The park fork only carries a small cabinet-sized enclosure. Its function
-// is unconfirmed. Retain the original marker for existing links.
-export const parkHut = { x: -214.47, z: 695.79, yaw: PI / 5, w: 3.92, d: 3.61 }
+// The small red roof sits inside the west loop, beside a row of open
+// rectangular bays (DJI_0865). The footage does not establish its use.
+export const parkHut = { x: -199.87, z: 730.46, yaw: 0.773, w: 4.97, d: 3.43 }
 const smallPlan = {
+  name: '南园设备间',
   h: 3.46,
   geo: [[rectangle([0, 0, parkHut.w, parkHut.d]).map(([u, v]) => sitePoint(parkHut, u, v))]],
 }
 export const serviceSites = new Map([
   [2, parcelPlan],
-  [44, { h: 4.36, geo: southSheds.map((box) => [rectangle(box)]) }],
+  [44, postPlan],
   [160, hallPlan],
   [164, quayPlan],
   [169, smallPlan],

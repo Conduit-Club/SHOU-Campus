@@ -1,11 +1,12 @@
 import { PI, TAU, sin, cos, arc } from './geometry.js'
-import { course, shopfront } from './architecture.js'
+import { course, cycad, shopfront } from './architecture.js'
 import { shape } from './fabric.js'
 import { sign, signMaterial } from './materials.js'
-import { monument, pond, pondOutline, secondFrame } from './first-plan.js'
+import { deckHeight, monument, pond, pondOutline, secondFrame } from './first-plan.js'
 import { basinLevel } from './classroom-plan.js'
 import { entrySteps } from './entry-steps.js'
 
+const platform = 0.66
 const grey = 0x585758,
   trim = 0xd7d4c9,
   dark = 0x3b4141,
@@ -28,21 +29,6 @@ export function spray(g, x, z, height) {
     for (let j = 0; j < 4; j++) g.beam('glass', pt(j / 4), pt((j + 1) / 4), 0.051, 0.063, 0xcddee1)
   }
   g.cyl('glass', x, basinLevel, z, 0.079, height * 0.9, 0xc6d9de, 7, 0.044)
-}
-
-function cycad(g, x, y, z, scale) {
-  g.cyl('stone', x, y, z, 0.13 * scale, 0.52 * scale, 0x705940, 8, 0.19 * scale)
-  for (let k = 0; k < 17; k++) {
-    const theta = k * 2.4,
-      length = scale * (0.66 + 0.36 * sin(k * 1.4))
-    const pt = (t, s) => [
-      x + cos(theta) * t * length + sin(theta) * s,
-      y + scale * (0.46 + 0.8 * t - 0.51 * length * t * t),
-      z + sin(theta) * t * length - cos(theta) * s,
-    ]
-    const color = [0x516e26, 0x748e41, 0x436225][k % 3]
-    for (const s of sides) g.face('garden', [pt(0, 0), pt(0.59, 0.108 * scale * s), pt(1, 0), pt(0.56, 0)], color)
-  }
 }
 
 // Small carved figure on the plinth. Horizontal sections allow the
@@ -123,22 +109,77 @@ function stoneFigure(g) {
   g.cyl('stone', 0, 3.53, -0.107, 0.09, 0.13, shadow, 10, 0.074)
 }
 
+function patioBed(g, x, z, turn) {
+  g.gateBlock(x, z, 3.17, 3.17)
+  g.trim(x, 0.07, z, 3.2, 0.96, 3.2, grey)
+  g.trim(x, 1.03, z, 3.24, 0.078, 3.24, 0x918d88)
+  g.box('garden', x, 1.1, z, 3.06, 0.27, 3.06, 0x62753b)
+  for (let side = 0; side < 4; side++)
+    g.frame(x, z, (side * PI) / 2, () => {
+      for (let j = -3; j <= 3; j++)
+        g.cyl(
+          'garden',
+          j * 0.41,
+          1.26,
+          1.24,
+          0.34,
+          0.28 + 0.08 * cos(j * 11 + side),
+          j % 2 ? 0x8d4135 : 0x733e30,
+          7,
+          0.21
+        )
+    })
+  cycad(g, x, 1.29, z, 1.23)
+  // The seats back onto the two beds on the upper paving.
+  if (turn !== undefined)
+    g.frame(x, z, turn, () => {
+      for (const s of sides) g.trim(1.02 * s, platform, 1.99, 0.15, 0.39, 0.59, dark)
+      for (let k = 0; k < 5; k++) g.trim(0, 1.04, 1.75 + 0.12 * k, 2.53, 0.078, 0.097, 0x805838)
+      for (let k = 0; k < 3; k++) g.trim(0, 1.17 + k * 0.119, 1.69, 2.55, 0.095, 0.071, 0x795335)
+      g.guard([-1.24, 2], [1.24, 2])
+    })
+}
+
 function peninsula(g) {
-  const top = 0.66
-  g.tread(26.01, 0.04, 57.55, 24.26, top - 0.04, 17.84, 0xbdb5a5, 'pavers')
+  const top = platform
+  function slab(a, b, c, d) {
+    g.tread((a + c) / 2, 0.04, (b + d) / 2, c - a, top - 0.04, d - b, 0xbdb5a5, 'pavers')
+  }
+  slab(13.88, 48.63, 19.76, 58.06)
+  slab(19.76, 48.63, 28.68, 65.21)
+  slab(28.68, 48.63, 38.14, 59.7)
+  // The four steps wrap around three square planters. The centre
+  // projects farther south and also has an approach from either side.
   for (let j = 0; j < 4; j++) {
     const depth = 1.88 - j * 0.47
-    g.tread(31.59, 0.08 + 0.145 * j, 66.45 + depth / 2, 10.08, 0.145, depth, trim, 'stone')
-    g.tread(18.08, 0.08 + 0.145 * j, 66.45 + depth / 2, 7.72, 0.145, depth, trim, 'stone')
+    const step = (x, z, w, d) => g.tread(x, 0.08 + 0.145 * j, z, w, 0.145, d, trim, 'stone')
+    step(15.88, 58.06 + depth / 2, 4, depth)
+    step(33.83, 59.7 + depth / 2, 6.54, depth)
+    step(19.76 - depth / 2, 61.635, depth, 7.15)
+    step(28.68 + depth / 2, 62.455, depth, 5.51)
+    step(24.22, 65.21 + depth / 2, 8.92 + 2 * depth, depth)
   }
-  g.trim(37.63, 0.07, 58.7, 1.07, 0.98, 20.02, grey)
-  g.trim(37.64, 1.05, 58.7, 1.12, 0.075, 20.06, 0x918d88)
-  for (let j = 0; j < 7; j++) g.trim(37.08, 0.46 + 0.075 * j, 58.7, 0.07, 0.039, 19.99, dark)
-  for (const s of sides) {
-    g.trim(24.17, 0.08, 56.96 + s * 5.21, 3.2, 0.98, 9.02, grey)
-    g.box('garden', 24.17, 1.06, 56.96 + s * 5.21, 2.99, 0.59, 8.91, 0x608438)
-    for (let i = 0; i < 4; i++) cycad(g, 24.18, 1.44, 53.87 + s * 5.21 + i * 2.13, 0.8)
-  }
+  g.trim(37.63, 0.07, 55.12, 1.02, 0.98, 12.98, grey)
+  g.trim(37.61, 1.05, 55.12, 1.06, 0.075, 12.98, 0x918d88)
+  for (let j = 0; j < 7; j++) g.trim(37.08, 0.46 + 0.075 * j, 55.12, 0.07, 0.039, 12.92, dark)
+  g.gateBlock(37.63, 55.12, 1.03, 12.98)
+  course(
+    g,
+    [
+      [38.14, 59.68],
+      [46.13, 59.68],
+      [46.13, 67.46],
+    ],
+    0.06,
+    0.38,
+    0.49,
+    0x72736e,
+    false
+  )
+  patioBed(g, 19.48, 59.62, PI / 2)
+  patioBed(g, 28.96, 61.26, PI)
+  patioBed(g, 19.48, 65.48)
+  g.gateBlock(...monument, 4.82, 4.83)
   g.frame(...monument, 0, () => {
     g.trim(0, top, 0, 4.82, 0.22, 4.83, grey)
     for (const s of sides) {
@@ -162,26 +203,127 @@ function peninsula(g) {
     }
     stoneFigure(g)
   })
-  for (let i = 0; i < 3; i++) {
-    const z = 57.82 + 3.15 * i
-    for (const s of sides) g.trim(26.34, top, z + s * 0.97, 0.62, 0.39, 0.14, dark)
-    for (let k = 0; k < 5; k++) g.trim(26.11 + 0.118 * k, 1.04, z, 0.098, 0.084, 2.41, 0x805838)
-  }
 }
 
 function pergola(g) {
-  g.frame(-13.72, 45.45, PI / 4, () => {
-    g.trim(0, 0.067, 0, 18.61, 0.19, 5.17, 0xa49681)
+  // The two timber runs follow the right-angled notch in the bank.
+  // Put the shared corner on the longer run so the roof has no double grid.
+  const west = 21.43 * Math.SQRT2,
+    east = 16.99 * Math.SQRT2,
+    width = 5.17
+  function run(length, spans) {
+    const spacing = length / spans,
+      slats = Math.round(length / 0.43)
+    g.tread(0, 0.067, 0, length, 0.19, width, 0xa49681, 'pavers')
     for (const s of sides) {
-      for (let j = -2; j <= 2; j++) g.trim(j * 4.44, 0.249, 2.18 * s, 0.26, 3.18, 0.24, 0x5c4738)
-      g.trim(0, 3.41, 2.18 * s, 18.72, 0.26, 0.28, 0x684539)
+      const v = s * 2.18
+      for (let j = 0; j <= spans; j++) {
+        const u = (j / spans - 0.5) * (length - 0.78)
+        g.trim(u, 0.249, v, 0.26, 3.18, 0.24, 0x5c4738)
+        g.gateBlock(u, v, 0.26, 0.24)
+      }
+      g.trim(0, 3.41, v, length + 0.12, 0.26, 0.28, 0x684539)
     }
-    for (let i = -23; i <= 23; i++) g.trim(i * 0.41, 3.66, 0, 0.138, 0.23, 5.64, 0x835539)
-    for (let i = -2; i <= 1; i++) {
-      g.trim((i + 0.5) * 4.44, 0.29, 1.79, 3.45, 0.4, 0.63, 0x825034)
-      g.trim((i + 0.5) * 4.44, 0.69, 2.04, 3.45, 0.46, 0.14, 0x89644a)
+    for (let i = 0; i < slats; i++)
+      g.trim(length * ((i + 0.5) / slats - 0.5), 3.66, 0, 0.138, 0.23, width + 0.26, 0x835539)
+    for (let i = 0; i < spans; i++) {
+      const u = spacing * (i + 0.5 - spans / 2)
+      g.trim(u, 0.27, 1.79, spacing - 1.02, 0.4, 0.63, 0x825034)
+      g.trim(u, 0.67, 2.04, spacing - 1.02, 0.46, 0.14, 0x89644a)
     }
+    g.guard([-length / 2, 1.74], [length / 2, 1.74])
+  }
+  g.frame(-18.41, 53.96, -PI / 4, () => {
+    g.frame(-west / 2, -width / 2, 0, () => run(west, 7))
+    g.frame(-width / 2, -(east + width) / 2, PI / 2, () => run(east - width, 4))
   })
+}
+
+// Ascending from a to b. The sloped stringers and handrails follow
+// the same end levels as the individual walkable treads.
+function flight(g, a, b, z, bottom, top, count) {
+  const run = (b - a) / count,
+    rise = (top - bottom) / count
+  for (let i = 0; i < count; i++) {
+    const y = bottom + (i + 1) * rise
+    g.tread(a + run * (i + 0.5), y - 0.22, z, Math.abs(run), 0.22, 2.9, 0xb7b0a6)
+  }
+  for (const s of sides) {
+    const v = z + s * 1.4
+    const pt = (t, h) => [a + (b - a) * t, bottom + (top - bottom) * t + h, v]
+    g.guard([a, v], [b, v])
+    g.beam('stone', pt(0, -0.16), pt(1, -0.16), 0.24, 0.43, trim)
+    for (let j = 0; j <= 4; j++) g.trim(...pt(j / 4, -0.18), 0.067, 1.27, 0.072, dark)
+    for (const h of [0.39, 0.74, 1.07]) g.beam('metal', pt(0, h), pt(1, h), 0.067, 0.068, dark)
+  }
+}
+function landingRail(g, ps, level) {
+  g.guard(...ps)
+  for (const [x, z] of ps) g.trim(x, level, z, 0.07, 1.09, 0.07, dark)
+  for (const h of [0.39, 0.74, 1.07]) course(g, ps, level + h - 0.034, 0.068, 0.067, dark, false)
+}
+
+export function islandStair(g) {
+  const mid = (platform + deckHeight) / 2
+  // The approach passes under the long leg, then doubles back.
+  g.tread(11.56, 0.035, 52.38, 4.66, platform - 0.035, 2.9, 0xbdb5a5, 'pavers')
+  flight(g, 9.23, 4.13, 52.38, platform, mid, 15)
+  g.tread(2.655, mid - 0.38, 50.74, 2.95, 0.38, 6.18, trim)
+  flight(g, 4.13, 9.23, 49.1, mid, deckHeight, 15)
+  landingRail(
+    g,
+    [
+      [4.13, 47.7],
+      [1.23, 47.7],
+      [1.23, 50.74],
+      [1.23, 53.78],
+      [4.13, 53.78],
+    ],
+    mid
+  )
+  landingRail(
+    g,
+    [
+      [9.23, 53.78],
+      [11.67, 53.78],
+      [13.86, 53.78],
+    ],
+    platform
+  )
+  landingRail(
+    g,
+    [
+      [9.23, 50.98],
+      [11.67, 50.98],
+      [13.86, 50.98],
+    ],
+    platform
+  )
+  // Stone screens flank the stair head. Keep the opening below the
+  // deck clear all the way back to the island.
+  g.trim(6.71, 0.06, 50.74, 5.22, 6.38, 0.34, trim)
+  for (const z of [48.12, 53.25]) g.trim(2.63, 0.04, z, 0.54, mid - 0.37, 0.53, grey)
+  g.guard([4.12, 50.74], [9.28, 50.74])
+  g.trim(17.35, 6.37, 50.87, 9.68, 0.4, 0.48, trim)
+  g.trim(21.96, platform, 50.87, 0.47, 5.71, 0.48, trim)
+  g.trim(12.79, 0.04, 50.87, 0.46, 6.33, 0.48, trim)
+  g.wall(
+    'stone',
+    [
+      [17.65, platform],
+      [21.73, platform],
+      [21.73, 4.84],
+      [17.65, 4.84],
+    ],
+    [arc(19.72, 2.73, 1.31, 0, TAU, 36).slice(0, -1)],
+    50.87,
+    0.29,
+    0x78746e
+  )
+  g.guard([17.65, 50.87], [21.95, 50.87])
+  g.trim(14.1, 0.04, 50.86, 2.54, platform - 0.04, 0.39, grey)
+  for (let j = 0; j < 7; j++) g.trim(13.08 + j * 0.37, platform, 50.86, 0.12, 4.24, 0.29, trim)
+  g.guard([12.8, 50.87], [15.37, 50.87])
 }
 
 // The outdoor gallery terminates at the upper entrance of Building 2.
@@ -192,38 +334,39 @@ export function seminarEntrance(g) {
   g.trim(31.5, 4.89, 27.29, 4.58, 4.69, 0.65, trim)
   g.pane(31.63, 5.42, 27.66, 3.78, 3.24, 0.12, glass)
   for (let i = -1; i <= 1; i++) g.trim(31.63 + i * 0.92, 5.42, 27.73, 0.075, 3.24, 0.116, dark)
-  g.trim(31.63, 7.29, 27.74, 3.83, 0.086, 0.122, dark)
+  g.trim(31.63, 7.62, 27.74, 3.83, 0.086, 0.122, dark)
+  for (const s of sides) g.trim(31.63 + 1.88 * s, deckHeight, 27.75, 0.097, 3.29, 0.118, dark)
+  g.trim(31.63, deckHeight, 27.69, 3.84, 0.08, 0.2, 0x737478)
   g.trim(31.59, 9.31, 27.52, 1.14, 1.12, 0.11, 0xe3ded4)
   sign(g, 'hallTwo', 31.59, 9.44, 27.61, 0.72, 0.83)
-  for (let i = 0; i < 4; i++) g.trim(26.39 + i * 5.17, 0.09, 28.52, 0.49, 4.95, 0.51, 0xaca29a)
+  for (const u of [19.67, 26.39, 29.38, 33.73]) g.trim(u, 0.09, 28.52, 0.49, 4.95, 0.51, 0xaca29a)
   for (let i = 0; i < 7; i++) g.trim(34.06 + i * 2.11, 8.84, 28.54, 0.19, 0.35, 3.56, trim)
   g.pane(40.29, 9.14, 28.5, 12.89, 0.091, 3.61, 0x9caaa7)
   for (let j = 0; j < 4; j++) g.trim(40.29, 8.88, 27.06 + j * 1.08, 12.96, 0.23, 0.14, trim)
   for (const u of [45.52, 46.96]) g.trim(u, 0.08, 29.76, 0.39, 9.24, 0.47, trim)
   g.trim(46.38, 9.19, 28.51, 2.34, 0.37, 3.68, trim)
   for (let k = 1; k <= 3; k++) g.trim(38.67, 4.31 + k * 1.16, 27.16, 15.34, 0.09, 0.19, dark)
-  // Align the landing with the 5.35 m deck and leave the lower row of doors open.
-  g.trim(26.57, 4.89, 28.15, 15.64, 0.46, 3.21, trim)
-  for (let i = 0; i < 12; i++) g.trim(21.94 + 1.12 * i, 5.34, 29.67, 0.073, 1.16, 0.075, dark)
-  for (let j = 0; j < 3; j++) g.trim(27.89, 5.79 + j * 0.34, 29.67, 12.99, 0.054, 0.067, dark)
-  g.frame(31.68, 28.19, 0, () => shopfront(g, 3.64, 0.14, 0.073, 3.54, 7))
-  for (let k = 0; k < 2; k++) {
-    const x = 34.36 + k * 5.63,
-      y = 5.35 - k * 2.6
-    for (let j = 0; j < 16; j++)
-      g.trim(x + (j + 0.5) * 0.29, y - (j + 1) * 0.1625 - 0.16, 28.18, 0.315, 0.1625, 2.89, 0x9d9890)
-    if (!k) g.trim(x + 5.14, y - 2.99, 28.18, 1.09, 0.39, 2.88, trim)
-    for (const s of sides) {
-      const z = 28.18 + s * 1.4
-      const pt = (j, dy) => [x + 0.29 * j, y - 0.1625 * j + dy, z]
-      g.beam('stone', pt(0, -0.21), pt(16, -0.21), 0.25, 0.46, trim)
-      for (let j = 0; j <= 16; j += 4) g.trim(...pt(j, -0.21), 0.062, 1.38, 0.074, dark)
-      for (const h of [0.39, 0.74, 1.09]) {
-        g.beam('metal', pt(0, h), pt(16, h), 0.065, 0.068, dark)
-        if (!k) g.trim(x + 5.14, y - 2.6 + h, z, 1.04, 0.065, 0.062, dark)
-      }
-    }
+  for (let i = 0; i <= 11; i++) g.trim(21.79 + 1.14 * i, 5.34, 29.67, 0.073, 1.16, 0.075, dark)
+  for (let j = 0; j < 3; j++) g.trim(28.08, 5.79 + j * 0.34, 29.67, 12.58, 0.054, 0.067, dark)
+  g.trim(31.61, 0.09, 27.49, 4.38, 4.8, 1.38, trim)
+  g.frame(31.61, 28.19, 0, () => shopfront(g, 3.64, 0.14, 0.073, 3.54, 7))
+  for (const s of sides) g.trim(31.63 + s * 0.17, 6.12, 27.83, 0.045, 0.58, 0.06, 0xe1ded2)
+  const mid = (deckHeight + 0.083) / 2
+  flight(g, 44.63, 39.99, 28.18, 0.083, mid, 16)
+  g.tread(39.495, mid - 0.39, 28.18, 0.99, 0.39, 2.9, trim)
+  for (const s of sides) {
+    const v = 28.18 + s * 1.4
+    landingRail(
+      g,
+      [
+        [39, v],
+        [39.99, v],
+      ],
+      mid
+    )
+    g.trim(39.5, 0.07, v, 0.43, mid - 0.44, 0.29, 0xaca29a)
   }
+  flight(g, 39, 34.36, 28.18, mid, deckHeight, 16)
   g.frame(13.18, 22.15, 0, () => {
     g.box('glass', 0, 0.11, 0, 5.81, 17.74, 5.61, 0x547787)
     g.trim(2.97, 0.11, 0, 0.39, 9.53, 5.53, trim)
@@ -332,8 +475,12 @@ export function teachingCourt(g) {
         [
           [-54.41, 46.74],
           [-34, 26.33],
-          [55.7, 26.33],
-          [55.7, 69.18],
+          // Lap the diagonal walk towards Building 3, including
+          // its splay at the turn beside the smaller basin.
+          [56.84, 26.33],
+          [56.84, 50.28],
+          [58.08, 61.48],
+          [58.08, 69.18],
           [-32.42, 69.18],
         ],
         0.067,
@@ -346,15 +493,15 @@ export function teachingCourt(g) {
       pergola(g)
       for (let j = -3; j <= 3; j++) spray(g, -17 + j * 6.02, 60.91, 3.35 - ((j + 3) % 2) * 0.66)
       for (const u of [-36.02, -29.61]) spray(g, u, u + 80.17, 2.65)
-      for (let j = 0; j < 5; j++) spray(g, -5.31 + j * 3.95, 52.12 - j * 1.58, 1.95)
-      for (let j = 0; j < 4; j++) spray(g, 45.72, 43.38 + j * 6.42, 2.54)
-      for (const x of [3.5, 35.8]) {
+      for (let j = 0; j < 4; j++) spray(g, -10.21 + j * 3.45, 55.14 - j * 2.01, 2.55)
+      spray(g, 45.72, 52.41, 2.54)
+      for (const x of [2.39, 34.93]) {
         for (let j = 0; j < 6; j++)
           g.cyl(
             'stone',
             x + 0.73 * j,
             0.19,
-            47.56 + sin(j * 4) * 0.38,
+            46.71 + sin(j * 4) * 0.38,
             0.76 + (j % 3) * 0.2,
             0.34 + (j % 2) * 0.23,
             0xa68f6e,

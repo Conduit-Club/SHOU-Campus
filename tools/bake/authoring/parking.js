@@ -3,28 +3,25 @@ import { sitePoint, civicCourt } from './research-plan.js'
 import { inGym } from './gym-plan.js'
 import { atPond } from './first-plan.js'
 
+// The three rails, the hedge between them and the beds against the
+// dining hall leave an unbroken aisle beside the tree wells (DJI_0192).
+export const diningRacks = { x: 74.42, rows: [368.9, 375.6, 382.3], bays: 3 }
+
 // The white strips south of court 3 form two parallel rows, with
 // breaks between the three runs. The open stands outside the north
 // courts are on the road side of the railings (DJI_0048).
 export const cycleRows = [
   // x, z, yaw in degrees, number of 2.8 m bays, canopy
-  [-93.5, 390.81, 0, 5, 'green'],
-  [126.94, 393.05, 0, 6, 'green'],
+  ...diningRacks.rows.map((z) => [diningRacks.x, z, 0, diningRacks.bays]),
   ...[390.19, 393.55].flatMap((z) => [
     [200.3, z, 0, 5, 'white'],
     [224.61, z, 0, 7, 'white'],
     [251.36, z, 0, 8, 'white'],
   ]),
-  [-65, 476.4, 0, 3],
-  [-124.81, 564, 90, 4],
-  [213.5, 503.1, 0, 3],
-  [-20.17, 181.3, 0, 4, 'green'],
-  [118.5, -194.9, 30, 2],
   [-227.3, -326, 90, 4],
   [-227.3, -350, 90, 3],
   [-144.28, -346, 90, 4],
   [-144.28, -328, 90, 4],
-  [44.8, 215.9, 90, 4, 'green'],
   [...atPond(-23.48, 27.72), 45, 4],
 ].map(([x, z, angle, n, cover]) => ({
   x,
@@ -87,6 +84,11 @@ export const parkingRows = [
   row(-7.14, -341.2, 8, 35, 0.36),
   row(-306.69, 122.3, 9, 90),
   row(-292.92, 126.3, 6, 90),
+  // Perpendicular parking on the two south aprons, set back from the
+  // service path. Leave a gap for the second canteen's tower door.
+  row(-78.39, 390.03, 10, 0, 0.73),
+  row(-114.28, 390, 3, 0, 0.62),
+  row(-17.85, 184.42, 4, 0, 0.63),
   // Short edge of the paved court, well away from either entrance.
   row(...inGym(-39.34, -20.39), 7, 45, 0.46),
 ]

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { bounds, polyHit, clamp, cos, sin } from '../math.js'
+import { terraceHeight } from './terrace.js'
 import { bridgeProfiles } from './bridges.js'
 
 // Intersections are exported as a separate line primitive, independent of render LOD.
@@ -53,7 +54,7 @@ function collider() {
 }
 export function createWalker(world) {
   const atlas = world.layout
-  const { bridges, bridgeHalfWidth, bridgeCenter, heightOnBridge } = bridgeProfiles(atlas)
+  const { bridges, bridgeHalfWidth, bridgeCenter, heightOnBridge, spanEnd } = bridgeProfiles(atlas)
   // Load the centre lines with the ground plan. The later building
   // collision asset replaces only the coarse building footprints.
   const fences = collider()
@@ -66,9 +67,16 @@ export function createWalker(world) {
   const borders = atlas.buildings
     .filter((b) => !(b.base > 2))
     .flatMap((b) => (b.groundGeo ?? b.geo).map((pg) => ({ pg, ...bounds(pg[0]) })))
-  const landings = atlas.buildings.flatMap((b) =>
-    (b.landings ?? []).map(([top, outline]) => ({ top, pg: [outline], ...bounds(outline) }))
+  const landings = [...(atlas.landings ?? []), ...atlas.buildings.flatMap((b) => b.landings ?? [])].map(
+    ([top, outline]) => ({ top, pg: [outline], ...bounds(outline) })
   )
+  // Over an open ground-floor passage, X/Z alone cannot decide whether
+  // the visitor is upstairs. Use the last supported height, not the eye
+  // height, which lags the steps during smoothing.
+  const walkways = atlas.buildings.flatMap((b) =>
+    (b.walkways ?? []).map(([top, outline]) => ({ top, pg: [outline], ...bounds(outline) }))
+  )
+  let feet = 0.083
   const approximate = new Set(atlas.assumed.map((b) => b[0]))
   const fringe = atlas.town
     .concat(atlas.assumed)
@@ -117,24 +125,26 @@ export function createWalker(world) {
       if (Math.abs(X) > 36 || Math.abs(Z) > 36) continue
       const u = X * cos(b.yaw) - Z * sin(b.yaw),
         v = X * sin(b.yaw) + Z * cos(b.yaw)
-      if (Math.abs(u) > b.length / 2 + 0.03) continue
+      if (u < -b.length / 2 - 0.03 || u > spanEnd(b) + 0.03) continue
       const w = bridgeHalfWidth(b, u) - Math.abs(v - bridgeCenter(b, u))
       if (w >= 0.39) return heightOnBridge(x, z) ?? 0.12
-      if (w > -0.29) return -1
+      // Null denotes the rail. Undefined means the point lies off
+      // the bridge. A valid timber deck can be below the ground datum.
+      if (w > -0.29) return null
     }
-    return null
+    return undefined
   }
-  function at(x, z, entry = false) {
+  function at(x, z, entry = false, previous = 0) {
+    for (const way of walkways) if (Math.abs(previous - way.top) < 0.22 && inPoly(x, z, way)) return way.top
     if (x < -1550 || x > 1700 || z < -1400 || z > 1710) return null
     if (fences.clash(x, z, 0.42) || gates.some((b) => inPoly(x, z, b))) return null
     const floor = deck(x, z)
-    if (floor !== null) return floor < 0 ? null : floor
+    if (floor !== undefined) return floor
     if (
       wet(x, z) &&
       !path.some((b) => inPoly(x, z, b)) &&
       Math.hypot(x - 92, z + 52) > 37 &&
-      Math.hypot(x - 154, z + 112) > 20 &&
-      Math.hypot(x + 96, z - 705) > 12.5
+      Math.hypot(x - 154, z + 112) > 20
     )
       return null
     if (block?.clash(x, z)) return null
@@ -146,13 +156,8 @@ export function createWalker(world) {
         const a = bump.get(code + 4096 * j + k)
         if (a && a.some(([u, v, r, key]) => options[key] && (x - u) ** 2 + (z - v) ** 2 < r)) return null
       }
-    // The fan of steps under the entrance and the rear porch have their own elevations.
-    let dx = x - 17.7,
-      dz = z - 14.95,
-      r = Math.hypot(dx, dz)
-    if (dx > 0 && dz < 0 && r < 30.4 && r > 23 && Math.abs(Math.atan2(-dz, dx) - Math.PI * 0.25) < 0.59)
-      return 0.1 + clamp((30.38 - r) / 2.94, 0, 1) * 0.953
-    if (x < -72 && x > -79 && Math.abs(z - 5.38) < 11) return 0.39
+    const terrace = terraceHeight(x, z)
+    if (terrace !== undefined) return terrace
     if (theatre && Math.abs(x - theatre.x) < 40 && Math.abs(z - theatre.z) < 40) {
       const { yaw, steps } = theatre
       const u = (x - theatre.x) * cos(yaw) - (z - theatre.z) * sin(yaw)
@@ -195,6 +200,7 @@ export function createWalker(world) {
       }
     }
     if (y === null) return false
+    feet = y
     pos.set(x, y + 1.68, z)
     yaw = Math.atan2(u - x, z - v)
     pitch = clamp(Math.atan2(elevation - pos.y, Math.hypot(u - x, v - z)), 0.05, 1.02)
@@ -207,6 +213,21 @@ export function createWalker(world) {
   function north() {
     yaw = 0
   }
+  function nextFloor(x, z) {
+    const h = at(x, z, false, feet)
+    // An upper gallery can only be entered or left by its stairs.
+    if (
+      h !== null &&
+      Math.abs(h - feet) > 0.35 &&
+      walkways.some(
+        (way) =>
+          (Math.abs(way.top - feet) < 0.22 && inPoly(pos.x, pos.z, way)) ||
+          (Math.abs(way.top - h) < 0.22 && inPoly(x, z, way))
+      )
+    )
+      return null
+    return h
+  }
   function move(vx, vz, delta) {
     const steps = Math.max(1, Math.ceil(delta / 0.16)),
       mag = Math.max(1, Math.hypot(vx, vz))
@@ -214,13 +235,16 @@ export function createWalker(world) {
     const dx = (vx * cos(yaw) + vz * sin(yaw)) * step,
       dz = (vx * sin(yaw) - vz * cos(yaw)) * step
     for (let i = 0; i < steps; i++) {
-      let h = at(pos.x + dx, pos.z + dz)
+      let h = nextFloor(pos.x + dx, pos.z + dz)
       if (h !== null) {
         pos.x += dx
         pos.z += dz
-      } else if (dx && (h = at(pos.x + dx, pos.z)) !== null) pos.x += dx
-      else if (dz && (h = at(pos.x, pos.z + dz)) !== null) pos.z += dz
-      if (typeof h === 'number') pos.y += (h + 1.68 - pos.y) * 0.45
+      } else if (dx && (h = nextFloor(pos.x + dx, pos.z)) !== null) pos.x += dx
+      else if (dz && (h = nextFloor(pos.x, pos.z + dz)) !== null) pos.z += dz
+      if (typeof h === 'number') {
+        feet = h
+        pos.y += (h + 1.68 - pos.y) * 0.45
+      }
     }
   }
   function apply(cam) {

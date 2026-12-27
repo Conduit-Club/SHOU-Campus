@@ -4,10 +4,12 @@ import { Kit, atlas, bounds, shape, span, subdivision, polyHit } from './fabric.
 import { theatreSite, theatreWing, theatreCourt, theatreHall } from './layout.js'
 import { sixthGate } from './gate-six.js'
 import { firstGate } from './gate-one.js'
+import { theatreGlazing, theatreFront, theatreSign } from './theatre-entrance.js'
 import { minorEntrances } from './side-gates.js'
+import { course, glassDoors } from './architecture.js'
 import { researchBuildings } from './research.js'
 import { westLab } from './west-labs.js'
-import { parcelCentre, serviceHut, stores, weatherLawn } from './service.js'
+import { parcelCentre, postOffice, serviceHut, stores, weatherLawn } from './service.js'
 import { workyards } from './workyards.js'
 import { administration } from './administration.js'
 import { lakeFaculties } from './faculties.js'
@@ -18,7 +20,7 @@ import { hip as hipDeck } from './details.js'
 import { firstTeaching, secondTeaching } from './first.js'
 import { twinCourts } from './classrooms.js'
 import { courtyardRoom, courtyardLink, courtyardGardens, numberPlates, tracksideResidence } from './residence.js'
-import { studentSection } from './dormitory.js'
+import { studentSection, studentGardens } from './dormitory.js'
 import { northApartments, trainingCentre } from './graduate.js'
 import { sharedBuildings } from './shared.js'
 import { campusLife } from './campus-life.js'
@@ -175,22 +177,7 @@ function theatre(g) {
     // The glazed bow faces east. The tips of the
     // two low wings are on the long N–S diagonal of footprint 31.
     g.frame(theatreSite.x, theatreSite.z, theatreSite.yaw, () => {
-      g.surface(
-        'paving',
-        [
-          [-13, 70],
-          [-18, 43],
-          [-28, 28],
-          [-23, 16],
-          [23, 16],
-          [21, 31],
-          [14, 70],
-        ],
-        0.076,
-        0xd9d0c2
-      )
-      for (let i = 0; i < 4; i++)
-        g.ring('paint', 0, 1, 38 + i * 2, 38.14 + i * 2, -0.46, 0.46, 0.083, 0, 0x9c9187, 46)
+      theatreFront(g)
       const hall = theatreHall()
       g.prism('stone', hall, 0.04, 18.72, 0xdad6cd, 'concrete', 0xbeb9af)
       rim(g, theatreHall(15.27), 18.71, 0.43, 0.82, 0xefece2)
@@ -232,17 +219,17 @@ function theatre(g) {
             }
           })
         }
-        for (const i of [1, 2])
-          span(g, side[i], side[i + 1], (l) => {
-            g.pane(0, 1.36, 0, l - 1.6, 9.3, 0.36, 0x445d69)
-            for (let j = 1; j < 16; j++) {
-              const u = l * (j / 16 - 0.5)
-              g.trim(u, 0.16, 0, 0.58, 11.86, 0.87, 0xece4d5)
-              g.trim(u + 0.83, 1.34, 0, 0.074, 9.34, 0.405, 0x2f373e)
-            }
-            for (const y of [3.9, 7.63, 9.4]) g.trim(0, y, 0, l, 0.128, 0.46, 0x5d6668)
-            for (const y of [1.16, 4.8, 10.56]) g.trim(0, y, 0, l, 0.41, 0.86, edge)
-          })
+        theatreGlazing(g, s)
+        span(g, side[2], side[3], (l) => {
+          g.pane(0, 1.36, 0, l - 1.6, 9.3, 0.36, 0x445d69)
+          for (let j = 1; j < 16; j++) {
+            const u = l * (j / 16 - 0.5)
+            g.trim(u, 0.16, 0, 0.58, 11.86, 0.87, 0xece4d5)
+            g.trim(u + 0.83, 1.34, 0, 0.074, 9.34, 0.405, 0x2f373e)
+          }
+          for (const y of [3.9, 7.63, 9.4]) g.trim(0, y, 0, l, 0.128, 0.46, 0x5d6668)
+          for (const y of [1.16, 4.8, 10.56]) g.trim(0, y, 0, l, 0.41, 0.86, edge)
+        })
         g.trim(s * 16.25, 0.13, 26.33, 1.61, 12.76, 6.11, 0xeee9d9)
         g.trim(s * 16.25, 10.21, 29.4, 1.22, 0.67, 0.18, 0x343f41)
         for (let j = 0; j < 8; j++) g.trim(s * 14.2, 6.1 + 0.5 * j, 29.02, 2.55, 0.205, 1.25, 0xa3a49f)
@@ -268,14 +255,17 @@ function theatre(g) {
         g.frame(0, 1, 0.05 * j, () => {
           g.trim(0, 0.08, 31.02, 0.104, 11.89, 0.19, 0x302e2d)
           g.trim(0, 4.93, 32, 0.087, 0.2, 3.88, 0x94958c)
-          if (Math.abs(j) < 6) {
-            g.unit(j % 3 === 0 ? 'hot' : 'pane', 0, 1.33, 31.13, 1.36, 2.71, 0.11, 0x304959)
-            g.trim(0, 1.33, 31.2, 0.06, 2.76, 0.08, 0x493d34)
-            for (const s of sides) g.trim(s * 0.11, 2.12, 31.27, 0.032, 0.64, 0.065, 0xdad4c8)
+          // Two banks of bronze-framed doors flank the centre light.
+          // The landing and door thresholds meet at the ninth tread.
+          if ([2, 3, 4].includes(Math.abs(j))) {
+            const { count, rise } = theatreSite.steps
+            glassDoors(g, 1.49, 0.063 + count * rise, 31.14, 2.83, 1, 0x654b39)
+          } else if (Math.abs(j) < 8) {
+            g.pane(0, 1.33, 31.04, 1.46, 2.7, 0.093, 0x536574)
           }
           if (Math.abs(j) === 8 || Math.abs(j) === 12) g.trim(0, 0.16, 31.04, 1.33, 12.4, 1.44, 0xe7e1d5)
         })
-      for (const y of [2.8, 4.1, 6.67, 8.72, 10.69]) band('metal', 30.94, 31.12, y, 0.12, 0x313636)
+      for (const y of [4.1, 6.67, 8.72, 10.69]) band('metal', 30.94, 31.12, y, 0.12, 0x313636)
       band('skylight', 28, 34.33, 4.86, 0.165, 0x9eafb1)
       band('roof', 18.95, 31, 11.67, 0.94, 0x515a57)
       band('stone', 30.62, 31.82, 11.67, 1.26, 0xf3ebdb)
@@ -290,24 +280,7 @@ function theatre(g) {
           i % 2 ? 0xccc2b3 : 0xd7cfc0,
           halfAngle
         )
-      g.frame(-23.5, 31, -0.28, () => {
-        g.trim(0, 0.086, 0, 9.2, 0.25, 4.7, 0x85904c)
-        g.trim(0, 0.34, 0, 5.4, 0.24, 0.72, 0xefece4)
-        sign(g, 'theatreEn', 0.24, 0.59, 0.13, 3.89, 0.44)
-        sign(g, 'theatre', 0.61, 1, 0.11, 3.07, 1.31)
-        for (const s of sides) {
-          g.face(
-            'glass',
-            [
-              [-1.54, 1.1, 0],
-              [-2.48 + s * 0.68, 2.37, 0.26],
-              [-1.53, 1.86, 0.32],
-            ],
-            0x27a3dc
-          )
-        }
-        g.beam('metal', [-1.54, 1.12, 0], [-2.18, 0.53, 0.12], 0.09, 0.13, 0x298fc4)
-      })
+      theatreSign(g)
     })
   })
 }
@@ -324,15 +297,16 @@ export function makeInstitutes(mats) {
   gateway(g)
   return g.finish('教学科研 · 主校园')
 }
-function dormitory(g, b) {
+function dormitory(g, b, beds) {
   if (b.id === 26) return trainingCentre(g, b)
   if (b.kind === 'grad') return northApartments(g, b)
   if (b.id === 58 || b.id === 59) return tracksideResidence(g, b)
   if (b.kind === 'newdorm') return phaseFourResidence(g, b)
-  studentSection(g, b, bounds(b.geo[0][0]))
+  studentSection(g, b, bounds(b.geo[0][0]), beds)
 }
 export function makeLiving(mats) {
   const g = new Kit(mats, 286)
+  const beds = []
   sharedBuildings(g, atlas.buildings)
   workyards(g)
   courtyardGardens(g)
@@ -342,7 +316,7 @@ export function makeLiving(mats) {
     if (b.plan) courtyardRoom(g, b)
     if (b.kind === 'link' && b.number)
       courtyardLink(g, b, atlas.buildings.find((q) => q.kind === 'lodge' && q.name === b.name).plan)
-    if (['newdorm', 'grad', 'dorm'].includes(b.kind)) g.group(b.name, () => dormitory(g, b))
+    if (['newdorm', 'grad', 'dorm'].includes(b.kind)) g.group(b.name, () => dormitory(g, b, beds))
     if (['dining', 'union', 'fieldhouse'].includes(b.kind)) g.group(b.name, () => campusLife(g, b))
     if (b.id === 161) powerHouse(g, b)
     else if (b.id === 162) transportOffice(g, b)
@@ -356,14 +330,23 @@ export function makeLiving(mats) {
           surround(g, 0, 0, w, d, 0.07, 0.44, 0.36, base)
           g.trim(0, 4.6, 0, w + 1.04, 0.33, d + 1.01, edge)
           hipDeck(g, 0, 0, w + 1.06, d + 1.03, 4.93, 1.35, 0.23, d - 0.26, 0xb9c6bf)
-          g.pane(0, 0.12, d / 2 + 0.12, 3.04, 3.1, 0.22, glass)
+          for (const s of [-1, 1]) g.trim(1.68 * s, 0.08, d / 2 + 0.19, 0.34, 3.14, 0.59, limestone)
+          glassDoors(g, 3.04, 0.081, d / 2 + 0.32, 3.13)
           g.trim(0, 3.21, d / 2 + 1.01, 4.51, 0.27, 2.19, limestone)
           g.surface('paving', shape(0, 18.2, 4, 15.6), 0.08, 0xc6bdb2)
         })
       )
     } else if (b.id === 2) g.group(b.name, () => parcelCentre(g, b))
-    else if (b.id === 44 || b.id === 170) g.group(b.name, () => stores(g, b))
+    else if (b.id === 44) g.group(b.name, () => postOffice(g, b))
+    else if (b.id === 170) g.group(b.name, () => stores(g))
     else if (b.id === 169) g.group(b.name, () => serviceHut(g))
+    else if (b.id === 183)
+      g.group(b.name, () => {
+        const [[shed]] = b.geo
+        g.prism('stone', shed, 0.05, b.h - 0.33, 0xb4ab9a, 'roof', 0x8a8174)
+        course(g, shed, 0.06, 0.37, 0.27, 0x877f74)
+        course(g, shed, b.h - 0.28, 0.28, 0.27, 0xdbd3c2)
+      })
     else if (b.kind === 'research') {
       westLab(g, b)
     } else if (b.kind === 'service') {
@@ -376,6 +359,7 @@ export function makeLiving(mats) {
       )
     }
   }
+  g.group('学生公寓 · 门前绿带', () => studentGardens(g, beds))
   return g.finish('宿舍、餐厅与服务设施')
 }
 export function makeContext(mats, city, approx = false) {

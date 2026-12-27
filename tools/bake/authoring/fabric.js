@@ -22,6 +22,7 @@ export class Kit extends Build {
     super(mats)
     this.sector = sector
     this.kits = new Map()
+    this.landings = []
     this.treads = []
     this.guards = []
     this.gateBlocks = []
@@ -41,6 +42,7 @@ export class Kit extends Build {
     group.rgb.push(c)
     group.parts.push(this.part)
     this.boxCount++
+    return group
   }
   trim(...args) {
     this.unit('trim', ...args)
@@ -61,13 +63,30 @@ export class Kit extends Build {
       })
     )
   }
+  // Use the actual slab for a curved tread or an irregular landing.
+  landing(material, ring, y, depth, color, top = material, topColor = color) {
+    const points = ring.map(([u, v]) => {
+      const [x, , z] = this.world(u, 0, v)
+      return [x, z]
+    })
+    this.landings.push([this.world(0, y + depth, 0)[1], points])
+    this.prism(material, ring, y, depth, color, top, topColor)
+  }
   // Export the top surface from the very same local frame as the mesh.
-  // Only tag low entrance steps and landings, never benches or roof slabs.
+  // Only tag entrance steps and landings, never benches or roof slabs.
   tread(x, y, z, w, h, d, color, material) {
     const [X, top, Z] = this.world(x, y + h, z)
     this.treads.push([X, Z, w, d, this.rot, top])
     if (material) this.box(material, x, y, z, w, h, d, color)
-    else this.trim(x, y, z, w, h, d, color)
+    else {
+      // Tall exterior stairs cross the wall slice. Their sides and
+      // returns have explicit guards, so the risers must not act as walls.
+      const group = this.unit('trim', x, y, z, w, h, d, color)
+      if (group) {
+        group.steps ??= new Set()
+        group.steps.add(group.rgb.length - 1)
+      }
+    }
   }
   // Both endpoints are in the current local frame. The optional seventh
   // tread value is the rise per metre along local X.
@@ -111,7 +130,7 @@ export class Kit extends Build {
       tilt = new T.Quaternion(),
       color = new T.Color()
     const geom = new T.BoxGeometry(1, 1, 1)
-    for (const { mat, dim, rgb, parts } of this.kits.values()) {
+    for (const { mat, dim, rgb, parts, steps } of this.kits.values()) {
       const m = new T.InstancedMesh(geom, this.mats[mat], rgb.length)
       for (let i = 0; i < rgb.length; i++) {
         const j = i * 8
@@ -122,6 +141,7 @@ export class Kit extends Build {
         m.setColorAt(i, typeof rgb[i] === 'number' ? color.set(rgb[i]) : color.fromArray(rgb[i]))
       }
       m.partNames = parts
+      if (steps) m.stepInstances = steps
       m.name = name + ' · ' + this.mats[mat].name
       m.receiveShadow = true
       m.castShadow = !m.material.userData.noShadow
@@ -129,6 +149,7 @@ export class Kit extends Build {
       root.add(m)
     }
     root.userData.instances = this.boxCount
+    root.landings = this.landings
     root.treads = this.treads
     root.guards = this.guards
     root.gateBlocks = this.gateBlocks

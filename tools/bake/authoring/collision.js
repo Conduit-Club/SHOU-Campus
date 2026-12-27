@@ -20,6 +20,7 @@ export function walkEdges(objects) {
         bb = geom.boundingBox
       const n = obj.isInstancedMesh ? obj.count : 1
       for (let j = 0; j < n; j++) {
+        if (obj.stepInstances?.has(j)) continue
         if (obj.isInstancedMesh) {
           obj.getMatrixAt(j, t)
           t.premultiply(obj.matrixWorld)

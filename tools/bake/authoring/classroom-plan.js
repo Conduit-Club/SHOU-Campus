@@ -23,10 +23,13 @@ function half(s) {
   // Each half of the shared upper gallery participates in selection.
   // It occupies no ground between the two end supports.
   const outline = ([u, v, w, d]) => [rectangle([u, v, w, d]).map(([x, z]) => inCourt(x, z))]
-  const groundGeo = parts.map(outline)
+  // Each entrance projects three storeys into the fountain court. Use
+  // the same glass line for selection, pedestrian clearance and shading.
+  const lobby = [s * 37.62, 38.83, 10.62, 3.52, 12.58]
+  const groundGeo = [...parts, lobby].map(outline)
   const geo = [...groundGeo, outline([(s * archHalf) / 2, archZ, archHalf, depth])]
-  const heights = [...parts.map((p) => p[4]), 16.49]
-  return { s, parts, plan: { geo, groundGeo, heights, h: Math.max(...heights) } }
+  const heights = [...parts.map((p) => p[4]), lobby[4], 16.49]
+  return { s, parts, lobby, plan: { geo, groundGeo, heights, h: Math.max(...heights) } }
 }
 export const classes = new Map([
   [19, half(1)],
@@ -62,6 +65,10 @@ export function inClassroomWay(x, z) {
   if (x < 124 || x > 350 || z > 86 || z < -143) return false
   const u = (x - 235 - z - 30) * Math.SQRT1_2,
     v = (x - 235 + z + 30) * Math.SQRT1_2
+  // The new glass halls open onto a low planted strip. The earlier
+  // trees spanned the steps of the towers and the new paths to the pool.
+  if (v > 23 && v < 63 && Math.abs(u) < 28) return true
+  if (v > 36 && v < 66.5 && Math.abs(u) < 87.72) return true
   if (Math.abs(u) < 8.82 && Math.abs(v) < 64) return true
   if (Math.abs(u) < 66 && Math.abs(v) < 14.8) return true
   return basins.some(([a, b, w, d]) => Math.abs(a - u) < w / 2 + 1.13 && Math.abs(b - v) < d / 2 + 1.65)

@@ -1,6 +1,7 @@
-import { shape, theatreSite, theatreLot, theatreDrive } from './layout.js'
+import { shape, theatreSite, theatreLot, theatreDrive, lotDrive } from './layout.js'
 import { PI, offset, smooth } from './geometry.js'
 import { sides } from './details.js'
+import { theatreWalks } from './theatre-entrance.js'
 
 const markings = 0xeae6d5
 const rows = [
@@ -30,25 +31,11 @@ export function theatreGround(g) {
       g.strip('asphalt', theatreDrive, 5.94, 0.086, 0x525455)
       for (const s of sides) {
         g.strip('paint', offset(theatreDrive, s * 2.77), 0.116, 0.096, markings)
-        // Two striped paths from the wings, clear of the main stair fan.
-        g.frame(s * 32, 25.7, (s * PI) / 4, () => {
-          g.surface('paving', shape(0, -5.75, 3.8, 5.53), 0.08, 0xcbc4b9)
-          for (let i = -3; i <= 3; i++) g.surface('paint', shape(0, 0.84 * i, 3.31, 0.42), 0.109, markings)
-        })
       }
+      theatreWalks(g)
     })
     g.frame(...theatreLot, () => {
-      const drive = smooth([
-        [-22, -12.8],
-        [-24.6, -10],
-        [-24.6, 5],
-        [-22.5, 9.56],
-        [-17, 9.91],
-        [10, 9.91],
-        [16.7, 8],
-        [19.2, 3],
-        [19.2, -10.9],
-      ])
+      const drive = lotDrive
       g.strip('asphalt', drive, 5.94, 0.089, 0x575759)
       g.surface('asphalt', shape(-4.5, 0, 39, 20.62), 0.088, 0x616164)
       g.surface('asphalt', shape(-3.67, 14.8, 41.46, 6.3), 0.089, 0x636261)

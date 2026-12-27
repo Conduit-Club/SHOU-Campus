@@ -1,7 +1,7 @@
 import { PI, D, arc } from './geometry.js'
 import { oct } from './details.js'
 import { HEIGHT } from './tower.js'
-import { rectangle } from './research-plan.js'
+import { rectangle, sitePoint } from './research-plan.js'
 
 // The landmark was authored in its own coordinates. Project the same
 // wires used by the baker instead of surrounding the complex with circles.
@@ -41,7 +41,7 @@ export const podiumPlan = [
 ]
 
 const world = ([u, v]) => [librarySite.x - v, librarySite.z + u]
-const corner = (x, z, r, a, b) => [[x, z], ...arc(x, z, r, a, b, 24)]
+const corner = (x, z, r, a, b, steps = 24) => [[x, z], ...arc(x, z, r, a, b, steps)]
 const entrance = (radius) => corner(entry.x, entry.z, radius, -PI, -PI / 2)
 const readingBay = [
   corner(11.45, 11.34, 30.05, 0, PI / 2),
@@ -64,7 +64,41 @@ const supports = [
   ...[-1, 1].map((s) => rectangle([-20.62 + s * 7.74, 80.09, 7.33, 4.27])),
 ]
 const polygons = (rings) => rings.map((r) => [r.map(world)])
+// The landmark is placed one centimetre above the campus datum. Reuse
+// each actual tread outline for navigation, including the arc chord ends.
+export const libraryBase = 0.01
+export const mainStairs = Array.from({ length: 6 }, (_, i) => ({
+  radius: 30.16 - i * 0.49,
+  top: 0.252 + i * 0.159,
+  half: 32.6 * D,
+  segments: 42,
+}))
+export const readingDoor = { x: -78.62, z: -4.84, yaw: (-3 * PI) / 4 }
+export const readingStairs = Array.from({ length: 5 }, (_, i) => [
+  0,
+  1.26,
+  19.18 - i * 0.3,
+  7.15 - i * 0.71,
+  0.22 + i * 0.14,
+])
+export const archiveStairs = [
+  [0, 82.45, 24.29, 3.48, 0.22],
+  [0, 80.47, 23.9, 6.23, 0.41],
+]
+const rectangularSteps = (site, steps) =>
+  steps.map(([u, v, w, d, top]) => [
+    libraryBase + top,
+    rectangle([u, v, w, d]).map(([a, b]) => world(sitePoint(site, a, b))),
+  ])
 export const libraryPlan = {
+  landings: [
+    ...mainStairs.map(({ radius, top, half, segments }) => [
+      libraryBase + top,
+      corner(entry.x, entry.z, radius + 0.032, entry.angle - half, entry.angle + half).map(world),
+    ]),
+    ...rectangularSteps(readingDoor, readingStairs),
+    ...rectangularSteps({ x: -20.62, z: 0, yaw: 0 }, archiveStairs),
+  ],
   geo: polygons([tower, history, ...wings, entrance(entry.radius)]),
   heights: [HEIGHT, 14.97, 11.95, 11.66, 10.54, 11.13, 11.13, 11.25],
   h: HEIGHT,

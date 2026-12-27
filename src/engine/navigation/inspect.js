@@ -6,6 +6,7 @@ const keys = {
   0: 'c6',
   1: 'east',
   3: 'four',
+  12: 'pond',
   18: 'heart',
   22: 'gym',
   27: 'north',
@@ -79,8 +80,6 @@ export function inspection(model, nav, atlas) {
   for (const b of atlas.buildings) {
     let id = keys[b.id] || byId['b' + b.id]?.id || places.find((p) => p.title === b.name)?.id
     if (b.kind === 'retail') id = 'shared'
-    // The bridge leads to classroom blocks but has no interior of its own.
-    if (b.id === 12) id = undefined
     if (b.id === 18) {
       const [tower, hall, ...wings] = b.geo
       const [crown, archive, ...ledges] = b.heights
@@ -94,17 +93,32 @@ export function inspection(model, nav, atlas) {
     let caption = b.origin ? '按地图轮廓定位，立面和屋顶为近似复原。' : '按校园总平图及参考影像估算位置和外形。'
     if (b.entryNorth != null || b.kind === 'lodge') caption = entranceCaption(b)
     if (b.kind === 'annex') caption = '院内单层配套用房，功能和立面细节为估算。'
-    if (b.id === 41) caption = '文科大楼及第二图书馆。包含九层主楼及低层公共空间。'
-    if (b.id === 27) caption = '海洋科技大楼。北侧与东侧的高层楼翼相接，南侧入口通向玻璃顶中庭。'
+    if (b.id === 44) caption = '校内邮政服务点，位于快递中心西侧。门廊、窗口和邮筒按存档及校园手册示意。'
+    if (b.id === 183) caption = '总平图中标有独立轮廓。外形和层高按影像估计，用途待核实。'
+    if (b.id === 41) caption = '文科大楼及第二图书馆。经济管理学院和外国语学院在这里。'
+    if (b.id === 27)
+      caption = '海洋科技大楼。北侧与东侧的高层楼翼相接，南门在西侧两层玻璃翼和高楼之间，过车道上三级台阶。'
     if (b.id === 45) caption = '水生生物科研楼。地上八层，沿河立面设有曲线形遮阳格栅。'
     if (b.id === 50) caption = '海洋信息工程大楼。地上九层，主楼沿西体育场北侧的支路展开。'
     if (b.id === 28) caption = '行政楼。面向一号门的主楼与方塔相连，弧形附楼位于背侧。'
+    if (b.id === 12) caption = '折廊连通一教与二教。从石像平台西侧的折返梯或二教外梯都能上楼。'
+    if (b.id === 13) caption = '二教西门通向挑高玻璃中庭。沿水院走到楼外长梯，可上二层折廊。'
+    if (b.id === 14) caption = '一教北门朝向水院，折廊在圆厅以东接入二楼。'
     if (b.id === 19 || b.id === 23)
-      caption = '三教和四教由拱廊连接。庭院步道、绿岛和水池参考 2025 年修缮后的照片。'
-    if (b.id === 29) caption = '五教与学院楼沿镜湖弧形展开。可从中间的连廊下穿到湖边。'
-    if (b.id === 0) caption = '第六教学楼与东体育场西看台共用楼体。外侧设弧形廊道，内侧为露天分区座席。'
+      caption = '三教和四教由拱廊连接。穿过拱廊，沿中间的步道走到喷泉，两侧各有一座玻璃门厅。'
+    if (b.id === 29) caption = '从镜湖沿花坛两边进五教门洞。信息学院在东翼，爱恩学院在后排，入口朝向院内车道。'
+    if (b.id === 32) caption = '食品学院 A 楼。西面的拱门朝向水产与生命学院，沿连廊向南是食品学院 B 楼。'
+    if (b.id === 34) caption = '水产与生命学院 B 楼。东面拱门前有三级台阶，沿花坛两侧可到对面的食品学院。'
+    if (b.id === 36) caption = '西侧主门和两翼入口面向蓝色步道。东侧拱门前有两段台阶，顺着弯路可到半月桥。'
+    if (b.id === 42) caption = '工程学院 B 楼。南门在方塔和空中连廊之间，沿弯道可到东南面入口。'
+    if (b.id === 0) caption = '第六教学楼与东体育场西看台共用楼体。可从外楼梯上二层弧廊，或沿一层柱廊穿行。'
+    if (b.id === 4) caption = '第三餐厅。两个入口都朝南。由路口过来，沿斜列车位东侧走到门厅。'
+    if (b.id === 6) caption = '学生活动中心。东北侧有三组玻璃门，沿楼东侧绕到南面可见弧形门厅。'
+    if (b.id === 16) caption = '第二餐厅。东门朝向网球场，沿楼向北可到二层外楼梯。'
+    if (b.id === 17) caption = '第一餐厅。西侧主入口在两翼之间，南侧拱门靠近方塔，面向海星广场。'
     if (b.id === 5) caption = '苏友楼。东侧草坪上的月洞景墙框住一扇高窗，沿楼绕到西侧或南侧可见入口台阶。'
     if (b.id === 15) caption = '公共实验室。两组楼翼围合内院，东面是玻璃门厅与浅色石材门框。'
+    if (b.id === 169) caption = '南园西侧环路内的红顶设备间。沿支路可到门前，具体用途待核实。'
     if (b.id === 173) caption = '公共实验室南侧的架空连接段，学海路从下方穿过。'
     if (b.kind === 'link' && b.number) caption = '架空连廊，按校园总平图和展示服存档估算。下方可通行。'
     if (b.kind === 'theatre') caption = '海剧场。东侧弧形玻璃门厅连接扇形台阶，两翼沿南北方向展开。'
@@ -148,7 +162,7 @@ export function inspection(model, nav, atlas) {
       return objects.find((o) => o.id === 'archive')
     }
     if (item.id !== 'jing') return item
-    const id = x < 123 ? 'aine' : x > 176 ? 'it' : 'c5'
+    const id = x > 176 ? 'it' : x < 133 && z < -301 ? 'aine' : 'c5'
     return { ...item, id, title: byId[id].title }
   }
   function nearPlace(x, z, range = 9) {

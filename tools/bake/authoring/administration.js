@@ -1,9 +1,10 @@
 import { PI } from './geometry.js'
 import { shape } from './fabric.js'
 import { hip, sides } from './details.js'
-import { edges, course, parapet, condensers, planter } from './architecture.js'
+import { edges, course, parapet, condensers, glassDoors } from './architecture.js'
 import { signMaterial, sign } from './materials.js'
 import { civicCourt, civicFan } from './research-plan.js'
+import { entrySteps } from './entry-steps.js'
 import { deck } from './research.js'
 
 const chalk = 0xe9e2d0,
@@ -131,24 +132,91 @@ function curvedAnnex(g, [ring, h]) {
   )
   condensers(g, -16.87, -4.6, h - 0.43, 3, PI / 2)
 }
+// The light stone apron in the courtyard has its steps at the drive,
+// not at the building wall. The smaller flight and the main one meet
+// behind two planting pockets, at the same level as the wing door.
+const landing = 0.363
+function courtPaving(g) {
+  const stonework = 0xb7afa3
+  const court = [
+    [-1.62, 8.42],
+    [20.37, 8.42],
+    [20.37, 13.425],
+    [15.325, 13.425],
+    [15.325, 24.02],
+    [-1.62, 24.02],
+  ]
+  g.landing('stone', court, 0.036, landing - 0.036, stone, 'pavers', stonework)
+  for (const [u, w] of [
+    [6.88, 5.84],
+    [17.73, 3.67],
+  ])
+    g.frame(u, 8.42, PI, () => {
+      entrySteps(g, { width: w, front: 6.1, top: landing, count: 2, rails: false, landing: stonework })
+    })
+  for (const [lo, hi] of [
+    [-1.62, 3.72],
+    [10.04, 15.65],
+  ]) {
+    const w = hi - lo,
+      u = (lo + hi) / 2
+    g.trim(u, 0.081, 5.32, w, 0.28, 6.2, stone)
+    g.surface('garden', shape(u, 5.32, w - 0.22, 5.96), 0.372, 0x798e4e)
+    g.gateBlock(u, 5.32, w, 6.2)
+  }
+  g.guard([20.37, 13.425], [20.37, 8.42], [19.64, 8.42])
+  g.guard([15.65, 8.42], [15.89, 8.42])
+  for (const u of [4.21, 9.55]) g.trim(u, landing, 12.58, 0.098, 0.009, 20.54, 0x92887b)
+  for (const v of [8.83, 12.06, 15.29, 18.52]) g.trim(6.85, landing, v, 16.96, 0.008, 0.094, 0x9c9389)
+  // The pavement on the opposite side meets the curved drive.
+  g.surface('paving', shape(-31.22, 16.23, 11.18, 19.68), 0.082, 0xc6bfb6)
+  for (let i = -2; i <= 2; i++) {
+    const z = 16.23 + 3.86 * i
+    g.trim(-31.22, 0.082, z, 11.1, 0.011, 0.085, 0x958b83)
+    for (let j = -1; j <= 1; j++) g.trim(-31.22 + j * 3.65, 0.082, z + 1.93, 0.64, 0.012, 0.64, 0xa09383)
+  }
+}
+function wingDoor(g, x, z, yaw, w) {
+  g.frame(x, z, yaw, () => {
+    g.trim(0, landing, 0.22, w + 0.4, 3.6, 0.52, stone)
+    glassDoors(g, w, landing, 0.56, 3.31, 1, steel)
+    g.trim(0, 3.86, 0.75, w + 0.51, 0.21, 1.64, chalk)
+    for (const s of sides) g.trim(s * (w / 2 + 0.09), landing, 0.54, 0.19, 3.5, 0.39, stone)
+  })
+}
 function portico(g) {
-  g.surface('paving', shape(6.93, 10.45, 21.73, 28.14), 0.086, 0xb3aca2)
+  courtPaving(g)
+  wingDoor(g, 15.325, 17.48, -PI / 2, 3.03)
+  // Short return at the end of the quadrant hall, facing the car park.
+  wingDoor(g, -11.47, -16.82, PI / 2, 2.28)
+  g.frame(-11.47, -16.82, PI / 2, () =>
+    entrySteps(g, {
+      width: 2.48,
+      front: 3.23,
+      top: landing,
+      count: 2,
+      rails: false,
+    })
+  )
   g.frame(6.88, 24.02, PI, () => {
     g.trim(0, 0.09, 0.42, 15.44, 7.56, 0.89, stone)
-    g.pane(0, 0.11, 0.99, 14.46, 6.9, 0.38, glass)
-    for (let i = -5; i <= 5; i++) g.trim(i * 1.37, 0.14, 1.23, 0.11, 6.84, 0.15, chalk)
-    for (const y of [3.21, 5.18]) g.trim(0, y, 1.24, 14.55, 0.13, 0.16, chalk)
+    g.pane(0, landing, 0.99, 14.46, 6.68, 0.38, glass)
+    for (let i = -5; i <= 5; i++) {
+      const base = Math.abs(i) <= 3 ? 3.64 : landing
+      g.trim(i * 1.37, base, 1.23, 0.11, 7.04 - base, 0.15, chalk)
+    }
+    for (const y of [3.64, 5.18]) g.trim(0, y, 1.24, 14.55, 0.13, 0.16, chalk)
+    glassDoors(g, 8.22, landing, 1.29, 3.31, 3, steel)
     for (const s of sides) {
-      g.trim(s * 6.86, 0.08, 4.11, 0.88, 7.41, 0.88, stone)
-      g.trim(s * 5.26, 0.08, 3.62, 0.42, 7.43, 0.44, chalk)
-      planter(g, s * 7.87, 9.86, 7.08, 2.18, 0x536635, PI / 2)
+      g.trim(s * 6.86, landing, 4.11, 0.88, 7.41 - landing, 0.88, stone)
+      g.trim(s * 5.26, landing, 3.62, 0.42, 7.43 - landing, 0.44, chalk)
+      g.trim(s * 6.86, landing, 4.11, 1.08, 0.35, 1.08, 0xa19b8b)
     }
     g.trim(0, 7.21, 2.52, 16.06, 0.59, 5.96, chalk)
     g.trim(0, 7.8, 2.54, 15.84, 0.23, 5.79, steel)
     g.trim(0, 6.79, 5.3, 9.07, 1.14, 0.57, 0x5e5244)
     sign(g, 'adminName', 0, 6.97, 5.61, 2.97, 0.81)
     for (let j = -1; j <= 1; j++) g.unit('illuminated', 3.52 * j, 7.14, 3.73, 1.43, 0.087, 0.48, 0xffebd3)
-    for (let i = -2; i <= 2; i++) g.trim(i * 3.15, 0.088, 11.46, 0.061, 0.012, 21.17, stone)
   })
 }
 export function administration(g) {

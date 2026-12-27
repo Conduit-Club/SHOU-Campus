@@ -1,4 +1,4 @@
-import { PI, len, mix2, offset } from './geometry.js'
+import { PI, len, mix2, offset, sin, cos } from './geometry.js'
 import { span } from './fabric.js'
 
 export function edges(g, points, visit, loop = true) {
@@ -19,13 +19,42 @@ export function parapet(g, points, height, color = 0xe6dfd0, thickness = 0.27, r
   })
 }
 
+// Shorten the roof channel, preserving its corners. On the curved
+// wings the hip can be longer than one chord of the eaves.
+function insetRidge(line, inset) {
+  const stations = [0]
+  for (let i = 1; i < line.length; i++) stations.push(stations.at(-1) + len(line[i], line[i - 1]))
+  const end = stations.at(-1)
+  // Leave the elbow of a dogleg in place. On a finely sampled curve
+  // distribute the cut over the short segments nearest each end.
+  const zone = Math.min(end / 2, inset * 1.75)
+  const cut = (t) => inset * Math.max(0, 1 - t / zone)
+  return stations.map((t) => {
+    const target = t + cut(t) - cut(end - t)
+    const i = stations.findIndex((d) => d >= target)
+    return mix2(line[i - 1], line[i], (target - stations[i - 1]) / (stations[i] - stations[i - 1]))
+  })
+}
+
 // The mitred offsets follow each turn in the spine. The upper channel has
 // an exposed floor and real cross members rather than a black painted stripe.
-export function splitRoof(g, axis, y, half = 6.5, slot = 1.55, rise = 2.04, color = 0x484c51) {
+export function splitRoof(g, axis, y, half = 6.5, slot = 1.55, rise = 2.04, color = 0x484c51, hipped = false) {
   const trim = 0xeee7d8
   const point = ([u, v], elev) => [u, elev, v]
   const paths = [-half, -slot, slot, half].map((d) => offset(axis, d))
   const top = y + rise
+  if (hipped) {
+    const inset = Math.min(half - slot, 0.34 * len(axis[0], axis.at(-1)))
+    for (const i of [1, 2]) paths[i] = insetRidge(paths[i], inset)
+    for (const i of [0, axis.length - 1]) {
+      const [left, p, q, right] = paths.map((row) => row[i])
+      const face = [point(left, y + 0.04), point(right, y + 0.04), point(q, top), point(p, top)]
+      if (i > 0) face.reverse()
+      g.face('tile', face, color, [0, 0, 2 * half, 0, half + slot, inset, half - slot, inset])
+      g.line('stone', left, right, y - 0.29, 0.36, 0.37, trim)
+      g.line('stone', p, q, y - 0.04, rise, 0.22, trim)
+    }
+  }
   for (const s of [0, 3]) {
     const eave = paths[s],
       lip = paths[s === 0 ? 1 : 2]
@@ -51,7 +80,7 @@ export function splitRoof(g, axis, y, half = 6.5, slot = 1.55, rise = 2.04, colo
         q = lip[i]
       const face = [point(p, y - 0.1), point(q, y - 0.1), point(q, top)]
       if ((s === 0) !== (i === 0)) face.reverse()
-      g.face('brick', face, 0x876859)
+      if (!hipped) g.face('brick', face, 0x876859)
       g.beam('metal', point(p, y + 0.08), point(q, top + 0.06), 0.23, 0.16, 0x554d4b)
     }
   }
@@ -72,6 +101,31 @@ export function splitRoof(g, axis, y, half = 6.5, slot = 1.55, rise = 2.04, colo
   }
 }
 // Flat bays sit in the local X/Y plane. Local +Z always looks outwards.
+// Centre opening leaves in each bay. The wider screens have fixed
+// sidelights and a continuous transom above the handles.
+export function glassDoors(g, width, y, z, h, bays = 1, frame = 0x363c3d) {
+  const pitch = width / bays,
+    clear = Math.min(2.27, pitch - 0.16)
+  const lintel = y + Math.min(2.62, h - 0.46)
+  g.pane(0, y, z, width, h, 0.19, 0x2b404b)
+  g.trim(0, y, z + 0.15, width, 0.09, 0.21, 0x99958b)
+  for (let i = 0; i <= bays; i++) g.trim(width * (i / bays - 0.5), y, z + 0.14, 0.11, h, 0.17, frame)
+  for (const level of [lintel, y + h - 0.12]) g.trim(0, level, z + 0.163, width, 0.12, 0.18, frame)
+  for (let i = 0; i < bays; i++) {
+    const u = pitch * (i + 0.5 - bays / 2)
+    for (const s of [-1, 1]) {
+      const x = u + (s * clear) / 4,
+        handle = u + s * 0.126
+      g.pane(x, y + 0.12, z + 0.118, clear / 2 - 0.07, lintel - y - 0.12, 0.078, s === 1 ? 0x4c6067 : 0x415760)
+      g.trim(u + (s * clear) / 2, y, z + 0.193, 0.073, lintel - y + 0.04, 0.097, frame)
+      g.trim(x, y + 0.12, z + 0.191, clear / 2, 0.13, 0.078, frame)
+      g.trim(handle, y + 0.76, z + 0.32, 0.038, 0.74, 0.046, 0xdbd1b8)
+      for (const j of [0.83, 1.39]) g.trim(handle, y + j, z + 0.235, 0.038, 0.047, 0.18, 0x9c9385)
+    }
+    g.trim(u, y, z + 0.19, 0.076, lintel - y + 0.04, 0.096, frame)
+  }
+}
+
 export function shopfront(g, width, y, z, h, index, lit = false) {
   const frame = 0x383a38
   g.pane(0, y, z, width, h, 0.16, 0x263841)
@@ -99,6 +153,45 @@ export function condensers(g, x, z, y, count, angle = 0, pitch = 1.77) {
       for (let j = -1; j <= 1; j++) g.trim(u + 0.22 * j, y + 1.17, 0, 0.043, 0.046, 0.9, 0xa5a7a4)
     }
   })
+}
+
+// Broken crowns over a continuous dark base read as low clipped planting
+// at walking height. Keep it inside the bed, clear of the neighbouring path.
+export function lowHedge(g, x, z, length, y, red = false, angle = 0) {
+  const tones = red ? [0x76513b, 0x744638, 0x7c5d40] : [0x758439, 0x697d35, 0x788845]
+  g.frame(x, z, angle, () => {
+    g.trim(0, y, 0, length, 0.32, 0.62, red ? 0x613e33 : 0x526d31)
+    const n = Math.max(1, Math.round(length / 1.05))
+    for (let k = 0; k < n; k++) {
+      const offset = Math.sin(k * 4.21 + z + x)
+      g.trim(
+        length * ((k + 0.5) / n - 0.5),
+        y + 0.15,
+        0.054 * offset,
+        length / n + 0.04,
+        0.31 + offset * 0.053,
+        0.71 + 0.04 * offset,
+        tones[k % 3],
+        offset * 0.062
+      )
+    }
+  })
+}
+
+export function cycad(g, x, y, z, scale) {
+  g.cyl('stone', x, y, z, 0.13 * scale, 0.52 * scale, 0x705940, 8, 0.19 * scale)
+  for (let k = 0; k < 17; k++) {
+    const theta = k * 2.4,
+      length = scale * (0.66 + 0.36 * sin(k * 1.4))
+    const pt = (t, s) => [
+      x + cos(theta) * t * length + sin(theta) * s,
+      y + scale * (0.46 + 0.8 * t - 0.51 * length * t * t),
+      z + sin(theta) * t * length - cos(theta) * s,
+    ]
+    const color = [0x516e26, 0x748e41, 0x436225][k % 3]
+    for (const s of [-1, 1])
+      g.face('garden', [pt(0, 0), pt(0.59, 0.108 * scale * s), pt(1, 0), pt(0.56, 0)], color)
+  }
 }
 
 export function planter(g, x, z, length, width = 1.62, color = 0x657848, angle = 0) {

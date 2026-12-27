@@ -1,9 +1,19 @@
-import { Build, PI, TAU, cos, sin, rng, spaced, offset, tint } from './geometry.js'
+import { Build, PI, TAU, cos, sin, spaced, offset, tint } from './geometry.js'
 import { Kit, flat, atlas, polyHit, shape, bounds } from './fabric.js'
-import { riversideLawn, paveLayer } from './paving.js'
-import { onSideCrossing } from './layout.js'
+import { campusOutline } from './campus-limit.js'
+import { riversideLawn, paveLayer, pavingJoints } from './paving.js'
+import { eastPlots, flowerPlot } from './research-plan.js'
+import { entrySteps } from './entry-steps.js'
+import { squareTrees, onSideCrossing, crossings, onCrossing, inTraffic } from './layout.js'
+import { treeWells as apronWells } from './verges.js'
 import { cycleRows } from './parking.js'
 import { canvas } from './materials.js'
+import { patrolVessel } from './patrol-vessel.js'
+import { tingPavilions } from './bridge-details.js'
+import { mingWalk } from './ming-walk.js'
+import { jingWalk } from './jing-walk.js'
+import { avenueWells, libraryPlaza } from './library-plaza.js'
+import { spongePark } from './sponge-park.js'
 import { sculptures } from './art.js'
 import { barriers, siteTrees, towerEntries } from './enclosure-plan.js'
 const regions = atlas.water.map((p) => ({ p, ...bounds(p[0]) }))
@@ -69,6 +79,10 @@ export function shadeGround(lights) {
     layer.fillStyle = 'black'
     for (const poly of atlas.water) draw(layer, poly)
     shade(3, 0.59)
+    // The bank casts contact shade on the water, not on the raised
+    // roadway above it. Preserve the later building and canopy shadows.
+    for (const [, , x, z, angle, length, width] of atlas.bridges)
+      draw(ctx, [shape(x, z, length + 0.18, width + 0.75, (angle * PI) / 180)])
     clear(layer)
     for (const b of atlas.buildings) if (!b.base) for (const poly of b.geo) draw(layer, poly)
     for (const { wings } of towerEntries) for (const ring of wings) draw(layer, [ring])
@@ -101,6 +115,36 @@ export function shadeGround(lights) {
     return ctx.canvas
   }
 }
+// Stop the painted edge where it would run across a side street.
+// Keep the original vertices and split at the two limits of each gap.
+function edgePaint(g, id, points, y) {
+  let stroke = [],
+    last
+  function flush() {
+    if (last && last !== stroke.at(-1)) stroke.push(last)
+    if (stroke.length > 1) g.strip('paint', stroke, 0.135, y, 0xd3cfc0)
+    stroke = []
+    last = undefined
+  }
+  for (let j = 1; j < points.length; j++) {
+    const [x, z] = points[j - 1],
+      [u, v] = points[j]
+    const n = Math.ceil(Math.hypot(u - x, v - z) / 0.34)
+    for (let i = 0; i < n; i++) {
+      const a = x + ((u - x) * i) / n,
+        b = z + ((v - z) * i) / n
+      if (inTraffic(a, b, 0.39, id) || onCrossing(a, b, 0.43)) {
+        if (last) flush()
+        continue
+      }
+      last = [a, b]
+      if (!stroke.length || i === 0) stroke.push(last)
+    }
+  }
+  if (last) last = points.at(-1)
+  flush()
+}
+
 export function makeTerrain(mats) {
   const a = new Build(mats),
     S = atlas.surfaces
@@ -125,6 +169,25 @@ export function makeTerrain(mats) {
                 : 0xbab6a8
       )
     }
+    a.surface('soil', eastPlots, 0.013, 0x9d9678)
+    a.surface('soil', flowerPlot, 0.015, 0x8c865b)
+    // Subtle furrows on the small tilled rectangle next to the bays.
+    for (let i = 0; i < 23; i++) {
+      const t = i / 23,
+        x = 205.77 + 35.64 * t,
+        z = -414.82 + 4.57 * t
+      a.surface(
+        'soil',
+        [
+          [x, z],
+          [x + 1.04, z + 0.14],
+          [x - 1.6, z + 21.73 + t * 0.66],
+          [x - 2.6, z + 21.56 + t * 0.66],
+        ],
+        0.017,
+        i % 4 === 0 ? 0x8c795f : 0x857054
+      )
+    }
     for (const [sp, parts] of atlas.fields)
       flat(a, 'soil', parts, 0.022, sp.includes('soccer') ? 0x729453 : sp.includes('tennis') ? 0x638e80 : 0x988978)
     for (const [outer, ...holes] of atlas.water) {
@@ -144,11 +207,14 @@ export function makeTerrain(mats) {
   a.group('道路与街坊', () => {
     flat(a, 'soil', S.apron, 0.015, 0xb4b0a7)
     flat(a, 'paving', S.plaza, 0.022, 0xcac5bc)
+    flat(a, 'paving', pavingJoints(atlas, siteTrees, campusOutline), 0.022, 0xc6bfb2)
     a.surface('lawn', riversideLawn, 0.026, 0x829652)
     paveLayer(a, 'paving', S.walk, 0.031, 0xd1c6b5)
     paveLayer(a, 'paving', S.lip, 0.038, 0xc3b8a6)
-    paveLayer(a, 'asphalt', S.minor, 0.044, 0x918d87)
-    paveLayer(a, 'paving', S.edges, 0.05, 0xbeb9aa)
+    // The verge of a main road stops at the mouth of each side road.
+    // Draw the side road above it, including the lab's two returns.
+    paveLayer(a, 'paving', S.edges, 0.044, 0xbeb9aa)
+    paveLayer(a, 'asphalt', S.minor, 0.05, 0x918d87)
     flat(a, 'paving', S.axis, 0.057, 0xe6d5bd)
     paveLayer(a, 'asphalt', S.asphalt, 0.064, 0x666769)
     flat(a, 'asphalt', S.deck, 0.073, 0x858481)
@@ -156,12 +222,16 @@ export function makeTerrain(mats) {
   const land = a.finish('临港 · 地表')
   const r = new Build(mats)
   r.group('路面标线', () => {
-    for (const [, , type, w, path, local, bridge] of atlas.roads) {
+    for (const [id, , type, w, path, local, bridge] of atlas.roads) {
       if (!['city', 'highway', 'ring', 'road'].includes(type) || w < 6.7 || path.length < 2) continue
       const far = type === 'highway' || type === 'city'
       const y = bridge ? 0.088 : 0.076
       if (far || type === 'ring' || w > 9) {
-        for (const s of [-1, 1]) r.strip('paint', offset(path, s * (w / 2 - 0.34)), 0.135, y, 0xd3cfc0)
+        for (const s of [-1, 1]) {
+          const line = offset(path, s * (w / 2 - 0.34))
+          if (local && !bridge) edgePaint(r, id, line, y)
+          else r.strip('paint', line, 0.135, y, 0xd3cfc0)
+        }
       }
       if (far) {
         const n = Math.max(2, Math.round(w / 3.65))
@@ -180,44 +250,43 @@ export function makeTerrain(mats) {
           path,
           7.9,
           ([x, z], a) => {
-            if ((local && wet(x, z)) || onSideCrossing(x, z, 1.7)) return
+            if (
+              (local && (wet(x, z) || inTraffic(x, z, 1.81, id) || onCrossing(x, z, 1.91))) ||
+              onSideCrossing(x, z, 1.7)
+            )
+              return
             r.surface('paint', shape(x, z, 0.14, 3.3, a), y + 0.002, w >= 9 ? 0xe7c075 : 0xded9cc)
           },
           3
         )
       }
     }
-    for (const [x, z, angle, w] of [
-      [-49, 299, 0, 10.5],
-      [60, 298, 0, 10.5],
-      [50, 300, 0, 10.5],
-      [-131, 299, 0.24, 10],
-      [-133, 399, 0, 7.3],
-      [62, 398, 0, 7.3],
-      [183, 399, 0, 7.3],
-      [-249, -130, 1.54, 10],
-      [344, -304, 0.77, 10],
-      [407, -59, 1.45, 10],
-      [285, 174, 0.78, 10],
-      [158, -381, 0, 10],
-      [42, -354, -0.49, 10],
-      [391, -343, 0.78, 24],
-      [465, 68, -0.78, 8.5],
-      [195, 265, 0.73, 10],
-    ]) {
-      r.frame(x, z, angle, () => {
-        for (let a = -w * 0.5 + 0.48; a < w * 0.5; a += 0.88)
-          r.surface('paint', shape(0, a, 3.7, 0.39), 0.087, 0xe7e2cb)
+    for (const { x, z, yaw, width, length } of crossings) {
+      const n = Math.round(length / 0.88)
+      r.frame(x, z, yaw, () => {
+        for (let j = 0; j < n; j++)
+          r.surface('paint', shape(0, ((j - (n - 1) / 2) * length) / n, width, 0.41), 0.087, 0xe7e2cb)
       })
     }
   })
   land.add(r.finish('城区路面标线'))
   return land
 }
+// Square wells in the west apron in DJI_0192, outside the two
+// residential precincts and on the short approach at the tennis court.
+function treeWells(g) {
+  for (const [x, z] of apronWells) {
+    g.surface('paving', shape(x, z, 1.42, 1.42), 0.088, 0xa29a8d)
+    g.surface('garden', shape(x, z, 1.2, 1.2), 0.093, 0x747449)
+  }
+}
 // The racks remain fixed when people and vehicles are hidden. Keep the
 // knee-high retaining rail in the walk grid below the GLB section cut.
 function cycleStands(g) {
   g.surface('paving', shape(227.69, 391.87, 70.43, 6.03), 0.074, 0xbdb7a9)
+  // The trees stand between the low return fence and the first roof,
+  // separate from the clear aisle between the two lines of shelters.
+  g.surface('garden', shape(227.43, 386.99, 73.39, 2.8), 0.061, 0x829151)
   for (const { x, z, yaw, n, cover, width, depth } of cycleRows) {
     const pale = cover === 'white'
     g.frame(x, z, yaw, () => {
@@ -246,9 +315,48 @@ function cycleStands(g) {
   }
 }
 
+// DJI_0193, looking east. A muted blue court with two inlaid starfish,
+// a raised red stage at the end and small tree pits along both sides.
+function haixingSquare(g) {
+  g.surface('pavers', shape(120.94, 417.92, 99.38, 18.61), 0.055, 0xa6b8bc)
+  for (const s of [-1, 1]) {
+    g.surface('paint', shape(120.94, 417.92 + s * 9.27, 99.38, 0.23), 0.062, 0xbfa292)
+    g.surface('paint', shape(120.94 + s * 49.59, 417.92, 0.21, 18.41), 0.063, 0xbfa292)
+  }
+  for (const [x, z, r, yaw] of [
+    [121.4, 417.17, 6.46, -0.26],
+    [147.51, 414.05, 2.69, 0.7],
+  ]) {
+    g.frame(x, z, yaw, () => {
+      const pt = (angle, d) => [r * d * sin(angle), r * d * cos(angle)]
+      for (let i = 0; i < 5; i++) {
+        const a = (i * TAU) / 5
+        const tip = pt(a, 1)
+        for (const s of [-1, 1]) {
+          const elbow = pt(a + (s * PI) / 5, 0.34)
+          g.surface('pavers', [[0, 0], tip, elbow], 0.066, s === 1 ? 0xb47d70 : 0xc18d7e)
+          g.surface('paint', [[0, 0], pt(a, 0.98), pt(a + (s * PI) / 5, 0.062)], 0.073, 0xf2debd)
+        }
+      }
+    })
+  }
+  for (const [x, z] of squareTrees) {
+    g.surface('paving', shape(x, z, 2.09, 1.91), 0.067, 0x85786b)
+    g.surface('garden', shape(x, z, 1.75, 1.57), 0.078, 0x788952)
+  }
+  g.frame(176.29, 417.92, -PI / 2, () => {
+    entrySteps(g, { width: 11.88, front: 5.67, count: 5, top: 0.783, run: 0.32, rails: false, landing: 0x994439 })
+    g.trim(0, 0.783, -0.04, 10.11, 6.26, 0.78, 0xaea8a2)
+    g.trim(0, 1.41, 0.38, 9.85, 5.45, 0.18, 0x444748)
+    g.pane(0, 1.51, 0.5, 9.65, 5.25, 0.12, 0x252b31)
+    g.trim(0, 7.04, 0.01, 10.38, 0.18, 1.11, 0xded8cb)
+    for (const s of [-1, 1]) g.trim(s * 5.03, 0.06, 0.17, 0.19, 6.96, 0.83, 0xccc4b5)
+    g.guard([-6, 0], [6, 0])
+  })
+}
+
 export function makeCommons(mats) {
-  const g = new Kit(mats),
-    r = rng(1912)
+  const g = new Kit(mats)
   const line = (points, w, c, y = 0.083) => {
     if (points.length < 4) {
       g.strip('paint', points, w, y, c)
@@ -266,88 +374,12 @@ export function makeCommons(mats) {
     flush()
   }
   const signs = [1, -1]
-  function roundSquare(cx, cz, rad, flower = false) {
-    g.frame(cx, cz, PI / 4, () => {
-      g.cyl('stone', 0, -1.64, 0, rad + 0.68, 1.7, 0xbeb2a4, 96)
-      g.ring('pavers', 0, 0, rad - 0.21, rad + 0.6, 0, TAU, 0.068, 0.087, 0xb0a48d, 90)
-      const ring = (i, o, y, c, a = 0, b = TAU, h = 0, m = 'paving') =>
-        g.ring(m, 0, 0, i, o, a, b, y, h, c, Math.ceil((b - a) * 19))
-      ring(0, rad, 0.079, 0xe2d9cc)
-      for (let f of [0.14, 0.26, 0.35, 0.63, 0.68, 0.97]) ring(f * rad - 0.32, f * rad + 0.32, 0.085, 0xaba69d)
-      for (let f of [0.175, 0.22, 0.3, 0.39, 0.53, 0.589, 0.735, 0.755, 0.943])
-        ring(f * rad - 0.077, f * rad + 0.077, 0.088, 0xa1978e)
-      if (flower) {
-        ring(0, 6, 0.1, 0x718440, 0, TAU, 0.19, 'lawn')
-        for (let k = 0; k < 14; k++) {
-          if (k === 0 || k === 13 || k === 6 || k === 7) continue
-          const a = (k * TAU) / 14
-          ring(7.3, 13.2, 0.09, k % 2 ? 0x728944 : 0x4b782f, a + 0.014, a + 0.436, 0.24, 'lawn')
-          ring(8.4, 12.4, 0.34, k % 2 ? 0xa43e21 : 0xa42820, a + 0.039, a + 0.409, 0.18, 'solid')
-          for (let j = 0; j < 5; j++) {
-            let t = a + 0.073 * j + 0.061
-            g.cyl('solid', 10.74 * sin(t), 0.52, 10.74 * cos(t), 0.83, 0.21, tint(0xc53229, 0.78 + r() * 0.42), 8)
-          }
-        }
-        ring(0, 4.5, 0.36, 0x879742, 0, TAU, 0.3, 'lawn')
-        for (let k = 0; k < 9; k++) {
-          const a = (k * TAU) / 9,
-            rad = 2.98
-          g.cyl('solid', sin(a) * rad, 0.66, cos(a) * rad, 0.87, 0.39, 0x567737, 10, 0.61)
-        }
-        for (let t of signs) g.surface('paint', shape(0, t * 13, 5.5, 14), 0.094, 0xe8dfcb)
-      } else {
-        g.ring('stone', 0, 0, 0, 5.1, 0, TAU, 0.09, 0.014, 0xb9ae9c, 54)
-        for (let k = 0; k < 24; k++) {
-          const angle = (k * TAU) / 24
-          g.frame(0, 0, angle, () => {
-            g.surface('paint', shape(0, rad * 0.69, 0.14, rad * 0.61), 0.093, 0x877c71)
-            if (k % 3 === 0) g.surface('paint', shape(0, rad * 0.68, 2.9, rad * 0.59), 0.096, 0xcfbca8)
-          })
-          if (k % 3 !== 0) {
-            ring(rad * 0.74, rad * 0.937, 0.096, 0x899654, angle + 0.004, angle + TAU / 24 - 0.012, 0.17, 'lawn')
-            ring(rad * 0.735, rad * 0.752, 0.1, 0xbdb4a4, angle, angle + TAU / 24, 0.23, 'stone')
-          }
-        }
-      }
-    })
-  }
+  libraryPlaza(g)
+  jingWalk(g)
+  mingWalk(g)
+  tingPavilions(g)
   g.group('图文广场与花坛', () => {
-    roundSquare(92, -52, 36.9)
-    roundSquare(154, -112, 20, true)
-    g.frame(92, -52, PI / 4, () => {
-      for (let i of signs) g.surface('paving', shape(0, 30 * i, 10, 18), 0.121, 0xe7ddcb)
-      g.surface('paving', shape(32, 0, 18, 10), 0.12, 0xe7ddcb)
-      for (let j = -2; j <= 2; j++) g.trim(29, 0.125, j * 1.11, 8, 0.026, 0.074, 0xb9b1a3)
-      for (let s of signs) {
-        for (let j = 0; j < 5; j++) g.trim(15 * s, 0.094, 34 + (j - 2) * 1.54, 1.22, 0.58, 1.48, 0x63813f)
-        g.trim(14 * s, 0.078, 34, 1.08, 0.49, 7.67, 0x74814a)
-        g.trim(14 * s, 0.55, 34, 0.82, 0.24, 7.61, 0x648349)
-      }
-    })
-    g.frame(154, -112, PI / 4, () => {
-      g.surface('paving', shape(0, 28, 6.6, 16.3), 0.126, 0xdacdb6)
-      for (let i = 0; i < 13; i++) g.trim(0, 0.131, 20 + i, 6.5, 0.022, 0.09, 0x998871)
-      for (let s of signs)
-        g.strip(
-          'paving',
-          [
-            [s * 8, -17],
-            [s * 16, -17],
-            [s * 16, -13],
-            [s * 23, -13],
-            [s * 23, -6],
-            [s * 29, -6],
-            [s * 29, 7],
-            [s * 22, 7],
-            [s * 22, 17],
-            [s * 32, 17],
-            [s * 32, 24],
-          ],
-          1.12,
-          0.062,
-          0xbc9973
-        )
-    })
+    avenueWells(g)
     for (const s of signs) {
       line(offset(atlas.axis, s * 14), 0.64, 0x7a7167)
       line(offset(atlas.axis, s * 9.7), 0.21, 0x9d8574)
@@ -361,88 +393,35 @@ export function makeCommons(mats) {
         if (wet(x, z)) return
         g.frame(x, z, a, () => {
           g.surface('paint', shape(0, 0, 28, 0.27), 0.086, 0xac9a87)
-          for (const s of signs)
-            for (const d of [7, 12.5]) {
-              g.surface('paint', shape(s * d, 0, 1.94, 1.94), 0.091, 0x7c7762)
-              g.surface('lawn', shape(s * d, 0, 1.6, 1.6), 0.094, 0x6d8744)
-            }
         })
       },
       3
     )
-    for (let s of signs)
-      line(
-        [
-          [15 + s * 3, -15 + s * 3],
-          [79 + s * 3, -79 + s * 3],
-        ],
-        0.48,
-        0xa79b90
-      )
-    for (let i = 0; i < 13; i++)
-      line(
-        [
-          [4 + i * 3, -14],
-          [4 + i * 3, -64],
-        ],
-        0.06,
-        0x948c81
-      )
-    // Terrace gardens and two parking courts.
+    // Keep the planters inside the paved recesses, clear of the north
+    // bridge, the west service lane and the walk along the south bank.
     for (const [x, z, w, d] of [
-      [-12, -68, 64, 5],
-      [-36, -42, 5, 34],
-      [41, 76, 4, 34],
-      [-34, 53, 6, 31],
-      [-22, 66, 17, 7],
-      [3, 70, 24, 4],
-      [-15, -78, 38, 3],
+      [-31.27, -42, 3.14, 31],
+      [-26.24, 65.54, 10.14, 2.95],
+      [7.64, 69.23, 15.47, 2.16],
     ]) {
       g.trim(x, 0.065, z, w, 0.19, d, 0xa69e8e)
       g.box('grass', x, 0.2, z, w - 0.55, 0.37, d - 0.55, 0x607b39)
     }
     g.frame(5, 26, -PI / 2, () => sculptures(g))
   })
-  g.group('南部示范园 · 环湖步道', () => {
-    const [x, z] = [-126.6, 741]
-    g.ring('paving', x, z, 48.1, 56, 0, TAU, 0.079, 0, 0xcbbaa6, 160)
-    g.ring('paint', x, z, 50, 52.3, 0, TAU, 0.083, 0, 0xb95848, 160)
-    g.ring('paint', x, z, 50.1, 50.2, 0, TAU, 0.086, 0, 0xf1d693, 160)
-    for (let i = 0; i < 48; i++) {
-      const a = (TAU * i) / 48
-      g.frame(x + sin(a) * 48.7, z + cos(a) * 48.7, a, () => {
-        g.trim(0, 0.03, 0, 0.16, 1.04, 0.16, 0x72655a)
-        g.trim(0, 0.96, 0, 6.47, 0.09, 0.1, 0x715748)
-      })
-    }
-    for (const [ox, oz, angle] of [
-      [-214, 561, -0.44],
-      [-172, 686, 0.9],
-    ]) {
-      g.frame(ox, oz, angle, () => {
-        g.cyl('paving', 0, -1.55, 0, 9.3, 1.68, 0xd6bfab, 36)
-        g.ring('stone', 0, 0, 6.7, 7.36, 0.35, 3.54, 0.12, 0.44, 0xcabbac, 24)
-      })
-    }
-    for (const [x, z] of [[-207, 652]]) {
-      g.cyl('paint', x, 0.077, z, 8, 0.012, 0x719eaf, 30)
-      g.cyl('grass', x, 0.09, z, 2.56, 0.31, 0x9ab44f, 24)
-    }
-  })
+  spongePark(g)
+  patrolVessel(g)
   g.group('明湖 · 试验水面', () => {
-    for (const [x, z, a] of [
-      [-7, 104, 0.05],
-      [9, 110, 0.09],
-      [-147, 51, 0.23],
-    ]) {
-      g.frame(x, z, a, () => {
-        for (let i = -3; i <= 3; i++) {
-          g.trim(i * 2.9, -1.24, 0, 0.21, 0.18, 10.3, 0xb1c2c5)
-          if (i % 2 === 0) g.trim(0, -1.24, i * 2.5, 17.6, 0.17, 0.18, 0x94c7cc)
-        }
-      })
-    }
+    // One four-cell frame on the main lake, west of the library.
+    g.frame(-118.94, 68.42, 0.087, () => {
+      for (const s of [-1, 0, 1]) {
+        g.trim(s * 5.79, -1.291, 0, 0.41, 0.23, 11.98, 0x9eb7cc)
+        g.trim(0, -1.278, s * 5.79, 11.98, 0.23, 0.41, 0x9eb7cc)
+      }
+    })
   })
+  g.group('海星广场 · 拼花与舞台', () => haixingSquare(g))
   g.group('自行车棚与停车架', () => cycleStands(g))
+  g.group('生活区 · 路树方池', () => treeWells(g))
   return g.finish('公共空间')
 }

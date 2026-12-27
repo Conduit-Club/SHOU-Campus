@@ -9,6 +9,7 @@ import {
   terraceFrame,
   link,
   bridgeOutline,
+  deckHeight,
   vestibule,
   secondFrame,
   westPorch,
@@ -19,7 +20,7 @@ import {
 } from './first-plan.js'
 import { condensers, course, edges, parapet, shopfront } from './architecture.js'
 import { signMaterial, sign } from './materials.js'
-import { seminarEntrance, teachingCourt } from './water-court.js'
+import { seminarEntrance, teachingCourt, islandStair } from './water-court.js'
 import { entrySteps } from './entry-steps.js'
 
 const white = 0xece8dc,
@@ -130,21 +131,26 @@ function roofTerrace(g) {
   })
 }
 function walkway(g) {
-  g.prism('stone', bridgeOutline, 4.84, 0.51, 0xafa798, 'pavers', white)
-  for (const s of [-1, 1]) {
-    const rail = offset(link, s * 1.59)
-    course(g, rail, 5.29, 0.19, 0.22, white, false)
+  g.prism('stone', bridgeOutline, deckHeight - 0.51, 0.51, 0xafa798, 'pavers', white)
+  function railing(rail) {
+    course(g, rail, deckHeight - 0.06, 0.19, 0.22, white, false)
     edges(
       g,
       rail,
       (l) => {
-        for (let k = 0; k < 3; k++) g.trim(0, 5.66 + 0.34 * k, 0, l + 0.065, 0.06, 0.068, iron)
+        for (let k = 0; k < 3; k++) g.trim(0, deckHeight + 0.31 + 0.34 * k, 0, l + 0.065, 0.06, 0.068, iron)
         const n = Math.ceil(l / 1.65)
-        for (let j = 0; j < n; j++) g.trim(l * (j / n - 0.5), 5.35, 0, 0.07, 1, 0.07, iron)
+        for (let j = 0; j < n; j++) g.trim(l * (j / n - 0.5), deckHeight, 0, 0.07, 1, 0.07, iron)
       },
       false
     )
   }
+  const outer = offset(link, 1.59)
+  // The flight from the stone figure enters just before the second bend.
+  railing([atPond(18.61, 26.84), ...outer.slice(1, 3)])
+  railing([atPond(9.33, 50.67), ...outer.slice(3)])
+  railing(offset(link, -1.59))
+  g.frame(...secondFrame, () => islandStair(g))
   for (const i of [1, 2, 3, 4]) {
     const [x, z] = link[i]
     g.cyl('concrete', x, -1.53, z, 0.34, 6.38, 0xb6afa0, 10)
@@ -272,9 +278,10 @@ export function firstTeaching(g) {
     pitchedRoof(g)
     g.frame(...terraceFrame, () => roofTerrace(g))
     // Upper entrance lands on the open bridge, to one side of the stair head.
-    g.frame(191.87, 128.97, (-3 * PI) / 4, () => {
-      g.pane(0, 5.21, 0.14, 4.91, 3.26, 0.76, 0x384c51)
-      for (let j = -1; j <= 1; j++) g.trim(j * 1.67, 5.27, 0.55, 0.095, 3.12, 0.16, iron)
+    g.frame(...atPond(3.75, 85.18), (-3 * PI) / 4, () => {
+      g.trim(0, deckHeight - 0.29, 0.02, 4.81, 3.84, 0.35, white)
+      shopfront(g, 3.05, deckHeight, 0.24, 3.03, 2)
+      for (const s of [-1, 1]) g.pane(s * 1.89, deckHeight + 0.13, 0.21, 0.57, 2.77, 0.12, 0x384c51)
       g.trim(0, 8.36, 0.42, 5.29, 0.32, 1.68, white)
     })
   })
@@ -357,8 +364,8 @@ function moonGate(g) {
       [
         [-5.4, 3.27],
         [5.4, 3.27],
-        [4.12, 13.43],
-        [-4.12, 13.43],
+        [4.12, 14.74],
+        [-4.12, 14.74],
       ],
       0.096,
       0xc2b5a3
@@ -453,7 +460,7 @@ function seminarRooms(g) {
   g.trim(20.53, 5.32, 27.24, 4.14, 2.37, 0.23, 0x30383c)
   for (let j = -1; j <= 1; j++) g.trim(20.53 + j * 1.46, 5.32, 27.38, 0.067, 2.37, 0.18, 0xa59f8e)
   g.frame(23.08, 26.89, 0, () => shopfront(g, 5.98, 0.19, 0.27, 3.52, 4))
-  for (const s of [-1, 1]) g.trim(23.71 + s * 6.66, 0.09, 27.85, 0.63, 4.19, 0.63, ledge)
+  g.trim(17.05, 0.09, 27.85, 0.63, 4.19, 0.63, ledge)
   g.pane(38.67, 4.22, 26.86, 15.34, 4.66, 0.42, 0x42616f)
   for (let j = 0; j <= 12; j++) g.trim(31.36 + j * 1.23, 4.21, 27.1, 0.14, 4.73, 0.27, iron)
   g.trim(32.16, 9.57, 17.07, 4.17, 0.63, 18.8, 0x66818a)

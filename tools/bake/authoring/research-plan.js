@@ -23,30 +23,109 @@ function site(x, z, yaw, f, parts, skylight) {
 }
 const rect = (x, z, w, d, h) => [rectangle([x, z, w, d]), h]
 
-// The two high façades meet at the NE corner, leaving a lower SW return.
+// The roof is displaced south of the base in the aerial. Register
+// the entrance against the kerb and the edge of the low wing.
 export const ocean = site(
-  66,
-  -448,
+  56.13,
+  -440.5,
   PI / 10,
   10,
   [
     [
       [
-        [-32.8, -32.1],
-        [32.4, -32.1],
-        [32.4, 29.9],
-        [9.8, 29.9],
-        [9.8, -6.3],
-        [-32.8, -6.3],
+        [-34.85, -31.43],
+        [34.85, -31.43],
+        [34.85, 31.78],
+        [8.79, 31.78],
+        [8.79, -0.53],
+        [-34.85, -0.53],
       ],
       43,
     ],
-    rect(-23.2, 11.8, 19.2, 36.2, 11.34),
-    rect(-1.9, 23.5, 23.4, 17.1, 10.56),
-    rect(-1.9, -2.9, 23.4, 6.8, 9.14),
+    rect(-19.42, 13.295, 23.8, 27.65, 10.92),
+    rect(0.635, 18.73, 16.31, 6.1, 10.34),
+    rect(0.635, 2.135, 16.31, 5.33, 10.34),
   ],
-  [-1.9, 7.725, 23.4, 14.45, 10.68]
+  [0.635, 10.24, 16.31, 10.88, 10.34]
 )
+export const atOcean = (u, v) => sitePoint(ocean, u, v)
+export const oceanDoor = { x: 0.635, z: 21.78, width: 15.52, front: 4.88, top: 0.503, count: 3, run: 0.38 }
+// The southern entrance road divides around a kerbed island.
+const toCampus = (points) => points.map(([u, v]) => atOcean(u, v))
+const splitter = (side) =>
+  toCampus([
+    [2.29, 41.73],
+    [2.29 + side * 4.81, 49.52],
+    [2.29 + side * 5.57, 54],
+    [2.29 + side * 5.57, 62.84],
+    [2.29 + side * 5.16, 67.65],
+    [2.29, 76.9],
+  ])
+export const oceanDrives = [
+  [
+    -1780,
+    '',
+    'side',
+    5.73,
+    [
+      [25.37, -386.98],
+      atOcean(-35.91, 41.73),
+      atOcean(2.29, 41.73),
+      atOcean(30.19, 41.73),
+      [103.45, -412.92],
+      [110.22, -417.41],
+    ],
+    1,
+  ],
+  [-1781, '', 'side', 4, splitter(-1), 1],
+  [-1782, '', 'side', 4, splitter(1), 1],
+]
+// One carriageway around a raised island. Two narrow ribbons on their
+// own leave triangular patches of grass at the forks.
+export const oceanJunction = toCampus([
+  [-13.78, 41.73],
+  [17.54, 41.73],
+  [17.54, 44.58],
+  [14.84, 45.08],
+  [12.39, 46.5],
+  [10.91, 48.8],
+  [10.29, 51.86],
+  [10.29, 69.6],
+  [-5.96, 69.6],
+  [-5.96, 51.64],
+  [-6.48, 49.12],
+  [-8.25, 46.42],
+  [-10.6, 45.04],
+  [-13.78, 44.58],
+])
+const apron = (...p) => rectangle(p).map((q) => atOcean(...q))
+// The June 2026 plan shows a separate low building by the island.
+export const southAnnex = {
+  id: 183,
+  name: '海洋科技大楼南侧平房',
+  kind: 'service',
+  origin: 0,
+  f: 1,
+  h: 4.42,
+  geo: [[apron(29.26, 52.12, 13.52, 12.11)]],
+}
+export const oceanAprons = [
+  apron(0, -15.63, 76.47, 38.7),
+  apron(22.14, 16.49, 30.49, 38.07),
+  apron(29.25, 51.84, 16.45, 16.46),
+  apron(-19.38, 12.1, 29.4, 32.32),
+  apron(-1.49, 31.1, 24.02, 20.11),
+  apron(-27.57, 37.46, 17.24, 3.83),
+  toCampus([
+    [-5.29, 51.62],
+    [-5.3, 62.14],
+    [-24.46, 61.32],
+    [-27.84, 60.35],
+    [-30.41, 58.13],
+    [-31.47, 55.16],
+    [-31.54, 51.62],
+  ]),
+]
 // The second library is a three-storey podium with a roof garden.
 // Only the bar on its north edge reaches nine storeys.
 export const humanities = site(145.6, -458.2, 0, 9, [
@@ -55,6 +134,45 @@ export const humanities = site(145.6, -458.2, 0, 9, [
   rect(-27.35, 6.4, 7.1, 35.8, 8.62),
   rect(27.35, 6.4, 7.1, 35.8, 8.62),
 ])
+export const humanitiesDoors = [
+  [-15.68, 2.33],
+  [19.36, 4.95],
+]
+export const atHumanities = (u, v) => sitePoint(humanities, u, v)
+export const humanitiesAprons = [
+  ...humanitiesDoors.map(([u, w]) => rectangle([u, -39.69, w + 0.62, 13.52]).map((p) => atHumanities(...p))),
+  // Short paved links to the east car park and the south entrance.
+  rectangle([179.23, -432.16, 10.02, 30.4]),
+  rectangle([112.53, -427.7, 8.16, 19.26]),
+  rectangle([180.37, -455.86, 10.57, 9.62]),
+  rectangle([194.1, -499.21, 23.12, 6.19]),
+]
+// The area east of the two rows of parking is open. The 2025
+// university planting report puts the flower rows by the car park.
+export const eastPlots = [
+  [210.11, -494.06],
+  [244.25, -499.91],
+  [251.39, -510.33],
+  [249.19, -563.61],
+  [229.29, -573.86],
+  [205.49, -574.13],
+  [188.2, -591.9],
+  [292.43, -593.7],
+  [313.57, -549.71],
+  [308.22, -487.56],
+  [286.14, -456.21],
+  [263.61, -435.27],
+  [251.96, -391.76],
+  [200.08, -393.44],
+]
+export const flowerPlot = [
+  [210.11, -494.06],
+  [236.59, -493.52],
+  [246.15, -478.24],
+  [241.57, -407.55],
+  [237.16, -386.88],
+  [202.38, -392.56],
+]
 export const biology = site(
   39,
   -517,
@@ -80,6 +198,45 @@ export const information = site(-305.3, 244.6, PI / 4, 9, [
   rect(39.52, -38.12, 21.9, 12.3, 10.14),
   rect(43.38, -20.305, 14.18, 23.31, 8.96),
 ])
+export const atBiology = (u, v) => sitePoint(biology, u, v)
+export const atInformation = (u, v) => sitePoint(information, u, v)
+export const aquaticApron = [
+  [-49, -15.2],
+  [-69.45, -15.2],
+  [-65.14, 11.9],
+  [-49, 11.9],
+]
+export const informationCourt = [
+  [47.71, -9.14],
+  [49.42, -9.14],
+  [49.42, -43.67],
+  [63.1, -43.67],
+  [83.17, -34.19],
+  [76.85, -25.07],
+  [64.81, 1.08],
+  [62.27, 8.73],
+  [47.71, 8.73],
+]
+export const scienceAprons = [
+  aquaticApron.map((p) => atBiology(...p)),
+  // Follow the bend on the north side up to its inside kerb. The old
+  // rectangle stopped just shy of it, even across the side entrance.
+  [
+    [-68.25, -14.86],
+    [-68.78, -18.55],
+    [-51.23, -21.93],
+    [-30.34, -28.18],
+    [45, -30.07],
+    [45, -25.33],
+    [-43.12, -24.17],
+    [-43.12, -3.52],
+    [-48.91, -3.52],
+    [-48.91, -14.86],
+  ].map((p) => atBiology(...p)),
+  // A level side entrance faces the drive along the canal.
+  rectangle([3.75, -25.33, 9.73, 10.42]).map((p) => atBiology(...p)),
+  informationCourt.map((p) => atInformation(...p)),
+]
 // Local +Z faces the main gate. A quarter-round hall occupies the back
 // corner of the low return, with a separate flat roof alongside it.
 export const civicFan = arc(-13.56, -0.85, 14.89, -PI / 2, -PI, 13)
@@ -105,6 +262,21 @@ export const civicCourt = site(313, -402, PI / 4, 7, [
   rect(-28.75, -0.85, 4.47, 4.19, 14.12),
   rect(-13.56, -16.23, 4.18, 4.4, 14.12),
 ])
+export const atCivic = (u, v) => sitePoint(civicCourt, u, v)
+const civicPad = (...p) => rectangle(p).map((q) => atCivic(...q))
+export const civicAprons = [
+  // Paved court between the arc of the drive and the end tower.
+  civicPad(-33.22, 15.8, 16.9, 20.92),
+  civicPad(-31.63, 28.77, 14.5, 7.59),
+  // The walkway to the small end door and the two flights in the
+  // main courtyard stop at the drive, clear of the covered parking.
+  civicPad(-4.22, -16.87, 14.87, 3.79),
+  civicPad(6.88, -3.76, 7.74, 11.81),
+  civicPad(17.73, -2.84, 5.3, 10.48),
+  civicPad(12.64, 9.72, 21.04, 5.51),
+  civicPad(31.53, 33.42, 5.53, 16.66),
+  civicPad(35.93, 21.61, 9.14, 8.12),
+]
 export const researchSites = new Map([
   [27, ocean],
   [28, civicCourt],
@@ -112,17 +284,3 @@ export const researchSites = new Map([
   [45, biology],
   [50, information],
 ])
-
-// The two driveways were drawn before the library podium was finished.
-// Move the centre lines and both sides of the asphalt and kerb together.
-// Taper the corrections at the connections to the unchanged ring roads.
-export function academicDrive(point) {
-  const [x, z] = point
-  if (x > 102 && x < 112 && z > -496 && z < -400) return [x + 2.9 * Math.min(1, (-400 - z) / 20), z]
-  if (x > 124 && x < 194) {
-    const oldAxis = -430 + ((x - 128) * 7) / 65
-    if (Math.abs(z - oldAxis) < 3.5)
-      return [x - Math.max(0, 180 - x) * 0.19, z + (-417.9 - oldAxis) * Math.min(1, (194 - x) / 14)]
-  }
-  return point
-}

@@ -1,17 +1,19 @@
 import { PI } from './geometry.js'
 import { shape } from './fabric.js'
 import { hip, sides } from './details.js'
-import { signMaterial, sign } from './materials.js'
+import { signMaterial } from './materials.js'
 import { course, edges, parapet } from './architecture.js'
-import { facultyWing, doorway, terracePlant } from './faculties.js'
-import { lakeRanges, lakeEntries, galleryFive, rearLink, endRooms, stairTower, returns } from './lakefront-plan.js'
+import { facultyWing, terracePlant } from './faculties.js'
+import { lakePortals } from './lake-entries.js'
+import { lakeRanges, lakeOpening, galleryFive, rearLink, endRooms, stairTower, returns } from './lakefront-plan.js'
 
 const trim = 0xe6dfd0,
   sill = 0xbdb5ac,
   grey = 0x7e7977,
   frame = 0x4b5155,
   glass = 0x344955
-function lowerWing(g, { ring, h, base }, floors, enclosed = false) {
+function lowerWing(g, part, floors, enclosed = false) {
+  const { ring, h, base } = part
   const bottom = base || 0.08
   const roof = h - 0.63
   const step = (roof - bottom) / floors
@@ -28,6 +30,7 @@ function lowerWing(g, { ring, h, base }, floors, enclosed = false) {
       const w = pitch * (base ? 0.92 : 0.63)
       g.trim(u - pitch / 2, bottom + 0.34, 0.09, 0.38, roof - bottom - 0.6, 0.51, sill)
       for (let k = 0; k < floors; k++) {
+        if (part === rearLink && i === 3 && k === 0 && Math.abs(u) < 6) continue
         const y = bottom + step * k + 0.92
         g.trim(u, y - 0.16, 0.09, w + 0.22, step - 1.19, 0.24, trim)
         g.unit((k * 7 + j) % 16 === 6 ? 'hot' : 'pane', u, y, 0.23, w, step - 1.46, 0.11, glass)
@@ -69,7 +72,7 @@ function cornerTower(g) {
 function passages(g) {
   const { x, z, d, base } = galleryFive
   lowerWing(g, galleryFive, 3, true)
-  lowerWing(g, rearLink, 2)
+  lowerWing(g, rearLink, 3)
   for (const room of returns) lowerWing(g, room, 4)
   g.frame(x, z, 0, () => {
     g.surface('paving', shape(0, 6.3, 24.55, 39.43), 0.087, 0xbfb7ad)
@@ -82,39 +85,26 @@ function passages(g) {
           g.trim(u, 0.1, 0.19, 0.91, 0.45, 0.89, grey)
           g.trim(u, base - 0.51, 0.19, 1.04, 0.54, 0.95, trim)
         }
-        g.trim(0, base - 0.25, 0.61, 15.17, 0.34, 2.05, trim)
-        g.trim(0, base - 0.34, 1.63, 9.84, 0.94, 0.22, 0x554f49)
-        sign(g, 'lakeFive', 0, base - 0.2, 1.756, 3.37, 0.66)
-        for (const i of [-1, 1]) g.unit('illuminated', i * 3.24, base - 0.31, 0.85, 1.39, 0.054, 0.29, 0xffedcb)
+        if (s < 0) g.trim(0, base - 0.25, 0.61, 15.17, 0.34, 2.05, trim)
+        for (const i of [-1, 1])
+          g.unit('illuminated', i * 3.24, base - 0.31, s < 0 ? 0.85 : -1.39, 1.39, 0.054, 0.29, 0xffedcb)
       })
     }
     for (let j = -3; j <= 7; j++) g.trim(0, 0.09, j * 3.26, 9.87, 0.012, 0.064, 0x928e85)
   })
-  g.frame(rearLink.x, rearLink.z, rearLink.yaw, () => {
-    g.surface('paving', shape(0, 0, 14.34, 25.71), 0.091, 0xb5afa7)
-    for (const s of sides)
-      for (const t of sides) {
-        g.trim(s * 5.71, 0.08, t * 8.8, 0.69, 4.55, 0.71, sill)
-        g.trim(s * 5.71, 0.09, t * 8.8, 1.02, 0.48, 0.96, grey)
-      }
-  })
+  lakePortals(g)
 }
 export function northArc(g) {
-  signMaterial(g.mats, 'lakeFive', '第五教学楼', '#ffefcd', 'Microsoft YaHei,sans-serif', 18)
+  signMaterial(g.mats, 'lakeFive', '第五教学楼', '#554b3d', 'Microsoft YaHei,sans-serif', 18)
   g.group('第五教学楼 · 镜湖弧形翼楼', () => {
     for (const range of lakeRanges) {
-      facultyWing(g, 29, [range.ring], [range])
+      facultyWing(g, 29, [range.ring], [range], lakeOpening(range))
       // Narrow vertical piers between the chord windows.
       for (const [x, z] of range.ring) g.cyl('brick', x, 0.46, z, 0.275, 15.17, grey, 8)
     }
     for (const room of endRooms) lowerWing(g, room, Math.round(room.h / 4))
     const { x, z, yaw } = endRooms[0]
     terracePlant(g, x, z, yaw + PI / 2, 4)
-    for (const [id, entry] of lakeEntries) {
-      const title = id === 'it' ? '信息学院' : '爱恩学院'
-      signMaterial(g.mats, 'lake' + id, title, '#f8ecd3', 'Microsoft YaHei,sans-serif', 18)
-      doorway(g, 'lake' + id, entry, 2.51)
-    }
   })
   g.group('第五教学楼 · 穿楼廊道', () => passages(g))
   g.group('信息学院 · 东端方塔', () => cornerTower(g))

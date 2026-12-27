@@ -1,4 +1,5 @@
 import { PI } from './geometry.js'
+import { planting, paveLayer } from './paving.js'
 import { atlas, bounds, shape } from './layout.js'
 
 const sides = [-1, 1]
@@ -295,7 +296,14 @@ function roof(g, w, d, h, hasEnd) {
   }
 }
 
-export function studentSection(g, b, { x, z, w, d }) {
+export function studentGardens(g, beds) {
+  for (const tint of [0x869a50, 0x899855]) {
+    const rings = beds.filter(({ color }) => color === tint).map(({ ring }) => ring)
+    paveLayer(g, 'garden', planting(rings, atlas.surfaces), 0.083, tint)
+  }
+}
+
+export function studentSection(g, b, { x, z, w, d }, beds) {
   const count = b.northUnits?.length ?? 1
   const h = b.eaves,
     step = h / b.f,
@@ -327,13 +335,13 @@ export function studentSection(g, b, { x, z, w, d }) {
         for (const dir of sides) {
           const v = dir * (d / 2 + 0.719)
           if (!b.passage && dir !== face) {
-            g.surface('garden', shape(0, v, width - 0.044, 1.31), 0.083, 0x869a50)
+            beds.push({ ring: shape(cx, z + v, width - 0.044, 1.31), color: 0x869a50 })
             continue
           }
           for (const s of sides) {
             const inner = ramp && s === face ? 6.41 : 1.86
             const run = width / 2 - inner - 0.04
-            g.surface('garden', shape(s * (inner + run / 2), v, run, 1.26), 0.083, 0x899855)
+            beds.push({ ring: shape(cx + s * (inner + run / 2), z + v, run, 1.26), color: 0x899855 })
           }
         }
       }

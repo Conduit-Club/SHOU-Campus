@@ -57,7 +57,10 @@ function sideRamp(g, side, half, front, base, top) {
 
 // Count includes the rise onto the landing. Give each step a solid
 // riser and a separate light nosing, including the top step at the door.
-export function entrySteps(g, { width, front, count, top, run = 0.38, base = 0.083, ramps = [], rails = true }) {
+export function entrySteps(
+  g,
+  { width, front, count, top, run = 0.38, base = 0.083, ramps = [], rails = true, landing = granite, openSide = 0 }
+) {
   const half = width / 2,
     rise = (top - base) / count,
     foot = front + (count - 1) * run
@@ -66,7 +69,7 @@ export function entrySteps(g, { width, front, count, top, run = 0.38, base = 0.0
       end = front + i * run,
       depth = i ? run : front
     g.trim(0, 0.035, end - depth / 2, width, y - 0.085, depth, skirting)
-    g.tread(0, y - 0.05, end - depth / 2, width, 0.05, depth, granite, i ? 'stone' : 'pavers')
+    g.tread(0, y - 0.05, end - depth / 2, width, 0.05, depth, i ? granite : landing, i ? 'stone' : 'pavers')
     g.trim(0, y - 0.05, end + 0.007, width, 0.046, 0.015, edge)
     g.trim(0, y, end - 0.061, width, 0.004, 0.026, 0x797671)
   }
@@ -76,7 +79,8 @@ export function entrySteps(g, { width, front, count, top, run = 0.38, base = 0.0
     if (hasRamp) sideRamp(g, s, half, front, base, top)
     // Sloping cheeks start at the edge of the landing. Leave the return
     // clear on the ramp side so a visitor can turn without a step.
-    const start = hasRamp ? front : 0.06
+    const open = hasRamp || s === openSide
+    const start = open ? front : 0.06
     g.frame(x, 0, -PI / 2, () => {
       const profile = [
         [start, 0.035],
@@ -84,11 +88,11 @@ export function entrySteps(g, { width, front, count, top, run = 0.38, base = 0.0
         [foot + 0.15, base + 0.153],
         [front, top + 0.085],
       ]
-      if (!hasRamp) profile.push([start, top + 0.085])
+      if (!open) profile.push([start, top + 0.085])
       g.wall('stone', profile, [], 0, 0.236, skirting)
     })
     g.beam('stone', [x, top + 0.101, front], [x, base + 0.17, foot + 0.15], 0.275, 0.057, edge)
-    if (!hasRamp) g.trim(x, top + 0.072, front / 2, 0.275, 0.057, front, edge)
+    if (!open) g.trim(x, top + 0.072, front / 2, 0.275, 0.057, front, edge)
     if (rails) {
       rail(g, [x, top + 0.1, front], [x, base + 0.17, foot + 0.15], Math.ceil((foot + 0.15 - front) / 1.42))
       if (!hasRamp) rail(g, [x, top + 0.1, 0.22], [x, top + 0.1, front], Math.ceil(front / 1.55))

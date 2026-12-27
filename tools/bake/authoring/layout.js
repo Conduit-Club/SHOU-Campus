@@ -1,18 +1,57 @@
 import source from '../assets/atlas.json' with { type: 'json' }
-import { PI, arc, cos, sin, smooth } from './geometry.js'
-import { firstPlan, secondPlan, bridgeOutline, atWaterCourt } from './first-plan.js'
+import { PI, arc, cos, sin, smooth, inside } from './geometry.js'
+import { firstPlan, secondPlan, bridgeOutline, teachingWalks, atWaterCourt } from './first-plan.js'
 import { libraryPlan } from './library-plan.js'
 import { gymPlan, swimPlan, sportsApron } from './gym-plan.js'
 import { westBuildings, westRoads, inWestAccess, inWeatherLawn, northTrail } from './west-plan.js'
 import { paving, clearTrunks, extendPlazas } from './paving.js'
-import { serviceSites, hallBays, hallPortal, quay, storage } from './service-plan.js'
+import { mingPaths, inBank } from './ming-plan.js'
+import { streetPlan } from './street-plan.js'
+import { vergePoint, clearedVerge, westWells } from './verges.js'
+import { lakeLink } from './plaza-plan.js'
+import { pierApproach, gardenWalks, shoreline } from './jing-plan.js'
+import { parkWater, oldParkWater, parkTrees, hutAccess, inParkClearing } from './park-plan.js'
+import { terraceHeight } from '../../../src/engine/navigation/terrace.js'
+import {
+  launchCourt,
+  serviceSites,
+  hallTrees,
+  hallBays,
+  hallPortal,
+  quay,
+  storage,
+  storageYard,
+} from './service-plan.js'
 import { campusPaths } from './paths.js'
+import { bridgeLandings, bridgeTable, onRoadSpan } from './bridge-plan.js'
 import { yards, yardPads, inYard } from './workyards.js'
 import { classes, classroomWater, oldBasin, inClassroomWay, inCourt } from './classroom-plan.js'
 import { retailFootprint, toStreet } from './shangyuan-plan.js'
-import { researchSites, information, sitePoint, academicDrive, civicCourt } from './research-plan.js'
-import { faculties, facultyLinks, ribbon, inFacultyWay, atDoor } from './faculty-plan.js'
-import { lakePlan, lakeEntries } from './lakefront-plan.js'
+import {
+  researchSites,
+  information,
+  sitePoint,
+  civicCourt,
+  oceanDrives,
+  oceanAprons,
+  southAnnex,
+  civicAprons,
+  humanitiesAprons,
+  eastPlots,
+  flowerPlot,
+  scienceAprons,
+} from './research-plan.js'
+import {
+  faculties,
+  facultyLinks,
+  facultyCourts,
+  avenueGroves,
+  courtTrees,
+  ribbon,
+  inFacultyWay,
+  atDoor,
+} from './faculty-plan.js'
+import { lakePlan, lakeDoors, lakePads } from './lakefront-plan.js'
 import { inBays, inAisle, aisles } from './parking.js'
 import {
   clearNorthBed,
@@ -100,8 +139,49 @@ export const stands = [-1, 1].map((side) => {
     })
   const world = ([u, v]) => [athletics.east[0] + side * v, athletics.east[1] - side * u]
   const outline = [[-half, front], ...curve(rear), [half, front]].map(world)
-  return { west, half, front, pitch, rise, rear, wall, curve, outline, yaw: (side * PI) / 2 }
+  return { west, half, front, pitch, rise, rear, wall, curve, outline, world, yaw: (side * PI) / 2 }
 })
+// Building 6 shares the west stand. At ground level the open arcade
+// continues for nine metres behind the roof line. Above it is a separate
+// gallery, reached from either outside stair. Inset its usable edges to
+// allow a pedestrian's clearance to the parapet and upper classroom wall.
+export const galleryLevel = 4.45
+function teachingStand() {
+  const { front, half, curve, wall, rear, world } = stands[0]
+  const shell = [[-half, front], ...curve(wall), [half, front]].map(world)
+  const columns = curve(rear).flatMap(([u, v], i) =>
+    i % 2 === 0 && i < 32 && Math.abs(u) > 3.5 ? [[shape(...world([u, v - 1.26]), 0.56, 0.52)]] : []
+  )
+  const strip = [...curve((u) => rear(u) - 0.62), ...curve((u) => wall(u) + 0.78).reverse()].map(([u, v]) =>
+    world([Math.max(-half + 0.55, Math.min(half - 0.55, u)), v])
+  )
+  return { groundGeo: [[shell], ...columns], walkways: [[galleryLevel, strip]] }
+}
+const teachingGround = teachingStand()
+const standWalk = stands[0].curve((u) => stands[0].wall(u) - 0.26).map(stands[0].world)
+const sixthApron = [
+  ...standWalk,
+  [378.55, 256.88],
+  [369.43, 248.24],
+  [362.65, 239.35],
+  [357.89, 228.55],
+  [355.44, 219.47],
+  [347.43, 207.1],
+  [346.91, 185.4],
+  [353.85, 175.52],
+  [357.47, 162.28],
+  [361.6, 152.91],
+  [369.17, 140.96],
+  [380.27, 128.75],
+]
+const sixthParking = [
+  [316.9, 206.85],
+  [339.27, 184.41],
+  [348.19, 173.71],
+  [355.95, 178.83],
+  [356.48, 201.74],
+  [336.86, 225.51],
+]
 export function trackClearance(x, z, [cx, cz]) {
   const u = x - cx,
     v = z - cz
@@ -244,7 +324,9 @@ function residence(b) {
   // passage. In both MC cross sections the deck is four blocks above grade.
   if (number === 25 || number === 35) {
     const { x, z } = bounds(b.geo[0][0])
-    return { ...b, kind: 'link', f: 1, h: 7.42, base: 3.22, geo: [[shape(x, z, 19.64, 11.9)]] }
+    // Keep the gate axis fixed. The western end walls sit at 118.36
+    // and 118.58. Seat the slab on both walls including their slight skew.
+    return { ...b, kind: 'link', f: 1, h: 7.42, base: 3.22, geo: [[shape(x, z, 20.16, 11.9)]] }
   }
   const entrance = entrances.get(b.id)
   if (entrance === undefined && !annexes.has(b.id) && b.f === 6 && (b.kind === 'dorm' || b.kind === 'grad'))
@@ -284,6 +366,24 @@ export const theatreSite = {
 // Local coordinates use the long axis of the parking bays on the SE
 // flank. The narrow strip between rows is planted, not another driveway.
 export const theatreLot = [theatreSite.x + 44 * Math.SQRT1_2, theatreSite.z + 64 * Math.SQRT1_2, PI / 4]
+// The survey put the road on the outer corners of the parking bays.
+// Use the same bends in the street layer and the theatre foreground.
+export const lotDrive = smooth(
+  [
+    [-22, -12.8],
+    [-24.6, -10],
+    [-24.6, 5],
+    [-22.5, 9.56],
+    [-17, 9.91],
+    [10, 9.91],
+    [16.7, 8],
+    [19.2, 3],
+    [19.2, -10.9],
+    [17.89, -12.41],
+  ],
+  false,
+  4
+)
 export const theatreDrive = smooth([
   [-22, 35.75],
   [-33, 24.75],
@@ -318,6 +418,19 @@ export const theatreWing = (s) => [
   [s * 16.55, 21.3],
   [s * 13.2, 22.7],
 ]
+// The two narrow walks on the north side and the wider approach from
+// the car park line up with specific openings between the stone fins.
+// Resolve the actual normal of the wing once for the facade and paving.
+export const theatreDoors = [-1, 1].flatMap((s) => {
+  const [, a, b] = theatreWing(s)
+  const dx = b[0] - a[0],
+    dz = b[1] - a[1]
+  const yaw = Math.atan2(-s * dz, s * dx)
+  return (s > 0 ? [3, 12] : [3]).map((i) => {
+    const t = (i + 0.5) / 16
+    return { s, i, x: a[0] + t * dx, z: a[1] + t * dz, yaw }
+  })
+})
 export const theatreCourt = (s) => [
   [s * 23.15, -6.25],
   [s * 23.95, -6.96],
@@ -419,7 +532,12 @@ const buildings = source.buildings.map((b) => {
   const faculty = faculties.get(b.id)
   if (faculty) return { ...b, ...faculty.plan }
   if (b.kind === 'stand' && stands[b.id])
-    return { ...b, geo: [[stands[b.id].outline]], h: b.id === 0 ? 20.96 : 13.25 }
+    return {
+      ...b,
+      geo: [[stands[b.id].outline]],
+      h: b.id === 0 ? 20.96 : 13.25,
+      ...(b.id === 0 ? teachingGround : {}),
+    }
   if (b.id === 3) {
     const { u, width, depth, h } = fourthBooth
     const room = shape(...sitePoint(sideGates.four, u, 0), width, depth, sideGates.four.yaw)
@@ -444,7 +562,7 @@ const buildings = source.buildings.map((b) => {
   if (b.id === 161) return { ...b, geo: powerWings.map((ring) => [ring]), h: 9.54, heights: [9.54, 8.07] }
   if (b.id === 162) return { ...b, ...transportPlan }
   if (b.id === 163) return { ...b, f: 1, h: 6.28, geo: [[shape(-225.85, 161.15, 12.3, 20.84)]] }
-  if (b.id === 12) return { ...b, geo: [[bridgeOutline]], h: 6.42, base: 4.84 }
+  if (b.id === 12) return { ...b, geo: [[bridgeOutline]], h: 6.42, base: 4.84, walkways: teachingWalks }
   if (b.id === 13) return { ...b, ...secondPlan, h: Math.max(...secondPlan.heights) }
   if (b.id === 14) return { ...b, ...firstPlan, h: Math.max(...firstPlan.heights) }
   if (b.id === 22) return { ...b, ...gymPlan }
@@ -487,6 +605,7 @@ export const trackAnnex = { x: -331.8, z: 435.58, w: 13.06, d: 20.66, h: 5.65, o
     ],
   })
 }
+buildings.push(southAnnex)
 buildings.push({
   id: 172,
   kind: 'poolhouse',
@@ -612,7 +731,7 @@ export const gardens = buildings
           x: u,
           z: z + s * 5.45,
           yaw,
-          width: 5.43,
+          width: 4.92,
           depth: [10.7, 12.26, 13.74][i],
         }))
       )
@@ -648,10 +767,15 @@ export function atLodge(x, z, clearance = 0) {
   })
 }
 
+const researchAprons = [...oceanAprons, ...civicAprons, ...humanitiesAprons, ...scienceAprons]
 const hallDoors = hallBays.map(hallPortal)
 const trees = source.trees
   .filter(([x, z]) => {
-    if (inWeatherLawn(x, z)) return false
+    if (Math.hypot(x - launchCourt.x, z - launchCourt.z) < launchCourt.r + 0.83) return false
+    // No tree growing through the hedge that divides the two ramps.
+    if (terraceHeight(x, z) === null) return false
+    if (inBank(x, z)) return false
+    if (onRoadSpan(x, z) || inWeatherLawn(x, z) || inParkClearing(x, z)) return false
     if (x > 64.5 && x < 166 && z > 594.8 && z < 669.64 && x + z < 780.18) return false
     if (
       x > 52 &&
@@ -672,9 +796,15 @@ const trees = source.trees
     }
     if (
       z < -420 &&
-      storage.some(([u, v, w, d]) => Math.abs(x - u) < w / 2 + 1.65 && Math.abs(z - v) < d / 2 + 1.6)
+      (inside([x, z], storageYard) ||
+        storage.some(([u, v, w, d]) => Math.abs(x - u) < w / 2 + 1.65 && Math.abs(z - v) < d / 2 + 1.6))
     )
       return false
+    // The walk along Suyou is continuous to the lab. The old survey
+    // placed a few shrubs and trunks down its centre and on the return.
+    if (x >= 41.9 && x <= 47.24 && z >= 136.07 && z <= 287.85) return false
+    // Avoid duplicating the measured southern row of Haixing Square.
+    if (x > 70 && x < 175 && z > 428.5 && z < 434.55) return false
     if (atLodge(x, z, 2.6)) return false
     if (inClassroomWay(x, z)) return false
     if (atWaterCourt(x, z)) return false
@@ -683,19 +813,26 @@ const trees = source.trees
       const v = (x - 595 + z - 61) * Math.SQRT1_2
       if (u > -58 && u < -49 && v > -24 && v < 51) return false
     }
-    if (inFacultyWay(x, z)) return false
+    if (inFacultyWay(x, z) || clearedVerge(x, z)) return false
+    if (x > -211 && x < -178 && z > -156 && z < -131) return false
+    if (x > 165 && x < 171 && z > -269 && z < -264) return false
+    if (z < -324) {
+      if (inside([x, z], eastPlots) || inside([x, z], flowerPlot)) return false
+      if (researchAprons.some((p) => inside([x, z], p))) return false
+      if (x > 108 && x < 181 && z < -420 && z > -463) return false
+    }
     if (inWestAccess(x, z)) return false
     if (
       x > 75 &&
       x < 243 &&
       z > -355 &&
       z < -244 &&
-      (atDoor(x, z, lakeEntries) || (x > 149 && x < 165 && z < -259))
+      (atDoor(x, z, lakeDoors) || lakePads.some((r) => inside([x, z], r)) || (x > 149 && x < 165 && z < -259))
     )
       return false
     if (inBays(x, z, 1.41) || inAisle(x, z)) return false
     if (onSideCrossing(x, z, 1.3)) return false
-    if (z < -460 && (besideGate(x, z, 1) || (x > -96 && x < -38 && z > -491.5 && z < -468.3))) return false
+    if (z < -460 && (besideGate(x, z, 1) || (x > -96 && x < -38 && z > -491.5 && z < -463.94))) return false
     if (!clearNorthBed(x, z)) return false
     if (x < -338 && z < -190) {
       const gateU = (x - thirdGate.x + z - thirdGate.z) * Math.SQRT1_2
@@ -714,10 +851,26 @@ const trees = source.trees
     if (x > 67 && x < 92 && Math.abs(z - 86.5) < 4.9) return false
     if (Math.abs(x + z - 564) < 7.5 && x > 505 && x < 525) return false
     if (Math.abs(x + z - 689) < 6.2 && x > 554 && x < 582) return false
-    if (Math.abs(x + 6.3) < 6 && z > -374.5 && z < -360) return false
+    // Fan from the third canteen to the crossing, between the angled
+    // parking bays and the corner of the building.
+    if (x > -13 && x < 17 && z > -374.5 && z < -354) return false
+    if (x > 25 && x < 31 && z > -364 && z < -357) return false
+    if (x > -72 && x < -61 && z > -415 && z < -398) return false
     if (Math.abs(x - 298) < 6 && z > 306 && z < 320) return false
     if (x > 97 && x < 125 && z > 145 && z < 161) return false
-    if (Math.abs(z + 130.6) < 19 && x > 367 && x < 395) return false
+    // The older points include trees on the theatre steps, and two
+    // overlapping rows on the former construction site. Retain only the
+    // outer row between the information building and the track road.
+    const east = x - theatreSite.x,
+      north = theatreSite.z - z
+    if (east > 27 && east < 70 && Math.abs(north) < 32) return false
+    if (Math.abs(x - information.x) < 84 && Math.abs(z - information.z) < 84) {
+      const u = (x - information.x - z + information.z) * Math.SQRT1_2
+      const v = (x - information.x + z - information.z) * Math.SQRT1_2
+      if (Math.abs(u) < 50 && v > -12 && v < 12.81) return false
+      if (u > -3.2 && u < 64 && v >= -45 && v <= -12) return false
+      if (scienceAprons.some((p) => inside([x, z], p))) return false
+    }
     if (Math.hypot(x - 371, z + 107) < 9) return false
     const [u, v] = toStreet([x, z])
     if (Math.abs(u - 278) < 12 && Math.abs(v + 51) < 13) return false
@@ -725,10 +878,12 @@ const trees = source.trees
   })
   .map((tree) => {
     const [x, z] = tree
+    const verge = vergePoint(x, z)
+    if (verge) return [...verge, ...tree.slice(2)]
     // The trees between the southern dormitories and the paired
     // shelters stand on the inner lawn, north of the return railing.
     if (x > 192 && x < 263 && z > 388.7 && z < 394.9) return [x, tree[2] === 6 ? 387.61 : 386.54, tree[2], tree[3]]
-    if (x > -209 && x < -180 && z < -152 && z > -156) return [x, -144.6, tree[2], Math.min(tree[3], 5.9)]
+
     if (x > 107 && x < 116 && z > -421 && z < -410) return [117.8, -395.3, tree[2], tree[3]]
     if (Math.abs(x - information.x) < 84 && Math.abs(z - information.z) < 84) {
       const u = (x - information.x - z + information.z) * Math.SQRT1_2
@@ -737,12 +892,6 @@ const trees = source.trees
         const side = v < 0 ? -1 : 1
         return [...sitePoint(information, u + 3.4, side * 11.94), tree[2], Math.min(tree[3], 6.4)]
       }
-      if (Math.abs(u) < 50 && v > -12 && v < 12.25) {
-        const verge = v < 0 && u < 32 ? -13.73 : 12.98
-        return [...sitePoint(information, u, verge), tree[2], Math.min(tree[3], verge > 0 ? 5.5 : 6.6)]
-      }
-      if (u > 26.4 && u < 52.53 && v >= -46 && v <= -12)
-        return [...sitePoint(information, 25.3, v), tree[2], tree[3]]
     }
     if (x > 59 && x < 64 && z > -484 && z < -478) return [x - 1.22, z - 5.6, tree[2], tree[3]]
     if (Math.hypot(x - theatreSite.x, z - theatreSite.z) > 82) return tree
@@ -750,10 +899,12 @@ const trees = source.trees
       dz = z - theatreLot[1]
     const u = (dx - dz) * Math.SQRT1_2,
       v = (dx + dz) * Math.SQRT1_2
-    // Relocate the survey's pre-construction trees to the two perimeter
-    // verges. Preserve record order so other groves keep their seeded forms.
+    // The line against the wing is a low bed interrupted by the entrance
+    // walk. Mature crowns belong on the far side and in the middle strip.
     if (u > -29 && u < 21 && v > -11.2 && v < 17.8) {
-      const back = v > 6.5 || u < -22 || u > 15 ? 20.1 : v < -3.5 ? -17.9 : 0.14
+      const outer = v > 6.5 || u < -22 || u > 15
+      if (!outer && v < -3.5) return null
+      const back = outer ? 20.1 : 0.14
       return [
         x + (back - v) * Math.SQRT1_2,
         z + (back - v) * Math.SQRT1_2,
@@ -767,6 +918,16 @@ const trees = source.trees
       return [x + b * 0.11, z - a * 0.11, tree[2], tree[3]]
     return tree
   })
+  .filter(Boolean)
+// The freestanding sign is in the southern planting island, between
+// the footpath from the ring and the forecourt.
+for (const [u, v, k, h] of [
+  [-21.75, 55.53, 0, 5.78],
+  [-22.56, 58.92, 6, 1.37],
+  [-17.82, 54.57, 6, 0.91],
+  [20.42, 56.86, 1, 5.3],
+])
+  trees.push([...sitePoint(theatreSite, u, v), k, h])
 // Tree crowns between the pale pitched roof and the pool. Leave the
 // path beside the sprint fence and the timber apron unobstructed.
 for (const [x, z, h] of [
@@ -782,8 +943,9 @@ for (const [x, z, h] of [
 ])
   trees.push([x, z, 0, h])
 for (let i = 0; i < 5; i++) {
-  trees.push([-352.63 + 6 * i, 401.95 + (i % 2), 0, 6.23 + (i % 3)])
-  trees.push([-352.04 + 5.89 * i, 417.43 + 1.24 * (i % 2), 0, 7.41 - (i % 3)])
+  const offset = i === 1 ? 1.68 : 0
+  trees.push([-352.63 + 6 * i + offset, 401.95 + (i % 2), 0, 6.23 + (i % 3)])
+  trees.push([-352.04 + 5.89 * i + offset, 417.43 + 1.24 * (i % 2), 0, 7.41 - (i % 3)])
 }
 for (const { x, z, yaw, depth } of gardens) {
   trees.push([x, z, 0, depth > 15 ? 5.7 : 4.7])
@@ -812,17 +974,16 @@ for (const [x, z, n, step, height] of [
 }
 // North facade of the fieldhouse. Leave the shutter paths and the
 // service door open, including the gaps in the low hedge.
-for (const x of [71, 78.84, 90.45, 98.8, 107.2, 115.3, 122.6, 128.18, 140.16, 148.04, 154.12, 163.31]) {
-  const z = 592.82 + 0.004 * (x - 67)
+for (const [x, z] of hallTrees) {
   if (!trees.some(([u, v]) => Math.hypot(x - u, z - v) < 3.86)) trees.push([x, z, 0, 6.67 + (x % 2) * 0.69])
 }
 // Trees frame the arched passage. Keep the two paved lines open.
 for (let j = -2; j <= 2; j++) trees.push([...inCourt(0, -44.28 + j * 1.45), 3, 1.53 + 0.19 * (j % 2)])
 for (const s of [-1, 1]) {
   for (let i = 0; i < 6; i++)
-    trees.push([...inCourt(s * (11.51 + 8.17 * i), -42.08 + (i % 2) * 0.83), 0, 5.38 + (i % 3) * 0.46])
+    trees.push([...inCourt(s * (11.51 + 8.17 * i), -45.71 + (i % 2) * 0.63), 0, 5.38 + (i % 3) * 0.46])
   for (let i = 0; i < 5; i++)
-    trees.push([...inCourt(s * (37.35 + 3.72 * i), i % 2 ? 1.44 : -1.34), 6, 1.72 + (i % 3) * 0.2])
+    trees.push([...inCourt(s * (39.21 + 3.03 * i), i % 2 ? 1.44 : -1.34), 6, 1.72 + (i % 3) * 0.2])
 }
 // Two groups frame the opening on the lake end of Suyou. Keep the
 // foreground clear between them and the path along the east lawn.
@@ -838,6 +999,10 @@ for (const s of [-1, 1]) {
 }
 // Short shrubs on the raised median leave a clear view of the inscription.
 const medianTrees = []
+for (const [x, z, , d] of avenueGroves) {
+  const n = Math.ceil(d / 6.42)
+  for (let i = 0; i < n; i++) medianTrees.push([x, z + d * ((i + 0.5) / n - 0.5), 0, 6.27 + 0.46 * (i % 3)])
+}
 for (let j = 0; j < 9; j++) {
   const v = -2.96 - 2.63 * j
   medianTrees.push([...sitePoint(gateOne, 0, v), 3, 2.15 + 0.16 * (j % 3)])
@@ -917,80 +1082,245 @@ for (const [u, v] of [
 ]) {
   trees.push([...fromJunction(u, v), 1, 6.8 + (u % 2)])
 }
+trees.push([-50.47, 228.79, 0, 8.17], [-46.21, 229.48, 4, 7.71], [-43.58, 225.39, 0, 6.31])
 for (const [u, v, h] of courtEight.pits) trees.push([...courtEight.point(u, v), 0, h, 0.49])
 // Bring the east pavement between the boom post and the folded steel
 // rail, then around the row of cones outside the main gate.
-function gateWalk(id, line) {
+function alignDrive(id, line) {
+  if (id === 1370600649) {
+    const [x, z, yaw] = theatreLot
+    return lotDrive.map(([u, v]) => sitePoint({ x, z, yaw }, u, v)).reverse()
+  }
+  if (id === 376414382) {
+    // Follow the inbound lane, including its lowered boom. Leave the
+    // signed pedestrian bypass on the pavilion side clear.
+    const p = (u, v) => sitePoint(gateOne, u, v)
+    return [
+      line[0],
+      p(4.34, 16.38),
+      p(8.22, 3),
+      p(8.24, -3),
+      p(7.78, -19),
+      p(7.16, -26),
+      p(4.69, -33),
+      line.at(-2),
+      line.at(-1),
+    ]
+  }
   const p = (u, v) => sitePoint(gateOne, u, v)
   if (id === 376414386) return [...line.slice(0, -1), p(11.04, -3.38), p(11.04, 1.31)]
   if (id === 1429654266) return [p(11.04, 1.31), p(10.51, 2.96), p(9.61, 9.18), ...line.slice(1)]
   return line
 }
+// Keep the crossing and both ends of the square open. The two lines
+// differ in spacing, as in the eastward flight along Haixing Square.
+export const squareTrees = [
+  ...[74, 82, 90, 98, 106, 114, 122, 137, 145, 153, 161].map((x) => [x, 406.86, 0, 7.3 + Math.sin(x), 0.88]),
+  ...[77, 85, 93, 101, 109, 118, 138, 146, 154, 162, 170].map((x) => [x, 429.24, 0, 5.6 + Math.cos(x), 0.79]),
+]
+trees.push(...squareTrees, ...parkTrees, ...westWells.map(([x, z, h]) => [x, z, 0, h]))
+trees.push([75.38, 350.73, 6, 2.74], [74.15, 349.77, 6, 1.59])
+// The curved dining room opens onto a low lawn, kept below its windows.
+for (const [x, z, h] of [
+  [145.3, 383.17, 1.23],
+  [149.41, 384.26, 1.53],
+  [152.47, 384.96, 1.76],
+  [155.31, 384.38, 1.34],
+  [157.73, 383.27, 1.24],
+  [160.64, 381.87, 1.04],
+])
+  trees.push([x, z, 6, h])
 const surveyedRoads = westRoads(source.roads)
   .map(northRoad)
   .filter(Boolean)
-  .map(([id, name, type, width, line, ...rest]) => [
-    id,
-    name,
-    type,
-    width,
-    id === -2077 || id === -2079 ? line.map(academicDrive) : gateWalk(id, line),
-    ...rest,
-  ])
+  .map(([id, name, type, width, line, ...rest]) => [id, name, type, width, alignDrive(id, line), ...rest])
 const roads = campusPaths(surveyedRoads, buildings, bounds, gardens)
+// The north end of Xuehai Road is a divided approach. The east and
+// west paths flank a lawn, then meet in the open court before the link.
+roads.push(
+  [
+    -1910,
+    '',
+    'side',
+    4.51,
+    [
+      [-46, 189.57],
+      [-52.54, 192.25],
+      [-56.91, 194.83],
+      [-58.61, 198.1],
+      [-58.89, 226.17],
+      [-58.34, 232.94],
+      [-56.91, 236.53],
+      [-53.34, 239.13],
+      [-48.45, 239.83],
+    ],
+    1,
+  ],
+  [
+    -1911,
+    '',
+    'side',
+    4.51,
+    [
+      [-46, 189.57],
+      [-41.91, 192.05],
+      [-38.89, 194.78],
+      [-38.06, 198.27],
+      [-38.36, 226.42],
+      [-38.99, 232.98],
+      [-40.54, 236.54],
+      [-43.87, 239.13],
+      [-48.45, 239.83],
+    ],
+    1,
+  ]
+)
 roads.push([-1880, '', 'path', 1.46, northTrail, 1])
-roads.push(...northDrives)
+roads.push([-1881, '', 'path', 2.47, hutAccess, 1])
+roads.push([-1882, '', 'path', 2.52, lakeLink, 1])
+roads.push(...oceanDrives, ...northDrives, ...pierApproach, ...gardenWalks, ...mingPaths)
 for (const [i, [width, path]] of courtLinks.entries()) roads.push([-1814 - i, '', 'path', width, path, 1])
-const water = classroomWater(source.water)
+export const { crossings, onCrossing, inTraffic } = streetPlan(roads)
+const water = classroomWater(
+  source.water.filter(([ring]) => !oldParkWater(ring)).map((poly) => poly.map(shoreline))
+)
+water.push([parkWater])
 const surfaces = { ...source.surfaces, ...paving(source, roads, buildings, water) }
 // The raised reflecting pools have their own stone bottom. Close the
 // corresponding cutouts in the old lawn so the lake cannot show through.
-surfaces.grass = surfaces.grass.map(([outer, ...holes]) => [outer, ...holes.filter((r) => !oldBasin(r))])
-// Replace the aprons of the temporary site offices with the occupied parcels.
-surfaces.plaza = surfaces.plaza.map((polygon) => {
-  const b = bounds(polygon[0])
-  // Retain the inner promenade but taper the apron as it meets the
-  // approach road. The old rectangular ends ran across the lawns.
-  const p = polygon[0]
-  // Both graduate courtyards have a rectangular lawn at their west
-  // end. The old recess nearly reached the B006 lodge at court 13
-  // and left little grass at B011. Keep the entrance axis paved.
-  if (p.length === 12 && Math.hypot(b.x + 187.78, b.z + 338.47) < 0.1)
-    return [p.map(([u, v]) => (Math.abs(u + 193.54) < 0.01 ? [-201.7, v] : [u, v]))]
-  if (p.length === 12 && Math.hypot(b.x + 256.97, b.z + 338.65) < 0.1)
-    return [p.map(([u, v]) => (Math.abs(u + 274.54) < 0.01 ? [-269.84, v] : [u, v]))]
-  if (p.length === 20 && Math.hypot(p[0][0] - 481.87, p[0][1] - 25.92) < 0.17) return [sportsApron]
-  const start = sitePoint(gateOne, 17.95, -23.6)
-  if (p.length === 21 && Math.hypot(p[3][0] - start[0], p[3][1] - start[1]) < 0.08) {
-    const edge = (s) =>
-      mainDrive
-        .filter(([v]) => v >= -17 && v <= 39.2)
-        .map(([v, u, r]) => sitePoint(gateOne, u + s * (r + 2.18), v))
-    return [
-      [...p.slice(0, 4), ...edge(1), ...edge(-1).reverse(), sitePoint(gateOne, -17.95, -23.6), ...p.slice(11)],
-    ]
-  }
-  if (Math.hypot(b.x + 76.7, b.z + 481.7) < 1)
-    return [
-      [
-        [-98.8, -487.8],
-        [-80.8, -496.84],
-        [-48.85, -489.91],
-        [-35.5, -467.95],
-        [-35.5, -463.96],
-        [-98.8, -463.96],
-      ],
-    ]
-  if (Math.hypot(b.x + 368.6, b.z + 238.1) < 1)
-    return [shape(...sitePoint(transport, -28.8, 20.6), 64.8, 52.9, transport.yaw)]
-  if (Math.hypot(b.x + 273.1, b.z + 224.4) < 1) return [shape(-273.1, -212.97, 48.6, 25.4)]
-  if (Math.hypot(b.x + 216.6, b.z - 155.45) < 1) return [shape(-225.85, 161.15, 16.8, 24.82)]
-  if (Math.hypot(b.x + 335.65, b.z - 224.85) < 1) {
-    const outer = polygon[0].slice(2, -2)
-    return [[...outer, sitePoint(information, 56, -11.5), sitePoint(information, -3.2, -11.5)]]
-  }
-  return polygon
+surfaces.grass = surfaces.grass.map(([outer, ...holes]) => {
+  const keep = holes.filter((ring) => !oldBasin(ring) && !oldParkWater(ring))
+  if (holes.some(oldParkWater)) keep.push(parkWater)
+  return [outer, ...keep].map(shoreline)
 })
+// Replace the aprons of the temporary site offices with the occupied parcels.
+// The old park apron was one solid polygon right up to the pond,
+// including the lawn and the shelf between the water and red lane.
+surfaces.plaza = surfaces.plaza
+  .filter(([ring]) => {
+    // Two detached pads at the former straight alignment south of
+    // Classroom 1 ended in the channel. Both shores are planted.
+    if (ring.some(([x, z]) => (x === 131.47 && z === 250.72) || (x === 131.5 && z === 277.04))) return false
+    if (ring.length === 167 && Math.hypot(ring[0][0] + 65.11, ring[0][1] - 731.21) < 0.1) return false
+    // The bank beyond Yuanding Bridge is grass. The observation platform
+    // and pier lie on the other side, alongside the historic avenue.
+    return !ring.some(([x, z]) => x === 273.11 && z === -223.97)
+  })
+  .map((polygon) => {
+    const p = polygon[0],
+      b = bounds(p)
+    // The old north apron included two speculative rectangular wells
+    // and ran diagonally over the front road. Keep the library portion.
+    if (p[0][0] === 111.45 && p[0][1] === -430.08) return [[[109.58, -430.13], ...p.slice(18)]]
+    // Join the round hall and both recessed porches to the long side
+    // walk. The original edge ran parallel to it a few decimetres away.
+    if (p.some(([x, z]) => x === 170.36 && z === 187.88))
+      return [
+        p.map(([x, z]) => (x >= 93.75 && x <= 170.36 && z > 186.5 ? [x, 188.48 + 0.00256 * (x - 93.75)] : [x, z])),
+      ]
+    // The apron at the post office stops at the back wall and steps
+    // around the small projection. Preserve the lawn to the south.
+    if (p.some(([x, z]) => x === 23.06 && z === 678.04))
+      return [
+        [
+          [55.4, 678.49],
+          [39.51, 678.49],
+          [39.51, 674.08],
+          [27.52, 674.08],
+          [27.52, 659.54],
+          [55.15, 659.67],
+        ],
+      ]
+    // The two open courts of Life Sciences are joined beside the bridge.
+    // The west end faces a lawn, not a strip of paving across the garden.
+    if (p.some(([x, z]) => x === -201.49 && z === -190.67))
+      return [
+        [
+          [-123.12, -190.99],
+          [-141.74, -190.99],
+          [-141.74, -195.69],
+          [-196.21, -195.69],
+          [-196.21, -212.36],
+          [-187.2, -217.71],
+          [-127.11, -217.71],
+        ],
+      ]
+    // The linked labs face one continuous apron across Xuehai Road.
+    // Remove the thin doubled-back slot from the old footprint.
+    if (p.some(([x, z]) => x === -94.26 && z === 246.54)) return [[...p.slice(0, 10), ...p.slice(19)]]
+    // Trim the old activity centre slab along the diagonal drive. Its
+    // rectangular corner poked into the tree belt below the west stand.
+    if (p.some(([x, z]) => x === 357.5 && z === 229.46))
+      return [
+        p.flatMap(([x, z]) =>
+          x === 357.5 && z === 229.46
+            ? [
+                [342.66, z],
+                [x, 244.3],
+              ]
+            : [[x, z]]
+        ),
+      ]
+    // Both graduate courtyards have a rectangular lawn at their west
+    // end. The old recess nearly reached the B006 lodge at court 13
+    // and left little grass at B011. Keep the entrance axis paved.
+    if (p.length === 12 && Math.hypot(b.x + 187.78, b.z + 338.47) < 0.1)
+      return [p.map(([u, v]) => (Math.abs(u + 193.54) < 0.01 ? [-201.7, v] : [u, v]))]
+    if (p.length === 12 && Math.hypot(b.x + 256.97, b.z + 338.65) < 0.1)
+      return [p.map(([u, v]) => (Math.abs(u + 274.54) < 0.01 ? [-269.84, v] : [u, v]))]
+    if (p.length === 20 && Math.hypot(p[0][0] - 481.87, p[0][1] - 25.92) < 0.17) return [sportsApron]
+    const start = sitePoint(gateOne, 17.95, -23.6)
+    if (p.length === 21 && Math.hypot(p[3][0] - start[0], p[3][1] - start[1]) < 0.08) {
+      // Two planted strips flank the inner drive. Follow both walking
+      // paths as they splay around the median, then meet the full width
+      // of the pedestrian crossing at Yuanding Road.
+      const at = (u, v) => sitePoint(gateOne, u, v)
+      const edge = (s) =>
+        mainDrive.filter(([v]) => v >= -17 && v <= 39.2).map(([v, u, r]) => at(u + s * (r + 2.18), v))
+      return [
+        [
+          p[0],
+          p[1],
+          at(23.99, -84.33),
+          at(13.35, -82.39),
+          at(9.09, -80.56),
+          at(8.06, -77.6),
+          at(7.96, -46.39),
+          at(10.51, -34.79),
+          at(13.52, -25.61),
+          ...edge(1),
+          ...edge(-1).reverse(),
+          at(-15.85, -27.52),
+          at(-13.68, -38.34),
+          at(-10.68, -48.63),
+          at(-10.63, -78.86),
+          at(-12.72, -82.26),
+          at(-33.04, -84.28),
+          ...p.slice(12),
+        ],
+      ]
+    }
+    if (Math.hypot(b.x + 76.7, b.z + 481.7) < 1)
+      return [
+        [
+          [-98.8, -487.8],
+          [-80.8, -496.84],
+          [-48.85, -489.91],
+          [-35.5, -467.95],
+          [-35.5, -463.96],
+          [-98.8, -463.96],
+        ],
+      ]
+    if (Math.hypot(b.x + 368.6, b.z + 238.1) < 1)
+      return [shape(...sitePoint(transport, -28.8, 20.6), 64.8, 52.9, transport.yaw)]
+    if (Math.hypot(b.x + 273.1, b.z + 224.4) < 1) return [shape(-273.1, -212.97, 48.6, 25.4)]
+    if (Math.hypot(b.x + 216.6, b.z - 155.45) < 1) return [shape(-225.85, 161.15, 16.8, 24.82)]
+    if (Math.hypot(b.x + 335.65, b.z - 224.85) < 1) {
+      const outer = polygon[0].slice(2, -2)
+      return [[...outer, sitePoint(information, 56, -11.5), sitePoint(information, -3.2, -11.5)]]
+    }
+    return polygon
+  })
 surfaces.plaza.push(
   ...extendPlazas(surfaces.plaza, yardPads),
   ...aisles.map((p) => [p]),
@@ -1001,7 +1331,6 @@ surfaces.plaza.push(
   [shape(-299.7, 120.48, 20.44, 36.8)],
   [shape(197.2, -459.9, 18.2, 73.9, (-2.65 * PI) / 180)],
   [shape(...sitePoint(civicCourt, 26.74, -31.66), 51.35, 32.9, civicCourt.yaw)],
-  [shape(...sitePoint(civicCourt, 7.69, -13.62), 8.7, 28.9, civicCourt.yaw)],
   [shape(-144.5, -239.64, 32.97, 26.84, (25 * PI) / 180)],
   [shape(334.8, 193.72, 35.61, 15.52, PI / 4)],
   [shape(411.35, 109.42, 29.4, 7.8, PI / 4)],
@@ -1012,15 +1341,178 @@ surfaces.plaza.push(
   [shape(-263.3, -292.45, 14.1, 14.6)],
   [shape(-237.15, -243.78, 17.51, 23.11, (52 * PI) / 180)]
 )
+// Join the apron at the foot of each entrance to its approach. Clip
+// against the old paving once, so the shared edges have no coplanar faces.
+const forecourts = [
+  storageYard,
+  shape(-48.62, 214.28, 27.89, 52.52),
+  // A minor drive only has a 78 cm lip. Join both ends of the two
+  // crossings to the wider pavement around the ring.
+  ...crossings.filter((c) => c.length < 5.4).map((c) => shape(...sitePoint(c, 1.58, 0), 9.15, 9.47, c.yaw)),
+  // Hard shoulders flank the two planted dividers outside the lab.
+  // The far ends of both sidewalks open onto the Yuanding crossings.
+  shape(-48.75, 284.07, 24.68, 19.64),
+  shape(-48.84, 292.84, 35.88, 3.97),
+  shape(-65.19, 306.73, 4.77, 4.83),
+  shape(-33.85, 307.44, 4.77, 4.74),
+  shape(-46.52, 307.92, 21.45, 6.68),
+  shape(59.71, 293.49, 43.62, 4.57),
+  shape(60.01, 307.79, 43.91, 4.41),
+  ...bridgeLandings,
+  ...researchAprons,
+  // Pavement between the parking bays and the approach, with no green
+  // seam at the wheel stops or at the return to the service walk.
+  shape(-17.85, 184.42, 11.24, 6.35),
+  shape(-78.39, 389.98, 26.58, 6.4),
+  shape(-114.28, 389.98, 8.45, 6.4),
+  // Use a straight kerb at the east end of the library garden.
+  shape(179.23, -439.16, 10.02, 33.4),
+  shape(112.53, -427.7, 8.16, 19.26),
+  // Continue the transverse aisles to the gatehouse apron. The west
+  // strip of court 16 also shares an edge with the lakeside path.
+  shape(248.25, 366.47, 5.51, 0.85),
+  shape(-140.14, 462.53, 4.61, 2.95),
+  shape(-229.37, 460.95, 10.11, 19.03),
+  [
+    [-224.4, 432.8],
+    [-222.84, 432.8],
+    [-222.84, 502.52],
+    [-224.56, 502.52],
+  ],
+  // Narrow joints at the parcel centre and the west walk of the library.
+  shape(64.29, 660.94, 5.29, 1.83),
+  shape(-39.94, 65.61, 1.26, 12.94),
+  // Beside the upper flight, the handrail and the approach enclose
+  // the corner of the stone apron.
+  [
+    [34.87, -170.79],
+    [40.89, -169.23],
+    [40.92, -168.72],
+    [34.86, -168.72],
+  ],
+  // The arc of the access lane is part of the apron, not a path
+  // separated from the sixth teaching block by a strip of grass.
+  sixthApron,
+  sixthParking,
+  // The dark service path beside the tent meets the light paving
+  // along one oblique edge. Close the two old rectangular notches.
+  [
+    [-327.7, 457.55],
+    [-322.18, 442.04],
+    [-310, 447.44],
+    [-311.03, 474.52],
+    [-324.78, 486.93],
+  ],
+  [
+    [-286.25, 462.51],
+    [-274.58, 461.47],
+    [-269.61, 464.13],
+    [-272.33, 478.51],
+    [-288.04, 475.21],
+  ],
+  // Western quayside and the landing in front of the boarding stairs.
+  [
+    [-274.12, 501.22],
+    [-274.48, 510.49],
+    [-275.04, 511.04],
+    [-277.66, 511.51],
+    [-278.47, 512.9],
+    [-278.58, 529.33],
+    [-283.51, 537.67],
+    [-288.63, 528.25],
+    [-295.7, 519.16],
+    [-305.31, 507.17],
+    [-324.78, 486.93],
+    [-318.64, 477.22],
+    [-283.65, 491.82],
+  ],
+  // The riverside walk and the gate of court 16 meet outside the fence.
+  [
+    [-229.8, 453],
+    [-221.53, 453],
+    [-221.53, 467.74],
+    [-226.81, 470.81],
+    [-231.14, 467.81],
+  ],
+  // Third canteen: the light paved fan between both doors, the angled
+  // parking strips and the crossing. Keep the grass at the west end.
+  [
+    [-59.6, -361.2],
+    [-25, -361.2],
+    [-24, -371.5],
+    [20.6, -371.5],
+    [31.34, -362.81],
+    [37.72, -352.19],
+    [30.63, -345.63],
+    [17.4, -340.82],
+    [4.4, -345.9],
+    [-21.84, -328.1],
+    [-30.48, -346.56],
+    [-57.2, -348.85],
+  ],
+  // West entrance of the first canteen and the two returns at the tennis courts.
+  [
+    [65, 339.4],
+    [76.2, 339.4],
+    [85, 364],
+    [85, 394.2],
+    [65, 394.2],
+  ],
+  shape(129.67, 389.23, 10.85, 16.66),
+  shape(124.8, 431.55, 114.3, 5.9),
+  shape(76.91, 310, 19.24, 7.2),
+  shape(68.7, 330.56, 6.14, 7.35),
+  shape(-48.28, 323.71, 17.1, 38.87),
+  shape(-48.28, 378.16, 15.32, 41.5),
+  shape(-34.08, 351.4, 5.34, 26.9),
+  // South portico of the activity centre, the west passage at Suyou,
+  // the ground between the two laboratory courtyards and their north path.
+  shape(297.64, 315.37, 19.45, 10.31),
+  shape(29.12, 164.97, 17.8, 12.2),
+  shape(-77.29, 197.1, 50.9, 7.56),
+  shape(-46.57, 242.5, 8.1, 13.4),
+  // Close the ends of the short walks at the fieldhouse,
+  // the north residence approach and the arcades on the campus axis.
+  shape(116.17, 591.84, 109.38, 2.45, -0.004),
+  shape(109.94, 593.75, 6.45, 5.28),
+  // The parcel counter shares the paved corner with the end of the road.
+  shape(60.08, 666.15, 13.85, 8.89),
+  shape(55.64, 673.94, 2.24, 14.26),
+  shape(-103.38, -455.26, 5.73, 8.51),
+  // Short connections between the graduate entrance, its curved drive
+  // and the forecourt on the north-east corner of the training centre.
+  shape(-164.13, -415.6, 7.12, 14.21),
+  [
+    [-84.05, -414.49],
+    [-60.83, -414.49],
+    [-60.83, -402.11],
+    [-65.22, -398.25],
+    [-84.05, -398.25],
+  ],
+  shape(-148.21, -336.84, 4.13, 4.17),
+  // The west-facing gates of A2 and A3 open directly onto footways.
+  shape(191.19, 433.59, 10.44, 4.65),
+  shape(178.28, 357.54, 7.16, 4.28),
+  ...facultyCourts,
+  shape(71.74, 163.65, 5.96, 7.82),
+  ...lakePads,
+]
+surfaces.plaza.push(...extendPlazas(surfaces.plaza, forecourts))
 export const atlas = {
   ...source,
+  bridges: bridgeTable,
   town,
   buildings,
   trees: clearTrunks(
-    trees.filter(([x, z]) => !inYard(x, z)),
+    trees.filter(
+      ([x, z]) =>
+        !inYard(x, z) &&
+        !(x < -209 && z > 141 && z < 322 && scienceAprons.some((p) => inside([x, z], p))) &&
+        !water.some(([ring, ...islands]) => inside([x, z], ring) && islands.every((hole) => !inside([x, z], hole)))
+    ),
     roads,
     bounds
-  ).concat(medianTrees),
+  ).concat(medianTrees, courtTrees),
   roads,
   surfaces,
   water,

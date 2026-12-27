@@ -1,3 +1,4 @@
+import { grassCorner } from './ming-plan.js'
 import { PI, arc, inside } from './geometry.js'
 import { rectangle, sitePoint } from './research-plan.js'
 import { ribbon } from './faculty-plan.js'
@@ -21,6 +22,8 @@ export const northTrail = [
   inWeather(-5.11, -13.7),
   inWeather(11.19, -14.24),
   [-200.12, 88.01],
+  [-194.84, 84.26],
+  grassCorner,
 ]
 export function inWeatherLawn(x, z) {
   const dx = x - weatherSite.x,
@@ -82,7 +85,7 @@ const centre = building(
     box(11.17, -7.66, 19.26, 7.08, 2, 9.47),
     { ring: [arcCentre, ...quadrant], levels: 1, h: 5.92 },
   ],
-  { x: 12.41, z: 6.76, yaw: PI / 4, w: 5.6, range: 14.9 }
+  { x: 12.41, z: 6.76, yaw: PI / 4, w: 5.6, range: 7.81 }
 )
 
 const campus = building(
@@ -114,7 +117,7 @@ export const trainingRoof = [
 const west = building(
   training,
   [box(-70.96, -12.2, 36.14, 41.32, 1, 7.19), box(-48.85, -12.2, 8.08, 41.32, 2, 8.74)],
-  { x: -44.81, z: -20.39, yaw: PI / 2, w: 6.13, range: 11.53 }
+  { x: -44.81, z: -20.39, yaw: PI / 2, w: 6.13, range: 7.82 }
 )
 const east = building(training, [box(36.48, 34.25, 47.78, 24.78, 3, 14.44)], {
   x: 60.37,

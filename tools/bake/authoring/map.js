@@ -91,8 +91,8 @@ export function baseMap(size, span, x, z, withCity) {
   g.restore()
   poly(atlas.water, '#83c6cd')
   g.strokeStyle = '#f9f8e7'
-  g.lineWidth = 14
-  for (const [, , x, z, a, L] of atlas.bridges) {
+  for (const [, , x, z, a, L, w] of atlas.bridges) {
+    g.lineWidth = w
     const c = Math.cos((a * PI) / 180) * L * 0.5,
       s = Math.sin((a * PI) / 180) * L * 0.5
     g.beginPath()

@@ -97,6 +97,9 @@ function approach(g) {
   }
   for (const s of sides) {
     g.surface('paving', shape(s * 20.12, -0.14, 18.99, 9.33), 0.103, 0xc2b6a7)
+    // Planting sits beyond the window and end wall, clear of the
+    // narrow foot gate. Keep the sill of the booth on its stone pad.
+    g.prism('stone', shape(s * 23.82, 4.02, 10.52, 1.21), 0.096, 0.123, stone, 'garden', 0x849652)
     g.trim(s * 10.31, 0.12, -0.27, 0.38, 1.14, 0.34, 0xb22e25)
     g.gateBlock(s * 10.31, -0.27, 0.38, 0.34)
     g.gateBlock(s * (10.13 - 4 * 0.46), -0.27, 9 * 0.46, 0.11)

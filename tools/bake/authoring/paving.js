@@ -1,8 +1,14 @@
 import clipping from 'polygon-clipping'
 import { ShapeUtils, Vector2 } from 'three'
 import { offset, arc, TAU, len, inside } from './geometry.js'
+import { streetCorners } from './street-plan.js'
+import { oceanJunction } from './research-plan.js'
 import { ribbon } from './faculty-plan.js'
+import { parkDecks } from './park-plan.js'
 import { parkBridge } from './paths.js'
+import { boardwalk, rimDeck } from './jing-plan.js'
+import { mingDecks } from './ming-plan.js'
+import { lakeLink } from './plaza-plan.js'
 
 // The atlas contains both road centrelines and the old merged pavement.
 // Rebuild only where the centrelines changed, including the footprint of
@@ -22,6 +28,7 @@ export function strip(line, radius) {
 }
 function sweep(rows, margin) {
   const shapes = []
+  if (rows.some(([id]) => id === -1780)) shapes.push([offset(oceanJunction, -margin, true).map(round)])
   for (const [, , , width, line] of rows) {
     const radius = width / 2 + margin
     shapes.push(strip(line, radius))
@@ -37,7 +44,7 @@ function sweep(rows, margin) {
 }
 // The geometry builder closes rings itself. Do not leave repeated vertices
 // or tiny zero-width edges after boolean operations at street corners.
-function opened(polygons) {
+export function opened(polygons) {
   return polygons
     .map((poly) =>
       poly
@@ -96,8 +103,22 @@ export function paving(source, roads, buildings, water) {
       ground
     )
   }
+  for (const [key, margin] of [
+    ['asphalt', 0],
+    ['edges', 1.85],
+  ]) {
+    layers[key].push(...extendPlazas(layers[key], streetCorners(margin)))
+  }
   const [, , , width, path] = parkBridge
-  layers.deck = [...source.surfaces.deck, [ribbon(path, width)]]
+  // The curved deck over the park channel supersedes the short chord
+  // that extended into the planted shelf on both sides.
+  const decks = source.surfaces.deck.filter(
+    ([ring]) => !ring.some(([x, z]) => Math.hypot(x + 153.98, z - 695.71) < 0.05)
+  )
+  const timber = opened(
+    clipping.union([rimDeck], [ribbon(lakeLink, 2.52)], ...boardwalk.map(([, , , w, line]) => [ribbon(line, w)]))
+  )
+  layers.deck = [...decks, [ribbon(path, width)], ...parkDecks, ...mingDecks, ...timber]
   return layers
 }
 
@@ -105,6 +126,49 @@ export function paving(source, roads, buildings, water) {
 // slabs at the same height would flicker in the pedestrian camera.
 export function extendPlazas(plazas, pads) {
   return opened(clipping.difference(clipping.union(...pads.map((ring) => [ring])), plazas))
+}
+
+// Find only enclosed slivers between road kerbs, sidewalks and plaza
+// outlines. Twice area / perimeter approximates the width of a long
+// strip. Preserve planting islands and any opening to a larger lawn.
+export function pavingJoints({ surfaces, water, buildings }, trees, boundary) {
+  const { plaza, walk, lip, edges, axis } = surfaces
+  const hard = clipping.union(plaza, walk, lip, edges, axis)
+  const gaps = []
+  for (const [, ...holes] of hard)
+    for (const ring of holes) {
+      if (!inside(ring[0], boundary)) continue
+      let twiceArea = 0,
+        perimeter = 0
+      for (let i = 1; i < ring.length; i++) {
+        const [x, z] = ring[i - 1],
+          [u, v] = ring[i]
+        twiceArea += (x - u) * (z + v)
+        perimeter += len(ring[i - 1], ring[i])
+      }
+      const area = Math.abs(twiceArea) / 2
+      if (area < 0.012 || area > 85 || area * 2 > perimeter * 0.72) continue
+      if (trees.some((p) => inside(p, ring))) continue
+      gaps.push([ring])
+    }
+  if (!gaps.length) return []
+  const ground = buildings.filter((b) => !b.base).flatMap((b) => b.groundGeo ?? b.geo)
+  return opened(clipping.difference(gaps, hard, water, ground))
+}
+
+// Plantings are laid over the older plaza slabs, but must yield to the
+// finished paths and kerbs. Subtract whole polygons, including path bends
+// and rounded ends. Batch by colour rather than re-cutting per building.
+export function planting(beds, { walk, lip, edges, deck }) {
+  return opened(
+    clipping.difference(
+      beds.map((ring) => [ring]),
+      walk,
+      lip,
+      edges,
+      deck
+    )
+  )
 }
 
 // Earcut can bridge across an entire hairpin in a long, narrow polygon.

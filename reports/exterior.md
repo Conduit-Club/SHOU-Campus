@@ -2,7 +2,7 @@
 
 由 `pixi run audit-models` 从导航轮廓和发布用 GLB 生成。详见[核对方法与影像时相](../docs/SURVEY.md)。
 
-共 180 条记录，含院落、连廊与临时用房。同一座楼可能分段记录，同一条记录也可能包括多翼。
+共 181 条记录，含院落、连廊与临时用房。同一座楼可能分段记录，同一条记录也可能包括多翼。
 
 点建筑名称可在 Esri Wayback 中查看附近的卫星图。定位按模型中心换算，校区影像拍摄于 2025-05-22。较晚的施工和改造可能尚未显示。可用[模型轮廓图层](exterior.geojson)与自己的 WGS84 底图对照。
 
@@ -24,22 +24,22 @@
 | 9 | [第13小区 · B6 · 宿管楼](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89031%2C30.88884%2C19&mode=explore&active=12718) | -171.3 | -336.8 | 22.8 × 15.2 | 1.51 | 90.0° | 4.2 | 100.00% | 100.00% |
 | 10 | [第13小区 · B8、B7](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89014%2C30.88902%2C19&mode=explore&active=12718) | -187.8 | -357.3 | 56.0 × 14.8 | 3.78 | 90.2° | 23.6 | 100.00% | 100.00% |
 | 11 | [第14小区 · B13、B12](https://livingatlas.arcgis.com/wayback/#mapCenter=121.88941%2C30.88904%2C19&mode=explore&active=12718) | -256.9 | -359.3 | 52.8 × 12.8 | 4.13 | 90.2° | 43.0 | 100.00% | 100.00% |
-| 12 | [教学楼连廊 · 架空连廊](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89395%2C30.88489%2C19&mode=explore&active=12718) | 176.8 | 101.2 | 65.2 × 13.7 | 4.76 | 160.1° | 6.4 | 100.00% | 99.95% |
+| 12 | [教学楼连廊 · 架空连廊](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89394%2C30.88491%2C19&mode=explore&active=12718) | 176.1 | 98.3 | 66.9 × 15.5 | 4.31 | 162.5° | 6.4 | 100.00% | 100.00% |
 | 13 | [第二教学楼](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89349%2C30.88515%2C19&mode=explore&active=12718) | 133.1 | 71.8 | 104.8 × 48.9 | 2.14 | 58.6° | 18.8 | 99.91% | 99.87% |
 | 14 | [第一教学楼](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89386%2C30.88445%2C19&mode=explore&active=12718) | 168.4 | 150.0 | 165.5 × 64.2 | 2.58 | 85.2° | 18.8 | 100.00% | 100.00% |
 | 15 | [公共实验室](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89160%2C30.88366%2C19&mode=explore&active=12718) | -48.1 | 237.5 | 154.6 × 74.6 | 2.07 | 89.8° | 20.4 | 100.00% | 100.00% |
 | 16 | [第二餐厅](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89124%2C30.88263%2C19&mode=explore&active=12718) | -81.9 | 351.8 | 86.6 × 65.4 | 1.32 | 90.1° | 16.8 | 100.00% | 99.94% |
 | 17 | [第一餐厅](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89338%2C30.88262%2C19&mode=explore&active=12718) | 122.1 | 352.9 | 92.2 × 71.0 | 1.30 | 88.0° | 16.8 | 100.00% | 99.99% |
 | 18 | [图文信息中心](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89200%2C30.88577%2C19&mode=explore&active=12718) | -9.9 | 3.7 | 112.0 × 110.4 | 1.01 | 132.7° | 60.0 | 100.00% | 100.00% |
-| 19 | [第四教学楼](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89487%2C30.88634%2C19&mode=explore&active=12718) | 265.0 | -59.4 | 82.9 × 75.7 | 1.09 | 43.3° | 23.6 | 100.00% | 100.00% |
-| 20 | [食品学院北楼](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89145%2C30.88796%2C19&mode=explore&active=12718) | -62.5 | -239.4 | 63.1 × 35.8 | 1.76 | 90.0° | 22.8 | 100.00% | 99.99% |
+| 19 | [第四教学楼](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89488%2C30.88633%2C19&mode=explore&active=12718) | 265.5 | -59.3 | 80.6 × 79.3 | 1.02 | 40.1° | 23.6 | 100.00% | 100.00% |
+| 20 | [食品学院北楼](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89145%2C30.88797%2C19&mode=explore&active=12718) | -62.5 | -241.0 | 63.1 × 39.0 | 1.62 | 90.0° | 22.8 | 100.00% | 99.99% |
 | 21 | [水产动物营养与环境研究中心](https://livingatlas.arcgis.com/wayback/#mapCenter=121.88831%2C30.88488%2C19&mode=explore&active=12718) | -362.7 | 102.1 | 41.0 × 37.4 | 1.10 | 90.0° | 10.6 | 100.00% | 99.41% |
 | 22 | [体育馆](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89840%2C30.88517%2C19&mode=explore&active=12718) | 602.9 | 69.5 | 95.2 × 78.2 | 1.22 | 45.0° | 19.9 | 99.85% | 99.80% |
-| 23 | [第三教学楼](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89425%2C30.88580%2C19&mode=explore&active=12718) | 205.6 | 0.0 | 82.9 × 75.7 | 1.09 | 46.7° | 23.6 | 100.00% | 99.97% |
+| 23 | [第三教学楼](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89425%2C30.88580%2C19&mode=explore&active=12718) | 205.7 | 0.5 | 80.6 × 79.3 | 1.02 | 49.9° | 23.6 | 100.00% | 99.97% |
 | 24 | [第15小区 · B14](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89095%2C30.88977%2C19&mode=explore&active=12718) | -110.3 | -439.7 | 70.7 × 15.0 | 4.70 | 90.3° | 41.5 | 100.00% | 99.84% |
 | 25 | [第12小区 · B3、B2](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89038%2C30.88939%2C19&mode=explore&active=12718) | -164.1 | -398.0 | 48.5 × 15.0 | 3.24 | 90.6° | 43.0 | 100.00% | 100.00% |
 | 26 | [研究生交流与培训中心](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89101%2C30.88937%2C19&mode=explore&active=12718) | -104.3 | -396.0 | 43.9 × 15.4 | 2.85 | 91.3° | 25.1 | 100.00% | 100.00% |
-| 27 | [海洋科技楼](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89279%2C30.88984%2C19&mode=explore&active=12718) | 65.8 | -448.0 | 65.2 × 64.2 | 1.02 | 72.0° | 43.0 | 100.00% | 100.00% |
+| 27 | [海洋科技楼](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89269%2C30.88977%2C19&mode=explore&active=12718) | 56.2 | -440.3 | 69.7 × 63.2 | 1.10 | 72.0° | 43.0 | 100.00% | 100.00% |
 | 28 | [行政楼](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89543%2C30.88931%2C19&mode=explore&active=12718) | 318.6 | -389.7 | 67.9 × 62.2 | 1.09 | 45.0° | 35.8 | 100.00% | 99.98% |
 | 29 | [爱恩学院 · 第五教学楼 · 信息学院](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89373%2C30.88850%2C19&mode=explore&active=12718) | 155.5 | -299.2 | 163.4 × 77.7 | 2.10 | 94.0° | 29.5 | 100.00% | 99.96% |
 | 30 | [游泳馆](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89784%2C30.88567%2C19&mode=explore&active=12718) | 549.1 | 14.4 | 70.4 × 34.7 | 2.03 | 45.0° | 18.7 | 100.00% | 100.00% |
@@ -54,9 +54,9 @@
 | 39 | [科研与实训](https://livingatlas.arcgis.com/wayback/#mapCenter=121.88818%2C30.88389%2C19&mode=explore&active=12718) | -375.0 | 211.4 | 47.8 × 24.8 | 1.93 | 45.0° | 14.4 | 100.00% | 100.00% |
 | 40 | [科研与实训](https://livingatlas.arcgis.com/wayback/#mapCenter=121.88755%2C30.88335%2C19&mode=explore&active=12718) | -435.2 | 271.8 | 80.9 × 28.2 | 2.87 | 45.0° | 10.9 | 100.00% | 100.00% |
 | 41 | [文科大楼](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89362%2C30.88993%2C19&mode=explore&active=12718) | 145.6 | -458.1 | 66.3 × 61.8 | 1.07 | 0.0° | 36.7 | 100.00% | 100.00% |
-| 42 | [工程学院 B 楼](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89229%2C30.88775%2C19&mode=explore&active=12718) | 18.4 | -215.9 | 81.3 × 30.8 | 2.64 | 60.5° | 22.8 | 100.00% | 100.00% |
+| 42 | [工程学院 B 楼](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89232%2C30.88771%2C19&mode=explore&active=12718) | 20.7 | -211.8 | 81.3 × 40.2 | 2.02 | 60.5° | 25.8 | 100.00% | 100.00% |
 | 43 | [工程学院 A 楼](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89208%2C30.88814%2C19&mode=explore&active=12718) | -1.6 | -259.1 | 44.9 × 16.1 | 2.79 | 44.5° | 22.8 | 100.00% | 100.00% |
-| 44 | [校园服务](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89257%2C30.87974%2C19&mode=explore&active=12718) | 44.7 | 671.8 | 12.4 × 10.4 | 1.20 | 0.0° | 4.4 | 100.00% | 100.00% |
+| 44 | [中国邮政](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89251%2C30.87974%2C19&mode=explore&active=12718) | 39.0 | 671.8 | 21.7 × 12.3 | 1.76 | 90.0° | 4.9 | 100.00% | 100.00% |
 | 45 | [水生生物科研楼](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89247%2C30.89047%2C19&mode=explore&active=12718) | 35.2 | -517.2 | 86.2 × 39.4 | 2.19 | 72.0° | 35.1 | 100.00% | 100.00% |
 | 46 | [第17小区 · B15](https://livingatlas.arcgis.com/wayback/#mapCenter=121.88871%2C30.88858%2C19&mode=explore&active=12718) | -324.1 | -308.6 | 42.0 × 18.0 | 2.33 | 90.0° | 42.6 | 100.00% | 100.00% |
 | 47 | [第18小区 · B16](https://livingatlas.arcgis.com/wayback/#mapCenter=121.88898%2C30.88814%2C19&mode=explore&active=12718) | -298.7 | -259.9 | 42.0 × 18.0 | 2.33 | 90.0° | 42.6 | 100.00% | 100.00% |
@@ -152,8 +152,8 @@
 | 137 | [第9小区 · A72](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89147%2C30.88000%2C19&mode=explore&active=12718) | -60.0 | 642.9 | 24.2 × 12.9 | 1.88 | 90.0° | 22.2 | 100.00% | 100.00% |
 | 138 | [第9小区 · A73](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89120%2C30.88000%2C19&mode=explore&active=12718) | -85.6 | 642.9 | 27.2 × 12.9 | 2.11 | 90.0° | 22.2 | 100.00% | 100.00% |
 | 139 | [第9小区 · A74](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89094%2C30.88000%2C19&mode=explore&active=12718) | -110.9 | 642.9 | 23.3 × 12.9 | 1.81 | 90.0° | 22.2 | 100.00% | 100.00% |
-| 140 | [第4小区 · A25 · 架空连廊](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89344%2C30.88068%2C19&mode=explore&active=12718) | 128.3 | 567.4 | 19.6 × 11.9 | 1.65 | 90.0° | 7.4 | 100.00% | 100.00% |
-| 141 | [第5小区 · A35 · 架空连廊](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89344%2C30.88137%2C19&mode=explore&active=12718) | 128.5 | 490.8 | 19.6 × 11.9 | 1.65 | 90.0° | 7.4 | 100.00% | 100.00% |
+| 140 | [第4小区 · A25 · 架空连廊](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89344%2C30.88068%2C19&mode=explore&active=12718) | 128.3 | 567.4 | 20.2 × 11.9 | 1.69 | 90.0° | 7.4 | 100.00% | 100.00% |
+| 141 | [第5小区 · A35 · 架空连廊](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89344%2C30.88137%2C19&mode=explore&active=12718) | 128.5 | 490.8 | 20.2 × 11.9 | 1.69 | 90.0° | 7.4 | 100.00% | 100.00% |
 | 142 | [第4小区 · A23](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89392%2C30.88067%2C19&mode=explore&active=12718) | 174.4 | 568.5 | 23.9 × 15.3 | 1.56 | 90.5° | 22.2 | 99.74% | 99.72% |
 | 143 | [第4小区 · A24](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89367%2C30.88067%2C19&mode=explore&active=12718) | 150.1 | 568.3 | 24.7 × 15.3 | 1.62 | 90.5° | 22.2 | 99.88% | 99.88% |
 | 144 | [第4小区 · A29](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89392%2C30.88100%2C19&mode=explore&active=12718) | 174.4 | 532.3 | 23.7 × 14.3 | 1.66 | 90.8° | 22.2 | 99.72% | 99.71% |
@@ -178,8 +178,8 @@
 | 163 | [气象观测用房](https://livingatlas.arcgis.com/wayback/#mapCenter=121.88974%2C30.88435%2C19&mode=explore&active=12718) | -225.8 | 161.2 | 20.8 × 12.3 | 1.69 | 0.0° | 6.3 | 100.00% | 100.00% |
 | 164 | [龙舟码头 · 龙舟棚](https://livingatlas.arcgis.com/wayback/#mapCenter=121.88901%2C30.88148%2C19&mode=explore&active=12718) | -295.9 | 478.7 | 32.3 × 24.9 | 1.30 | 28.0° | 9.0 | 100.00% | 99.97% |
 | 166 | [第18小区 · B20 · 宿管楼](https://livingatlas.arcgis.com/wayback/#mapCenter=121.88962%2C30.88800%2C19&mode=explore&active=12718) | -237.2 | -243.8 | 11.3 × 10.8 | 1.05 | 38.0° | 5.1 | 100.00% | 100.00% |
-| 169 | [泵站](https://livingatlas.arcgis.com/wayback/#mapCenter=121.88986%2C30.87952%2C19&mode=explore&active=12718) | -214.5 | 695.8 | 3.9 × 3.6 | 1.09 | 54.0° | 3.5 | 100.00% | 100.00% |
-| 170 | [生活服务](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89030%2C30.88973%2C19&mode=explore&active=12718) | -171.7 | -435.9 | 26.4 × 15.9 | 1.66 | 0.0° | 4.4 | 100.00% | 100.00% |
+| 169 | [南园设备间](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89001%2C30.87921%2C19&mode=explore&active=12718) | -199.9 | 730.5 | 5.0 × 3.4 | 1.45 | 45.7° | 3.5 | 100.00% | 100.00% |
+| 170 | [生活服务](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89030%2C30.88973%2C19&mode=explore&active=12718) | -171.8 | -435.9 | 26.4 × 15.9 | 1.66 | 0.0° | 4.4 | 100.00% | 100.00% |
 | 171 | [第14小区 · B11 · 宿管楼](https://livingatlas.arcgis.com/wayback/#mapCenter=121.88957%2C30.88886%2C19&mode=explore&active=12718) | -242.1 | -339.2 | 22.2 × 13.8 | 1.61 | 90.0° | 4.2 | 100.00% | 100.00% |
 | 172 | [西体育场泳池配套用房](https://livingatlas.arcgis.com/wayback/#mapCenter=121.88853%2C30.88283%2C19&mode=explore&active=12718) | -341.1 | 329.6 | 32.0 × 9.8 | 3.27 | 90.0° | 5.9 | 100.00% | 100.00% |
 | 173 | [公共实验室 · 架空连廊](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89159%2C30.88341%2C19&mode=explore&active=12718) | -49.0 | 265.0 | 19.0 × 17.0 | 1.12 | 0.0° | 13.8 | 100.00% | 100.00% |
@@ -192,3 +192,4 @@
 | 180 | [剧院东侧临时生活区](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89694%2C30.88705%2C19&mode=explore&active=12718) | 462.8 | -138.3 | 107.7 × 43.4 | 2.48 | 162.0° | 6.5 | 100.00% | 100.00% |
 | 181 | [西体育场西侧临时生活区](https://livingatlas.arcgis.com/wayback/#mapCenter=121.88818%2C30.88305%2C19&mode=explore&active=12718) | -374.8 | 304.7 | 92.4 × 46.9 | 1.97 | 77.1° | 6.5 | 100.00% | 100.00% |
 | 182 | [西体育场西南侧用房](https://livingatlas.arcgis.com/wayback/#mapCenter=121.88863%2C30.88187%2C19&mode=explore&active=12718) | -331.8 | 435.6 | 20.7 × 13.1 | 1.58 | 0.0° | 5.7 | 100.00% | 100.00% |
+| 183 | [海洋科技大楼南侧平房](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89315%2C30.88941%2C19&mode=explore&active=12718) | 100.1 | -400.0 | 13.5 × 12.1 | 1.12 | 72.0° | 4.4 | 100.00% | 99.96% |

@@ -221,10 +221,18 @@ export function materials() {
   return m
 }
 
-export function signMaterial(m, key, text, color, font = 'KaiTi, STKaiti, serif', gap = 0, weight = 'bold') {
-  const size = 160,
-    width = text.length * (size + gap) - gap + 16,
-    height = 196
+export function signMaterial(
+  m,
+  key,
+  text,
+  color,
+  font = 'KaiTi, STKaiti, serif',
+  gap = 0,
+  weight = 'bold',
+  size = 160
+) {
+  const width = text.length * (size + gap) - gap + 16,
+    height = Math.round(size * 1.225)
   const g = canvas(width, height)
   g.font = weight + ' ' + size + 'px ' + font
   g.textAlign = 'center'

@@ -2,7 +2,7 @@ import { Build, PI, cos, sin, offset } from './geometry.js'
 import { C, sign, signMaterial } from './materials.js'
 import { tower, HEIGHT, TOWER_Y } from './tower.js'
 import { podium } from './podium.js'
-import { readingPlan, archiveColumns } from './library-plan.js'
+import { readingPlan, archiveColumns, readingDoor, readingStairs, archiveStairs } from './library-plan.js'
 import { sides, windows, parapet, skylight, moon, rails, keyGrid, plantPot } from './details.js'
 
 function historyHall(g) {
@@ -126,8 +126,8 @@ function historyHall(g) {
       rails(g, [-10.7, 81.75], [10.7, 81.75], 5.9, 1.04, 0.055, C.bronze)
     })
     g.group('校史馆 · 月洞门', () => {
-      b('stone', 0, 0.13, 80.47, 23.9, 0.28, 6.23, C.pave)
-      b('stone', 0, 0.09, 82.45, 24.29, 0.13, 3.48, C.lightPave)
+      for (const [u, v, w, d, top] of archiveStairs)
+        b('stone', u, 0.09, v, w, top - 0.09, d, top > 0.3 ? C.pave : C.lightPave)
       for (let s of sides) {
         b('brick', s * 9.73, 0.37, 80.09, 3.36, 5.02, 4.27, C.brick)
         windows(g, s * 6.97, 0.44, 80.89, 3.67, 3.87, 3, { tone: C.teal, transom: 0.61 })
@@ -189,7 +189,7 @@ function readingWing(g) {
       for (let i = -5; i <= 5; i++) windows(g, i * 2.54, 1.53, 0.042, 1.28, 2.02, 1, { transom: 0.75, sill: true })
       for (let s of sides) b('brick', s * 14.81, 0.11, 0.046, 1.31, 10.15, 0.29, C.brick)
     })
-    g.frame(-78.62, -4.84, (-3 * PI) / 4, () => {
+    g.frame(readingDoor.x, readingDoor.z, readingDoor.yaw, () => {
       windows(g, 0, 0.74, 0, 16.47, 6.72, 10, { transom: 0.66, bar: 0.09, panes: 1 })
       for (let s of sides) {
         b('stone', s * 8.36, 0.66, 0.17, 0.72, 7.02, 0.67, C.stone)
@@ -207,8 +207,7 @@ function readingWing(g) {
       g.face('skylight', p, C.blue)
       for (let i = 0; i <= 12; i++)
         g.beam('metal', [-8.5 + (i * 17) / 12, 5, 4.13], [-4.33 + (i * 8.66) / 12, 8.28, 0], 0.09, 0.14, C.alu)
-      for (let i = 0; i <= 4; i++)
-        b('stone', 0, 0.07 + i * 0.14, 1.26, 19.18 - i * 0.3, 0.15, 7.15 - i * 0.71, C.lightPave)
+      for (const [u, v, w, d, top] of readingStairs) b('stone', u, top - 0.15, v, w, 0.15, d, C.lightPave)
     })
     g.frame(-87.12, 17.62, -PI / 2, () => {
       windows(g, 0, 5.33, 0.04, 23.79, 3.37, 14, { tone: C.teal })

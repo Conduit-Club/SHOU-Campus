@@ -1,57 +1,18 @@
-import { PI, TAU, max, abs, cos, sin, lerp, rng, Build } from './geometry.js'
+import { PI, TAU, abs, cos, sin, lerp, rng, Build } from './geometry.js'
 import { C } from './materials.js'
 import { sides } from './details.js'
 import { planterFoliage } from './trees.js'
 
-const flatArch = (x, l, r) => r * Math.pow(max(0, 1 - (x / l) ** 2), 1.4)
-import data from '../assets/atlas.json' with { type: 'json' }
-export const bridges = data.bridges.map(([id, name, x, z, angle, length, width, lift]) => ({
-  id,
-  name,
-  x,
-  z,
-  yaw: (angle * PI) / 180,
-  length,
-  width,
-  lift,
-  spans:
-    id === 'yuan'
-      ? [
-          [-9.14, 3.97, 2.78],
-          [0, 4.78, 3.54],
-          [9.14, 3.97, 2.78],
-        ]
-      : null,
-}))
-// The central flight starts after a level apron, with two smooth ramps at its edges.
-// Use a common profile for the walking surface, pier faces and parapets.
-const stair = { outer: 16.69, inner: 5.07, count: 18, halfWidth: 2.14, low: 0.292, high: 3.082 }
-const run = (stair.outer - stair.inner) / stair.count
-const rise = (stair.high - stair.low) / stair.count
-function deck(b, x, lateral = Infinity) {
-  const a = abs(x),
-    L = b.length / 2
-  if (b.id !== 'yuan') return 0.11 + flatArch(x, L, b.lift)
-  const { outer, inner, low, high, halfWidth } = stair
-  if (a >= outer) return lerp(low, 0.11, (a - outer) / (L - outer))
-  if (a <= inner) return high + (0.11 + b.lift - high) * (1 - (a / inner) ** 2)
-  const t = (outer - a) / run
-  return low + rise * (abs(lateral) < halfWidth ? Math.floor(t) + 0.5 : t)
-}
-export const boardwalkShift = (x) => (x < -1.78 ? 1.34 : x > 1.78 ? -1.34 : 0)
-export const bridgeHalfWidth = (bridge, x) => bridge.width / 2 + (bridge.id === 'ban' && abs(x) <= 1.78 ? 1.34 : 0)
-export const bridgeCenter = (bridge, x) => (bridge.id === 'ban' ? boardwalkShift(x) : 0)
-export function heightOnBridge(x, z) {
-  for (const b of bridges) {
-    const dx = x - b.x,
-      dz = z - b.z
-    const a = dx * cos(b.yaw) - dz * sin(b.yaw),
-      v = dx * sin(b.yaw) + dz * cos(b.yaw)
-    if (abs(a) < b.length / 2 + 0.18 && abs(v - bridgeCenter(b, a)) < bridgeHalfWidth(b, a) + 0.2)
-      return deck(b, a, v)
-  }
-  return null
-}
+import { bridgeProfiles } from '../../../src/engine/navigation/bridges.js'
+import { roadArches, slabPiers, hasRoadRail, roadRail, pierFaces } from './bridge-details.js'
+import { bridgeTable, roadSpans } from './bridge-plan.js'
+
+// The visitor and the exported geometry share both profiles, including
+// the five descending risers on Banyue and the ascent on Yuanyue.
+const { bridges, heightOnBridge, deck, stair, run, rise, timberStair, spanEnd } = bridgeProfiles({
+  bridges: bridgeTable,
+})
+export { bridges, heightOnBridge }
 function archDeck(g, b, h) {
   const L = b.length / 2,
     W = b.width / 2
@@ -148,7 +109,7 @@ function planters(g, b, h) {
 }
 
 function woodenBridge(g, b, h) {
-  const L = b.length / 2,
+  const L = spanEnd(b),
     W = b.width / 2,
     c = 0x564037
   const section = (l, r, center, w) => {
@@ -179,13 +140,19 @@ function woodenBridge(g, b, h) {
       }
     }
   }
+  const posts = new Set()
   const rail = (a, z, d, v) => {
     const n = Math.ceil(Math.hypot(a - d, z - v) / 2.07)
     for (let i = 0; i <= n; i++) {
       const x = lerp(a, d, i / n),
         u = lerp(z, v, i / n)
-      g.box('solid', x, h(x) - 0.035, u, 0.147, 1.031, 0.147, c)
-      g.box('solid', x, h(x) + 0.955, u, 0.186, 0.109, 0.186, 0x6b5042)
+      // Adjacent rails share one newel at every return and landing.
+      const key = x.toFixed(4) + ',' + u.toFixed(4)
+      if (!posts.has(key)) {
+        posts.add(key)
+        g.box('solid', x, h(x) - 0.035, u, 0.147, 1.031, 0.147, c)
+        g.box('solid', x, h(x) + 0.955, u, 0.186, 0.109, 0.186, 0x6b5042)
+      }
       if (i === n) break
       const tx = lerp(a, d, (i + 1) / n),
         tz = lerp(z, v, (i + 1) / n)
@@ -198,28 +165,70 @@ function woodenBridge(g, b, h) {
   }
   const A = 1.78,
     Z = 1.34
-  section(-L, -A, Z, W)
+  const { start, end, count, run } = timberStair
+  for (let i = 0; i < count; i++) {
+    const x = start + (i + 0.5) * run,
+      y = h(x)
+    g.box('stone', x, y - 0.29, Z, run + 0.003, 0.29, 2 * W, 0xada49b)
+    g.box('stone', x + run / 2 - 0.038, y, Z, 0.076, 0.005, 2 * W, 0xd8cdbc)
+  }
+  section(end, -A, Z, W)
   section(A, L, -Z, W)
   section(-A, A, 0, W + Z)
-  for (let s of sides) {
-    rail(-L * s, s * (W + Z - 0.09), A * s, s * (W + Z - 0.09))
+  // Segment the handrails at the two breaks of gradient.
+  for (const z of [Z - W + 0.09, Z + W - 0.09]) {
+    rail(start, z, end, z)
+  }
+  rail(end, Z + W - 0.09, A, Z + W - 0.09)
+  rail(end, Z - W + 0.09, -A, Z - W + 0.09)
+  for (const s of sides) {
     rail(A * s, s * (W + Z - 0.09), A * s, s * (W - Z - 0.09))
-    rail(A * s, s * (W - Z - 0.09), L * s, s * (W - Z - 0.09))
+    rail(A * s, -Z + s * (W - 0.09), L, -Z + s * (W - 0.09))
   }
 }
+// Cut the pavement and carriageway from the same cross section so the
+// two seams remain closed on the crown. Tabo narrows towards Jianxing Rd.
+function roadDeck(g, b, p, q, h, span) {
+  const { L, W, a, b: end } = span
+  const lane = (x) => lerp(a, end, (x + L) / (2 * L)) / 2
+  const strip = (material, left, right, y, color) => {
+    const point = (x, edge) => [x, h(x) + y, edge(x)]
+    g.face(material, [point(p, left), point(p, right), point(q, right), point(q, left)], color)
+  }
+  g.beam('concrete', [p, h(p) - 0.246, 0], [q, h(q) - 0.246, 0], 2 * W, 0.48, 0x99958e)
+  strip('asphalt', (x) => -lane(x), lane, 0, b.id === 'xiu' ? 0x918d87 : 0x666769)
+  strip(
+    'paving',
+    () => -W,
+    (x) => -lane(x),
+    0,
+    0xd7cebc
+  )
+  strip('paving', lane, () => W, 0, 0xd7cebc)
+  for (const s of sides) {
+    const boundary = (d) => (x) => s * lane(x) + d
+    strip('stone', boundary(s * 0.107 - 0.105), boundary(s * 0.107 + 0.105), 0.009, 0xbeb8ac)
+    // Continue the edge lines only where the incoming ring road has them.
+    if (a > 9 && (end > 9 || q <= 0))
+      strip('paint', boundary(-s * 0.34 - 0.0675), boundary(-s * 0.34 + 0.0675), 0.012, 0xd3cfc0)
+  }
+}
+
 function bridge(g, b) {
   const L = b.length / 2,
     W = b.width / 2
   const h = (x) => deck(b, x)
-  const masonry = b.spans ? 0x90918c : 0xa29b90,
+  const arches = b.spans ?? roadArches[b.id]
+  const masonry = b.spans ? 0x90918c : b.id === 'ting' ? 0x979896 : arches ? 0x686767 : 0xa29b90,
     cap = b.spans ? 0xbebfb4 : 0xd6cbb9
   if (b.id === 'ban') return woodenBridge(g, b, h)
   if (b.id === 'yuan') archDeck(g, b, h)
   if (b.id === 'xuan') planters(g, b, h)
   // The intrados and the voussoirs follow true elliptical arches, leaving the openings empty.
-  if (b.spans) {
+  if (arches) {
+    const trim = b.spans ? 0.33 : b.id === 'ting' ? 0.087 : 0.16
     const rim = [[-L, -1.86]]
-    for (const [cx, rx, ry] of b.spans)
+    for (const [cx, rx, ry] of arches)
       for (let j = 0; j <= 32; j++) {
         const t = (j * PI) / 32
         rim.push([cx - rx * cos(t), -1.57 + ry * sin(t)])
@@ -229,23 +238,25 @@ function bridge(g, b) {
       let x = lerp(-L, L, i / 44)
       rim.push([x, h(x) - 0.28])
     }
-    g.wall('pavers', rim, [], 0, b.width - 0.29, masonry)
-    for (const [cx, rx, ry] of b.spans) {
+    pierFaces(g, b, h)
+    g.wall(b.spans ? 'pavers' : b.id === 'ting' ? 'concrete' : 'stone', rim, [], 0, b.width - 0.29, masonry)
+    for (const [cx, rx, ry] of arches) {
       const v = (t, j, f) => [cx - (rx + f) * cos(t), -1.57 + (ry + f) * sin(t), j]
       for (let j = 0; j < 25; j++) {
         const t = (PI * j) / 25 + 0.002,
           q = (PI * (j + 1)) / 25 - 0.002
         for (const s of sides) {
           const r = s * (W - 0.085)
-          const stone = [v(t, r, 0), v(q, r, 0), v(q, r, 0.33), v(t, r, 0.33)]
+          const stone = [v(t, r, 0), v(q, r, 0), v(q, r, trim), v(t, r, trim)]
           g.face('stone', s === 1 ? stone : stone.reverse(), j === 12 ? C.trim : cap)
-          const end = [v(t, r, 0.33), v(q, r, 0.33), v(q, r - s * 0.25, 0.33), v(t, r - s * 0.25, 0.33)]
+          const end = [v(t, r, trim), v(q, r, trim), v(q, r - s * 0.25, trim), v(t, r - s * 0.25, trim)]
           g.face('stone', s === 1 ? end : end.reverse(), cap)
         }
       }
     }
-  } else {
-    const points = b.id === 'xuan' ? [-L / 3, L / 3] : [-L * 0.55, 0, L * 0.55]
+  } else if (hasRoadRail(b)) slabPiers(g, b, h)
+  else {
+    const points = [-L / 3, L / 3]
     for (const x of points) {
       for (let s of [-1, 0, 1]) {
         g.cyl('stone', x, -2.4, s * W * 0.72, 0.48, h(x) + 2.12, masonry, 12, 0.43)
@@ -255,17 +266,20 @@ function bridge(g, b) {
     }
     for (const s of sides) g.box('pavers', s * (L - 1.25), -2, 0, 2.57, 2.09, 2 * W + 0.62, C.base)
   }
+  const road = roadSpans.get(b.id)
   const n = b.id === 'yuan' ? 24 : b.id === 'xuan' ? 20 : 18
   const pt = (x, z, y = 0) => [x, h(x) + y, z]
   const edge = (p, q, z, w, d, y, col, m = 'stone') => g.beam(m, pt(p, z, y), pt(q, z, y), w, d, col)
   for (let j = 0; j < n; j++) {
     const p = lerp(-L, L, j / n),
       q = lerp(-L, L, (j + 1) / n)
-    if (!b.spans) edge(p, q, 0, W * 2, 0.48, -0.246, b.id === 'jimei' ? 0xaaa7a2 : 0xbcb3a1, 'pave')
+    if (road) roadDeck(g, b, p, q, h, road)
+    else if (!b.spans) edge(p, q, 0, W * 2, 0.48, -0.246, 0xbcb3a1, 'pave')
     for (let s of sides) {
       const z = s * (W - 0.14)
       edge(p, q, z, 0.48, 0.33, -0.27, cap)
       edge(p, q, z, 0.53, 0.11, -0.073, 0xbeb8ac)
+      if (hasRoadRail(b)) continue
       if (b.spans) {
         edge(p, q, z, 0.18, 0.47, 0.44, 0xadaea5)
         // Low stone relief on each balustrade panel.
@@ -295,13 +309,14 @@ function bridge(g, b) {
             g.box('metal', x, h(x) + 0.18, z, 0.028, 0.86, 0.034, 0x766a50)
           }
         }
-        edge(p, q, z, 0.116, 0.135, 1.065, b.id === 'jimei' ? 0x955434 : cap, 'metal')
+        edge(p, q, z, 0.116, 0.135, 1.065, cap, 'metal')
         for (let k = 1; k <= 3; k++) edge(p, q, z, 0.06, 0.055, k * 0.241, 0x898c88, 'metal')
         edge(p, q, z, 0.18, 0.14, 0.1, C.alu)
         if (b.id === 'xuan') edge(p, q, s * 3.615, 1.87, 0.056, 0.01, j % 2 ? C.lightPave : C.stone, 'pavers')
       }
     }
   }
+  if (hasRoadRail(b)) return roadRail(g, b, h)
   for (let j = 0; j <= n; j++) {
     const x = lerp(-L, L, j / n),
       y = h(x)
@@ -317,8 +332,7 @@ function bridge(g, b) {
         g.cyl('stone', x, y + hh + 0.08, z, w * 0.54, 0.075, cap, 4, w * 0.31)
       } else {
         g.box('metal', x, y, z, 0.114, 1.11, 0.112, C.alu)
-        if (j % 3 === 0 || b.id === 'xuan' || b.id === 'jimei')
-          g.box('stone', x, y - 0.06, z, 0.225, 1.25, 0.246, b.id === 'jimei' ? 0x888980 : C.sand)
+        if (j % 3 === 0 || b.id === 'xuan') g.box('stone', x, y - 0.06, z, 0.225, 1.25, 0.246, C.sand)
       }
     }
   }

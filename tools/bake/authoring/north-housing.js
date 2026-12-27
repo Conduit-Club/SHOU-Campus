@@ -268,7 +268,7 @@ export function transportOffice(g, b) {
           shed ? 0x4d77a2 : 0x874e43
         )
       }
-      g.surface('paving', shape(10, 17.13, 14.4, 7.65), 0.067, 0xb8b1a2)
+      g.surface('paving', shape(9.37, 16.27, 16.19, 9.37), 0.067, 0xb8b1a2)
       g.pane(-22, 0.13, 2.91, 3.13, 3.24, 0.34, glass)
       g.trim(-22, 3.37, 3.63, 4.6, 0.29, 2.54, edge)
     })

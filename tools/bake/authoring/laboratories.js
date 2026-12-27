@@ -1,7 +1,7 @@
 import { PI, arc } from './geometry.js'
 import { groups, shape, span, bounds } from './fabric.js'
 import { hip } from './details.js'
-import { condensers, course, parapet, planter, shopfront } from './architecture.js'
+import { condensers, course, parapet, planter, shopfront, lowHedge } from './architecture.js'
 import { sign, signMaterial } from './materials.js'
 import { entrySteps } from './entry-steps.js'
 
@@ -267,6 +267,45 @@ function labEntrance(g) {
   for (const s of sides) planter(g, s * 7.22, 9.85, 7.04, 1.07, 0x5a7043, PI / 2)
 }
 
+// Two returns beside the through road, not a pair of dead ends at
+// the overhang. In the MC section the hedge beds run north-south.
+function labApron(g) {
+  // Vantor 2025 and the ground layer of the save show two routes
+  // around a planted centre opposite Suyou. Leave the cross aisle open.
+  const lawn = [
+    [-52.94, 197.13],
+    [-55.04, 198.19],
+    [-55.54, 200.43],
+    [-55.89, 227.56],
+    [-55.28, 230.48],
+    [-53.43, 232.03],
+    [-50.71, 232.86],
+    [-46.12, 232.86],
+    [-43.36, 231.88],
+    [-41.61, 230.05],
+    [-41.31, 227.48],
+    [-40.85, 200.14],
+    [-41.67, 198.19],
+    [-43.43, 197.13],
+  ]
+  g.surface('garden', lawn, 0.082, 0x82924d)
+  course(g, lawn, 0.047, 0.127, 0.31, 0xbcb3a4)
+  for (const s of sides) {
+    lowHedge(g, -48.49 + s * 6.31, 214.77, 28.09, 0.104, false, PI / 2 - 0.014)
+    lowHedge(g, -48.33 + s * 3.39, 198.33, 5.29, 0.105)
+  }
+
+  for (const s of sides) {
+    const centre = -48.76 + 5.87 * s
+    g.box('stone', centre, 0.019, 283.62, 2.44, 0.241, 13.43, 0xa39885)
+    g.box('garden', centre, 0.254, 283.62, 2.19, 0.06, 13.18, 0x718149)
+    for (const side of sides) lowHedge(g, centre + side * 0.67, 283.62, 12.93, 0.303, false, PI / 2)
+    g.gateBlock(centre, 283.62, 2.44, 13.43)
+    const x = -48.76 + 9.28 * s
+    g.surface('pavers', shape(x, 283.19, 4.36, 16.75), 0.069, 0xb59a86)
+    for (let j = 0; j < 8; j++) g.trim(x, 0.067, 275.52 + 2.1 * j, 4.36, 0.016, 0.141, 0xd2bda5)
+  }
+}
 function bridge(g) {
   const b = groups[173]
   const { x, z, w, d } = bounds(b.geo[0][0])
@@ -355,15 +394,27 @@ export function laboratories(g) {
         shopfront(g, 6.13, 0.12, 0.51, 3.37, 3, true)
         g.trim(0, 3.49, 1.24, 6.86, 0.24, 2.31, chalk)
       })
-      g.frame(-47 + s * 27.2, 240.18, 0, () => {
-        g.surface('paving', shape(0, 0, 51.6, 5.1), 0.091, 0xc6bda9)
-        for (const k of sides) {
-          g.surface('garden', shape(0, k * 7.91, 33.78, 9.65), 0.092, 0x78954b)
-          planter(g, 0, k * 3.47, 30.54, 0.96, 0x596f3e)
-          for (let i = -1; i <= 1; i++) planter(g, i * 9.96, k * 9.05, 5.2, 1.71, 0x6d8149, PI / 2)
+      // The two returns run past the ends of the north beds. The
+      // wider court to the south reaches further into the centre.
+      const z = s < 0 ? 240.25 : 241.25
+      const from = s < 0 ? -99.51 : -44.29
+      const to = s < 0 ? -52.59 : 7.01
+      g.surface('paving', shape((from + to) / 2, z, to - from, 5.44), 0.034, 0xb7a994)
+      for (const k of sides) {
+        const end = k < 0 ? (s < 0 ? -63.03 : -34.01) : s < 0 ? -57.31 : -36.69
+        const start = s < 0 ? -91.09 : -2.91
+        const x = (start + end) / 2,
+          w = Math.abs(end - start)
+        const edge = z + k * 3.23,
+          back = k < 0 ? 228.09 : 253.13
+        g.surface('garden', shape(x, (edge + back) / 2, w, Math.abs(back - edge)), 0.092, 0x78954b)
+        for (const row of [edge + k * 0.49, back - k * 0.49]) {
+          lowHedge(g, x, row, w - 1, 0.097)
+          g.gateBlock(x, row, w - 1, 0.692)
         }
-      })
+      }
     })
   }
+  g.group('公共实验室 · 南侧门前步道', () => labApron(g))
   bridge(g)
 }

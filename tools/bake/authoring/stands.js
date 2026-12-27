@@ -1,6 +1,6 @@
 import { span } from './fabric.js'
 import { PI } from './geometry.js'
-import { stands } from './layout.js'
+import { stands, galleryLevel } from './layout.js'
 import { signMaterial, sign } from './materials.js'
 import { shopfront, course } from './architecture.js'
 
@@ -107,8 +107,18 @@ function gallery(g, plan) {
   const { wall, rear, curve } = plan
   const inside = curve(wall),
     outside = curve(rear)
-  g.prism('concrete', [...outside, ...inside.slice().reverse()], 4.07, 0.38, fascia, 'paving', 0xddd4c6)
-  course(g, outside, 4.42, 0.27, 0.31, white, false)
+  g.prism(
+    'concrete',
+    [...outside, ...inside.slice().reverse()],
+    galleryLevel - 0.38,
+    0.38,
+    fascia,
+    'paving',
+    0xddd4c6
+  )
+  // Interrupt the toe board at both landings, together with the rail.
+  for (const run of [outside.slice(0, 12), outside.slice(12, 21), outside.slice(21)])
+    course(g, run, 4.42, 0.27, 0.31, white, false)
   for (let i = 0; i < outside.length - 1; i++) {
     const [x, z] = outside[i]
     if (i % 2 === 0 && Math.abs(x) > 3.5) {
@@ -126,7 +136,14 @@ function gallery(g, plan) {
       q = [s * 30, rear(30)]
     const yaw = Math.atan2(p[1] - q[1], q[0] - p[0])
     g.frame(p[0], p[1], yaw, () => {
-      g.trim(0, 4.1, 1.28 * s, 3.36, 0.35, 3.9, white)
+      // Overlap the curved upper walk slightly. Keep the underside open
+      // by terminating the stairs at the gallery instead of its inner wall.
+      g.tread(0, galleryLevel - 0.35, 1.11 * s, 3.2, 0.35, 4.09, white)
+      g.guard([-1.61, 0], [-1.61, 3.1 * s], [1.6, 3.1 * s])
+      for (const side of sides) {
+        const z = s * 1.68 + side * 1.42
+        g.guard([1.6, z], [12.8, z])
+      }
       for (const y of [4.86, 5.39]) {
         g.trim(0, y, 3.1 * s, 3.32, 0.057, 0.055, frame)
         g.trim(-1.61, y, 1.49 * s, 0.057, 0.057, 3.26, frame)
@@ -134,13 +151,13 @@ function gallery(g, plan) {
       for (const a of [-1.6, 0, 1.6]) g.trim(a, 4.43, 3.1 * s, 0.06, 1.01, 0.06, frame)
       for (const k of [0, 1]) {
         const x0 = 1.6 + k * 5.6,
-          y0 = 4.45 - k * 2.18
+          y0 = galleryLevel - k * 2.18
         for (let j = 0; j < 12; j++) {
           const y = y0 - ((j + 1) * 2.18) / 12
-          g.trim(x0 + (j + 0.5) * 0.32, y - 0.37, s * 1.68, 0.325, 0.37, 2.99, 0xd6cfc1)
+          g.tread(x0 + (j + 0.5) * 0.32, y - 0.37, s * 1.68, 0.32, 0.37, 2.99, 0xd6cfc1)
         }
         const a = x0 + 3.84
-        g.trim(a + 0.88, y0 - 2.55, s * 1.68, 1.77, 0.37, 3, white)
+        g.tread(a + 0.88, y0 - 2.55, s * 1.68, 1.76, 0.37, 3, white)
         for (const t of sides) {
           const z = s * 1.68 + t * 1.42
           for (const h of [0.41, 0.94]) {
@@ -150,7 +167,7 @@ function gallery(g, plan) {
           for (let j = 0; j <= 4; j++)
             g.trim(x0 + j * 0.96, y0 - 0.19 - (j * 2.18) / 4, z, 0.062, 1.15, 0.061, frame)
           g.beam('concrete', [x0, y0 - 0.23, z], [a, y0 - 2.41, z], 0.19, 0.44, white)
-          if (k === 0) g.trim(a + 0.93, 0.07, s * 1.68 + 1.1 * t, 0.23, 1.96, 0.33, fascia)
+          if (k === 0) g.trim(a + 0.93, 0.07, s * 1.68 + 1.31 * t, 0.23, 1.96, 0.33, fascia)
         }
       }
     })

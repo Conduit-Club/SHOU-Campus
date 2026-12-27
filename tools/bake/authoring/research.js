@@ -1,8 +1,11 @@
 import { PI, TAU, arc, sin, offset } from './geometry.js'
+import { towerEnd, oceanEntrance } from './ocean-entrance.js'
+import { humanitiesEntrances } from './humanities-entrance.js'
+import { aquaticLobby, informationEnd, informationLobby } from './research-entries.js'
 import { span, subdivision } from './fabric.js'
 import { ocean, humanities, biology, information, rectangle } from './research-plan.js'
 import { sides, hip, parapet } from './details.js'
-import { signMaterial, sign } from './materials.js'
+import { signMaterial } from './materials.js'
 
 const chalk = 0xe5e2da,
   slate = 0x414650,
@@ -54,21 +57,6 @@ function plantScreen(g, x, z, n, y, angle = 0, height = 1.26) {
   })
 }
 
-function doorway(g, x, z, yaw, w, caption) {
-  g.frame(x, z, yaw, () => {
-    g.pane(0, 0.12, 0.18, w, 4.1, 0.36, 0x293f49)
-    for (let i = -3; i <= 3; i++) g.trim((i * w) / 6, 0.11, 0.41, 0.078, 3.94, 0.12, 0xa49f93)
-    g.trim(0, 3.02, 0.42, w, 0.1, 0.12, sill)
-    g.trim(0, 4.05, 1.66, w + 1.9, 0.29, 3.63, chalk)
-    g.trim(0, 4.35, 1.66, w + 1.49, 0.075, 3.17, steel)
-    for (const s of sides) g.trim(s * (w / 2 + 0.46), 0, 2.83, 0.23, 4.1, 0.23, 0x989891)
-    if (caption) {
-      g.trim(0, 4.48, 0.18, w + 0.96, 1.34, 0.43, 0x685f56)
-      sign(g, caption, 0, 4.67, 0.413, Math.min(7.31, w - 0.28), 0.96)
-    }
-  })
-}
-
 function glazedBlock(g, ring, top, levels, tone = 0xd9d8d4, setback = 0.46) {
   subdivision(g, 'stoneBays', ring, 0.06, top - setback, tone, 3.8, levels)
   g.surface('tile', ring, top - setback, 0x696863)
@@ -84,7 +72,8 @@ function northTower(g, [ring, top], levels, light) {
   const wall = light ? 0xbfc0bd : 0xa4a6a5
   g.prism('stone', ring, 0.06, base - 0.06, 0xd8cdbd)
   g.prism('concrete', ring, base, eaves - base, wall, 'tile', 0x72716d)
-  around(g, ring, (l) => {
+  around(g, ring, (l, edge) => {
+    if (!light && (edge === 2 || edge === 5)) return towerEnd(g, l)
     const n = Math.round((l - 2.3) / (light ? 3.06 : 3.28)),
       pitch = (l - 2.3) / n
     for (let i = 0; i < n; i++) {
@@ -126,30 +115,18 @@ function northTower(g, [ring, top], levels, light) {
 
 function oceanTower(g) {
   northTower(g, ocean.parts[0], ocean.plan.f, false)
-  for (const [ring, h] of ocean.parts.slice(1)) glazedBlock(g, ring, h, 2)
+  oceanEntrance(g)
   plantScreen(g, -3, -19.7, 10, 39.64)
   plantScreen(g, 20.9, 3.16, 7, 39.64, PI / 2)
   for (let i = 0; i < 7; i++) g.trim(-21.4 + 6.5 * i, 42.51, -19.13, 0.21, 0.23, 8.73, chalk)
   for (let i = 0; i < 6; i++) g.trim(21.1, 42.51, -13.3 + 6.28 * i, 5.73, 0.23, 0.22, chalk)
-  doorway(g, -2.1, 32.05, 0, 10.85, 'oceanName')
-  g.surface('paving', rectangle([-2.1, 38.1, 22.3, 12.1]), 0.081, 0xc6c0b3)
-  g.surface('paving', rectangle([-2.1, 59.1, 10.1, 30.1]), 0.082, 0xc6c0b3)
-  for (const s of sides) g.trim(-2.1 + s * 4.91, 0.082, 59.1, 0.21, 0.019, 30, granite)
-  const [x, z, w, d, top] = ocean.skylight
-  g.surface('paving', rectangle(ocean.skylight), 0.082, 0xaaa797)
-  g.pane(x, top - 0.27, z, w, 0.17, d, 0x66838a)
-  g.pane(x, 9.12, z - d / 2, w, top - 9.31, 0.18, glass)
-  for (let i = -4; i <= 4; i++) {
-    const u = x + (w / 9) * i
-    g.trim(u, top - 0.2, z, 0.16, 0.2, d + 0.21, 0xbbbbb4)
-    g.trim(u, 9.12, z - d / 2, 0.16, top - 9.12, 0.22, 0xbbbbb4)
-  }
 }
 
 function secondLibrary(g) {
   northTower(g, humanities.parts[0], humanities.plan.f, true)
   plantScreen(g, 0, -22.4, 11, 33.34)
-  for (const [ring, h] of humanities.parts.slice(1)) glazedBlock(g, ring, h, h > 10 ? 3 : 2)
+  for (const [ring, h] of humanities.parts.slice(2)) glazedBlock(g, ring, h, 2)
+  humanitiesEntrances(g)
   // The patterned roof garden occupies the podium, below the tall north bar.
   const y = 12.75
   g.surface('concrete', rectangle([0, 10.84, 45.72, 44.09]), y, 0x989387)
@@ -161,7 +138,6 @@ function secondLibrary(g) {
   for (const s of sides) {
     g.surface('tile', rectangle([0, 14.3 + s * 13.04, 6.29, 6.9]), y + 0.115, 0x6195b2)
     g.trim(16.4 * s, y + 0.03, 14.3, 1.08, 0.12, 30.3, 0xcec7b9)
-    g.trim(s * 19.17, 0, 34.05, 0.82, 12.67, 2.1, chalk)
     for (const t of sides) g.trim(12 * s, y + 0.03, 14.3 + 10 * t, 4.7, 0.112, 6.21, 0xab8d7c)
   }
   g.face(
@@ -176,21 +152,10 @@ function secondLibrary(g) {
   )
   for (let i = -10; i <= 10; i++)
     g.beam('metal', [1.84 * i, y + 0.04, -3], [1.84 * i, y + 0.8, -11.5], 0.1, 0.15, 0xdddedd)
-  // Three levels behind the stone entrance frame.
-  for (let i = -6; i <= 6; i++) {
-    const x = i * 3.53
-    if (Math.abs(i) > 1) g.trim(x, 0.12, 33.4, 0.77, 12.43, 0.87, chalk)
-  }
-  g.trim(0, 12.48, 33.68, 48.57, 0.68, 1.22, chalk)
-  g.pane(0, 1.1, 33.53, 10.91, 9.67, 0.28, glass)
-  for (const s of sides) g.trim(s * 5.73, 0.12, 33.8, 1.11, 10.91, 1.72, 0xc8c2b1)
-  g.trim(0, 10.68, 33.92, 12.57, 0.75, 1.68, 0xdfd4bf)
-  doorway(g, 0, 33.79, 0, 8.32, 'humanitiesName')
   g.surface('paving', rectangle([0, 40, 29.62, 13.6]), 0.082, 0xd3cbbc)
   g.surface('paving', rectangle([0, 59.48, 13.9, 25.47]), 0.083, 0xd3cbbc)
   for (const s of sides) g.trim(s * 6.31, 0.083, 59.47, 0.29, 0.016, 25.42, granite)
   for (let j = 0; j < 5; j++) g.trim(0, 0.083, 49.12 + j * 5.11, 12.38, 0.014, 0.21, 0xbab4a5)
-  doorway(g, 0, -33.1, PI, 7.68)
 }
 
 function aquaticResearch(g) {
@@ -234,21 +199,7 @@ function aquaticResearch(g) {
     for (const y of [9.11, 13.23, 17.34, 21.45, 25.56, 29.57]) g.trim(0, y, 0.77, 15.58, 0.13, 0.4, 0x82513c)
     g.trim(0, 29.82, 0.33, 16.81, 0.78, 1.76, chalk)
   })
-  g.surface('paving', rectangle([-39, -1.3, 20.5, 16.8]), 0.081, 0xbbb9b4)
-  g.surface(
-    'paving',
-    [
-      [-49, -15.2],
-      [-65.2, -15.2],
-      [-62, 11.9],
-      [-49, 11.9],
-    ],
-    0.082,
-    0xd4d1c5
-  )
-  for (let i = 0; i < 4; i++) g.trim(-52 - 3.2 * i, 0.082, -1.3, 0.31, 0.013, 26.9, granite)
-  for (let j = -2; j <= 2; j++) g.trim(-56, 0.083, 5.17 * j - 1.3, 13.8, 0.014, 0.19, granite)
-  doorway(g, -30.22, -1.3, -PI / 2, 10.4, 'aquaticName')
+  aquaticLobby(g)
   const [x, z, w, d, top] = biology.skylight
   g.pane(x, top - 0.4, z, w, 0.22, d, 0x79999f)
   for (let i = -7; i <= 7; i++) g.trim(x + i * 2.21, top - 0.2, z, 0.155, 0.19, d + 0.18, 0xdfe5de)
@@ -297,6 +248,12 @@ function informationTower(g) {
       hip(g, 0, 0, 11.34, 16.7, 40.91, 1.44, 8.2, 13.54, slate)
       for (const t of sides) {
         g.frame(0, t * 8.65, t > 0 ? 0 : PI, () => {
+          for (const y of [0.91, 5.01])
+            for (let i = -1; i <= 1; i++) {
+              g.pane(i * 2.46, y, 0.12, 1.76, 2.74, 0.18, glass)
+              g.trim(i * 2.46, y, 0.22, 0.067, 2.78, 0.097, steel)
+              g.trim(i * 2.46, y - 0.17, 0.18, 2.06, 0.17, 0.41, chalk)
+            }
           g.trim(0, 9.08, 0.05, 7.77, 28.44, 0.37, 0xc3c1bc)
           g.pane(0, 9.48, 0.28, 6.64, 18.16, 0.16, 0x344957)
           for (let j = -2; j <= 2; j++) g.trim(1.22 * j, 9.44, 0.37, 0.17, 18.27, 0.23, 0x919a9b)
@@ -306,28 +263,14 @@ function informationTower(g) {
           for (const x of [-4.97, 4.97]) g.trim(x, 0.17, 0, 0.86, 38.54, 0.97, 0xadafa8)
         })
       }
-      g.frame(s * 5.92, 0, (s * PI) / 2, () => {
-        g.pane(0, 8.89, 0.08, 9.58, 28.3, 0.33, glass)
-        for (let j = -3; j <= 3; j++) g.trim(1.32 * j, 8.73, 0.29, 0.21, 28.61, 0.42, 0xbebfba)
-      })
+      g.frame(s * 5.92, 0, (s * PI) / 2, () => informationEnd(g, s > 0))
     })
     g.pane(s * 34.98, 0.15, 0, 2.16, 36.95, 14.8, 0x34474e)
     for (let j = 1; j < 9; j++) g.trim(s * 34.98, j * step, 0, 2.17, 0.24, 15.08, 0xb0b0a5)
   }
-  for (const [ring, h] of information.parts.slice(5)) glazedBlock(g, ring, h, 2)
-  doorway(g, 47.9, 0, PI / 2, 8.87, 'informationName')
-  g.surface(
-    'paving',
-    [
-      [47.9, -10],
-      [69.83, -10],
-      [62.1, 10],
-      [47.9, 10],
-    ],
-    0.082,
-    0xc5bdae
-  )
-  for (const s of sides) g.trim(55.26, 0.082, s * 5.51, 14.61, 0.018, 0.27, granite)
+  const [wing, h] = information.parts[5]
+  glazedBlock(g, wing, h, 2)
+  informationLobby(g)
 }
 
 export function researchBuildings(g) {
@@ -337,7 +280,14 @@ export function researchBuildings(g) {
     [biology, '水生生物科研楼', 'aquaticName', aquaticResearch],
     [information, '海洋信息工程大楼', 'informationName', informationTower],
   ]) {
-    signMaterial(g.mats, label, name, '#ede8d8', 'KaiTi, STKaiti, serif', 11)
+    signMaterial(
+      g.mats,
+      label,
+      name,
+      site === ocean || site === humanities ? '#323a42' : '#ede8d8',
+      'KaiTi, STKaiti, serif',
+      11
+    )
     g.group(name, () => g.frame(site.x, site.z, site.yaw, () => draw(g)))
   }
 }

@@ -35,15 +35,6 @@ export function foldedOutline(inset, axis = spine, half = 11.26) {
   }
   return [...offset(path, r), ...offset(path, -r).reverse()]
 }
-export const link = [
-  [161, 73],
-  [177.9, 90.53],
-  [171.42, 96.98],
-  [181.78, 107.4],
-  [176.17, 112.8],
-  [192.61, 129.4],
-]
-export const bridgeOutline = [...offset(link, 1.69), ...offset(link, -1.69).reverse()]
 export const vestibule = [
   [94.7, 159.69],
   [113.3, 159.69],
@@ -114,6 +105,53 @@ export const pavilions = [
 ]
 export const atPond = (u, v) => [129 + (u + v) * Math.SQRT1_2, 70 + (v - u) * Math.SQRT1_2]
 const rotateSecond = (ps) => ps.map(([u, v]) => atPond(u, v))
+// Keep the deck, doorways, rail openings and return stair in the
+// same frame. Even a small mismatch makes a lip across the landing.
+const folded = (north, south) =>
+  rotateSecond([
+    [20.2, north],
+    [20.2, 49.1],
+    [10.92, 49.1],
+    [10.92, 63.73],
+    [3.75, 63.73],
+    [3.75, south],
+  ])
+export const link = folded(29.755, 85.2)
+const strip = (path, half) => [...offset(path, half), ...offset(path, -half).reverse()]
+// One continuous slab including the return at the second teaching
+// building. Its east end meets the last stair at u=34.36.
+const deckEdges = strip(link, 1.69)
+export const bridgeOutline = [
+  atPond(18.51, 26.545),
+  ...deckEdges.slice(1),
+  atPond(34.36, 29.755),
+  atPond(34.36, 26.545),
+]
+export const deckHeight = 5.35
+const boxAtPond = (x, z, u, v) =>
+  rotateSecond([
+    [x, z],
+    [u, z],
+    [u, v],
+    [x, v],
+  ])
+export const teachingWalks = [
+  [deckHeight, strip(folded(28.64, 84.5), 1.14)],
+  [deckHeight, boxAtPond(19.08, 28.18, 34.4, 29.21)],
+  [deckHeight, boxAtPond(34.17, 27.24, 34.65, 29.12)],
+  [deckHeight, boxAtPond(9.21, 48.14, 10.93, 50.06)],
+  [(deckHeight + 0.66) / 2, boxAtPond(1.72, 48.2, 4.129, 53.28)],
+]
+// Only the stair and its landing can be stepped on from water level.
+// The rest of the bridge needs an elevated approach.
+export const returnStair = rotateSecond([
+  [1.18, 47.65],
+  [9.25, 47.65],
+  [9.25, 50.91],
+  [13.95, 50.91],
+  [13.95, 53.82],
+  [1.18, 53.82],
+])
 // The bridge crosses a single stepped basin. The paved peninsula
 // projects from its south side and the pergola sits at the bend.
 export const pond = [
@@ -121,8 +159,11 @@ export const pond = [
   [-39.84, 32.53],
   [-18.41, 53.96],
   [-1.42, 36.97],
-  [48.31, 36.97],
-  [54.31, 42.97],
+  [42.92, 36.97],
+  [42.92, 40.22],
+  [51.88, 40.22],
+  [51.88, 45.49],
+  [54.31, 45.49],
   [54.31, 67.46],
   [38.14, 67.46],
   [38.14, 48.63],
@@ -135,7 +176,7 @@ export const pond = [
   [-32.57, 67.46],
 ]
 export const pondOutline = rotateSecond(pond)
-export const monument = [31.59, 54.12]
+export const monument = [34.12, 52.38]
 export function atWaterCourt(x, z) {
   if (x < 96 || x > 225 || z < 47 || z > 160) return false
   const u = (x - 129 - z + 70) * Math.SQRT1_2,
