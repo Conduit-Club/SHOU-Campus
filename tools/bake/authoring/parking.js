@@ -1,6 +1,7 @@
 import { D, cos, sin, offset, inside } from './geometry.js'
 import { sitePoint, civicCourt } from './research-plan.js'
 import { inGym } from './gym-plan.js'
+import { atSixth, chargingRow } from './sixth-court-plan.js'
 import { atPond } from './first-plan.js'
 
 // The three rails, the hedge between them and the beds against the
@@ -78,8 +79,9 @@ export const parkingRows = [
   ...[37.98, 48.46, 58.94].map((z) => paved(-53.07, z, 3, 90, 0.32)),
   paved(-53.07, 68.11, 2, 90, 0.32),
   // The west stand and the north turn of the east track.
-  row(332.76, 189.33, 13, 45),
-  row(337.12, 198.07, 10, 45),
+  paved(...atSixth(chargingRow.u, chargingRow.v), chargingRow.count, 45, 0.53),
+  paved(...atSixth(0.72, 0.67), 13, 45, 0.49),
+  paved(...atSixth(-3.88, 11.08), 10, 45, 0.36),
   row(412.07, 110.14, 10, 45),
   // North teaching precinct. Leave the lobby steps and the opening
   // of the library garden clear. The eastern lot follows the fence.
@@ -141,14 +143,8 @@ export const aisles = [
       [433.62, 86.04],
     ],
   ],
-  [
-    3.72,
-    [
-      [318.26, 210.38],
-      [349.24, 179.4],
-      [356.36, 180.1],
-    ],
-  ],
+  [4.63, [atSixth(-19.78, -4.82), atSixth(18.46, -4.82)]],
+  [4.48, [atSixth(-19.78, 5.92), atSixth(18.76, 5.92)]],
   [
     4.87,
     [

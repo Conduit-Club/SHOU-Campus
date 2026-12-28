@@ -74,6 +74,7 @@ import {
   atDoor,
 } from './faculty-plan.js'
 import { lakePlan, lakeDoors, lakePads } from './lakefront-plan.js'
+import { atSixth, sixthParking, inSixthCourt, sixthTrees } from './sixth-court-plan.js'
 import { inBays, inAisle, aisles } from './parking.js'
 import {
   clearNorthBed,
@@ -175,21 +176,15 @@ const sixthApron = [
   [362.65, 239.35],
   [357.89, 228.55],
   [355.44, 219.47],
-  [347.43, 207.1],
-  [346.91, 185.4],
-  [353.85, 175.52],
+  atSixth(-0.22, 30.26),
+  atSixth(1.79, 27.98),
+  atSixth(5, 22.53),
+  atSixth(17.01, 10.81),
+  atSixth(26.35, 4.55),
   [357.47, 162.28],
   [361.6, 152.91],
   [369.17, 140.96],
   [380.27, 128.75],
-]
-const sixthParking = [
-  [316.9, 206.85],
-  [339.27, 184.41],
-  [348.19, 173.71],
-  [355.95, 178.83],
-  [356.48, 201.74],
-  [336.86, 225.51],
 ]
 export function trackClearance(x, z, [cx, cz]) {
   const u = x - cx,
@@ -845,6 +840,7 @@ const trees = source.trees
     )
       return false
     const [tx, tz] = vergePoint(x, z) ?? [x, z]
+    if (inSixthCourt(tx, tz)) return false
     if (inWestAccess(tx, tz) || inBays(tx, tz, 1.41) || inAisle(tx, tz)) return false
     if (onSideCrossing(x, z, 1.3)) return false
     if (z < -460 && (besideGate(x, z, 1) || (x > -96 && x < -38 && z > -491.5 && z < -463.94))) return false
@@ -1124,6 +1120,7 @@ for (const [u, v, h] of courtEight.pits) trees.push([...courtEight.point(u, v), 
 // Bring the east pavement between the boom post and the folded steel
 // rail, then around the row of cones outside the main gate.
 function alignDrive(id, line) {
+  if (id === 1317049177) return [line[0], atSixth(0.3, 22.72), atSixth(-23.21, 22.73)]
   if (id === 1370600649) {
     const [x, z, yaw] = theatreLot
     return lotDrive.map(([u, v]) => sitePoint({ x, z, yaw }, u, v)).reverse()
@@ -1216,6 +1213,7 @@ roads.push([-1880, '', 'path', 1.46, northTrail, 1])
 roads.push([-1881, '', 'path', 2.47, hutAccess, 1])
 roads.push([-1882, '', 'path', 2.52, lakeLink, 1, 1])
 roads.push([-1897, '', 'path', archiveWidth, archiveWalk, 1])
+roads.push([-1899, '', 'path', 2.11, [atSixth(-28.52, -6.54), atSixth(-46.31, 0.91)], 1])
 roads.push([-1898, '', 'path', 2.6, flagPaths[1], 1])
 roads.push(...oceanDrives, ...northDrives, ...pierApproach, ...gardenWalks, ...mingPaths)
 for (const [i, [width, path]] of courtLinks.entries()) roads.push([-1814 - i, '', 'path', width, path, 1])
@@ -1297,15 +1295,19 @@ surfaces.plaza = surfaces.plaza
     // The linked labs face one continuous apron across Xuehai Road.
     // Remove the thin doubled-back slot from the old footprint.
     if (p.some(([x, z]) => x === -94.26 && z === 246.54)) return [[...p.slice(0, 10), ...p.slice(19)]]
-    // Trim the old activity centre slab along the diagonal drive. Its
-    // rectangular corner poked into the tree belt below the west stand.
+    // The forecourt meets Zhixing Road squarely. Leave two planted
+    // beds either side, including the path back to Muhai Bridge.
     if (p.some(([x, z]) => x === 357.5 && z === 229.46))
       return [
         p.flatMap(([x, z]) =>
           x === 357.5 && z === 229.46
             ? [
-                [342.66, z],
-                [x, 244.3],
+                atSixth(-44.66, 6.14),
+                atSixth(-44.66, 32.94),
+                atSixth(-27.09, 32.94),
+                atSixth(-27.09, 63.67),
+                atSixth(-46.18, 63.67),
+                atSixth(-46.18, 85.72),
               ]
             : [[x, z]]
         ),
@@ -1404,7 +1406,6 @@ surfaces.plaza.push(
   [shape(197.2, -459.9, 18.2, 73.9, (-2.65 * PI) / 180)],
   [shape(...sitePoint(civicCourt, 26.74, -31.66), 51.35, 32.9, civicCourt.yaw)],
   [shape(-144.5, -239.64, 32.97, 26.84, (25 * PI) / 180)],
-  [shape(334.8, 193.72, 35.61, 15.52, PI / 4)],
   [shape(411.35, 109.42, 29.4, 7.8, PI / 4)],
   [shape(-8.86, -347.93, 30.78, 16.3, (35 * PI) / 180)],
   [shape(145.6, -415, 62, 15.61)],
@@ -1478,6 +1479,7 @@ const forecourts = [
   // separated from the sixth teaching block by a strip of grass.
   sixthApron,
   sixthParking,
+  [atSixth(-52.1, -2.21), atSixth(-44.66, -1.73), atSixth(-44.66, 7.48), atSixth(-52.1, 7.48)],
   // The dark service path beside the tent meets the light paving
   // along one oblique edge. Close the two old rectangular notches.
   [
@@ -1617,6 +1619,7 @@ export const atlas = {
     ]),
     ...clearTrunks(lifeTrees(trees), roads, bounds),
     ...libraryTrees,
+    ...sixthTrees,
   ]),
   roads,
   surfaces,

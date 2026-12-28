@@ -28,6 +28,7 @@ import { parkBridge } from '../tools/bake/authoring/paths.js'
 import { strip } from '../tools/bake/authoring/paving.js'
 import { yards } from '../tools/bake/authoring/workyards.js'
 import { hallBays, hallPortal, inQuay } from '../tools/bake/authoring/service-plan.js'
+import { sixthCourt } from '../tools/bake/authoring/sixth-court-plan.js'
 import { parkingRows, aisles, cycleRows } from '../tools/bake/authoring/parking.js'
 import { retailPlan, fromStreet, arcadeBays } from '../tools/bake/authoring/shangyuan-plan.js'
 import { offset, mix2, len, spaced } from '../tools/bake/authoring/geometry.js'
@@ -1146,6 +1147,35 @@ for (let i = -8; i <= 8; i += 0.5) {
   for (const s of [-1, 1]) pass(junction[0] + i, junction[1] + s * i, 'Gate 6 junction')
 }
 const plaza = await meshes('plaza')
+// Test the actual exported posts and pedestals against both ends
+// and all four corners of the cars. Count charging screens separately
+// from the supports, which are shared between bays.
+function checkChargingCourt() {
+  let posts = 0,
+    chargers = 0
+  for (const node of plaza.filter((p) => p.getName().startsWith('公共空间 · '))) {
+    const group = node.getExtension('EXT_mesh_gpu_instancing')
+    if (!group) continue
+    const tr = group.getAttribute('TRANSLATION'),
+      scale = group.getAttribute('SCALE')
+    for (let j = 0; j < tr.getCount(); j++) {
+      const [x, y, z] = tr.getElement(j, [])
+      const u = (x - sixthCourt.x - z + sixthCourt.z) * Math.SQRT1_2,
+        v = (x - sixthCourt.x + z - sixthCourt.z) * Math.SQRT1_2
+      if (u < -14.7 || u > 19.8 || v < -13.71 || v > -7.09) continue
+      const [w, h, d] = scale.getElement(j, [])
+      if (Math.abs(h - 0.324) < 0.001 && Math.abs(y - 1.317) < 0.001) chargers++
+      if (h > 2.5 && w < 0.2 && Math.abs(v + 10.31) < 0.02) posts++
+      if (y - h / 2 > 1.86 || y + h / 2 < 0.274) continue
+      const [, s, , c] = group.getAttribute('ROTATION').getElement(j, [])
+      checkRectangle(x, z, 2 * Math.atan2(s, c), w / 2, d / 2, lanesAndBuildings)
+      checkRectangle(x, z, 2 * Math.atan2(s, c), w / 2, d / 2, trees)
+    }
+  }
+  assert.equal(chargers, 12, 'West stand charging points')
+  assert.equal(posts, 5, 'West stand shelter supports')
+}
+checkChargingCourt()
 assert(points(plaza, /六号门 · .* · asphalt/).every(([, y]) => y < 0.15))
 // Measure the actual roof and paint in the files. Moving a pin or changing
 // a label cannot satisfy these survey checks.

@@ -9,6 +9,7 @@ import { facultyEntries } from './faculty-plan.js'
 import { galleryFive, lakeEntries } from './lakefront-plan.js'
 import { inCourt } from './classroom-plan.js'
 import { inGym } from './gym-plan.js'
+import { atSixth } from './sixth-court-plan.js'
 import { atPond, monument } from './first-plan.js'
 import { eastEntries, fieldPaths } from './enclosure-plan.js'
 import { labMoon, westBuildings, westApproach } from './west-plan.js'
@@ -109,11 +110,20 @@ const catalog = [
     '西看台楼梯 西看台通道 第六教学楼外廊 六教北楼梯 双向楼梯',
   ],
   [
+    'sixthCharger',
+    '东体育场充电桩',
+    '牧海桥旁，西看台外广场',
+    [327.28, 3.72, 180.46],
+    [315.27, 8.45, 206.91, 325.96, 2.03, 184.02, 48],
+    [...atSixth(-12.9, -4.7), ...atSixth(-3.71, -11.43), 1.78],
+    '六教车棚 六教停车场 西看台停车场 新能源汽车充电桩 光伏车棚',
+  ],
+  [
     'clinic',
     '校门诊部',
     '西看台南侧一楼外廊（门位待核）',
     [366.44, 4.56, 228.62],
-    [355.4, 3.94, 227, 367.54, 3.16, 228.47, 53],
+    [358.16, 3.48, 226.42, 367.54, 3.16, 228.47, 54],
     [361.014, 231.08, 369.97, 227.04, 5.03],
     '校医院 校医务室 校内门诊部 医疗点 西看台下',
   ],

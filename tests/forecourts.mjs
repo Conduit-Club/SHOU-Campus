@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { Matrix4, Ray, Vector3 } from 'three'
+import { atSixth, canalHedge, standHedge } from '../tools/bake/authoring/sixth-court-plan.js'
 import { onStair } from '../tools/bake/authoring/stand-east-plan.js'
 import { atFlag, inlet, dedication, toBridge, plazaArc } from '../tools/bake/authoring/plaza-plan.js'
 import { moonWalk, lifeCourt } from '../tools/bake/authoring/west-plan.js'
@@ -556,6 +557,22 @@ function checkLibrary(walker, floor) {
 // the seam between a forecourt and the street can be easy to step over.
 function checkJoints(floor) {
   const cover = (x, z) => assert.doesNotMatch(floor(x, z).surface, softGround, 'Paving joint ' + [x, z])
+  // The inside of each bend is paved right up to the edge of the
+  // planting. Check all the way around the curved ends, not just one ray.
+  for (const [hedge, sign, half] of [
+    [canalHedge, 1, 0.71],
+    [standHedge, -1, 1.035],
+  ]) {
+    for (const gap of [0.149, 0.251, 0.512, 0.896])
+      spaced(offset(hedge, sign * (half + gap)), 0.086, ([u, v]) => cover(...atSixth(u, v)), 0.09)
+  }
+  for (const [u, v] of [
+    [28, -7.5],
+    [-9.31, 31.6],
+    [-39, 12.62],
+    [-37.33, 74.33],
+  ])
+    assert.match(floor(...atSixth(u, v)).surface, softGround, 'Lost bank beside Muhai Bridge ' + [u, v])
   // Follow the east edge of the entrance fan all the way along
   // the treads and the intermediate landing. The kerb is continuous.
   const end = { x: 17.7, z: 14.95, yaw: (102.4 * Math.PI) / 180 }
@@ -1051,6 +1068,29 @@ export function checkForecourts(walker, nodes, places, layout, street, markings)
     ],
     ['Shared teaching avenue', inCourt(-4.84, -56.2), inCourt(-4.84, 67.21)],
     ['Third teaching moon door', inCourt(-88.9, 30.88), inCourt(-85.17, 30.88)],
+    ...[-4.82, 5.92, 18.65].flatMap((v, i) =>
+      [-1.36, 0, 1.36].map((d) => [
+        'Sixth court aisle ' + [i, d],
+        atSixth(-17.89, v + d),
+        atSixth(i === 2 ? 12.02 : 18.95, v + d),
+      ])
+    ),
+    [
+      'Muhai to activity centre',
+      atSixth(-28.52, -6.54),
+      atSixth(-46.31, 0.91),
+      atSixth(-50.14, 2.63),
+      atSixth(-50.14, 43),
+      atSixth(-66.04, 51.39),
+    ],
+    [
+      'Sixth court to clinic',
+      atSixth(-17.84, 22.73),
+      atSixth(0.3, 22.72),
+      atSixth(7.54, 25.31),
+      atSixth(-3.33, 38.32),
+      atSixth(-8.28, 46.61),
+    ],
     ['Arcade below the stand', [368.5, 176], [368.5, 213]],
     ['Library to Banyue promenade', ...toBridge, ...road(-1882), [140.12, -124.1]],
     ...[

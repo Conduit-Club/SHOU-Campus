@@ -6,6 +6,7 @@ import { eastPlots, flowerPlot } from './research-plan.js'
 import { entrySteps } from './entry-steps.js'
 import { squareTrees, onSideCrossing, crossings, onCrossing, inTraffic } from './layout.js'
 import { treeWells as apronWells } from './verges.js'
+import { sixthForecourt } from './sixth-court.js'
 import { cycleRows } from './parking.js'
 import { canvas } from './materials.js'
 import { patrolVessel } from './patrol-vessel.js'
@@ -382,6 +383,7 @@ export function makeCommons(mats) {
     flush()
   }
   const signs = [1, -1]
+  sixthForecourt(g)
   libraryPlaza(g)
   jingWalk(g)
   mingWalk(g)
