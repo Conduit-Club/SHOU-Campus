@@ -1,6 +1,8 @@
+import { stairSlab, straightStair } from './stand-trim.js'
 import { span } from './fabric.js'
 import { PI } from './geometry.js'
-import { stands, sixthGallery } from './layout.js'
+import { eastTrack, eastBay, eastRear } from './stand-east.js'
+import { stands, sixthGallery, eastGallery } from './layout.js'
 import { standDeck as deck } from './stand-rows.js'
 import { standEnds, entrySigns, grandstandTiers } from './stand-seating.js'
 import { galleryLevel, standFlight } from './stand-plan.js'
@@ -42,7 +44,7 @@ function envelope(g, plan) {
   const shell = curve(wall),
     edge = seating.edge,
     grade = (seating.highest - deck) / (wall(0) - edge)
-  const base = [[-half, front], ...shell, [half, front]]
+  const base = west ? [[-half, front], ...shell, [half, front]] : eastGallery.shell
   g.prism('concrete', base, 0.066, deck - 0.066, white, 'stone', 0xb0a598)
   const pt = ([u, v], h) => [u, h, v]
   const lip = ([u, v]) => [u, deck + (v - edge) * grade + 0.85, v]
@@ -52,27 +54,16 @@ function envelope(g, plan) {
       l = lip(p),
       r = lip(q)
     if (west) classroomBay(g, i, p, q, l, r, deck)
-    else g.face('concrete', [pt(p, deck), pt(q, deck), r, l], white)
+    else eastBay(g, i, p, q, l, r, deck)
     g.beam('metal', l, r, 0.46, 0.18, white)
     g.beam('solid', pt(p, l[1] - 0.56), pt(q, r[1] - 0.56), 0.27, 0.99, 0xe7e4dd)
-    span(g, p, q, (w) => {
-      const top = Math.min(l[1], r[1])
-      g.trim(-w / 2, 0.08, 0.08, 0.32, west ? 3.99 : l[1] - 0.27, 0.45, white)
-      const middle = Math.abs(i + 1 - shell.length / 2) <= 0.5
-      if (middle || i % 7 === 3) shopfront(g, w - 0.58, 0.14, 0.07, 2.94, i, true)
-      else windowBay(g, w - 0.68, 1.11, 0.05, 1.81, i % 5 === 1)
-      if (west) return
-      if (top > 7.94) {
-        windowBay(g, w - 0.68, 5.22, 0.066, 1.85, i % 6 === 1)
-        g.trim(0, 7.35, 0.26, w + 0.14, 0.12, 0.78, 0xc0c7c8)
-      }
-      if (top > 11.04) windowBay(g, w - 0.42, 8.62, 0.06, 1.93, i % 7 === 4)
-      if (top > 12.05) {
-        const H = top - 11.42
-        g.trim(0, 11.01, 0.04, w - 0.51, H, 0.11, 0xdddcd4)
-        for (let j = -2; j <= 2; j++) g.trim((j * w) / 6, 11.01, 0.108, 0.05, H, 0.055, 0xcfcfc9)
-      }
-    })
+    if (west)
+      span(g, p, q, (w) => {
+        g.trim(-w / 2, 0.08, 0.08, 0.32, 3.99, 0.45, white)
+        const middle = Math.abs(i + 1 - shell.length / 2) <= 0.5
+        if (middle || i % 7 === 3) shopfront(g, w - 0.58, 0.14, 0.07, 2.94, i, true)
+        else windowBay(g, w - 0.68, 1.11, 0.05, 1.81, i % 5 === 1)
+      })
   }
   for (const s of sides) {
     const p = [s * half, wall(half)],
@@ -84,17 +75,21 @@ function envelope(g, plan) {
     g.beam('solid', [s * half, deck + 0.85, edge], t, 0.39, 0.27, white)
     g.trim(s * half, 0.08, p[1], 0.33, t[1] - 0.19, 0.49, white)
   }
-  const n = west ? 26 : 16,
+  if (!west) eastRear(g)
+  const n = 26,
     panel = (half * 2) / n
   g.frame(0, front, PI, () => {
-    g.trim(0, 0.09, 0, 2 * half, 0.46, 0.27, 0x797a75)
-    for (let i = 0; i < n; i++) {
-      g.frame((i + 0.5 - n / 2) * panel, 0, 0, () => {
-        if (i % 6 === 0 || i === n - 1 || i === n / 2) shopfront(g, panel - 0.61, 0.12, 0.08, 2.86, i)
-        else windowBay(g, panel - 0.66, 1.17, 0.064, 1.5, i % 3 === 0)
-        g.trim(-panel / 2, 0.08, 0.14, 0.39, deck - 0.08, 0.39, fascia)
-        g.trim(0, deck, 0.24, 0.064, 0.94, 0.081, frame)
-      })
+    if (!west) eastTrack(g, half, deck)
+    else {
+      g.trim(0, 0.09, 0, 2 * half, 0.46, 0.27, 0x797a75)
+      for (let i = 0; i < n; i++) {
+        g.frame((i + 0.5 - n / 2) * panel, 0, 0, () => {
+          if (i % 6 === 0 || i === n - 1 || i === n / 2) shopfront(g, panel - 0.61, 0.12, 0.08, 2.86, i)
+          else windowBay(g, panel - 0.66, 1.17, 0.064, 1.5, i % 3 === 0)
+          g.trim(-panel / 2, 0.08, 0.14, 0.39, deck - 0.08, 0.39, fascia)
+          g.trim(0, deck, 0.24, 0.064, 0.94, 0.081, frame)
+        })
+      }
     }
     g.trim(0, deck - 0.35, 0, 2 * half + 0.67, 0.4, 0.91, white)
     for (const y of [0.47, 0.94]) g.trim(0, deck + y, 0.24, 2 * half, 0.055, 0.064, frame)
@@ -111,7 +106,7 @@ function stairRail(g, x0, x1, high, low, z, middle) {
   line(0.96, 0.076, 0.072, rail)
   if (!middle) {
     line(0.18, 0.082, 0.061, baluster)
-    line(-0.22, 0.16, 0.64, 0xdfdbd0)
+    stairSlab(g, straightStair, x0, x1, high, low, z, 0.16, 0.57, 0.11, 0xdfdbd0)
   }
   for (let i = 0; i <= pieces; i++) {
     const u = i / pieces

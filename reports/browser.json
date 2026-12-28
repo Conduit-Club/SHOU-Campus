@@ -33,6 +33,7 @@
     "六教外廊 resolves to sixthGallery",
     "东看台 resolves to standEast",
     "看台座席 resolves to standEast",
+    "东体弧形楼梯 resolves to stadiumStair",
     "图文北门 resolves to libraryNorth",
     "校史馆外楼梯 resolves to archiveStair",
     "C楼月洞门 resolves to cMoon",
@@ -407,13 +408,14 @@
         "/models/campus/sports.glb",
         "/models/campus/landmark.glb",
         "/models/campus/bridges.glb",
-        "/models/campus/sports.glb",
         "/models/campus/housing.glb",
-        "/models/campus/housing.glb",
-        "/models/campus/landmark.glb",
+        "/models/campus/district.glb",
         "/models/campus/housing.glb",
         "/models/campus/landmark.glb",
+        "/models/campus/landmark.glb",
         "/models/campus/sports.glb",
+        "/models/campus/sports.glb",
+        "/models/campus/landmark.glb",
         "/models/campus/district.glb",
         "/models/campus/sports.glb",
         "/models/campus/landmark.glb",
@@ -421,16 +423,15 @@
         "/models/campus/landmark.glb",
         "/models/campus/housing.glb",
         "/models/campus/landmark.glb",
-        "/models/campus/landmark.glb",
         "/models/campus/sports.glb",
-        "/models/campus/district.glb",
         "/models/campus/landmark.glb",
         "/models/campus/sports.glb",
         "/models/campus/landmark.glb",
         "/models/campus/housing.glb",
         "/models/campus/district.glb",
+        "/models/campus/bridges.glb",
         "/models/campus/landmark.glb",
-        "/models/campus/bridges.glb"
+        "/models/campus/plaza.glb"
       ]
     }
   ],
@@ -476,7 +477,7 @@
       "id": "banyanCourt",
       "valid": true,
       "cameras": 4,
-      "moved": 3,
+      "moved": 4,
       "errors": 0,
       "geometries": 28,
       "textures": 7
@@ -512,7 +513,7 @@
       "id": "seaDiner",
       "valid": true,
       "cameras": 3,
-      "moved": 2,
+      "moved": 3,
       "errors": 0,
       "geometries": 22,
       "textures": 8
@@ -530,7 +531,7 @@
       "id": "first101",
       "valid": true,
       "cameras": 3,
-      "moved": 3,
+      "moved": 2,
       "errors": 0,
       "geometries": 28,
       "textures": 7
@@ -665,7 +666,7 @@
       "id": "second2201",
       "valid": true,
       "cameras": 3,
-      "moved": 2,
+      "moved": 3,
       "errors": 0,
       "geometries": 22,
       "textures": 9
@@ -854,7 +855,7 @@
       "id": "ocean109",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 28,
       "textures": 8
@@ -881,7 +882,7 @@
       "id": "human902",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 25,
       "textures": 8
@@ -899,7 +900,7 @@
       "id": "ai112",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 27,
       "textures": 8
@@ -917,7 +918,7 @@
       "id": "eng304",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 24,
       "textures": 7
@@ -944,7 +945,7 @@
       "id": "sea319",
       "valid": true,
       "cameras": 2,
-      "moved": 2,
+      "moved": 1,
       "errors": 0,
       "geometries": 23,
       "textures": 7
@@ -962,7 +963,7 @@
       "id": "aquatic101",
       "valid": true,
       "cameras": 2,
-      "moved": 2,
+      "moved": 1,
       "errors": 0,
       "geometries": 19,
       "textures": 7
@@ -998,7 +999,7 @@
       "id": "original",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 20,
       "textures": 8
@@ -1079,7 +1080,7 @@
       "id": "corridor",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 11,
       "textures": 6
@@ -1232,7 +1233,7 @@
       "id": "cosco",
       "valid": true,
       "cameras": 2,
-      "moved": 2,
+      "moved": 1,
       "errors": 0,
       "geometries": 14,
       "textures": 7
@@ -1309,6 +1310,13 @@
     [
       "standEast",
       "standEast",
+      null,
+      true,
+      0
+    ],
+    [
+      "stadiumStair",
+      "stadiumStair",
       null,
       true,
       0

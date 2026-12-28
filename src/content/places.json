@@ -230,6 +230,34 @@
       "external": false
     },
     {
+      "id": "stadiumStair",
+      "short": "东体弧形楼梯",
+      "title": "东体育场东侧外廊",
+      "pin": [
+        534.36,
+        6.5,
+        194.5
+      ],
+      "pose": [
+        565.7,
+        14.91,
+        216.5,
+        532.6,
+        4.35,
+        194.5,
+        46
+      ],
+      "walk": [
+        533.29,
+        212.21,
+        535.55,
+        198.5,
+        5.79
+      ],
+      "words": "东体育场外廊 东体外梯 看台背面 六号门自行车架",
+      "external": false
+    },
+    {
       "id": "living",
       "short": "学生社区",
       "title": "A 区学生公寓",
@@ -3953,10 +3981,10 @@
     "east",
     "sixthGallery",
     "standEast",
+    "stadiumStair",
     "living",
     "south",
     "hall",
-    "north",
-    "west"
+    "north"
   ]
 }

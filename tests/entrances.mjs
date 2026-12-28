@@ -1,6 +1,7 @@
 import { padApproach } from '../tools/bake/authoring/ming-plan.js'
 import assert from 'node:assert/strict'
 import { Ray, Vector3 } from 'three'
+import { onStair } from '../tools/bake/authoring/stand-east-plan.js'
 import { stands } from '../tools/bake/authoring/layout.js'
 import { atPond } from '../tools/bake/authoring/first-plan.js'
 import { inlet, plazaArc } from '../tools/bake/authoring/plaza-plan.js'
@@ -225,7 +226,59 @@ function checkTeachingBridge(walker) {
 // Both projecting balconies on the west stand have a flight at each
 // end. Cross both intermediate landings, turn onto the long gallery,
 // then descend using the opposite stair. The arcade below stays open.
+function checkEastGallery(walker) {
+  const { world, seating } = stands[1]
+  const at = (s, v) => world(onStair(s, v))
+  const to = (u, v, y = 4.45) => advance(walker, world([u, v]), y, 'East gallery ' + [u, v])
+  for (const side of [-1, 1])
+    for (const across of [-1.012, 1.012]) {
+      // Climb from each end on both sides of the middle rail, cross
+      // all three openings and return down the opposite end.
+      const run = [
+        [15.42, 0.083],
+        [13.61, 0.083],
+        [11.142, 1.17475],
+        [8.281, 2.2665],
+        [5.146, 3.35825],
+        [2.795, 4.45],
+        [0, 4.45],
+      ]
+      const follow = (dir, steps) => {
+        for (const [s, h] of steps) advance(walker, at(dir * s, across), h, 'East stair ' + [dir, s, across])
+      }
+      assert(walker.teleport(...at(side * 16.45, across), ...at(side * 12, across)))
+      walker.north()
+      follow(side, run)
+      to(0, 75.22)
+      walker.move(1, 0, 2.55)
+      assert(walker.pos.x < 536.04 && walker.pos.y > 6.11, 'Over east landing edge')
+      to(0, 69.15)
+      for (const { u } of seating.portals) {
+        to(u, 68.37)
+        to(u, 61.27, seating.crossHeight)
+        to(u, 68.37)
+      }
+      to(0, 69.15)
+      follow(-side, run.slice().reverse())
+    }
+  for (const s of [-1, 1]) {
+    for (const [u, outer, inner] of [
+      [1.98, 78.29, 73.57],
+      [14.35, 77.33, 72.22],
+      [22.55, 75.34, 70.15],
+      [32.27, 69.1, 62.78],
+    ])
+      walk(walker, world([s * u, outer]), world([s * u, inner]), 0.083, 'Under east gallery ' + [u, s])
+  }
+  for (const s of [-1, 1])
+    for (const u of [0, 32.31]) {
+      walk(walker, world([s * u, 48]), world([s * u, 54.37]), 0.083, 'Track entrance')
+      assert.equal(walker.at(...world([s * u, 55.58])), null, 'East track door')
+    }
+}
+
 export function checkStand(walker) {
+  checkEastGallery(walker)
   for (const stand of stands) checkSpectators(walker, stand)
   const stair = (side) => facing(370.048, 194.5 + side * 32.5, Math.atan((side * 29.45) / 65) - Math.PI / 2)
   const level = 4.45,
@@ -321,7 +374,7 @@ function checkSpectators(walker, { west, half, front, world, seating }) {
     for (const { u, finish, bay } of portals) {
       move(u, middle, crossHeight)
       move(u, finish - 0.049, 4.45)
-      if (bay === undefined) {
+      if (west && bay === undefined) {
         move(u, finish + 0.63, 4.45)
         const [x, z] = world([u, finish + 0.63])
         walker.move(west ? -1 : 1, 0, 3)

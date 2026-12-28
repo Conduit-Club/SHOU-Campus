@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { stairSlab } from './stand-trim.js'
 import { span } from './fabric.js'
 import { shopfront } from './architecture.js'
 import { canvas, texture } from './materials.js'
@@ -130,7 +131,7 @@ function portal(g, plan, { u, number, bay, finish, steps, back, bottom }) {
   }
   const lamp = (a, b) => g.unit('illuminated', a, head - 0.094, b, 1.26, 0.082, 0.26, 0xe2dfd4)
   lamp((p[0] + q[0] + 2 * u) / 4, (p[1] + q[1] + 2 * finish) / 4)
-  if (bay === undefined) {
+  if (plan.west && bay === undefined) {
     span(g, q, p, (len) => {
       g.trim(0, bottom, 0, len, head - bottom, 0.22, white)
       shopfront(g, len - 0.27, bottom + 0.01, 0.092, 2.56, number)
@@ -276,7 +277,7 @@ export function standEnds(g, { half, front }) {
       g.tread(u, level - 0.37, top + (i + 0.5) * going, width, 0.37, going, 0xcec7bd)
     }
     for (const x of [lip, s * half]) {
-      g.beam('solid', [x, deck + 0.12, top], [x, 0.203, toe], 0.144, 1.395, white)
+      stairSlab(g, (s, v) => [-v, s], top, toe, deck, 0.083, -x, 0.144, 0.684, 0.73, white)
       g.beam('metal', [x, deck + 0.928, top], [x, 1.011, toe], 0.068, 0.081, rail)
       for (let i = 0; i <= 5; i++)
         g.trim(x, deck + 0.716 - (i * rise * count) / 5, top + (i * going * count) / 5, 0.051, 0.23, 0.058, rail)

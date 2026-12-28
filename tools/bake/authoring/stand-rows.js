@@ -1,3 +1,4 @@
+import { eastPassage } from './stand-east-plan.js'
 import { galleryLevel, recessDepth } from './stand-plan.js'
 
 export const standDeck = 3.63
@@ -84,7 +85,13 @@ export function seatPlan({ half, west, front, wall, curve, world, pitch, rise })
     })
     band(crossHeight, u - 0.91, u + 0.91, crossEnd, upper)
     let back
-    if (bay !== undefined) {
+    if (!west) {
+      back = [
+        [u - entryHalf, eastPassage],
+        [u + entryHalf, eastPassage],
+      ]
+      band(bottom, u - 0.91, u + 0.91, finish, eastPassage + 0.94)
+    } else if (bay !== undefined) {
       back = [shell[bay], shell[bay + 1]].map(([x, z]) => [x, z - recessDepth])
       const door = back.map(([x], j) => {
         const u = x + (j ? -0.68 : 0.68)

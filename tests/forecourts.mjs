@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
 import { Matrix4, Ray, Vector3 } from 'three'
+import { onStair } from '../tools/bake/authoring/stand-east-plan.js'
 import { atFlag, inlet, dedication, toBridge, plazaArc } from '../tools/bake/authoring/plaza-plan.js'
 import { moonWalk, lifeCourt } from '../tools/bake/authoring/west-plan.js'
 import { atPond } from '../tools/bake/authoring/first-plan.js'
 import { inCourt, basins } from '../tools/bake/authoring/classroom-plan.js'
 import {
   atlas,
+  stands,
   crossings,
   onCrossing,
   gateOne,
@@ -38,6 +40,8 @@ function floorProbe(nodes, paintOnly = false) {
     )
       continue
     if (node.getExtension('EXT_mesh_gpu_instancing')) continue
+    const maximum =
+      node.getName() === '东看台 · 弧形楼梯 · stone' ? 4.46 : node.getName().includes('国旗台') ? 1.6 : 1.36
     const minimum = / · (下沉楼梯|临水台阶|错层花坛|湖岸木栈道) · /.test(node.getName())
       ? -3.5
       : node.getName().startsWith('半月桥 · ')
@@ -54,7 +58,7 @@ function floorProbe(nodes, paintOnly = false) {
       const vertex = (i) => new Vector3(...pos.getElement(indices?.[i] ?? i, [])).applyMatrix4(matrix)
       for (let j = 0; j < (indices?.length ?? pos.getCount()); j += 3) {
         const a = vertex(j)
-        if (a.y < minimum || a.y > (node.getName().includes('国旗台') ? 1.6 : 1.36)) continue
+        if (a.y < minimum || a.y > maximum) continue
         const b = vertex(j + 1),
           c = vertex(j + 2)
         if (!graded && (Math.abs(b.y - a.y) > 0.001 || Math.abs(c.y - a.y) > 0.001)) continue
@@ -336,6 +340,30 @@ function checkGalleryMeshes(nodes, layout) {
         'Gallery GLB mismatch ' + tread
       )
   }
+}
+
+function checkEastSteps(walker, floor) {
+  // Test all 56 annular treads and both intermediate landings where
+  // the chord is shortest and longest. Use the actual GLB, then verify
+  // the clear paving below the top landing and outside the bike rails.
+  const test = (s, d, y) => {
+    const p = stands[1].world(onStair(s, d))
+    const { surface, height } = floor(...p, 4.62)
+    assert(surface === 'stone' && Math.abs(height - y) < 0.002, 'Curved step surface ' + [p, height, y])
+    assert(Math.abs((walker.at(...p) ?? -1) - y) < 0.002, 'Curved step walking height ' + [p, y])
+  }
+  for (const dir of [-1, 1])
+    for (const d of [-1.58, -0.56, 0.56, 1.58]) {
+      test(dir * 8.306, d, 2.2665)
+      for (let j = 0; j < 28; j++)
+        test(dir * (3.04 + (j + 0.5) * 0.324 + (j >= 14 ? 1.46 : 0)), d, 4.45 - ((j + 1) * 4.367) / 28)
+    }
+  for (const z of [192.5, 196.5])
+    for (let x = 533.3; x < 539.9; x += 0.085)
+      assert.equal(floor(x, z).surface, 'paving', 'Under east landing ' + [x, z])
+  for (const z of [180.12, 183.75, 188.13, 191.43])
+    for (let x = 536.58; x < 546.15; x += 0.1)
+      assert.doesNotMatch(floor(x, z).surface, softGround, 'Bike apron ' + [x, z])
 }
 
 function checkLibrary(walker, floor) {
@@ -791,6 +819,7 @@ export function checkForecourts(walker, nodes, places, layout, street, markings)
       JSON.stringify(misplaced.slice(0, 10).map(([x, z]) => [x, z, floor(x, z).surface]))
   )
   checkGalleryMeshes(nodes, layout)
+  checkEastSteps(walker, floor)
   checkRoads(layout, floor)
   checkCrossings(walker, floor, street, markings)
   checkSpans(layout, walker, floor)
@@ -1144,6 +1173,7 @@ export function checkForecourts(walker, nodes, places, layout, street, markings)
     'c6',
     'sixthGallery',
     'standEast',
+    'stadiumStair',
     'class',
     'hall',
     'north',

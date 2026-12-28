@@ -13,7 +13,7 @@
 | 编号 | 建筑或分段 | 中心 X | 中心 Z | 长 × 宽 | 长宽比 | 长轴 | 顶高 | 近景 | 远景 |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 0 | [西看台 · 第六教学楼](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89611%2C30.88405%2C19&mode=explore&active=12718) | 383.6 | 194.5 | 130.0 × 42.0 | 3.09 | 0.0° | 21.0 | 100.00% | 99.82% |
-| 1 | [东看台](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89757%2C30.88405%2C19&mode=explore&active=12718) | 522.8 | 194.5 | 82.0 × 18.6 | 4.40 | 0.0° | 13.3 | 100.00% | 100.00% |
+| 1 | [东看台](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89757%2C30.88405%2C19&mode=explore&active=12718) | 522.8 | 194.5 | 82.0 × 18.6 | 4.40 | 0.0° | 13.3 | 100.00% | 99.92% |
 | 2 | [快递中心](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89291%2C30.87968%2C19&mode=explore&active=12718) | 77.1 | 679.0 | 20.8 × 20.6 | 1.01 | 0.5° | 5.2 | 100.00% | 100.00% |
 | 3 | [四号门](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89398%2C30.88043%2C19&mode=explore&active=12718) | 179.6 | 595.9 | 8.8 × 5.1 | 1.73 | 0.0° | 4.5 | 100.00% | 100.00% |
 | 4 | [第三餐厅](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89191%2C30.88935%2C19&mode=explore&active=12718) | -17.7 | -393.2 | 67.9 × 64.1 | 1.06 | 90.6° | 16.8 | 100.00% | 100.00% |

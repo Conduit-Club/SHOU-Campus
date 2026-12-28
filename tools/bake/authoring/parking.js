@@ -27,6 +27,11 @@ export const cycleRows = [
   [-351.91, 82.08, -90, 2],
   [-287.51, 44.29, 0, 3],
   [-287.51, 60.79, 180, 3],
+  // Three uncovered ranks against the fence by Gate 6, outside
+  // the curved walk behind the short stand (DJI_0186 at 01:54).
+  [543.41, 181.69, 6.7, 2],
+  [544.14, 185.89, 185, 2],
+  [544.63, 190.58, 3.6, 2],
 ].map(([x, z, angle, n, cover]) => ({
   x,
   z,

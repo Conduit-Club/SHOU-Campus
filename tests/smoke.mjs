@@ -172,6 +172,7 @@ async function desktop(browser, url) {
     ['六教外廊', 'sixthGallery'],
     ['东看台', 'standEast'],
     ['看台座席', 'standEast'],
+    ['东体弧形楼梯', 'stadiumStair'],
     ['图文北门', 'libraryNorth'],
     ['校史馆外楼梯', 'archiveStair'],
     ['C楼月洞门', 'cMoon'],

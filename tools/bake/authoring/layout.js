@@ -1,5 +1,6 @@
 import source from '../assets/atlas.json' with { type: 'json' }
 import { PI, arc, cos, sin, smooth, inside } from './geometry.js'
+import { shortGallery } from './stand-east-plan.js'
 import { teachingGallery } from './stand-plan.js'
 import { seatPlan } from './stand-rows.js'
 import { firstPlan, secondPlan, bridgeOutline, teachingWalks, atWaterCourt } from './first-plan.js'
@@ -164,6 +165,7 @@ export const stands = [-1, 1].map((side) => {
   return { ...plan, seating: seatPlan(plan) }
 })
 export const sixthGallery = teachingGallery(stands[0])
+export const eastGallery = shortGallery(stands[1])
 const standWalk = stands[0].curve((u) => stands[0].wall(u) - 0.26).map(stands[0].world)
 const sixthApron = [
   ...standWalk,
@@ -542,8 +544,8 @@ const buildings = source.buildings.map((b) => {
       ...b,
       geo: [[stands[b.id].outline]],
       h: b.id === 0 ? 20.96 : 13.25,
-      ...(b.id === 0 ? { groundGeo: sixthGallery.groundGeo } : {}),
-      walkways: [...stands[b.id].seating.walkways, ...(b.id === 0 ? sixthGallery.walkways : [])],
+      groundGeo: b.id === 0 ? sixthGallery.groundGeo : eastGallery.groundGeo,
+      walkways: [...stands[b.id].seating.walkways, ...(b.id === 0 ? sixthGallery : eastGallery).walkways],
     }
   if (b.id === 3) {
     const { u, width, depth, h } = fourthBooth
@@ -970,6 +972,17 @@ for (let i = 0; i < 5; i++) {
   trees.push([-352.63 + 6 * i + offset, 401.95 + (i % 2), 0, 6.23 + (i % 3)])
   trees.push([-352.04 + 5.89 * i + offset, 417.43 + 1.24 * (i % 2), 0, 7.41 - (i % 3)])
 }
+// Short shrubs beyond the last bicycle rack, then the planted bank
+// between the curved walk and the south fence.
+trees.push(
+  [544.03, 194.41, 6, 2.04],
+  [546.36, 195.02, 6, 1.87],
+  [549.03, 194.62, 6, 1.56],
+  [543.61, 201.9, 6, 1.66],
+  [547.98, 204.77, 6, 1.89],
+  [542.63, 213.52, 6, 1.73],
+  [548.52, 212.38, 6, 1.49]
+)
 for (const { x, z, yaw, depth } of gardens) {
   trees.push([x, z, 0, depth > 15 ? 5.7 : 4.7])
   for (const s of [-1, 1]) {
@@ -1449,6 +1462,15 @@ const forecourts = [
     [40.89, -169.23],
     [40.92, -168.72],
     [34.86, -168.72],
+  ],
+  // The three bicycle rails occupy one continuous pad. Its west
+  // edge follows the public walk, leaving the curved stair clear.
+  [
+    [536.03, 179.81],
+    [546.21, 179.08],
+    [547.14, 180.33],
+    [548.46, 191.93],
+    [537.22, 192.77],
   ],
   // The arc of the access lane is part of the apron, not a path
   // separated from the sixth teaching block by a strip of grass.

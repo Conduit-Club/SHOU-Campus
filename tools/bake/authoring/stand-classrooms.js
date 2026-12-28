@@ -11,7 +11,7 @@ const sill = 8.31,
 const xyz = ([u, v], y, d = 0) => [u, y, v + d]
 const pair = ([u, v], d) => [u, v + d]
 
-function doorway(g, x, y, w) {
+export function doorway(g, x, y, w) {
   g.frame(x, 0, 0, () => {
     g.trim(0, y + 0.012, 0.092, w + 0.112, 2.71, 0.179, steel)
     for (const s of [-1, 1]) {
@@ -23,7 +23,7 @@ function doorway(g, x, y, w) {
   })
 }
 
-function ribbonWindow(g, x, w, y, h) {
+export function ribbonWindow(g, x, w, y, h) {
   const n = Math.round(w / 0.877)
   g.trim(x, y, 0.066, w, h, 0.116, steel)
   for (let j = 0; j < n; j++)

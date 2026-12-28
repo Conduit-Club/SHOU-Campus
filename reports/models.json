@@ -1,11 +1,11 @@
 {
-  "places": 129,
+  "places": 130,
   "frames": 11,
   "rooms": 91,
   "sites": 31,
   "cameras": 204,
   "bytes": {
-    "campus": 45514788,
+    "campus": 45619840,
     "rooms": 44270612
   },
   "files": [
@@ -133,13 +133,13 @@
     {
       "group": "campus",
       "id": "canopy",
-      "bytes": 2431360,
-      "triangles": 16717910,
-      "instances": 73672,
+      "bytes": 2431812,
+      "triangles": 16719324,
+      "instances": 73686,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "7cc56b1bb6fdbc0d24207a9f1f33374d8a6f3916fdba2c2943052747fe8c5b22"
+      "sha256": "1963c3d50d73c57da22bbdd4fd83942c085a060f56372d3077ad5ca3bcfbdcb9"
     },
     {
       "group": "rooms",
@@ -199,13 +199,13 @@
     {
       "group": "campus",
       "id": "collision",
-      "bytes": 1624668,
+      "bytes": 1622160,
       "triangles": 0,
       "instances": 0,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "1ef98a151820b0e5363dc5b25078bc943bcef6b26b4bb8aa9d2a8403ac6eae60"
+      "sha256": "a086d227566bcc7edada524b572472dbea0a2e18414ca667959340a6a2c67334"
     },
     {
       "group": "rooms",
@@ -463,13 +463,13 @@
     {
       "group": "campus",
       "id": "foliage",
-      "bytes": 1197076,
-      "triangles": 298858,
-      "instances": 37338,
+      "bytes": 1197344,
+      "triangles": 298914,
+      "instances": 37345,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "075168d162c65c6ae58e44462d33d64e0696ab748cda9676bc9ffb3f4aa6c673"
+      "sha256": "93f3349758d5ca30cf07901cae901dec36a911ec5cabc24b0c4bc8a3d2f584bc"
     },
     {
       "group": "rooms",
@@ -694,13 +694,13 @@
     {
       "group": "campus",
       "id": "land",
-      "bytes": 2475356,
-      "triangles": 183842,
+      "bytes": 2475236,
+      "triangles": 183846,
       "instances": 10455,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "9882e6f69d422e7406dca9d1b8fb04d18dd2aa301db1a5fa208b8419c48609f1"
+      "sha256": "8561ae66463aaac8653089b3238619509d28ed450e4a9e4f3b6a67700c7c1f3f"
     },
     {
       "group": "campus",
@@ -804,13 +804,13 @@
     {
       "group": "campus",
       "id": "overview",
-      "bytes": 3603268,
-      "triangles": 165738,
+      "bytes": 3599320,
+      "triangles": 165581,
       "instances": 0,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "678d36a02073e83daf95bf05eeb470153e07e21829b2cb395eaa9c7d3bde5e88"
+      "sha256": "954826e9ff2b7ec18ce72dcc8fd4927c39ca1d0f2607c9a6aba83f82180a8e2b"
     },
     {
       "group": "rooms",
@@ -826,13 +826,13 @@
     {
       "group": "campus",
       "id": "plaza",
-      "bytes": 5694716,
-      "triangles": 157164,
-      "instances": 3691,
+      "bytes": 5696740,
+      "triangles": 157350,
+      "instances": 3706,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "8ab29f81e3fb3670489857cb70f50db7691129517d1ddeaf71d02781920e44e6"
+      "sha256": "54b8836cf08cbe9237afcf1a77eb4154f5907cca8782ae7b2a3e53f2759ff197"
     },
     {
       "group": "rooms",
@@ -980,13 +980,13 @@
     {
       "group": "campus",
       "id": "sports",
-      "bytes": 2514992,
-      "triangles": 283595,
-      "instances": 14728,
+      "bytes": 2622868,
+      "triangles": 288264,
+      "instances": 14827,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "2644910e316f1ee01f89415beb4181f71fbdf1971d6a12413bc8201ea94df3e2"
+      "sha256": "a1170c702d4eb6a02d7f71440b8f061c9b3e4de996300c29044a5c3be0f6e279"
     },
     {
       "group": "rooms",
@@ -1002,13 +1002,13 @@
     {
       "group": "campus",
       "id": "street",
-      "bytes": 573404,
-      "triangles": 956852,
-      "instances": 9868,
+      "bytes": 574412,
+      "triangles": 966048,
+      "instances": 9925,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "e59a045e34b32b928886955d0d9a4b7bd08afd7b5a8e94accc68d03fd161bb8e"
+      "sha256": "19c05627c0656ba3ff85dd624677563b2c4336a39303fb15c735576f3e204c6e"
     },
     {
       "group": "rooms",

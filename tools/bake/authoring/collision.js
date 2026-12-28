@@ -16,6 +16,9 @@ export function walkEdges(objects) {
       // The upper flag steps straddle the fixed cut. The pole has a
       // footprint and the two faces are already registered as treads.
       if (obj.name === '图文广场 · 国旗台 · stone') return
+      // The stair sides have explicit guards. Each annular tread is a
+      // landing, so its riser must not produce a wall across the flight.
+      if (obj.name === '东看台 · 弧形楼梯 · stone') return
       const geom = obj.geometry
       if (!geom.boundingBox) geom.computeBoundingBox()
       const pos = geom.attributes.position,
