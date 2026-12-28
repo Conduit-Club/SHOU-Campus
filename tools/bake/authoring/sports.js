@@ -149,7 +149,10 @@ function track(g, east) {
   if (east) {
     const { half, front } = stands[1]
     rect(g, (front + 46) / 2, 0, front - 46, 2 * half, 0.086, 0xa1483f)
-    for (const s of sides) rect(g, 50.24, 35 * s, 3.43, 7.1, 0.095, 0xdeb68a)
+    for (const s of sides) {
+      rect(g, 50.24, 35 * s, 3.87, 7.16, 0.095, 0xd2b28a)
+      for (const d of [20.43, 22.43, 29.43]) rect(g, 50.24, d * s, 1.56, 0.193, 0.102, ivory)
+    }
     for (const x of [49.44, 51.04]) rect(g, x, 0, 0.079, 63, 0.092, 0xe8ccc1)
   }
   for (let i = 0; i < lanes; i++) {
@@ -171,20 +174,25 @@ function track(g, east) {
       }
     }
     if (east) {
-      g.surface(
-        'paint',
-        [
-          [4, 72],
-          [2, 68],
-          [3, 58],
-          [25, 59],
-          [22, 63],
-          [15, 68],
-          [8, 71],
-        ].map(([x, z]) => [x * s, z]),
-        0.095,
-        0xc4977a
-      )
+      // Two pale fan-shaped sectors and a narrow central runway.
+      // The curved edges face the centre of the pitch.
+      const edge = [
+        [4.93, 18.26],
+        [5.15, 21.39],
+        [5.73, 24.31],
+        [6.88, 27.24],
+        [8.91, 30.18],
+        [23.21, 19.77],
+        [22.1, 18.26],
+      ].map(([x, z]) => [x * s, L + z])
+      g.surface('concrete', edge, 0.094, 0xbca992)
+      stripe(g, loop(edge), 0.054, 0.107, 0xc3b9a8)
+      const line = [
+        [s * 2, 54.27],
+        [s * 2, 76.92],
+      ]
+      stripe(g, line, 0.057, 0.108, 0xe3cabe)
+      rect(g, s * 23.73, 61.38, 0.26, 1.03, 0.105, ivory)
     } else if (s < 0) {
       for (const x of [-21, 21]) rect(g, x, -60, 8, 3.1, 0.095, 0xd5b894)
     } else {
@@ -203,6 +211,7 @@ function track(g, east) {
   }
   pitchTurf(g, r, L)
   perimeter(g, 0, 0, 68, 105, 0.15, 0.122)
+  if (east) stripe(g, arc(0, 63.04, 8.12, PI - 0.334, PI + 0.334, 12), 0.065, 0.108, 0xe3cabe)
   rect(g, 0, 0, 68, 0.15, 0.122, ivory)
   stripe(g, arc(0, 0, 9.15, 0, TAU, 52), 0.15, 0.123)
   for (let s of sides) {

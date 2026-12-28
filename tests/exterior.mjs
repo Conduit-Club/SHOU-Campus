@@ -885,7 +885,8 @@ for (const [key, field] of [
         key + ' stagger ' + [s, k]
       )
   for (const [x, y, z] of paint)
-    if (y > 0.106 && y < 0.1195) assert(radial(x, z) > radius - 0.06, key + ' track marking on pitch ' + [x, z])
+    if (y > 0.106 && y < 0.1195 && Math.abs(z - field[1]) < 54.01)
+      assert(radial(x, z) > radius - 0.06, key + ' track marking on pitch ' + [x, z])
 }
 const shed = points(sports, /西体育场 · 西南侧用房 · roof$/)
 for (const [x, y, z] of shed) {

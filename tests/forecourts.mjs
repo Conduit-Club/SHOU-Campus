@@ -1,6 +1,19 @@
 import assert from 'node:assert/strict'
 import { Matrix4, Ray, Vector3 } from 'three'
-import { atNorth, atBend, bendDrive } from '../tools/bake/authoring/track-bend-plan.js'
+import {
+  atNorth,
+  atBend,
+  bendDrive,
+  southRow,
+  southLoop,
+  atSouth,
+  southFence,
+  southCut,
+  sixthReturn,
+  southJunction,
+  southAt,
+  southBays,
+} from '../tools/bake/authoring/track-bend-plan.js'
 import { atSixth, canalHedge, standHedge } from '../tools/bake/authoring/sixth-court-plan.js'
 import { onStair } from '../tools/bake/authoring/stand-east-plan.js'
 import { atFlag, inlet, dedication, toBridge, plazaArc } from '../tools/bake/authoring/plaza-plan.js'
@@ -580,6 +593,16 @@ function checkJoints(floor) {
     [1, 5.6],
   ])
     assert.match(floor(...atNorth(u, v)).surface, softGround, 'Lost lawn by the north bend ' + [u, v])
+  for (const [u, v] of [
+    [-54.14, 34.17],
+    [-43.25, 38.93],
+    [-18.37, 67.02],
+    [-31.33, 65.15],
+    [-33.8, 61.16],
+  ])
+    assert.match(floor(...atSouth(u, v)).surface, softGround, 'South bend lawn ' + [u, v])
+  for (const angle of southBays) for (const r of [83.26, 83.49, 83.82, 86.47, 89.46]) cover(...southAt(angle, r))
+  for (const d of [0.119, 0.43, 0.786]) spaced(offset(southFence.slice(0, -1), d), 0.09, (p) => cover(...p))
   for (let u = -2.84; u <= 1.37; u += 0.08) for (const v of [-0.42, 0, 0.42]) cover(...atBend(u, v))
   // Follow the east edge of the entrance fan all the way along
   // the treads and the intermediate landing. The kerb is continuous.
@@ -1076,6 +1099,20 @@ export function checkForecourts(walker, nodes, places, layout, street, markings)
     ],
     ['Shared teaching avenue', inCourt(-4.84, -56.2), inCourt(-4.84, 67.21)],
     ['Third teaching moon door', inCourt(-88.9, 30.88), inCourt(-85.17, 30.88)],
+    ...[-0.59, 0, 0.59].map((d) => [
+      'West gate through the planting ' + d,
+      ...offset([...southCut].reverse(), d),
+      atSouth(-55.77, 36.82),
+      atSouth(-61.32, 32.5),
+      atSouth(-62.86, 27.01),
+      atSouth(-56.75, 27.01),
+    ]),
+    ...[-1.88, 0, 1.88].map((d) => ['South bays ' + d, ...offset(southRow, d)]),
+    ...[-1.67, 0, 1.67].map((d) => [
+      'From Zhixing Road around the field ' + d,
+      ...offset([[406.57, 296], southJunction, ...southLoop.slice(1)], d),
+    ]),
+    ...[-1.03, 1.03].map((d) => ['Sixth teaching south return ' + d, ...offset(sixthReturn, d)]),
     ...[-1.5, 1.5].map((d) => [
       'North parking aisle ' + d,
       ...offset([[381.36, 130.01], ...bendDrive.slice(0, -1)], d),

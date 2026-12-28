@@ -5,7 +5,7 @@
   "sites": 31,
   "cameras": 204,
   "bytes": {
-    "campus": 45842012,
+    "campus": 45868000,
     "rooms": 44270612
   },
   "files": [
@@ -133,13 +133,13 @@
     {
       "group": "campus",
       "id": "canopy",
-      "bytes": 2431396,
-      "triangles": 16722026,
-      "instances": 73688,
+      "bytes": 2431808,
+      "triangles": 16726386,
+      "instances": 73702,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "d258f3f7e0aba982396973b11f0aad502a6695c5dd2842cac8ca897bbd2e730a"
+      "sha256": "bb449a5f3bc4aa95e18131b7ce8fa121d4c2f0927c33d96912be893ffa2b4e92"
     },
     {
       "group": "rooms",
@@ -199,13 +199,13 @@
     {
       "group": "campus",
       "id": "collision",
-      "bytes": 1623080,
+      "bytes": 1623224,
       "triangles": 0,
       "instances": 0,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "6fa4dd09ac9ac6ae25bf1cffcb6a28442d14dc99871ad5a8309f36ca85a81ac5"
+      "sha256": "8260f25aa85bcccc56d2a946480b6727317c8486aa4e1d250ccb1480c0d2f23b"
     },
     {
       "group": "rooms",
@@ -463,13 +463,13 @@
     {
       "group": "campus",
       "id": "foliage",
-      "bytes": 1197076,
-      "triangles": 298906,
-      "instances": 37344,
+      "bytes": 1197368,
+      "triangles": 298986,
+      "instances": 37354,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "f5444b524da3bb11fc084ff3dae57e9d6d47018c605d0aff4f225b0ff81b6fd7"
+      "sha256": "f02a585de82cdf1d3762a196e9d2e4f840c88a44239ab9d13848f1d4335b9665"
     },
     {
       "group": "rooms",
@@ -694,13 +694,13 @@
     {
       "group": "campus",
       "id": "land",
-      "bytes": 2468984,
-      "triangles": 184131,
-      "instances": 10466,
+      "bytes": 2474436,
+      "triangles": 185163,
+      "instances": 10532,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "52a72822f0a2499e0912bfefe0fa541f552025c91aa03dcafeb4375a852c1eec"
+      "sha256": "999166e68c1e1ee9b0530e2eaf451de4c17014c0d6853ae776edffd54ab020fb"
     },
     {
       "group": "campus",
@@ -804,13 +804,13 @@
     {
       "group": "campus",
       "id": "overview",
-      "bytes": 3615136,
-      "triangles": 166439,
+      "bytes": 3616660,
+      "triangles": 166507,
       "instances": 0,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "21d45af1abdbbbcb23b9dd42a0f454cfb962599ac75bfe0b593649f100b85989"
+      "sha256": "68a6705957805af436df9375685ca4c1e44d976eef62ab885badae0cc7e44915"
     },
     {
       "group": "rooms",
@@ -826,13 +826,13 @@
     {
       "group": "campus",
       "id": "plaza",
-      "bytes": 5826080,
-      "triangles": 162942,
-      "instances": 4131,
+      "bytes": 5841008,
+      "triangles": 164140,
+      "instances": 4213,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "5aa4e39ef71a300f45d83cf82bb4b91f5a74d78e3ed7c4b840088a06b160958b"
+      "sha256": "d8b8a2a5aa8510d2cfd5e427645a20c7b2258c569f81c666aa9ee4962b23512f"
     },
     {
       "group": "rooms",
@@ -980,13 +980,13 @@
     {
       "group": "campus",
       "id": "sports",
-      "bytes": 2702716,
-      "triangles": 299824,
+      "bytes": 2705968,
+      "triangles": 299896,
       "instances": 15647,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "4c086b1e8939a53b22b54f1b8dc93ad0041da5de2f642316b1e95c57df11b47d"
+      "sha256": "80395b64297f6cfb56c5863b91d90e87648eedb8b33d3d5ca2f1442bd6f871ba"
     },
     {
       "group": "rooms",
@@ -1002,13 +1002,13 @@
     {
       "group": "campus",
       "id": "street",
-      "bytes": 577596,
-      "triangles": 975524,
-      "instances": 9973,
+      "bytes": 577580,
+      "triangles": 977256,
+      "instances": 9978,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "8a78c69a85a43a0911c8132c78aa3625c42448549bf554d3387756af9f33c140"
+      "sha256": "438f253e90c8056cff3595f1833ce6f9d41d27ee92ec9adf35986c361e504af1"
     },
     {
       "group": "rooms",

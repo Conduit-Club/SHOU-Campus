@@ -31,6 +31,7 @@ import {
   nearFootwayAxis,
 } from './layout.js'
 import { bays, edgeOfRoad, streetFrame, fromStreet } from './shangyuan-plan.js'
+import { bySouthBend } from './track-bend-plan.js'
 import { theatreParking } from './theatre-grounds.js'
 import { onLibraryBed } from './plaza-plan.js'
 import { hallBays } from './service-plan.js'
@@ -305,6 +306,7 @@ const footprints = {
 // western approach have no separate mapped footway over the apron.
 function lampClear(x, z, id) {
   // No free-standing poles on the drains or under the hall.
+  if (id === 376530524 && bySouthBend(x, z)) return false
   if (id === -2049 && z > -67.44 && z < 73.04) return false
   if (inside([x, z], lifeCourt)) return false
   if (Math.abs(x + 68.1) < 1.55 && z > 654 && z < 674) return false

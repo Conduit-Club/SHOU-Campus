@@ -74,7 +74,18 @@ import {
   atDoor,
 } from './faculty-plan.js'
 import { lakePlan, lakeDoors, lakePads } from './lakefront-plan.js'
-import { atBend, atTurnPad, bendDrive, bendPads } from './track-bend-plan.js'
+import {
+  atBend,
+  atTurnPad,
+  bendDrive,
+  bendPads,
+  atSouth,
+  southLoop,
+  southForecourt,
+  southCut,
+  bySouthBend,
+  sixthReturn,
+} from './track-bend-plan.js'
 import { atSixth, sixthParking, inSixthCourt, sixthTrees } from './sixth-court-plan.js'
 import { inBays, inAisle, aisles } from './parking.js'
 import {
@@ -850,7 +861,7 @@ const trees = source.trees
     )
       return false
     const [tx, tz] = vergePoint(x, z) ?? [x, z]
-    if (inSixthCourt(tx, tz) || atTurnPad(tx, tz)) return false
+    if (inSixthCourt(tx, tz) || atTurnPad(tx, tz) || bySouthBend(tx, tz)) return false
     if (inWestAccess(tx, tz) || inBays(tx, tz, 1.41) || inAisle(tx, tz)) return false
     if (onSideCrossing(x, z, 1.3)) return false
     if (z < -460 && (besideGate(x, z, 1) || (x > -96 && x < -38 && z > -491.5 && z < -463.94))) return false
@@ -1130,7 +1141,8 @@ for (const [u, v, h] of courtEight.pits) trees.push([...courtEight.point(u, v), 
 // Bring the east pavement between the boom post and the folded steel
 // rail, then around the row of cones outside the main gate.
 function alignDrive(id, line) {
-  if (id === 1317049176) return [...line.slice(0, 13), ...bendDrive]
+  if (id === 1317049175) return [line[0], ...southLoop, ...line.slice(8)]
+  if (id === 1317049176) return [...sixthReturn, ...line.slice(2, 13), ...bendDrive]
   if (id === 1317049177) return [line[0], atSixth(0.3, 22.72), atSixth(-23.21, 22.73)]
   if (id === 1370600649) {
     const [x, z, yaw] = theatreLot
@@ -1223,6 +1235,7 @@ roads.push(
 roads.push([-1880, '', 'path', 1.46, northTrail, 1])
 roads.push([-1881, '', 'path', 2.47, hutAccess, 1])
 roads.push([-1882, '', 'path', 2.52, lakeLink, 1, 1])
+roads.push([-1900, '', 'path', 2.13, southCut, 1])
 roads.push([-1897, '', 'path', archiveWidth, archiveWalk, 1])
 roads.push([-1899, '', 'path', 2.11, [atSixth(-28.52, -6.54), atSixth(-46.31, 0.91)], 1])
 roads.push([-1898, '', 'path', 2.6, flagPaths[1], 1])
@@ -1490,6 +1503,7 @@ const forecourts = [
   sixthApron,
   sixthParking,
   ...bendPads,
+  southForecourt,
   [atSixth(-52.1, -2.21), atSixth(-44.66, -1.73), atSixth(-44.66, 7.48), atSixth(-52.1, 7.48)],
   // The dark service path beside the tent meets the light paving
   // along one oblique edge. Close the two old rectangular notches.
@@ -1632,6 +1646,12 @@ export const atlas = {
     ...libraryTrees,
     ...sixthTrees,
     [...atBend(23.23, -28.42), 0, 7.45],
+    ...[-76.2, -69.69, -53.35, -37.74, -31.26, -24.89].map((x, i) => [
+      ...atSouth(x, x + 101.68),
+      i % 2,
+      7.49 + (i % 3) * 0.58,
+    ]),
+    [...atSouth(-38.97, 56.95), 4, 3.59],
   ]),
   roads,
   surfaces,

@@ -1,4 +1,4 @@
-import { atNorth } from './track-bend-plan.js'
+import { atNorth, atSouth } from './track-bend-plan.js'
 import { ribbon } from './faculty-plan.js'
 
 // These open seams remain connected to the surrounding lawn at one or
@@ -94,6 +94,15 @@ const corners = new Map(
       [459.04, 116.5],
     ],
 
+    // On the south side the end stair overlooks a lawn. Cut the
+    // square pad back to the end gate. Keep the flare at the road
+    // junction separate from the narrow pavement running past it.
+    [[459, 271.54], atSouth(-0.6, 28.98), atSouth(-59.21, 28.98), atSouth(-61.37, 27.89)],
+    [[376.96, 271.5], atSouth(-66.35, 24.85), atSouth(-76.45, 16.18)],
+    [[376.96, 264.54], atSouth(-82.81, 14.22)],
+    [[373.46, 264.5], atSouth(-86.14, 12.77)],
+    [[422.04, 289.84], atSouth(-44.71, 60.29)],
+    [[458.16, 325.91], atSouth(-8.58, 96.35)],
     // West edges of the two small lodges outside Courts 7 and 8.
     [
       [-31.15, 518.65],

@@ -1,4 +1,13 @@
-import { atBend, atNorth, bendAngle } from './track-bend-plan.js'
+import {
+  atBend,
+  atNorth,
+  bendAngle,
+  southBays,
+  southAt,
+  southCurve,
+  atSouth,
+  southHedges,
+} from './track-bend-plan.js'
 import { D, PI, offset } from './geometry.js'
 import { shape } from './fabric.js'
 import { pitch } from './parking.js'
@@ -174,7 +183,37 @@ function courtLight(g, u, v) {
   g.trim(u, 4.39, v, 0.63, 0.087, 0.63, white)
 }
 
+function southParking(g) {
+  const low = southCurve(83.43),
+    high = southCurve(89.54)
+  g.surface('pavers', [...low, ...high.toReversed()], 0.069, 0x98978b)
+  for (const p of [low, high]) g.strip('stone', p, 0.149, 0.074, 0xc3bdac)
+  for (let i = 0; i < low.length; i++) {
+    const w = i === 0 || i === low.length - 1 ? 0.142 : 0.083
+    g.strip('stone', [low[i], high[i]], w, 0.072, 0xb5af9f)
+  }
+  for (const angle of southBays)
+    g.frame(...southAt(angle, 88.38), angle, () => {
+      for (const side of [-1, 1]) {
+        const u = 0.748 * side
+        g.trim(u, 0.069, 0, 0.54, 0.071, 0.17, rubber)
+        g.trim(u, 0.14, 0, 0.47, 0.041, 0.115, 0x444443)
+      }
+    })
+  courtLight(g, ...southAt(2.81 * D, 90.42))
+  courtLight(g, ...atSouth(9.94, 55.86))
+  for (const [i, line] of southHedges.entries()) {
+    const half = i === 3 ? 0.539 : 0.85
+    const west = offset(line, half),
+      east = offset(line, -half)
+    g.prism('garden', [...west, ...east.toReversed()], 0.013, i === 3 ? 1.06 : 0.75, 0x496530)
+    g.guard(...west, ...east.toReversed(), west[0])
+    g.strip('garden', line, half * 1.86, i === 3 ? 1.076 : 0.766, 0x69803c)
+  }
+}
+
 export function sixthForecourt(g) {
+  g.group('东体育场 · 南弯停车带', () => southParking(g))
   g.group('东体育场 · 北弯停车区', () => {
     g.frame(...atBend(15.92, -5.9), bendAngle * D, () => {
       g.surface('pavers', shape(0, 0, 26.26, 11.24), 0.066, 0x938f80)

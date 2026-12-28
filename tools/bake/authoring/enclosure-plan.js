@@ -1,4 +1,4 @@
-import { turnGate } from './track-bend-plan.js'
+import { turnGate, southFence } from './track-bend-plan.js'
 import { perimeter } from './campus-limit.js'
 import { yardFences } from './workyards.js'
 import { inWeather } from './west-plan.js'
@@ -208,16 +208,7 @@ const eastEnd = (sign) => {
   const bend =
     sign < 0
       ? [[a[0], 121.33], [407.2, 121.33], ...turnGate, [462.6, 90.25], [466.45, 90.25], [b[0], 141.07]]
-      : [
-          [a[0], 270.7],
-          [415.04, 285.32],
-          [431.38, 286.47],
-          [446.7, 287.82],
-          [467.12, 287.82],
-          [478.49, 284.11],
-          [491.21, 274.43],
-          [b[0], 247.42],
-        ]
+      : southFence
   return [a, ...bend, b]
 }
 
@@ -229,7 +220,7 @@ export const eastEntries = eastEnds.flatMap((points, i) =>
     const [x, z] = side === -1 ? points[0] : points.at(-1)
     const jamb = eastZ + (i === 0 ? -1 : 1) * (stands[j].half + sideSteps.width)
     const middle = (z + jamb) / 2
-    const outer = side < 0 ? (i === 0 ? 385.5 : 384.71) : 529.84
+    const outer = side < 0 ? (i === 0 ? 385.5 : 390.63) : 529.84
     const inner = side < 0 ? 419.38 : 505.77
     return {
       id: '东体育场',

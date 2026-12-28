@@ -1,7 +1,7 @@
 import { D, cos, sin, offset, inside } from './geometry.js'
 import { sitePoint, civicCourt } from './research-plan.js'
 import { inGym } from './gym-plan.js'
-import { atNorth, atBend, bendAngle, bendDrive } from './track-bend-plan.js'
+import { atNorth, atBend, bendAngle, bendDrive, southBays, southRow, southAt } from './track-bend-plan.js'
 import { atSixth, chargingRow } from './sixth-court-plan.js'
 import { atPond } from './first-plan.js'
 
@@ -128,6 +128,9 @@ export const parkingRows = [
   paved(-36.98, -34.8, 14, 90, 0.19),
   paved(-38.07, 53.79, 3, 90, 0.35),
   paved(-38.07, 62.96, 2, 90, 0.35),
+  // Use the tangent of each individual bay. The paving and wheel stops
+  // follow the same arc in sixth-court, without a rectangular overprint.
+  ...southBays.map((angle) => ({ ...row(...southAt(angle, 86.44), 1, angle / D, 0.13), unmarked: true })),
 ]
 
 // Access aisles on the paved side of each row. OSM marks the arc along
@@ -146,6 +149,7 @@ export const aisles = [
       ...bendDrive,
     ],
   ],
+  [5.68, southRow],
   [4.63, [atSixth(-19.78, -4.82), atSixth(18.46, -4.82)]],
   [4.48, [atSixth(-19.78, 5.92), atSixth(18.76, 5.92)]],
   [
