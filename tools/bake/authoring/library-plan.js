@@ -7,9 +7,16 @@ import { rectangle, sitePoint } from './research-plan.js'
 // wires used by the baker instead of surrounding the complex with circles.
 export const librarySite = { x: 5, z: 26, yaw: -PI / 2 }
 export const entry = { x: -11.05, z: -12.7, angle: -135 * D, radius: 26.9 }
+// The two ends of the canopy cantilever over a recessed diagonal,
+// with a straight return to the parking aisle and one to the garden.
+export const readingDoor = { x: -75.07, z: -1.33, yaw: (-3 * PI) / 4 }
+const atReading = (u, v) => sitePoint(readingDoor, u, v)
+export const readingHalf = 5.01 * Math.SQRT2
 export const readingPlan = [
   [-87.1, 3.68],
-  [-70.1, -13.36],
+  atReading(readingHalf, 0),
+  atReading(-readingHalf, 0),
+  [-70.06, -13.36],
   [-37.41, -13.36],
   [-37.41, 9.23],
   [-31.04, 9.23],
@@ -86,14 +93,43 @@ export const mainStairs = [31.41, 31.07, 30.73, 30.39, 28.94, 28.6, 28.26, 27.92
   half: 32.6 * D,
   segments: 42,
 }))
-export const readingDoor = { x: -78.62, z: -4.84, yaw: (-3 * PI) / 4 }
-export const readingStairs = Array.from({ length: 5 }, (_, i) => [
-  0,
-  1.26,
-  19.18 - i * 0.3,
-  7.15 - i * 0.71,
-  0.22 + i * 0.14,
-])
+// On the north side leave 1.75 m for the level return from the side
+// entrance. The east ends of all five risers finish at the garden.
+const run = 0.31
+const end = 7.02 / Math.SQRT2
+const edge = readingHalf + end
+const cut = 1.75 * Math.SQRT2
+const readingApron = [
+  [-readingHalf, -0.013],
+  [readingHalf, -0.013],
+  [edge - cut / 2, end - cut / 2],
+  [edge - cut, end],
+  [-edge, end],
+]
+const section = (v) => [
+  [-edge + v - end, v],
+  [readingHalf + v - cut, v],
+]
+export const readingStairs = Array.from({ length: 5 }, (_, i) => {
+  const v = end + (4 - i) * run
+  const outline = i === 4 ? readingApron : [...section(v - run), ...section(v).reverse()]
+  return [0.22 + 0.14 * i, outline]
+})
+// Include the projected door leaves even before loading fine collision.
+export const readingGlass = 2.022
+const vestibule = rectangle([0, 1.06, 6.12, 2.36]).map(([u, v]) => atReading(u, v))
+// In campus coordinates, aligned with the north wall and the outer
+// edge of the top landing. The ramp is part of the plaza mesh.
+export const readingReturn = {
+  front: -62.51,
+  back: -61.1,
+  start: -8.03,
+  level: -2.4,
+  x: 1.32,
+  end: 3.07,
+  z: -59.35,
+  top: libraryBase + readingStairs.at(-1)[0],
+}
 // Follow the diagonal itself. A rounded rotation at the edge of the
 // podium used to put the glazing behind the masonry at one end.
 const [se, sw] = podiumPlan.slice(5, 7)
@@ -124,12 +160,12 @@ export const libraryPlan = {
       libraryBase + top,
       corner(entry.x, entry.z, radius + 0.032, entry.angle - half, entry.angle + half).map(world),
     ]),
-    ...rectangularSteps(readingDoor, readingStairs),
+    ...readingStairs.map(([y, outline]) => [libraryBase + y, outline.map(([u, v]) => world(atReading(u, v)))]),
     ...rectangularSteps(southDoor, southStairs),
     ...rectangularSteps({ x: -20.62, z: 0, yaw: 0 }, archiveStairs),
   ],
   geo: polygons([tower, history, ...wings, entrance(entry.radius)]),
   heights: [HEIGHT, 14.97, 11.95, 11.66, 10.54, 11.13, 11.13, 11.25],
   h: HEIGHT,
-  groundGeo: polygons([tower, ...supports, ...mainDoors, ...wings, entrance(24.66)]),
+  groundGeo: polygons([tower, ...supports, ...mainDoors, vestibule, ...wings, entrance(24.66)]),
 }

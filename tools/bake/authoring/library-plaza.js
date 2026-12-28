@@ -3,6 +3,7 @@ import { PI, cos, sin, len, offset } from './geometry.js'
 import { shape, atlas, polyHit } from './fabric.js'
 import { siteTrees } from './enclosure-plan.js'
 import { canvas, texture, sign } from './materials.js'
+import { readingReturn } from './library-plan.js'
 import { squarePaving } from './plaza-grade.js'
 import { plazaBank } from './plaza-bank.js'
 import { lowHedge } from './architecture.js'
@@ -218,6 +219,69 @@ function lowerEntrance(g) {
   g.guard(...flank.slice(2, 5))
 }
 
+// The low return wraps around the tip of the reading wing, behind
+// the bollards at the end of the slanted stalls (DJI_0178, 02:05).
+function readingRamp(g) {
+  const { front, back, start, level, x, end, z, top } = readingReturn
+  const stone = 0xc5bfb3,
+    steel = 0xb9bcb9
+  const depth = back - front
+  // A flush strip between the hedge and the rail closes the end
+  // of the ramp, including the edge of its first triangle.
+  g.box('paving', start - 0.995, 0.023, (front + back) / 2, 1.99, 0.06, depth, stone)
+  g.ramp(start, level, (front + back) / 2, depth, 0.083, top, stone)
+  const landing = [
+    [level, front],
+    [end, front],
+    [end, z],
+    [x, z],
+    [x, back],
+    [level, back],
+  ]
+  g.landing('stone', landing, 0.051, top - 0.051, stone, 'paving', stone)
+  const corner = [
+    [start, front],
+    [level, front],
+    [end, front],
+    [end, z],
+  ]
+  g.guard(...corner)
+  const rail = (from, to, n, y) => {
+    const at = (t, h = 0) => [
+      from[0] + t * (to[0] - from[0]),
+      y + t * (top - y) + h,
+      from[1] + t * (to[1] - from[1]),
+    ]
+    for (let j = 0; j < n; j++) {
+      const [a, b, c] = at(j / n)
+      g.cyl('metal', a, b, c, 0.038, 1.038, steel, 8)
+    }
+    g.beam('stone', at(0, 0.059), at(1, 0.059), 0.177, 0.129, 0xa49d90)
+    for (const h of [0.27, 0.481, 0.69, 1.021]) {
+      const w = h === 1.021 ? 0.064 : 0.03
+      g.beam('metal', at(0, h), at(1, h), w, w, steel)
+    }
+  }
+  rail(corner[0], corner[1], 4, 0.083)
+  rail(corner[1], corner[2], 4, top)
+  rail(corner[2], corner[3], 2, top)
+  g.cyl('metal', end, top, z, 0.042, 1.042, steel, 8)
+  // The longitudinal hedge stops at the foot of the side entrance.
+  const hedge = shape(-17.04, -61.84, 13.9, 1.24)
+  g.prism('stone', hedge, 0.052, 0.184, stone, 'garden', 0x747747)
+  g.strip('stone', hedge, 0.133, 0.246, 0xaba497, true)
+  g.gateBlock(-17.04, -61.84, 13.9, 1.24)
+  lowHedge(g, -17.04, -61.84, 13.74, 0.24)
+  for (let i = 0; i < 5; i++) {
+    const x = 4.81 + i * 0.428,
+      z = -64.76 - i * 1.619
+    g.gateBlock(x, z, 0.157, 0.157)
+    g.cyl('metal', x, 0.078, z, 0.117, 0.053, 0x807770, 12)
+    g.cyl('metal', x, 0.12, z, 0.079, 0.762, steel, 12)
+    g.cyl('metal', x, 0.718, z, 0.084, 0.086, 0xb5372b, 12)
+  }
+}
+
 function wingGardens(g) {
   for (const [x, z, w, d] of southBeds) {
     g.strip('pavers', shape(x, z, w + 2.53, d + 2.59), 0.24, 0.074, 0x918577, true)
@@ -252,6 +316,7 @@ function wingGardens(g) {
 
 export function libraryPlaza(g) {
   g.group('图文信息中心 · 下沉楼梯', () => lowerEntrance(g))
+  g.group('图文信息中心 · 北门侧坡', () => readingRamp(g))
   g.group('图文信息中心 · 阅览翼绿带与校史馆石径', () => wingGardens(g))
   g.group('图文信息中心广场 · 铺地', () => squarePaving(g))
   g.group('图文信息中心广场 · 题词石', () => inscription(g))

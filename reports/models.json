@@ -5,7 +5,7 @@
   "sites": 31,
   "cameras": 204,
   "bytes": {
-    "campus": 44450688,
+    "campus": 44780176,
     "rooms": 44270612
   },
   "files": [
@@ -199,13 +199,13 @@
     {
       "group": "campus",
       "id": "collision",
-      "bytes": 1618236,
+      "bytes": 1621452,
       "triangles": 0,
       "instances": 0,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "3258bf24ec3d6233ef9415792c414a16b4e5f48981539e48a12b8d06c6f770d7"
+      "sha256": "4ee787594e69af042ac76d24aac1278df12333c8a9753be560492449a1a8f9a4"
     },
     {
       "group": "rooms",
@@ -705,13 +705,13 @@
     {
       "group": "campus",
       "id": "landmark",
-      "bytes": 3361012,
-      "triangles": 107736,
+      "bytes": 3628180,
+      "triangles": 117518,
       "instances": 0,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "329223e8ac1b908d258b16ae60f3a465ffd7ede93053cd07f6fef97cff5fdef2"
+      "sha256": "ec6081eb04c64b6564d7f99524ebef5633a627d33a008fe193a90258a7d8b106"
     },
     {
       "group": "rooms",
@@ -804,13 +804,13 @@
     {
       "group": "campus",
       "id": "overview",
-      "bytes": 3584908,
-      "triangles": 164819,
+      "bytes": 3599412,
+      "triangles": 165509,
       "instances": 0,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "6d4b94a6c07ffdb9bd3bd5de7767bbea3d03978454e36c9537ba2ac980eb24b8"
+      "sha256": "499a0c865709cad329ad2f3d6db45fcd1e6a2c0bc8e920ca41febd9fec0e14d4"
     },
     {
       "group": "rooms",
@@ -826,13 +826,13 @@
     {
       "group": "campus",
       "id": "plaza",
-      "bytes": 5579212,
-      "triangles": 151533,
-      "instances": 3462,
+      "bytes": 5623812,
+      "triangles": 153011,
+      "instances": 3476,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "e13e9d94dfae3f47ea305b0b2bb2ae597d7d0becfa4d6866be81e183c6e5074f"
+      "sha256": "0f085446e6cb879db6bd373cd939ec70246e0abff1b09e4c0f44342ac1114d8c"
     },
     {
       "group": "rooms",

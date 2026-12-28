@@ -44,7 +44,7 @@ function floorProbe(nodes, paintOnly = false) {
         ? -0.52
         : 0.02
     const graded =
-      /图文信息中心广场 · 铺地|图文广场 · (湖岸木栈道|错层花坛)|桥 · (asphalt|paving)$|半月桥 · 南岸小广场|明湖 · 圆台|海洋生物资源与管理学院 · 镜湖北岸/.test(
+      /图文信息中心广场 · 铺地|图文信息中心 · 北门侧坡|图文广场 · (湖岸木栈道|错层花坛)|桥 · (asphalt|paving)$|半月桥 · 南岸小广场|明湖 · 圆台|海洋生物资源与管理学院 · 镜湖北岸/.test(
         node.getName()
       )
     const matrix = new Matrix4().fromArray(node.getWorldMatrix())
@@ -329,6 +329,14 @@ function checkGalleryMeshes(nodes, layout) {
 }
 
 function checkLibrary(walker, floor) {
+  for (const z of [-61.81, -61.97]) {
+    for (let i = 0; i <= 50; i++) {
+      const x = -8.03 + (5.63 * i) / 50
+      const y = 0.083 + (0.707 * i) / 50
+      assert(Math.abs(floor(x, z).height - y) < 0.002, 'Reading ramp mesh ' + [x, z])
+      assert(Math.abs(walker.at(x, z) - y) < 0.002, 'Reading ramp height ' + [x, z])
+    }
+  }
   // Sample both arms through the changes of grade. The bounding boxes
   // touch where the upper and lower sides of a return share a Z value.
   for (let i = 0; i < 8; i++) {
@@ -429,7 +437,7 @@ function checkLibrary(walker, floor) {
   const diag = (3 * Math.PI) / 4
   for (const [name, site, outer, inner, levels] of [
     ['Library fan', { x: 17.7, z: 14.95, yaw: diag }, 32, 26.4, [217, 337, 457, 577, 697, 817, 937, 1057]],
-    ['Reading wing', { x: 9.84, z: -52.62, yaw: diag }, 6, 1.29, [230, 370, 510, 650, 790]],
+    ['Reading wing', { x: 6.33, z: -49.07, yaw: diag }, 7.11, 2.64, [230, 370, 510, 650, 790]],
     ['Library south', { x: 20.8, z: 42.38, yaw: Math.atan2(15.16, 15) }, 6.4, 1.16, [223, 363, 503, 643]],
     ['Moon gate', { x: -75.47, z: 5.38, yaw: -Math.PI / 2 }, 6, 1.14, [230, 420]],
   ])
@@ -653,6 +661,7 @@ export function checkForecourts(walker, nodes, places, layout, street, markings)
     ['Library south between beds', [32.15, 74.91], [32.15, 54.54], [22.1, 43.68]],
     ['Library south east return', [42, 74.91], [42, 53.47], [31.09, 52.5]],
     ['Library south west return', [6.09, 74.68], [6.09, 53.87], [25.37, 53.87]],
+    ['Reading side return', [-9.1, -63.51], [-9.1, -61.91], [2.2, -61.91], [2.2, -55.88], [8.66, -51.4]],
     ['Library north walk', [-38.85, -63.64], [5.04, -63.64], [18.71, -61.64]],
     [
       'Library north to main portal',

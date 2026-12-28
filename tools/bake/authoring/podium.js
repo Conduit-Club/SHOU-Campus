@@ -2,6 +2,7 @@ import { PI, D, cos, sin, lerp, offset } from './geometry.js'
 import { C, signMaterial, sign } from './materials.js'
 import { windows, keyGrid, sides, parapet, plantPot, skylight } from './details.js'
 import { mainVestibule, southEntrance } from './library-doors.js'
+import { fanLights, podiumLights } from './library-roof.js'
 import { entry, podiumPlan, mainStairs } from './library-plan.js'
 export { entry }
 export const lobbyPoint = (u, v) => [
@@ -110,11 +111,8 @@ function entrance(g) {
         g.frame(0, 0, (i - 2.5) * 0.065, () => sign(g, 'han' + i, 0, 9.67, 27.925, 1.15, 1.18))
       band('tile', 0.02, 26.94, 10.84, 0.21, 0x49454a)
       band('metal', 25.39, 25.63, 11.03, 0.24, 0xaaa89e)
-      slopingArc(g, 'skylight', 5.8, 14.6, 12.17, 11.16, -k, k, 21, C.blue, C.alu)
-      band('metal', 14.45, 14.76, 11.05, 0.19, C.alu)
-      band('metal', 5.59, 5.94, 11.08, 1.18, C.alu)
-      for (let j = 1; j <= 3; j++) band('metal', 5.8 + j * 2.06, 5.91 + j * 2.06, 12.12 - 0.232 * j, 0.12, C.alu)
-      band('tile', 0, 5.74, 11.01, 1.12, C.zinc)
+      band('tile', 0, 4.88, 11.01, 0.62, 0x525358)
+      fanLights(g)
     })
     // The stair lantern sticks up to one side of the arc, with an open fretwork screen.
     g.box('brick', -5.12, 0.11, -33.18, 12.22, 14.1, 18.85, C.brick)
@@ -214,9 +212,24 @@ export function podium(g) {
         windows(g, i * 2.27, 5.73, 0.025, 1.57, 3.15, 1, { transom: 0.77, sill: true })
       }
     })
-    g.box('tile', -21.99, 10.21, 5.39, 14.61, 0.33, 30.49, C.tile)
-    skylight(g, -26.17, -4.16, 7.08, 13.65, 10.53, 1.13, 4, 6)
-    skylight(g, -33.73, 17.96, 6.11, 17.42, 9.94, 0.84, 3, 10)
+    // Turn the raised deck around the archive link, clear of its
+    // long glazed roof. This also supports both outboard air ducts.
+    g.prism(
+      'tile',
+      [
+        [-34.21, -12.68],
+        [-14.34, -12.68],
+        [-14.34, 15.75],
+        [-30.33, 15.75],
+        [-30.33, 8.94],
+        [-34.21, 8.94],
+      ],
+      10.21,
+      0.33,
+      C.tile
+    )
+    podiumLights(g)
+    skylight(g, -33.73, 17.96, 6.11, 17.42, 10.16, 0.64, 3, 10)
   })
   entrance(g)
   lakeArc(g)

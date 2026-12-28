@@ -405,6 +405,32 @@ export function checkEntrances(walker, layout) {
     close(walker.at(...padApproach(r)), top, 'Ming landing')
     walk(walker, ramp, padApproach(r), top, 'Round stone steps')
   }
+  // Start on the path by the parked cars. Turn in at the break in
+  // the hedge, pass the side doors and circle onto the main landing.
+  sections++
+  const reading = [
+    [[-9.1, -63.51], 0.083],
+    [[-9.1, -61.91], 0.083],
+    [[-5.215, -61.91], 0.4365],
+    [[-1.11, -61.91], 0.79],
+    [[2.2, -61.91], 0.79],
+    [[2.2, -55.88], 0.79],
+    [[8.66, -51.4], 0.79],
+    [[11.28, -54.02], 0.083],
+  ]
+  assert(walker.teleport(...reading[0][0], ...reading[1][0]))
+  walker.north()
+  for (const [p, y] of [...reading.slice(1), ...reading.slice(0, -1).reverse()])
+    advance(walker, p, y, 'Reading room ramp')
+  for (const p of [
+    [-4.68, -62.51],
+    [3.07, -60.53],
+    [4.81, -64.76],
+    [6.522, -71.236],
+    [7.59, -50.33],
+  ]) {
+    assert.equal(walker.at(...p), null, 'North railing, post or doors ' + p)
+  }
   // The strip of lawn behind the lower boardwalk returns to grade.
   sections++
   for (const x of [32.7, 46.5, 57.6]) {
@@ -444,6 +470,7 @@ export function checkEntranceMeshes(walker, layout, nodes) {
   for (const node of nodes.filter(
     (n) =>
       parts.test(n.getName()) ||
+      n.getName() === '图文信息中心 · 北门侧坡 · paving' ||
       n.getName() === '图文广场 · 错层花坛 · garden' ||
       n.getName() === '图文广场 · 湖岸木栈道 · pavers'
   )) {

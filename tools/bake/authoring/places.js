@@ -1,6 +1,6 @@
 import frames from '../assets/frames.json' with { type: 'json' }
 import { plazaFlag, atFlag, dedication, inlet } from './plaza-plan.js'
-import { readingDoor, southDoor, librarySite } from './library-plan.js'
+import { readingDoor, readingGlass, southDoor, librarySite } from './library-plan.js'
 import { gates } from './heritage.js'
 import { biology, information, ocean, civicCourt, sitePoint } from './research-plan.js'
 import { thirdGate } from './north-courts.js'
@@ -28,9 +28,9 @@ import {
 
 export const initial = 'heart'
 const [gateX, gateZ] = fromJunction(0, gateSix.gate)
-function libraryApproach(door, distance, height) {
+function libraryApproach(door, distance, height, face = 0) {
   const point = (v) => sitePoint(librarySite, ...sitePoint(door, 0, v))
-  return [...point(distance), ...point(0), height]
+  return [...point(distance), ...point(face), height]
 }
 function fieldApproach(name) {
   const { from, to } = fieldPaths.find((p) => p.id === name)
@@ -224,9 +224,9 @@ const catalog = [
     'libraryNorth',
     '图文北侧门厅',
     '图文信息中心北侧阅览翼',
-    [9.84, 10.68, -52.62],
+    [6.33, 10.68, -49.07],
     [40.8, 16.34, -81.15, 5.59, 4.27, -50.71, 42],
-    libraryApproach(readingDoor, 16.44, 2.93),
+    libraryApproach(readingDoor, 20.17, 3.37, readingGlass),
     '图书馆北门 图文北门 北阅览厅',
   ],
   [

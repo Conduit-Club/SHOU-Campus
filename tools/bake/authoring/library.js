@@ -2,9 +2,11 @@ import { Build, PI, cos, sin, offset } from './geometry.js'
 import { C, sign, signMaterial } from './materials.js'
 import { tower, HEIGHT, TOWER_Y } from './tower.js'
 import { libraryDoors } from './library-doors.js'
+import { readingLights } from './library-roof.js'
 import { podium } from './podium.js'
-import { readingPlan, archiveColumns, readingDoor, readingStairs, archiveStairs } from './library-plan.js'
-import { sides, windows, parapet, skylight, moon, rails, keyGrid, plantPot } from './details.js'
+import { readingRoof, readingEntrance } from './reading-entrance.js'
+import { archiveColumns, archiveStairs } from './library-plan.js'
+import { sides, windows, parapet, moon, rails, plantPot } from './details.js'
 
 function historyHall(g) {
   signMaterial(g.mats, 'history', '校史馆', '#eee2c3', 'KaiTi, STKaiti, serif', 20)
@@ -169,7 +171,7 @@ function historyHall(g) {
 function readingWing(g) {
   const b = (...p) => g.box(...p)
   g.group('阅览翼 · 双厅与中庭', () => {
-    const outline = readingPlan
+    const outline = readingRoof
     g.prism('brick', outline, 0.091, 9.74, C.brick, 'tile', C.tile)
     g.prism('stone', offset(outline, -0.072, true), 0.088, 0.75, C.stone)
     for (let j = 0; j < outline.length; j++) {
@@ -178,15 +180,10 @@ function readingWing(g) {
       g.line('stone', l, r, 9.54, 0.58, 0.48, C.stone)
       g.line('metal', l, r, 10.1, 0.1, 0.5, C.alu)
     }
-    b('brick', -60.02, 9.57, 22.61, 38.11, 1.13, 23.36, C.brick)
-    b('roof', -60.02, 10.66, 22.61, 37.94, 0.24, 23.32, C.tile)
-    parapet(g, -60.02, 22.61, 38.17, 23.41, 10.81, 0.31, C.base)
-    b('brick', -53.05, 9.62, -4.09, 31.27, 1.07, 18.53, C.coal)
-    b('roof', -53.05, 10.66, -4.09, 31.15, 0.24, 18.41, C.tile)
-    parapet(g, -53.05, -4.09, 31.21, 18.57, 10.81, 0.33, C.alu)
-    skylight(g, -55.16, 8.32, 22.75, 8.93, 10.18, 1.66, 7, 5)
-    for (let j = -3; j <= 3; j++) b('metal', -55.16 + j * 3.63, 10.51, 8.39, 0.18, 0.31, 10.49, C.alu)
-    for (let j = 0; j < 6; j++) b('metal', -44.14, 10.91, 14.67 + j * 2.75, 2.84, 0.74, 1.87, C.zinc)
+    b('brick', -60.02, 9.57, 23.55, 38.11, 1.13, 21.5, C.coal)
+    b('roof', -60.02, 10.66, 23.55, 37.94, 0.24, 21.42, C.tile)
+    parapet(g, -60.02, 23.55, 38.17, 21.54, 10.81, 0.31, C.base)
+    readingLights(g)
     g.frame(-53.4, -13.36, PI, () => {
       windows(g, 0, 5.45, 0.05, 27.97, 3.48, 17, { panes: 1, transom: 0.73, tone: C.glass })
       for (let j = 0; j < 3; j++) b('metal', 0, 8.07 + j * 0.22, 0.17, 28, 0.058, 0.14, C.bars)
@@ -194,45 +191,12 @@ function readingWing(g) {
       for (let i = -5; i <= 5; i++) windows(g, i * 2.54, 1.53, 0.042, 1.28, 2.02, 1, { transom: 0.75, sill: true })
       for (let s of sides) b('brick', s * 14.81, 0.11, 0.046, 1.31, 10.15, 0.29, C.brick)
     })
-    g.frame(readingDoor.x, readingDoor.z, readingDoor.yaw, () => {
-      windows(g, 0, 0.74, 0.096, 16.47, 6.72, 10, { transom: 0.66, bar: 0.09, panes: 1 })
-      for (let s of sides) {
-        b('stone', s * 8.36, 0.66, 0.17, 0.72, 7.02, 0.67, C.stone)
-        b('brick', s * 10.46, 0.185, 0.17, 3.6, 10.01, 1.02, C.coal)
-        keyGrid(g, s * 10.46, 7.67, 0.75, 2.36, 1.78, 3, 0.084, 0x966d4d)
-      }
-      libraryDoors(g, 0, 0.78, 0.297, 6.58, 3, 2.7)
-      b('stone', 0, 4.09, 2.13, 17.46, 0.86, 4.59, C.sand)
-      for (let i = 0; i < 12; i++) b('metal', -7.78 + i * 1.415, 3.99, 1.86, 0.077, 0.12, 3.71, C.bronze)
-      const p = [
-        [-8.5, 4.95, 4.13],
-        [8.5, 4.95, 4.13],
-        [4.33, 8.23, 0],
-        [-4.33, 8.23, 0],
-      ]
-      g.face('skylight', p, C.blue)
-      for (const s of sides) {
-        const outer = [s * 8.5, 4.95, 0]
-        const top = [s * 4.33, 8.23, 0]
-        g.face('skylight', [[s * 8.5, 4.95, 4.13], outer, top], C.blue)
-        g.beam('metal', outer, top, 0.15, 0.13, C.alu)
-        for (const z of [1.38, 2.76]) g.beam('metal', [s * 8.5, 4.95, z], top, 0.082, 0.115, C.alu)
-      }
-      for (const t of [0.33, 0.66]) {
-        const w = 8.5 - 4.17 * t,
-          y = 5 + 3.28 * t,
-          z = 4.13 * (1 - t)
-        g.beam('metal', [-w, y, z], [w, y, z], 0.09, 0.14, C.alu)
-        for (const s of sides) g.beam('metal', [s * w, y, z], [s * w, y, 0], 0.09, 0.14, C.alu)
-      }
-      for (let i = 0; i <= 12; i++)
-        g.beam('metal', [-8.5 + (i * 17) / 12, 5, 4.13], [-4.33 + (i * 8.66) / 12, 8.28, 0], 0.09, 0.14, C.alu)
-      for (const [u, v, w, d, top] of readingStairs) b('stone', u, top - 0.15, v, w, 0.15, d, C.lightPave)
-    })
+    readingEntrance(g)
     g.frame(-87.12, 17.62, -PI / 2, () => {
-      windows(g, 0, 5.33, 0.04, 23.79, 3.37, 14, { tone: C.teal })
-      b('stone', 0, 5.02, 0.07, 24.34, 0.39, 0.54, C.sand)
-      for (let j = -4; j <= 4; j++) windows(g, j * 2.78, 1.19, 0.048, 1.69, 2.77, 1, { bar: 0.069, sill: true })
+      windows(g, 0, 5.49, 0.04, 23.79, 3.15, 14, { tone: C.teal })
+      b('stone', 0, 5.13, 0.07, 24.34, 0.39, 0.54, C.sand)
+      for (let j = 0; j < 10; j++)
+        windows(g, -5.51 + j * 1.932, 1.12, 0.048, 1.106, 3.016, 1, { bar: 0.069, sill: true })
     })
     g.frame(-60.02, 34.31, 0, () => {
       for (let j = -5; j <= 5; j++) {
