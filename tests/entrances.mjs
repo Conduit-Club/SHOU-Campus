@@ -66,7 +66,8 @@ const routes = [
   ['Engineering B south', facing(16.49, -200.255), 15.08, 1.48, 3, 0.503, 3.69, 5.57],
   ['Engineering B diagonal', facing(39.42629, -225.13789, 0.79360725), 17, 1.4, 3, 0.503, 4.53, 5.38],
   ['Engineering A', facing(-8.53987, -244.50574, 0.79327946), 16, 1.41, 3, 0.503, 3.16, 4.84],
-  ['Activity centre', facing(320.035, 278.035, 2.358773), 17.5, 1.25, 4, 0.643, 8.66, 3.36],
+  ['Activity south west', facing(326.76, 305.35), 11.12, 1.29, 6, 0.953, 4.54, 3.782],
+  ['Activity south east', facing(349.73, 305.35), 14.33, 1.29, 6, 0.953, 5.98, 3.782],
   ['Haixing stage', facing(176.29, 417.92, -Math.PI / 2), 18, 1.41, 5, 0.783, 5.94, 5.67],
   ['First canteen, south', facing(129.65, 379.35, -0.005698), 26, 1.5, 5, 0.783, 3.155, 6.24],
   ['First canteen, west wing', facing(85, 365.90348, Math.PI - 0.007), 10.17, 1.3, 3, 0.503, 2.36, 3.92],
@@ -434,6 +435,58 @@ function checkSpectators(walker, { west, half, front, world, seating }) {
   }
 }
 
+// On the activity centre steps each mitred landing meets a different
+// point of the oblique wall. Sample the full length, then walk all three
+// portals and the two runs of the ramp without teleporting at the turn.
+function checkCentre(walker) {
+  const at = facing(320.035, 278.035, (3 * Math.PI) / 4)
+  for (const u of [-21.6, -14.17, -7.35, 0, 7.35, 12.19]) {
+    for (let i = 0; i < 6; i++)
+      close(walker.at(...at(u, 6 + 0.36 * i)), 0.983 - 0.15 * i, 'Activity stair ' + [u, i])
+    close(walker.at(...at(u, 8.07)), 0.083, 'Bottom step')
+  }
+  for (const u of [-7.35, 0, 7.35])
+    for (const s of [-0.74, 0, 0.74]) {
+      walk(walker, at(u + s, 21.6), at(u + s, 1.36), 0.983, 'Activity doors')
+      walk(walker, at(u + s, 1.36), at(u + s, 21.6), 0.083, 'Back to plaza')
+    }
+  for (const s of [-0.383, 0, 0.383]) {
+    for (let i = 1; i < 60; i++) {
+      const t = i / 60
+      close(walker.at(...at(13.955 + s, 10.18 + t * 5.53)), 0.083 + 0.393 * t, 'Short ramp approach')
+      close(walker.at(...at(15.805 + s, 6.18 + t * 9.53)), 0.983 - 0.507 * t, 'Long ramp approach')
+    }
+    const points = [
+      [11.98 + s, 19.61, 0.083],
+      [11.98 + s, 9.16 + s, 0.083],
+      [13.955 + s, 9.16 + s, 0.083],
+      [13.955 + s, 16.72 + s, 0.476],
+      [15.805 + s, 16.72 + s, 0.476],
+      [15.805 + s, 5.22 + s, 0.983],
+      [7.35, 5.22 + s, 0.983],
+      [7.35, 1.36, 0.983],
+    ]
+    const [start, ...path] = points
+    assert(walker.teleport(...at(...start), ...at(...path[0])))
+    walker.north()
+    for (const [u, v, y] of [...path, ...points.slice(0, -1).reverse()])
+      advance(walker, at(u, v), y, 'Activity ramp ' + [s, u, v])
+  }
+  for (const [u, v] of [
+    [-3.675, 3.56],
+    [3.675, 3.56],
+    [14.88, 10.84],
+    [13.1, 12.3],
+    [15.18, 17.66],
+  ])
+    assert.equal(walker.at(...at(u, v)), null, 'Activity pier or rail ' + [u, v])
+  for (const x of [294.69, 297.59, 300.49]) {
+    walk(walker, [x, 316.83], [x, 311.78], 0.156, 'Lower drum entrance')
+    walk(walker, [x, 311.78], [x, 316.83], 0.083, 'To the residence street')
+  }
+  for (const x of [334, 339.7, 357.43]) assert.equal(walker.at(x, 310.34), null, 'South planter ' + x)
+}
+
 export function checkEntrances(walker, layout) {
   checkStand(walker)
   checkTeachingBridge(walker)
@@ -586,6 +639,8 @@ export function checkEntrances(walker, layout) {
   // to a route, leaving the separate dormitory count intact.
   // The west library approach above includes one continuous side slope.
   let sections = 1
+  checkCentre(walker)
+  sections += 2
   for (const [name, at, side, start, front, run, count, top, base = 0.083] of [
     ['Life sciences', life, -1, 6.09, 6.57, 4.5, 1, 0.443],
     ['Nutrition', nutrition, -1, 2.79, 3.37, 4.5, 1, 0.443],

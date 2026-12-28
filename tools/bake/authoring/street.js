@@ -31,6 +31,7 @@ import {
   nearFootwayAxis,
 } from './layout.js'
 import { bays, edgeOfRoad, streetFrame, fromStreet } from './shangyuan-plan.js'
+import { centreDrive } from './activity-plan.js'
 import { bySouthBend } from './track-bend-plan.js'
 import { theatreParking } from './theatre-grounds.js'
 import { onLibraryBed } from './plaza-plan.js'
@@ -225,6 +226,7 @@ const access = atlas.roads
   // The June 2026 traffic notice reserves all of Qiuzhi Rd for access.
   .map(([, name, type, width, line]) => strip(line, type === 'path' || name === '求志路' ? width / 2 : 0.76))
 const keptClear = fireAprons.map(([a, b, z, d]) => [shape((a + b) / 2, z, b - a + 0.9, d + 0.75)])
+keptClear.push([centreDrive])
 const noParking = [...roofs, ...[...atlas.water, ...access, ...keptClear].map((pg) => ({ pg, ...bounds(pg[0]) }))]
 // Clip wall and bank segments against the actual oriented car box.
 // Checking the centre or just the four corners misses a narrow pier.
@@ -306,7 +308,7 @@ const footprints = {
 // western approach have no separate mapped footway over the apron.
 function lampClear(x, z, id) {
   // No free-standing poles on the drains or under the hall.
-  if (id === 376530524 && bySouthBend(x, z)) return false
+  if (id === 376530524 && (bySouthBend(x, z) || inside([x, z], centreDrive))) return false
   if (id === -2049 && z > -67.44 && z < 73.04) return false
   if (inside([x, z], lifeCourt)) return false
   if (Math.abs(x + 68.1) < 1.55 && z > 654 && z < 674) return false

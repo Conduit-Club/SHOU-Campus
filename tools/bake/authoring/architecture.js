@@ -103,6 +103,28 @@ export function splitRoof(g, axis, y, half = 6.5, slot = 1.55, rise = 2.04, colo
     }
   }
 }
+export function glazing(g, w, y, h, n, z = 0.08, lit = false) {
+  const dark = 0x3e4446
+  g.pane(0, y, z, w, h, 0.15, 0x29393d)
+  const m = w / n
+  for (let i = 0; i < n; i++) {
+    const x = (i - (n - 1) / 2) * m
+    g.unit(
+      lit && i % 4 === 1 ? 'hot' : 'pane',
+      x,
+      y + 0.08,
+      z + 0.082,
+      m - 0.104,
+      h - 0.17,
+      0.057,
+      [0x425864, 0x506570, 0x486269, 0x425664][i % 4]
+    )
+    if (i) g.trim(x - m / 2, y, z + 0.13, 0.077, h, 0.114, dark)
+  }
+  for (let k = 1; k < Math.ceil(h / 1.88); k++)
+    g.trim(0, y + (h * k) / Math.ceil(h / 1.88), z + 0.14, w, 0.069, 0.1, dark)
+}
+
 // Flat bays sit in the local X/Y plane. Local +Z always looks outwards.
 // Centre opening leaves in each bay. The wider screens have fixed
 // sidelights and a continuous transom above the handles.

@@ -22,6 +22,7 @@ import { facultyEntries, facultyLinks } from '../tools/bake/authoring/faculty-pl
 import { galleryFive, rearLink, lakeEntries } from '../tools/bake/authoring/lakefront-plan.js'
 import { inCourt, basins, raisedBasins, basinLevel } from '../tools/bake/authoring/classroom-plan.js'
 import { atPond, monument, westPorch } from '../tools/bake/authoring/first-plan.js'
+import { centreDrive } from '../tools/bake/authoring/activity-plan.js'
 import { inGym, sportsSite } from '../tools/bake/authoring/gym-plan.js'
 import { westBuildings, westApproach, inWeather } from '../tools/bake/authoring/west-plan.js'
 import { parkBridge } from '../tools/bake/authoring/paths.js'
@@ -271,6 +272,7 @@ for (const { x, z, width, yaw } of parkingRows) {
   occupied.push(barrier(shape(x, z, width, 5.3, yaw), 'parking row'))
 }
 const carsAndBuildings = [
+  barrier(centreDrive, 'Activity plaza entry'),
   ...ground,
   ...fixedFences,
   ...planted,
@@ -340,6 +342,7 @@ for (const node of street.filter((n) => /^(路椅|道路照明) · solid$/.test(
   const { level } = node.getExtras().lod
   for (const [x, z, yaw] of instancesOf(node, bench ? 5 : level ? 0 : 1)) {
     if (!bench && level) continue
+    assert(!polyHit([x, z], [centreDrive]), 'Activity plaza opening blocked by ' + node.getName())
     for (const u of bench ? [-1, 0, 1] : [0])
       assert.equal(
         walker.at(...sitePoint({ x, z, yaw }, u, 0)),

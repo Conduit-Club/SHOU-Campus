@@ -14,6 +14,7 @@ import {
   southAt,
   southBays,
 } from '../tools/bake/authoring/track-bend-plan.js'
+import { atCentre, grovePath } from '../tools/bake/authoring/activity-plan.js'
 import { atSixth, canalHedge, standHedge } from '../tools/bake/authoring/sixth-court-plan.js'
 import { onStair } from '../tools/bake/authoring/stand-east-plan.js'
 import { atFlag, inlet, dedication, toBridge, plazaArc } from '../tools/bake/authoring/plaza-plan.js'
@@ -1128,6 +1129,10 @@ export function checkForecourts(walker, nodes, places, layout, street, markings)
         atSixth(i === 2 ? 12.02 : 18.95, v + d),
       ])
     ),
+    ...[-0.61, 0.61].map((d) => [
+      'Muhai approach ' + d,
+      ...offset([atSixth(-28.52, -6.54), atSixth(-46.31, 0.91), atSixth(-50.14, 2.63)], d),
+    ]),
     [
       'Muhai to activity centre',
       atSixth(-28.52, -6.54),
@@ -1189,7 +1194,21 @@ export function checkForecourts(walker, nodes, places, layout, street, markings)
     ['West wing side entrance', [85, 355.73], [85, 364.6]],
     ['Courtside porch', [65.82, 330.61], [74.12, 330.61]],
     ['West landing return', [100.15, 360.57], [100.15, 354.32]],
-    ['Activity centre south', [297.59, 322.84], [297.59, 308.64]],
+    ...[-0.63, 0, 0.63].map((d) => [
+      'Activity east path ' + d,
+      ...offset(grovePath, d).map(([u, v]) => atCentre(u, v)),
+    ]),
+    ...[-8.61, 0.41, 6.27, 17.18].map((u) => [
+      'Zhixing to activity centre ' + u,
+      atCentre(u, 48.4),
+      atCentre(u, 21.57),
+      atCentre(10.39, 20.14),
+      atCentre(7.35, 11.04),
+      atCentre(7.35, 1.44),
+    ]),
+    ['Activity centre below drum', [297.59, 322.84], [297.59, 311.96]],
+    ['Activity centre south east', [349.73, 322.84], [349.73, 306.67]],
+    ['Activity centre south west', [333.1, 322.84], [332.73, 313.31], [326.76, 313.17], [326.76, 306.67]],
     ['Third canteen crossing', [37.71, -341.29], [30.12, -354.25], [9, -361.98], [-6.3, -364.92], [-6.3, -372.59]],
     ['Second canteen south', [-48.55, 395], [-48.55, 368.5], [-60.81, 368.5]],
     ['Between the public lab and Chaohai Road', [44.57, 137.18], [44.57, 287.08]],

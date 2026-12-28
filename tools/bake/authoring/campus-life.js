@@ -4,10 +4,10 @@ import { diningLight } from './dining-roofs.js'
 import { firstCourt, secondCourt } from './dining-courts.js'
 import { courtsideArch, secondStair, southArch, towerBase, westPortal, westWings } from './dining-entries.js'
 import { shape, span } from './fabric.js'
-import { lobby, auditorium } from './layout.js'
+import { activityCentre } from './activity.js'
 import { hallBays, hallPortal, hallTrees } from './service-plan.js'
 import { sign, signMaterial } from './materials.js'
-import { condensers, course, edges, parapet, planter, shopfront } from './architecture.js'
+import { condensers, course, edges, parapet, planter, glazing, shopfront } from './architecture.js'
 
 const ivory = 0xece6dc,
   lintel = 0xd4cec4,
@@ -20,27 +20,6 @@ const eave = 13.56
 // third dining hall. In each frame the outward normal is local +Z.
 function outside(g, ring, visit) {
   ring.forEach((p, i) => span(g, ring[(i + 1) % ring.length], p, (l) => visit(l, i)))
-}
-
-function glazing(g, w, y, h, n, z = 0.08, lit = false) {
-  g.pane(0, y, z, w, h, 0.15, 0x29393d)
-  const m = w / n
-  for (let i = 0; i < n; i++) {
-    const x = (i - (n - 1) / 2) * m
-    g.unit(
-      lit && i % 4 === 1 ? 'hot' : 'pane',
-      x,
-      y + 0.08,
-      z + 0.082,
-      m - 0.104,
-      h - 0.17,
-      0.057,
-      [0x425864, 0x506570, 0x486269, 0x425664][i % 4]
-    )
-    if (i) g.trim(x - m / 2, y, z + 0.13, 0.077, h, 0.114, dark)
-  }
-  for (let k = 1; k < Math.ceil(h / 1.88); k++)
-    g.trim(0, y + (h * k) / Math.ceil(h / 1.88), z + 0.14, w, 0.069, 0.1, dark)
 }
 
 function entrance(g, key, w) {
@@ -234,182 +213,6 @@ function dining(g, b, key) {
   }
 }
 
-function centrePortal(g, width) {
-  // Three glazed entrances in a continuous light stone surround.
-  const pitch = 5.24,
-    top = 0.643
-  signMaterial(g.mats, 'unionStone', '学生活动中心', '#274e50', 'KaiTi,STKaiti,serif', 69)
-  entrySteps(g, { width: 17.32, front: 3.36, count: 4, top, rails: false })
-  for (const i of [-1, 0, 1])
-    g.frame(i * pitch, 0, 0, () => shopfront(g, pitch - 0.61, top, 0.56, 3.56, i + 1, true))
-  for (const i of [-1.5, -0.5, 0.5, 1.5]) {
-    const x = i * pitch
-    g.box('stone', x, 0.33, 1.35, 0.74, 4.25, 2.43, ivory)
-    g.trim(x, 0.53, 1.48, 0.86, 0.46, 2.39, 0x99948e)
-    for (let k = 0; k < 5; k++) g.trim(x, 1.46 + 0.6 * k, 2.565, 0.74, 0.018, 0.022, lintel)
-  }
-  const w = Math.min(17.85, width - 0.81)
-  g.box('stone', 0, 4.15, 1.21, w, 1.96, 2.94, ivory)
-  g.trim(0, 6.12, 1.35, w + 0.4, 0.17, 3.39, 0xb3aaa0)
-  sign(g, 'unionStone', 0, 4.64, 2.705, 6.82, 0.94)
-  for (const x of [-pitch, 0, pitch]) g.unit('illuminated', x, 4.096, 1.73, 1.17, 0.061, 0.24, 0xffebc8)
-}
-
-function activityCentre(g, b, key) {
-  const ring = b.geo[0][0],
-    h = 13.24
-  g.prism('brick', ring, 0.075, h - 0.075, 0x786f67, 'roof', 0x585656)
-  course(g, ring, 0.09, 0.51, 0.37, 0x8a8177)
-  course(g, ring, h - 0.22, 0.28, 0.35, lintel)
-  parapet(g, ring, h, 0xa29a92, 0.28, 0.62)
-  // Shallow drum between the dark south wall and the vertical roof screen.
-  edges(
-    g,
-    // This boundary runs east to west in the footprint. Walk it in
-    // reverse so the doors and mullions project outside the curved wall.
-    [...lobby].reverse(),
-    (l, i) => {
-      glazing(g, l + 0.04, 0.34, 11.46, 1, 0.07)
-      g.trim(l / 2, 0.14, 0.19, 0.13, 11.93, 0.21, dark)
-      for (const y of [4.1, 8.14]) g.trim(0, y, 0.11, l + 0.06, 0.17, 0.28, dark)
-      if (i >= 6 && i <= 9) shopfront(g, l - 0.07, 0.139, 0.29, 3.51, i, true)
-    },
-    false
-  )
-  course(g, lobby, 11.77, 1.4, 0.26, 0x8a8177, false)
-  g.surface(
-    'pavers',
-    [[283.56, 298.7], ...lobby.slice().reverse(), [306, 312.85], [283.56, 312.85]],
-    0.139,
-    0xbdb2a2
-  )
-  g.frame(297.6, 307, -0.062, () => {
-    g.trim(0, 3.71, 1.04, 11.2, 0.36, 4.45, 0x9e998e)
-    g.trim(0, 3.49, 3.32, 11.24, 0.96, 0.18, 0x304952)
-    sign(g, key, 0, 3.58, 3.421, 5.87, 0.79)
-    for (const s of sides) g.trim(5.3 * s, 0.14, 2.94, 0.28, 3.55, 0.28, 0x77736c)
-  })
-  condensers(g, 295.22, 299.82, h, 5)
-  condensers(g, 295.22, 296.71, h, 5)
-  const flank = ring.slice(3 + lobby.length)
-  const south = ring[0]
-  // Keep the auditorium walls quiet. The lower rooms have tall slit windows
-  // and the north-east plaza has a glazed two-storey entrance.
-  outside(g, [...flank, south], (l, i) => {
-    if (i === flank.length || l < 3.1) return
-    if (i === 8) {
-      glazing(g, l - 0.87, 0.43, 10.73, Math.round(l / 1.65))
-      g.trim(0, 4.58, 0.38, l - 0.63, 0.42, 0.74, lintel)
-      centrePortal(g, l)
-      for (const s of sides) g.trim(s * (l / 2 - 1.45), 0.15, 0.31, 1.57, 12.44, 0.89, ivory)
-      g.trim(0, 11.14, 0.31, l, 1, 0.92, ivory)
-      return
-    }
-    if (i === 0 || i === 6) {
-      for (let j = 0; j < 3; j++) g.frame(l * 0.21, 0, 0, () => diningWindow(g, 2.39, j, false))
-      return
-    }
-    if (i === 3 || i === 4 || i === 7) {
-      glazing(g, l - 2.8, 0.74, 10.76, Math.ceil(l / 1.64), 0.12, i === 3)
-      for (const s of sides) g.trim(s * (l / 2 - 1.31), 0.1, 0.17, 0.53, 11.91, 0.49, 0xbdb5a9)
-      g.trim(0, 11.49, 0.22, l - 1.82, 0.32, 0.68, lintel)
-      return
-    }
-    const n = Math.max(1, Math.round(l / 4.42))
-    for (let k = 0; k < n; k++)
-      g.frame(((k + 0.5) / n - 0.5) * l, 0, 0, () => {
-        for (let j = 0; j < 3; j++) {
-          for (const s of sides) g.pane(s * 0.64, 0.98 + 4.2 * j, 0.05, 0.61, 2.76, 0.23, 0x3d535c)
-        }
-      })
-  })
-  span(g, ring[1], south, (l) => {
-    for (let j = 0; j < 15; j++) {
-      const x = ((j - 7) * l) / 15
-      g.frame(x, 0, 0, () => {
-        if (j < 5 || j > 11) {
-          for (const s of sides) {
-            g.pane(s * 0.91, 0.69, 0.09, 1.13, 10.83, 0.26, 0x364853)
-            for (let k = 0; k < 3; k++) g.trim(s * 0.91, 3.46 + k * 3.57, 0.18, 1.19, 0.23, 0.18, 0x8a8076)
-          }
-        } else {
-          for (let k = 0; k < 2; k++) diningWindow(g, 2.84, k, false)
-          glazing(g, l / 15 - 0.41, 9.54, 2.19, 3)
-        }
-      })
-    }
-  })
-  // Raised fly tower with a separate service roof on the diagonal axis.
-  g.prism('brick', auditorium, h, 5.38, 0x766d64, 'concrete', 0xb3aa9f)
-  course(g, auditorium, h, 0.33, 0.52, lintel)
-  parapet(g, auditorium, 18.62, 0x898079, 0.24, 0.62)
-  edges(g, auditorium, (l) => {
-    const count = Math.ceil(l / 8)
-    for (let i = 0; i < count; i++) g.trim(((i + 0.5) / count - 0.5) * l, h + 0.61, 0, 0.14, 4.56, 0.46, 0xb6b2a9)
-  })
-  g.frame(286.1, 257.8, PI / 4, () => {
-    condensers(g, 4, 1, 18.63, 5)
-    condensers(g, 4, -1.21, 18.63, 5)
-    g.trim(0, 18.69, -3.22, 36.13, 0.29, 0.62, 0x8c8980)
-    for (const x of [-16, 16]) g.trim(x, 18.63, 0, 2.56, 0.64, 1.61, 0x928778)
-    g.trim(15.23, 20.39, -7.56, 7.84, 0.21, 4.23, 0x557788)
-    for (const s of sides)
-      for (const t of sides) g.trim(15.23 + 3.56 * s, 18.62, -7.56 + t * 1.67, 0.15, 1.78, 0.15, dark)
-  })
-  const lights = [
-    [290.86, 287.64],
-    [302.89, 275.44],
-    [317.8, 290.04],
-  ]
-  g.prism('metal', lights, h, 0.56, 0x696b65, 'skylight', 0x64808b)
-  for (let i = 1; i < 11; i++)
-    for (let j = 0; j < 2; j++)
-      g.line(
-        'metal',
-        mix2(lights[j], lights[2], i / 11),
-        mix2(lights[j], lights[1 - j], i / 11),
-        h + 0.56,
-        0.11,
-        0.092,
-        0xa4a49d
-      )
-  // The open lattice on the roof is visible through the gaps between piers.
-  g.box('brick', 306.62, h, 298.86, 3.12, 4.54, 15.17, brick)
-  for (let i = 0; i < 5; i++) {
-    const z = 292.14 + i * 3.32
-    g.trim(312.3, h, z, 0.42, 4.36, 0.41, lintel)
-    g.trim(309.52, h + 4.29, z, 6.04, 0.35, 0.35, lintel)
-    g.trim(309.52, h + 3.12, z, 6.04, 0.24, 0.24, 0x898078)
-  }
-  for (let i = 0; i < 5; i++) g.trim(312.35, h + 1.9 + i * 0.42, 298.73, 0.127, 0.14, 13.92, dark)
-  g.trim(335.01, h, 298.68, 42.95, 0.41, 10.93, 0xd5d2c7)
-  const axis = [
-    [313.53, 292.79],
-    [356.49, 292.79],
-    [356.49, 298.33],
-    [313.53, 298.33],
-  ]
-  g.face('tile', axis.map(([x, z], i) => [x, h + (i < 2 ? 0.57 : 2.29), z]).reverse(), 0x49494b)
-  g.trim(335, h, 298.33, 43, 2.29, 0.26, lintel)
-  g.trim(335, h, 292.79, 43, 0.57, 0.35, ivory)
-  for (const x of [313.55, 356.48])
-    g.frame(x, 292.79, -PI / 2, () => {
-      g.wall(
-        'brick',
-        [
-          [0, h],
-          [5.54, h],
-          [5.54, h + 2.29],
-          [0, h + 0.57],
-        ],
-        [],
-        0,
-        0.29,
-        brick
-      )
-    })
-}
-
 function hallShutter(g, bay) {
   const { x, z, yaw } = hallPortal(bay)
   g.frame(x, z, yaw, () => {
@@ -525,7 +328,7 @@ export function campusLife(g, b) {
   const key = 'entry' + b.id
   const stone = b.id === 17
   signMaterial(g.mats, key, b.name, stone ? '#35373b' : '#f4ecdb', 'KaiTi,STKaiti,serif', stone ? 100 : 25)
-  if (b.kind === 'union') activityCentre(g, b, key)
+  if (b.kind === 'union') activityCentre(g, key)
   else if (b.kind === 'fieldhouse') fieldhouse(g, b, key)
   else dining(g, b, key)
 }

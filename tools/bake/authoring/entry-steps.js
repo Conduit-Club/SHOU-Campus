@@ -7,7 +7,7 @@ const skirting = 0x958d83,
 
 // Local +Z points out of the building. All dimensions, including the
 // elevation of the door sill, are relative to the surrounding pavement.
-function rail(g, a, b, posts) {
+export function rail(g, a, b, posts) {
   const [x, y, z] = a,
     [u, h, v] = b
   for (const lift of [0.5, 0.9]) g.beam('metal', [x, y + lift, z], [u, h + lift, v], 0.052, 0.056, steel)

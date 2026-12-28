@@ -18,7 +18,7 @@
 | 3 | [四号门](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89398%2C30.88043%2C19&mode=explore&active=12718) | 179.6 | 595.9 | 8.8 × 5.1 | 1.73 | 0.0° | 4.5 | 100.00% | 100.00% |
 | 4 | [第三餐厅](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89191%2C30.88935%2C19&mode=explore&active=12718) | -17.7 | -393.2 | 67.9 × 64.1 | 1.06 | 90.6° | 16.8 | 100.00% | 100.00% |
 | 5 | [苏友楼](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89205%2C30.88430%2C19&mode=explore&active=12718) | -4.9 | 166.7 | 46.1 × 20.9 | 2.20 | 91.3° | 20.1 | 100.00% | 100.00% |
-| 6 | [学生活动中心](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89530%2C30.88315%2C19&mode=explore&active=12718) | 306.4 | 293.5 | 112.2 × 76.9 | 1.46 | 132.8° | 19.4 | 100.00% | 99.99% |
+| 6 | [学生活动中心](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89529%2C30.88314%2C19&mode=explore&active=12718) | 305.3 | 294.4 | 110.7 × 79.8 | 1.39 | 135.1° | 19.7 | 100.00% | 100.00% |
 | 7 | [第13小区 · B5、B4](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89013%2C30.88868%2C19&mode=explore&active=12718) | -188.4 | -319.4 | 54.6 × 14.4 | 3.79 | 90.0° | 23.6 | 100.00% | 100.00% |
 | 8 | [第14小区 · B10、B9](https://livingatlas.arcgis.com/wayback/#mapCenter=121.88941%2C30.88869%2C19&mode=explore&active=12718) | -257.7 | -320.1 | 55.1 × 16.4 | 3.37 | 90.6° | 23.6 | 100.00% | 100.00% |
 | 9 | [第13小区 · B6 · 宿管楼](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89031%2C30.88884%2C19&mode=explore&active=12718) | -171.3 | -336.8 | 22.8 × 15.2 | 1.51 | 90.0° | 4.2 | 100.00% | 100.00% |

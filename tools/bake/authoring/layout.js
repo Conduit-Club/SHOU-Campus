@@ -5,6 +5,15 @@ import { teachingGallery } from './stand-plan.js'
 import { seatPlan } from './stand-rows.js'
 import { firstPlan, secondPlan, bridgeOutline, teachingWalks, atWaterCourt } from './first-plan.js'
 import { libraryPlan } from './library-plan.js'
+import {
+  activityPlan,
+  sideGarden,
+  centreEdge,
+  grovePath,
+  toCampus,
+  centreTrees,
+  atCentre,
+} from './activity-plan.js'
 import { gymPlan, swimPlan, sportsApron } from './gym-plan.js'
 import {
   westBuildings,
@@ -486,11 +495,6 @@ function theatrePlan() {
     h: Math.max(...heights),
   }
 }
-// The student centre has a curved south lobby set back between two wings,
-// and a taller auditorium parallel to the canal.
-export const lobby = arc(298.5, 291.8, 15.38, 0.41, -1.11, 12)
-export const auditorium = shape(286.1, 257.8, 41.6, 24.7, PI / 4)
-
 // At Hucheng Ring Road, the two short pavilion roofs mark the gate
 // line. The old road centrelines split well before this point.
 export const gateOne = { x: 408.58, z: -367.95, yaw: (3 * PI) / 4, pavilion: 17.83, w: 10.16, d: 5.86 }
@@ -595,11 +599,7 @@ const buildings = source.buildings.map((b) => {
   if (b.id === 30) return { ...b, ...swimPlan }
   if (b.id === 29) return { ...b, ...lakePlan }
   if (b.kind === 'dining') return { ...b, h: 16.8 }
-  if (b.kind === 'union') {
-    const [east, ...rest] = b.geo[0][0]
-    const body = [east, [305.62, 306.99], ...lobby, [283.58, 298.67], [283.58, 307.31], ...rest]
-    return { ...b, geo: [[body], [auditorium]], h: 19.35, heights: [13.96, 19.35] }
-  }
+  if (b.kind === 'union') return { ...b, ...activityPlan }
   if (b.id === 31) return { ...b, ...theatrePlan() }
   if (b.kind === 'retail') return retailFootprint(b)
   return residence(b)
@@ -912,6 +912,17 @@ const trees = source.trees
     const [x, z] = tree
     const verge = vergePoint(x, z)
     if (verge) return [...verge, ...tree.slice(2)]
+    // Clear the path in the eastern wedge. Preserve the original
+    // height and type within the planted area on either side.
+    if (x === 371.8 && z === 287.1) return [...atCentre(-43.94, 26.22), ...tree.slice(2), 0.673]
+    if (x === 367.1 && z === 283.5) return [...atCentre(-38.48, 32.87), ...tree.slice(2), 0.68]
+    if (x === 369.2 && z === 283.7) return [...atCentre(-34.91, 30.69), ...tree.slice(2)]
+    if (x === 374.8 && z === 284) return [...atCentre(-41.72, 36.12), ...tree.slice(2)]
+    // The western half of the activity-centre side stair opens
+    // straight onto the street. Keep the trees beside the approach.
+    if (x === 325.9 && z === 316.3) return [322.17, 316.11, tree[2], tree[3], 0.79]
+    if (x === 324.4 && z === 314) return [320.69, 314.57, ...tree.slice(2)]
+    if (x === 329.7 && z === 314.8) return [337.63, 315.08, ...tree.slice(2)]
     // The trees between the southern dormitories and the paired
     // shelters stand on the inner lawn, north of the return railing.
     if (x > 192 && x < 263 && z > 388.7 && z < 394.9) {
@@ -1235,6 +1246,7 @@ roads.push(
 roads.push([-1880, '', 'path', 1.46, northTrail, 1])
 roads.push([-1881, '', 'path', 2.47, hutAccess, 1])
 roads.push([-1882, '', 'path', 2.52, lakeLink, 1, 1])
+roads.push([-1901, '', 'path', 2.02, toCampus(grovePath), 1])
 roads.push([-1900, '', 'path', 2.13, southCut, 1])
 roads.push([-1897, '', 'path', archiveWidth, archiveWalk, 1])
 roads.push([-1899, '', 'path', 2.11, [atSixth(-28.52, -6.54), atSixth(-46.31, 0.91)], 1])
@@ -1319,23 +1331,12 @@ surfaces.plaza = surfaces.plaza
     // The linked labs face one continuous apron across Xuehai Road.
     // Remove the thin doubled-back slot from the old footprint.
     if (p.some(([x, z]) => x === -94.26 && z === 246.54)) return [[...p.slice(0, 10), ...p.slice(19)]]
-    // The forecourt meets Zhixing Road squarely. Leave two planted
-    // beds either side, including the path back to Muhai Bridge.
-    if (p.some(([x, z]) => x === 357.5 && z === 229.46))
-      return [
-        p.flatMap(([x, z]) =>
-          x === 357.5 && z === 229.46
-            ? [
-                atSixth(-44.66, 6.14),
-                atSixth(-44.66, 32.94),
-                atSixth(-27.09, 32.94),
-                atSixth(-27.09, 63.67),
-                atSixth(-46.18, 63.67),
-                atSixth(-46.18, 85.72),
-              ]
-            : [[x, z]]
-        ),
-      ]
+    // Replace the narrow slit behind the centre and join the plaza to
+    // Zhixing Road. Use the same edge for its raised border and hedges.
+    if (p.some(([x, z]) => x === 357.5 && z === 229.46)) {
+      const i = p.findIndex(([x, z]) => x === 357.5 && z === 229.46)
+      return [[...p.slice(0, i), ...toCampus(centreEdge), ...p.slice(i + 5)], sideGarden]
+    }
     // The training centre forecourt ends at the drive. The old
     // rectangle ran across it into the tree group east of B014.
     if (p[0][0] === -76.91 && p[0][1] === -406.06)
@@ -1579,6 +1580,7 @@ const forecourts = [
   // South portico of the activity centre, the west passage at Suyou,
   // the ground between the two laboratory courtyards and their north path.
   shape(297.64, 315.37, 19.45, 10.31),
+  shape(327.33, 315.49, 8.14, 9.35),
   shape(29.12, 164.97, 17.8, 12.2),
   shape(-77.29, 197.1, 50.9, 7.56),
   shape(-46.57, 242.5, 8.1, 13.4),
@@ -1645,6 +1647,9 @@ export const atlas = {
     ...clearTrunks(lifeTrees(trees), roads, bounds),
     ...libraryTrees,
     ...sixthTrees,
+    ...centreTrees,
+    [335.26, 316.08, 0, 5.76, 0.654],
+    [341.41, 316.11, 1, 6.46, 0.635],
     [...atBend(23.23, -28.42), 0, 7.45],
     ...[-76.2, -69.69, -53.35, -37.74, -31.26, -24.89].map((x, i) => [
       ...atSouth(x, x + 101.68),

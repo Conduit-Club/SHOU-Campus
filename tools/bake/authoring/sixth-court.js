@@ -10,6 +10,7 @@ import {
 } from './track-bend-plan.js'
 import { D, PI, offset } from './geometry.js'
 import { shape } from './fabric.js'
+import { activityCourt } from './activity-court.js'
 import { pitch } from './parking.js'
 import { sixthCourt, chargingRow, canalHedge, standHedge } from './sixth-court-plan.js'
 
@@ -158,24 +159,8 @@ function plazaGrid(g) {
     g.surface('pavers', shape((first + last) / 2, start + j * 5.22, last - first + 0.309, 0.313), 0.052, 0xb69a89)
 }
 
-// The low planting beside the activity centre is split into solid
-// patches of two colours, with a single kerb below them (DJI_0182).
-function activityBed(g) {
-  const x = -37.06,
-    z = 18.17
-  g.prism('stone', shape(x, z, 15.46, 29.78), 0.006, 0.143, 0xbdb9ad)
-  g.prism('garden', shape(x, z, 15.23, 29.54), 0.137, 0.066, 0x837c4a)
-  for (const [u, v, w, d, h, c] of [
-    [-40.55, 10.59, 8.13, 14.22, 0.58, 0x734632],
-    [-32.97, 12.43, 6.98, 17.9, 0.67, 0x93aa42],
-    [-32.97, 27.14, 6.98, 11.39, 0.65, 0x784837],
-  ]) {
-    g.prism('garden', shape(u, v, w, d), 0.193, h, c)
-    g.gateBlock(u, v, w, d)
-  }
-}
-
 function courtLight(g, u, v) {
+  g.gateBlock(u, v, 0.197, 0.197)
   g.trim(u, 0.026, v, 0.197, 0.519, 0.197, 0x41413c)
   g.trim(u, 0.39, v, 0.097, 3.968, 0.097, 0x383f43)
   for (const y of [0.81, 3.53, 3.89]) g.trim(u, y, v, 0.134, 0.065, 0.134, 0xe5dfce)
@@ -213,6 +198,7 @@ function southParking(g) {
 }
 
 export function sixthForecourt(g) {
+  g.group('学生活动中心 · 知行路广场', () => activityCourt(g, courtLight))
   g.group('东体育场 · 南弯停车带', () => southParking(g))
   g.group('东体育场 · 北弯停车区', () => {
     g.frame(...atBend(15.92, -5.9), bendAngle * D, () => {
@@ -231,8 +217,6 @@ export function sixthForecourt(g) {
       plazaGrid(g)
       bed(g, canalHedge, 1.42, 0.71, 0x635445)
       bed(g, standHedge, 2.07, 0.72, 0x604938)
-      activityBed(g)
-      courtLight(g, -45.63, -0.74)
       courtLight(g, 20.11, -7.15)
       courtLight(g, 22.07, -0.28)
       courtLight(g, 0.9, 26.52)
