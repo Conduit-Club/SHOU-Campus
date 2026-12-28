@@ -94,6 +94,9 @@ export function inspection(model, nav, atlas) {
     if (b.entryNorth != null || b.kind === 'lodge') caption = entranceCaption(b)
     if (b.kind === 'annex') caption = '院内单层配套用房，功能和立面细节为估算。'
     if (b.id === 44) caption = '校内邮政服务点，位于快递中心西侧。门廊、窗口和邮筒按存档及校园手册示意。'
+    if (b.id === 56)
+      caption = '水产与生命学院 C、D 楼共用东侧门廊。沿 C 楼绕到东北端，可见月洞门和草坪上的石板路。'
+    if (b.id === 21) caption = '水产与生命学院 E 楼。入口在北侧楼梯间旁，东南侧的弧形窗面向树林。'
     if (b.id === 184) caption = '第十二小区西侧的研究生区近邻宝。东侧入口朝向小区，门面和招牌按航拍与存档示意。'
     if (b.id === 185) caption = '快递点南侧的低矮屋顶。外形按俯视影像估计，用途待核实。'
     if (b.id === 183) caption = '总平图中标有独立轮廓。外形和层高按影像估计，用途待核实。'
@@ -163,6 +166,13 @@ export function inspection(model, nav, atlas) {
     if (item.id === 'heart' && x < -29 && z >= -6 && z <= 16) {
       return objects.find((o) => o.id === 'archive')
     }
+    if (item.id === 'b56' && x > -283.6 && z < 18.75)
+      return {
+        ...item,
+        id: 'cMoon',
+        title: byId.cMoon.title,
+        caption: 'C 楼东北端的石板路通到月洞门。C、D 楼共用的主入口在东侧广场。',
+      }
     if (item.id !== 'jing') return item
     const id = x > 176 ? 'it' : x < 133 && z < -301 ? 'aine' : 'c5'
     return { ...item, id, title: byId[id].title }

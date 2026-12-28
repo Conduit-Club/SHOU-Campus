@@ -3,7 +3,15 @@ import { PI, arc, cos, sin, smooth, inside } from './geometry.js'
 import { firstPlan, secondPlan, bridgeOutline, teachingWalks, atWaterCourt } from './first-plan.js'
 import { libraryPlan } from './library-plan.js'
 import { gymPlan, swimPlan, sportsApron } from './gym-plan.js'
-import { westBuildings, westRoads, inWestAccess, inWeatherLawn, northTrail } from './west-plan.js'
+import {
+  westBuildings,
+  westRoads,
+  lifeTrees,
+  westPads,
+  inWestAccess,
+  inWeatherLawn,
+  northTrail,
+} from './west-plan.js'
 import { joinApron, pavementReturns } from './apron-edges.js'
 import { paving, clearTrunks, extendPlazas } from './paving.js'
 import { mingPaths, inBank } from './ming-plan.js'
@@ -826,7 +834,6 @@ const trees = source.trees
       if (researchAprons.some((p) => inside([x, z], p))) return false
       if (x > 108 && x < 181 && z < -420 && z > -463) return false
     }
-    if (inWestAccess(x, z)) return false
     if (
       x > 75 &&
       x < 243 &&
@@ -836,7 +843,7 @@ const trees = source.trees
     )
       return false
     const [tx, tz] = vergePoint(x, z) ?? [x, z]
-    if (inBays(tx, tz, 1.41) || inAisle(tx, tz)) return false
+    if (inWestAccess(tx, tz) || inBays(tx, tz, 1.41) || inAisle(tx, tz)) return false
     if (onSideCrossing(x, z, 1.3)) return false
     if (z < -460 && (besideGate(x, z, 1) || (x > -96 && x < -38 && z > -491.5 && z < -463.94))) return false
     if (!clearNorthBed(x, z)) return false
@@ -1212,6 +1219,9 @@ surfaces.grass = surfaces.grass.map(([outer, ...holes]) => {
 // including the lawn and the shelf between the water and red lane.
 surfaces.plaza = surfaces.plaza
   .filter(([ring]) => {
+    // C, D and E formerly shared a single pad that covered the lawns,
+    // including the one pierced by the stepping stones.
+    if (ring[0][0] === -335.63 && ring[0][1] === 87.34) return false
     // Two detached pads at the former straight alignment south of
     // Classroom 1 ended in the channel. Both shores are planted.
     if (ring.some(([x, z]) => (x === 131.47 && z === 250.72) || (x === 131.5 && z === 277.04))) return false
@@ -1365,7 +1375,6 @@ surfaces.plaza.push(
   // parking bays. The north-south path runs within that wider apron.
   [shape(157.65, -326.69, 14.04, 55.6, -0.017)],
   [shape(information.x, information.z, 103.3, 25.41, information.yaw)],
-  [shape(-299.7, 120.48, 20.44, 36.8)],
   [shape(197.2, -459.9, 18.2, 73.9, (-2.65 * PI) / 180)],
   [shape(...sitePoint(civicCourt, 26.74, -31.66), 51.35, 32.9, civicCourt.yaw)],
   [shape(-144.5, -239.64, 32.97, 26.84, (25 * PI) / 180)],
@@ -1381,6 +1390,7 @@ surfaces.plaza.push(
 // Join the apron at the foot of each entrance to its approach. Clip
 // against the old paving once, so the shared edges have no coplanar faces.
 const forecourts = [
+  ...westPads,
   storageYard,
   ...parcelAprons,
   ...pavementReturns,
@@ -1570,6 +1580,7 @@ export const atlas = {
       1.13,
       i % 3 ? 0xa34939 : 0x913f32,
     ]),
+    ...clearTrunks(lifeTrees(trees), roads, bounds),
   ]),
   roads,
   surfaces,

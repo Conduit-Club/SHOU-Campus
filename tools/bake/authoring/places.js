@@ -8,7 +8,7 @@ import { inCourt } from './classroom-plan.js'
 import { inGym } from './gym-plan.js'
 import { atPond, monument } from './first-plan.js'
 import { eastEntries, fieldPaths } from './enclosure-plan.js'
-import { westBuildings, westApproach } from './west-plan.js'
+import { labMoon, westBuildings, westApproach } from './west-plan.js'
 import { pierAt } from './ming-plan.js'
 import { atJing } from './jing-plan.js'
 import { quay, inQuay, hallBays, hallPortal, parkHut, postFront, postDoor } from './service-plan.js'
@@ -195,6 +195,15 @@ const catalog = [
     [-105, 9, 15, -74, 7, 4, 40],
     [-85.47, 5.38, -75.91, 5.38, 2.88],
     '架空连廊 月洞门',
+  ],
+  [
+    'cMoon',
+    'C 楼月洞门',
+    'C 楼月洞门',
+    [-277.07, 6.31, 12.28],
+    [-254, 13.78, 7.35, -282.63, 4.28, 16.78, 37],
+    [...sitePoint(labMoon, 0, 14.64), labMoon.x, labMoon.z, 2.61],
+    '石板路 水产实验楼月洞门 生命学院月洞门',
   ],
   [
     'isle',
@@ -601,8 +610,14 @@ for (let p of places) {
   const west = p.id.startsWith('b') && westBuildings.get(Number(p.id.slice(1)))
   if (west) {
     p.walk = westApproach(west)
-    if (p.id === 'b56') p.pose = [-201, 47, 86, -309, 7, 49, 41]
-    if (p.id === 'b21') p.pose = [-315, 36, 152, -363, 4, 100, 43]
+    if (p.id === 'b56') {
+      p.words += ' 水产与生命学院C楼 水产与生命学院D楼 生命学院C楼 生命学院D楼'
+      p.pose = [-213, 47, 80, -307, 6, 49, 41]
+    }
+    if (p.id === 'b21') {
+      p.words += ' 水产与生命学院E楼 生命学院E楼'
+      p.pose = [-330, 26, 59, -360, 3.8, 96.82, 42]
+    }
     if (p.id === 'b38') p.pose = [-348, 91, 335, -431, 4, 228, 57]
     continue
   }

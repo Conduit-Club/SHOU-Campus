@@ -43,6 +43,9 @@ export function splitRoof(g, axis, y, half = 6.5, slot = 1.55, rise = 2.04, colo
   const point = ([u, v], elev) => [u, elev, v]
   const paths = [-half, -slot, slot, half].map((d) => offset(axis, d))
   const top = y + rise
+  // The slate faces are single-sided. Where the roof projects beyond
+  // the top storey, carry the soffit out to the fascia on both returns.
+  g.surface('stone', [...paths[0], ...paths[3].slice().reverse()], y - 0.081, trim, [], true)
   if (hipped) {
     const inset = Math.min(half - slot, 0.34 * len(axis[0], axis.at(-1)))
     for (const i of [1, 2]) paths[i] = insetRidge(paths[i], inset)

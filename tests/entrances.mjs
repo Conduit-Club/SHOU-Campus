@@ -9,6 +9,9 @@ const facing =
   (x, z, yaw = 0) =>
   (u, v) =>
     sitePoint({ x, z, yaw }, u, v)
+const life = facing(-306.55, 52.54, Math.PI / 2)
+const moon = facing(-278.89, 14.1, (3 * Math.PI) / 4)
+const nutrition = facing(-354.68, 91.36, Math.PI)
 const north = facing(104.24, 159.69, Math.PI)
 const gym = (u, v) => inGym(-43.57 - v, 24.39 + u)
 const swim = (u, v) => inGym(-4.2 + u, -47.965 + v)
@@ -19,6 +22,9 @@ const gardenNorth = facing(95.45, 124.7226, Math.PI)
 // of the centreline. These positions are independent of exported treads.
 const routes = [
   // Name, frame, start, end, risers, landing, half width, stair front.
+  ['Life sciences portico', life, 23.7, 1.14, 3, 0.443, 6.09, 6.57],
+  ['C moon gate', moon, 26.71, 1.14, 2, 0.363, 1.73, 3.3],
+  ['E lobby', nutrition, 15.91, 1.12, 3, 0.443, 2.79, 3.37],
   ['Information lobby', (u, v) => atInformation(50.47 + v, -20.305 - u), 20.4, 1.67, 3, 0.503, 6.655, 5.42],
   ['Humanities arch', facing(145.6, -425), 17.8, 1.71, 3, 0.503, 6.57, 4.14],
   ['Office portico', (u, v) => atCivic(6.88 - u, 8.42 - v), 14.86, -13.06, 2, 0.363, 2.92, 6.1],
@@ -319,6 +325,8 @@ export function checkEntrances(walker, layout) {
   // to a route, leaving the separate dormitory count intact.
   let sections = 0
   for (const [name, at, side, start, front, run, count, top, base = 0.083] of [
+    ['Life sciences', life, -1, 6.09, 6.57, 4.5, 1, 0.443],
+    ['Nutrition', nutrition, -1, 2.79, 3.37, 4.5, 1, 0.443],
     ['Gym south', gym, 1, 7.23, 4.13, 7, 1, 0.643],
     ['Gym north', gym, -1, 7.23, 4.13, 7, 1, 0.643],
     ['Pool', swim, -1, 5.44, 3.6, 6.3, 2, 1.227, 0.219],
@@ -392,7 +400,7 @@ export function checkEntrances(walker, layout) {
 export function checkEntranceMeshes(walker, layout, nodes) {
   const faces = []
   const parts =
-    /^(海洋信息工程大楼|文科大楼|行政楼|海洋科技大楼|综合体育馆|游泳馆|苏友楼|第一教学楼|一二教 · 水院|第[一二三]餐厅|海星广场|明湖 · 圆台|学生活动中心|学术文化中心|食品学院|海洋生物资源与管理学院|水产与生命学院|工程学院|第五教学楼).* · (pavers|stone|paving)$/
+    /^(海洋信息工程大楼|文科大楼|行政楼|海洋科技大楼|综合体育馆|游泳馆|苏友楼|第一教学楼|一二教 · 水院|第[一二三]餐厅|海星广场|明湖 · 圆台|学生活动中心|学术文化中心|食品学院|海洋生物资源与管理学院|水产与生命学院|水产实验楼|水产动物营养与环境研究中心|工程学院|第五教学楼).* · (pavers|stone|paving)$/
   for (const node of nodes.filter((n) => parts.test(n.getName()))) {
     for (const prim of node.getMesh().listPrimitives()) {
       const pos = prim.getAttribute('POSITION'),

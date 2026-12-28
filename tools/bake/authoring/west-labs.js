@@ -1,6 +1,7 @@
-import { PI, arc, cos, sin } from './geometry.js'
+import { PI } from './geometry.js'
 import { shape } from './fabric.js'
-import { westBuildings, trainingRoof, arcCentre, quadrant } from './west-plan.js'
+import { aquatic, nutritionCentre } from './life-sciences.js'
+import { westBuildings, trainingRoof } from './west-plan.js'
 import { signMaterial } from './materials.js'
 import { edges, course, condensers, parapet, planter, shopfront, splitRoof } from './architecture.js'
 import { sides } from './details.js'
@@ -48,62 +49,6 @@ function service(g, part, light = false) {
   volume(g, part, deck, light)
   parapet(g, part.ring, deck, frame, 0.24, 0.46)
 }
-function rainScreen(g, x, z, w, d, h) {
-  g.trim(x, h, z, w + 0.2, 0.17, d + 0.2, 0x837e73)
-  g.pane(x, h + 0.18, z, w, 0.16, d, 0x8299a2)
-  for (let i = -3; i <= 3; i++) g.trim(x + (i * w) / 7, h + 0.33, z, 0.079, 0.098, d, limestone)
-  for (let i = -3; i <= 3; i++) g.trim(x, h + 0.33, z + (i * d) / 7, w, 0.131, 0.069, frame)
-}
-
-function aquatic(g, [folded, south, link, low]) {
-  for (const part of [folded, south]) {
-    const h = part.h - 2.29
-    volume(g, part, h)
-    splitRoof(g, part.axis, h, part.d / 2 + 0.53, 1.47, 2.17, 0x363a41)
-  }
-  const [a, b, c] = folded.axis
-  condensers(g, (a[0] + b[0]) / 2, a[1], 16.69, 9)
-  condensers(g, (c[0] + b[0]) / 2, (c[1] + b[1]) / 2, 16.69, 6, PI / 4)
-  condensers(g, -308.64, 73.32, 16.69, 12)
-  // Set the light-coloured infill well below both dark ridges.
-  service(g, link, true)
-  service(g, low, true)
-  rainScreen(g, -315.81, 53.4, 10.57, 18.31, 8.97)
-  condensers(g, -326.2, 52.93, 8.98, 6, PI / 2)
-  g.frame(-299.59, 53.12, PI / 2, () => {
-    g.pane(0, 0.25, 0.34, 19.79, 8.41, 0.25, glass)
-    for (let j = -5; j <= 5; j++) g.trim(1.91 * j, 0.19, 0.48, 0.15, 8.67, 0.18, frame)
-    for (let j = 0; j <= 3; j++) g.trim(0, 1.19 + j * 2.38, 0.51, 20.46, 0.11, 0.22, frame)
-    g.trim(0, 8.63, 0.79, 22.6, 0.76, 2.18, limestone)
-    g.surface('paving', shape(0, 11.98, 22.2, 24), 0.084, 0xc7beb2)
-    for (const s of sides) planter(g, 8.79 * s, 8.71, 9.57, 1.66, 0x678043, PI / 2)
-  })
-}
-
-function nutritionCentre(g, [body, west, east, fan]) {
-  for (const p of [body, west, east]) service(g, p)
-  // A continuous quadrant with radial curtain-wall bays sits inside
-  // the lower corner of the T. Split the fascia at every other mullion.
-  const eave = fan.h - 0.51
-  g.prism('glass', fan.ring, 0.09, eave - 0.09, 0x41535b, 'concrete', 0xbdbaad)
-  course(g, quadrant, eave - 0.16, 0.42, 0.57, limestone, false)
-  course(g, quadrant, 0.16, 0.62, 0.32, frame, false)
-  for (let i = 0; i < quadrant.length; i++) {
-    const [x, z] = quadrant[i]
-    const yaw = (i * PI) / 48
-    g.trim(x, 0.1, z, i % 3 ? 0.099 : 0.32, eave, 0.36, i % 3 ? dark : limestone, yaw)
-    if (i % 3 === 0)
-      g.beam('metal', [arcCentre[0], eave + 0.1, arcCentre[1]], [x, eave + 0.12, z], 0.11, 0.16, frame)
-  }
-  rainScreen(g, -1.19, 4.91, 4.61, 19.52, 10.09)
-  rainScreen(g, 9.45, -7.87, 14.59, 2.93, 8.94)
-  condensers(g, -6.6, -10.25, 10.05, 6, PI / 2)
-  const edge = arc(...arcCentre, 17.58, 0, PI / 2, 30)
-  g.surface('paving', [arcCentre, ...edge], 0.08, 0xb4ada1)
-  for (const t of [0.18, 1.39])
-    planter(g, arcCentre[0] + 16.76 * sin(t), arcCentre[1] + 16.76 * cos(t), 3.51, 1.27, 0x5c793c, t)
-}
-
 function trainingCentre(g, [part]) {
   volume(g, part, 12.24)
   parapet(g, part.ring, 12.24, frame, 0.31, 0.39)
@@ -213,12 +158,12 @@ export function westLab(g, b) {
   const { site, parts, door } = westBuildings.get(b.id)
   g.group(b.name + ' · 西区 ' + b.id, () =>
     g.frame(site.x, site.z, site.yaw, () => {
-      render[b.id](g, parts)
-      if ([21, 37, 56].includes(b.id)) {
-        const label = 'westLab' + b.id
+      const label = 'westLab' + b.id
+      if ([21, 37, 56].includes(b.id))
         signMaterial(g.mats, label, b.name, '#f3eddd', 'Microsoft YaHei, sans-serif', 16)
-        doorway(g, label, door, door.w - 0.18)
-      } else {
+      render[b.id](g, parts, door, label)
+      if (b.id === 37) doorway(g, label, door, door.w - 0.18)
+      else if (![21, 56].includes(b.id)) {
         const { x, z, yaw, w } = door
         g.frame(x, z, yaw, () => {
           g.trim(0, 0.075, 0.27, w + 0.83, 4.01, 0.78, limestone)

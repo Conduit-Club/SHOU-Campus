@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { Matrix4, Ray, Vector3 } from 'three'
+import { moonWalk, lifeCourt } from '../tools/bake/authoring/west-plan.js'
 import { atPond } from '../tools/bake/authoring/first-plan.js'
 import { inCourt, basins } from '../tools/bake/authoring/classroom-plan.js'
 import {
@@ -534,7 +535,29 @@ export function checkForecourts(walker, nodes, places, layout, street, markings)
   checkTerrace(walker, floor)
   const road = (id) => atlas.roads.find((row) => row[0] === id)[4]
   const hut = (u, v) => sitePoint(parkHut, u, v)
+  for (const [x, z] of moonWalk) {
+    assert.equal(floor(x, z).surface, 'stone', 'Missing C stepping stone at ' + [x, z])
+    assert.notEqual(walker.at(x, z), null, 'Blocked C stepping stone')
+  }
+  for (let i = 0; i < moonWalk.length - 2; i++) {
+    const [x, z] = moonWalk[i],
+      [u, v] = moonWalk[i + 1]
+    assert(softGround.test(floor((x + u) / 2, (z + v) / 2).surface), 'C flags should cross the lawn')
+  }
+  for (const [x, z] of siteTrees) assert(!inside([x, z], lifeCourt), 'Tree on the life sciences apron')
   const paths = [
+    ['Life sciences court', [-261.58, 54.71], [-274.49, 52.55], [-305.27, 52.55]],
+    [
+      'South return at D',
+      [-295.23, 59.42],
+      [-298.13, 59.93],
+      [-299.14, 61.23],
+      [-299.14, 63.69],
+      [-300.92, 63.69],
+      [-300.92, 63.01],
+    ],
+    ['E entrance', [-354.68, 75.33], [-354.68, 90.29]],
+    ['E side ramp', [-348.28, 85.64], [-348.24, 87.14], [-346.56, 87.14], [-346.56, 88.86], [-347.6, 88.86]],
     // These are cross sections, not the centre lines of paths. A walk
     // along either pavement used to miss a 9 to 29 cm grass seam.
     ...[

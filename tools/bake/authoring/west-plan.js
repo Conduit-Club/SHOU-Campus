@@ -46,8 +46,10 @@ function building(site, parts, door) {
   }
 }
 
-// The bent wing stops short of Hechuan Road. Only the lower hall
-// extends to the old western edge, beyond the northern gable.
+// The three-storey roofs end one bay short of the terraces. The
+// west stair heads look out over the fork between the lab and E.
+export const labMoon = { x: -278.89, z: 14.1, yaw: (3 * PI) / 4 }
+export const moonWalk = Array.from({ length: 32 }, (_, i) => sitePoint(labMoon, 0, 4.41 + 0.787 * i))
 const lab = building(
   axis,
   [
@@ -55,38 +57,120 @@ const lab = building(
       [
         [-323.89, 32.74],
         [-297.53, 32.74],
-        [-278.89, 14.1],
+        [labMoon.x, labMoon.z],
       ],
       17.61,
-      4,
-      18.98
+      3,
+      15.48
     ),
     pitched(
       [
-        [-330.01, 73.32],
+        [-326.33, 73.32],
         [-287.8, 73.32],
       ],
       17.82,
-      4,
-      18.98
+      3,
+      15.48
     ),
-    box(-314.91, 52.98, 30.63, 23.04, 2, 9.51),
-    box(-284.63, 70.59, 6.41, 11.8, 2, 8.52),
+    box(-318.42, 52.98, 23.74, 22.89, 1, 6.11),
+    box(-284.63, 70.59, 6.41, 11.8, 1, 4.79),
+    box(-325.54, 36.48, 3.44, 10.13, 3, 16.49),
+    box(-328.12, 69.59, 3.74, 10.37, 3, 16.49),
   ],
-  { x: -299.59, z: 53.12, yaw: PI / 2, w: 8.41, range: 19 }
+  { x: -306.55, z: 52.54, yaw: PI / 2, w: 7.92, range: 21.1 }
 )
-export const arcCentre = [1.54, -4.12]
-export const quadrant = arc(...arcCentre, 15.38, 0, PI / 2, 24)
+export const arcCentre = [1.54, -5.32]
+export const quadrant = arc(...arcCentre, 15.88, 0, PI / 2, 24)
+const lightWell = arc(...arcCentre, 4.7, 0, PI / 2, 24)
 const centre = building(
   nutrition,
   [
-    box(-5.68, -1.89, 14.44, 37.38, 2, 10.59),
-    box(-16.56, -1.78, 7.32, 18.92, 2, 9.32),
-    box(11.17, -7.66, 19.26, 7.08, 2, 9.47),
-    { ring: [arcCentre, ...quadrant], levels: 1, h: 5.92 },
+    box(-5.87, -3.07, 14.82, 38.66, 1, 8.17),
+    box(-16.61, -2.38, 6.66, 18.92, 1, 6.76),
+    box(10.97, -8.98, 18.86, 7.32, 1, 7.21),
+    { ring: [...quadrant, ...lightWell.slice().reverse()], inner: lightWell, levels: 1, h: 5.54 },
+    box(3.14, -15.13, 3.22, 6.46, 2, 8.46),
   ],
-  { x: 12.41, z: 6.76, yaw: PI / 4, w: 5.6, range: 7.81 }
+  { x: 8.32, z: -12.64, yaw: PI, w: 4.88, range: 12.31 }
 )
+
+// The shared approach narrows beyond the two rows of paving bands.
+// Keep the lawns beside it, including the grass between the moon-gate stones.
+export const lifeCourt = [
+  [-306.64, 41.43],
+  [-298.57, 41.43],
+  [-298.57, 42.99],
+  [-276.75, 42.99],
+  [-272.31, 47.56],
+  [-268.48, 48.86],
+  [-264.82, 48.13],
+  [-268.41, 60.43],
+  [-271.15, 58.9],
+  [-274.21, 58.57],
+  [-278.47, 62.09],
+  [-298.57, 62.09],
+  [-298.57, 64.54],
+  [-306.64, 64.54],
+]
+export const westPads = [
+  lifeCourt,
+  // The diagonal road beside E is separate from its entrance walk.
+  rectangle([-353.09, 83.68, 11.28, 15.96]),
+  rectangle([-349.16, 89.04, 7.34, 5.23]),
+  // Both drive aisles have a row of bays on either side. The planted
+  // median runs only between the two cross-drives.
+  rectangle([-320.4, 119.67, 17.31, 32.28]),
+  rectangle([-300.3, 119.67, 17.31, 32.28]),
+]
+
+// In the 2025 imagery the young grove south of E has closed into
+// rows. Retain the older roadside crowns and fill between them.
+export function lifeTrees(existing) {
+  const old = existing.filter(([x, z]) => x < -250 && x > -400 && z > -12 && z < 148)
+  const added = []
+  function plant(x, z, h, width = 0.77) {
+    if (inWestAccess(x, z) || [...old, ...added].some(([u, v]) => Math.hypot(x - u, z - v) < 3.62)) return
+    added.push([x, z, 0, h, width])
+  }
+  for (let i = 0; i < 11; i++) {
+    const x = -387.87 + 4.93 * i
+    for (let j = 0; j < 6; j++) {
+      const z = 116.13 + 5.11 * j
+      if (z > x + 518.95 || (x > -380 && x < -357 && z < 124.6) || (x >= -357 && z < 118)) continue
+      plant(
+        x + 0.52 * Math.sin(i + j * 1.33),
+        z + 0.38 * Math.cos(i * 0.92 - j),
+        6.57 + Math.sin(4.1 * i - 2.89 * j)
+      )
+    }
+  }
+  // Narrow crowns under the eaves, fuller canopies across the drive.
+  for (let i = 0; i < 8; i++) plant(-328.14 + i * 5.43, 83.96, 5.64 + 0.5 * Math.cos(i * 0.71), 0.55)
+  for (let i = 0; i < 7; i++) plant(-333.02, 42.86 + 5.93 * i, 6.03 + 0.64 * Math.cos(i), 0.72)
+  for (let i = 0; i < 5; i++) plant(-286.23, 106.13 + i * 6.88, 7.71 + Math.sin(i))
+  for (let i = 0; i < 6; i++) plant(-305.63 + 4.26 * i, 11.9 - 2.67 * i, 5.09 + Math.cos(i))
+  for (let i = 0; i < 6; i++) plant(-280.05 + 4.25 * i, -2.36, 5.97 + Math.sin(i))
+  for (const [x, z, h] of [
+    [-386.47, 95.36, 6.98],
+    [-387.17, 101.57, 6.96],
+    [-386.21, 107.03, 5.64],
+    [-379.63, 85.61, 5.82],
+    [-338.48, 97.64, 6.91],
+    [-338.21, 105.69, 5.56],
+    [-336.33, 110.49, 6.73],
+    [-371.41, 69.09, 6.11],
+    [-272.41, 65.73, 7.14],
+    [-270.58, 38.67, 7.61],
+    [-265.04, 30.02, 6.21],
+    [-262.42, 21.7, 6.81],
+    [-258.56, 14.28, 6.69],
+    [-256.22, 7, 7.44],
+    [-266.99, 34.62, 5.51],
+    [-279.68, 40.71, 4.69],
+  ])
+    plant(x, z, h)
+  return added
+}
 
 const campus = building(
   training,
@@ -224,11 +308,78 @@ const newWays = [
 ].map(([width, line], i) => [-1870 - i, '', 'side', width, line.map(([u, v]) => inTraining(u, v)), 1])
 export function westRoads(rows) {
   const remaining = rows.filter(([id]) => id < -2070 || id > -2067)
+  const canal = rows.find(([id]) => id === 376577468)
+  const spur = canal[4].findIndex(([x]) => x === -418.16)
+  const changes = new Map([
+    [
+      386835319,
+      [
+        'path',
+        5.28,
+        [
+          [-297.94, 52.54],
+          [-276.95, 52.54],
+          [-270.49, 53.27],
+          [-260.41, 54.54],
+        ],
+      ],
+    ],
+    [
+      376577463,
+      [
+        'side',
+        5.5,
+        [
+          [-320.4, 101.66],
+          [-301.31, 101.66],
+          [-300.3, 102.67],
+          [-300.3, 136.64],
+          [-301.31, 137.65],
+          [-320.4, 137.65],
+        ],
+      ],
+    ],
+    [
+      376577464,
+      [
+        'side',
+        5.5,
+        [
+          [-320.4, 87.59],
+          [-320.4, 154.77],
+        ],
+      ],
+    ],
+    [
+      376577465,
+      [
+        'side',
+        4.66,
+        [
+          [-338.45, 75.6],
+          [-371.63, 75.11],
+          [-375.64, 73.8],
+          [-379.79, 71.26],
+        ],
+      ],
+    ],
+    [376577468, ['road', 7.4, canal[4].slice(0, spur + 1)]],
+  ])
   return [
-    ...remaining.map((r) =>
-      r[0] === 386835319 ? [...r.slice(0, 4), [[-285.1, 52.96], ...r[4].slice(1)], ...r.slice(5)] : r
-    ),
+    ...remaining.map((r) => (changes.has(r[0]) ? [...r.slice(0, 2), ...changes.get(r[0]), ...r.slice(5)] : r)),
     ...newWays,
+    [-1877, canal[1], 'side', 4.93, canal[4].slice(spur), 1],
+    [
+      -1878,
+      '',
+      'path',
+      2.36,
+      [
+        [-354.68, 75.36],
+        [-354.68, 86.92],
+      ],
+      1,
+    ],
   ]
 }
 const aisles = newWays.map(([, , , width, p]) => ribbon(p, width + 2.71))
@@ -237,7 +388,15 @@ const approaches = Array.from(westBuildings.values(), (b) => {
   return [(u + a) / 2, (v + c) / 2, b.door.range / 2 + 1.22]
 })
 export function inWestAccess(x, z) {
-  if (x < -550 || x > -260 || z < -5 || z > 360) return false
+  if (x < -550 || x > -251 || z < -11 || z > 360) return false
+  if (
+    z < 156 &&
+    (westPads.some((ring) => inside([x, z], ring)) ||
+      moonWalk.some(([a, b]) => (x - a) ** 2 + (z - b) ** 2 < 1.91 ** 2))
+  )
+    return true
+  // Leave the lawn in front of E's curved bank of windows open.
+  if (Math.hypot(x + 347.82, z - 113.68) < 5.25) return true
   if (aisles.some((p) => inside([x, z], p))) return true
   return approaches.some(([a, b, r]) => Math.hypot(x - a, z - b) < r)
 }

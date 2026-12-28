@@ -23,6 +23,10 @@ export const cycleRows = [
   [-144.28, -346, 90, 4],
   [-144.28, -328, 90, 4],
   [...atPond(-23.48, 27.72), 45, 4],
+  [-357.24, 82.08, 90, 2],
+  [-351.91, 82.08, -90, 2],
+  [-287.51, 44.29, 0, 3],
+  [-287.51, 60.79, 180, 3],
 ].map(([x, z, angle, n, cover]) => ({
   x,
   z,
@@ -82,8 +86,7 @@ export const parkingRows = [
   // North dining hall and the small lot across the aquaculture lab.
   row(-10.49, -354.36, 10, 35, 0.51),
   row(-7.14, -341.2, 8, 35, 0.36),
-  row(-306.69, 122.3, 9, 90),
-  row(-292.92, 126.3, 6, 90),
+  ...[-320.4, -300.3].flatMap((x) => [row(x - 5.69, 119.67, 11, -90, 0.47), row(x + 5.69, 119.67, 11, 90, 0.58)]),
   // Perpendicular parking on the two south aprons, set back from the
   // service path. Leave a gap for the second canteen's tower door.
   row(-78.39, 390.03, 10, 0, 0.73),

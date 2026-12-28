@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { Build, arc, tint, PI, TAU, D, rng, spaced, offset, cos, sin, len } from './geometry.js'
+import { Build, arc, tint, PI, TAU, D, rng, spaced, offset, cos, sin, len, inside } from './geometry.js'
 import { Kit, atlas, bounds, polyHit, shape } from './fabric.js'
 import { C } from './materials.js'
 import { sides } from './details.js'
@@ -9,6 +9,7 @@ import { createWalker } from '../../../src/engine/navigation/walk.js'
 import { Population } from '../../../src/engine/rendering/instances.ts'
 import { sitePoint, ocean, atOcean } from './research-plan.js'
 import { terraceHeight } from '../../../src/engine/navigation/terrace.js'
+import { lifeCourt } from './west-plan.js'
 import { inShelter } from './bridge-plan.js'
 import { heightOnBridge } from './bridges.js'
 import {
@@ -302,6 +303,7 @@ const footprints = {
 // The path across the drive to the pond and the first canteen's
 // western approach have no separate mapped footway over the apron.
 function lampClear(x, z, id) {
+  if (inside([x, z], lifeCourt)) return false
   if (Math.abs(x + 68.1) < 1.55 && z > 654 && z < 674) return false
   if (z > 329 && z < 396 && Math.abs(x - (65.32 - 0.011 * (z - 365))) < 1.02) return false
   if (id === -2054 || (x > 28 && x < 50 && z > 663 && z < 667)) return false

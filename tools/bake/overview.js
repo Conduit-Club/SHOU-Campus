@@ -20,6 +20,9 @@ function faceLimit(id, name, threshold) {
   if (name.startsWith('西体育场 · 龙舟棚 · ')) return 0.06
   if (id === 'district' || id === 'blocks') return threshold
   if (/ · (roof|skylight|tile)$/.test(name)) return 0.15
+  // The short chords of E's curved window wall subdivide its flat
+  // terrace as finely as the tiled brow. Keep both sides of the well.
+  if (/ · 弧形窗 · (stone|concrete)$/.test(name)) return 0.15
   if (name.startsWith('学术文化中心 · 海剧场 · ')) return 0.38
   return threshold
 }
