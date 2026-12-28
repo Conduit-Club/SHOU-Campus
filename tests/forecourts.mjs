@@ -304,7 +304,9 @@ function checkGalleryMeshes(nodes, layout) {
     ['宿舍、餐厅与服务设施', 30, (x, z) => x > 87.3 && x < 104 && Math.abs(z - 364) < 0.23],
     ['宿舍、餐厅与服务设施', 30, (x, z) => Math.abs(x + 60.5) < 0.23 && z > 322.8 && z < 338.5],
     ['公共空间', 11, (x, z) => x > -276 && x < -274.5 && z > 501 && z < 506],
-    ['场馆及运动设施', 54, (x, z) => x > 362 && x < 368 && Math.abs(z - 194.5) < 31],
+    // Four approaches, each with 3 x 8 risers and two intermediate
+    // landings. Each top landing is part of the curved gallery slab.
+    ['场馆及运动设施', 104, (x, z) => x > 357 && x < 378 && z > 143 && z < 246],
   ]) {
     const rendered = []
     for (const node of nodes.filter((n) => n.getName() === batchName + ' · 线脚与柱梁')) {
@@ -1121,6 +1123,7 @@ export function checkForecourts(walker, nodes, places, layout, street, markings)
     'it',
     'c5',
     'c6',
+    'sixthGallery',
     'class',
     'hall',
     'north',

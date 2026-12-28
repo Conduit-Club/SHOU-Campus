@@ -174,6 +174,34 @@
       "external": false
     },
     {
+      "id": "sixthGallery",
+      "short": "六教外廊",
+      "title": "第六教学楼北侧外廊",
+      "pin": [
+        370.05,
+        8.87,
+        162
+      ],
+      "pose": [
+        337.48,
+        20.46,
+        182.64,
+        371.76,
+        6.2,
+        166.16,
+        42
+      ],
+      "walk": [
+        360.884,
+        179.366,
+        368.973,
+        161.513,
+        6.52
+      ],
+      "words": "西看台楼梯 第六教学楼外廊 六教北楼梯 双向楼梯",
+      "external": false
+    },
+    {
       "id": "living",
       "short": "学生社区",
       "title": "A 区学生公寓",
@@ -3895,12 +3923,12 @@
     "ming",
     "class",
     "east",
+    "sixthGallery",
     "living",
     "south",
     "hall",
     "north",
     "west",
-    "region",
-    "smu"
+    "region"
   ]
 }

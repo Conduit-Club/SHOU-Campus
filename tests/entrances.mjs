@@ -221,37 +221,54 @@ function checkTeachingBridge(walker) {
   )
 }
 
-// The stand is open at street level. Complete the two turns without
-// teleporting to the upper floor, then take the opposite flight down.
+// Both projecting balconies on the west stand have a flight at each
+// end. Cross both intermediate landings, turn onto the long gallery,
+// then descend using the opposite stair. The arcade below stays open.
 function checkStand(walker) {
-  const rear = (u) => 97.03 - 29.45 * (u / 65) ** 2
-  const flight = (side) => {
-    const yaw = Math.atan2(rear(18) - rear(30), side * 12) - Math.PI / 2
-    const frame = facing(459.6 - rear(18), 194.5 + side * 18, yaw)
-    return (u, v) => frame(u, side * v)
-  }
-  const cross = (p, y) => advance(walker, p, y, 'Stand')
+  const stair = (side) => facing(370.048, 194.5 + side * 32.5, Math.atan((side * 29.45) / 65) - Math.PI / 2)
+  const level = 4.45,
+    rise = (level - 0.083) / 3
+  const cross = (point, y = level) => advance(walker, point, y, 'Teaching stand')
   for (const side of [-1, 1]) {
-    const a = flight(side),
-      b = flight(-side)
-    for (const v of [1.03, 1.68, 2.33]) {
-      assert(walker.teleport(...a(13.8, v), ...a(0, v)))
-      walker.north()
-      cross(a(6.37, v), 2.27)
-      cross(a(0, v), 4.45)
-      cross(a(0, -2.45), 4.45)
-      cross([367, 194.5], 4.45)
-      cross(b(0, -2.45), 4.45)
-      cross(b(0, v), 4.45)
-      cross(b(6.37, v), 2.27)
-      cross(b(13.8, v), 0.083)
-    }
+    const a = stair(side),
+      b = stair(-side)
+    for (const dir of [-1, 1])
+      for (const v of [1.18, 3]) {
+        const route = (at, leg) => [
+          [at(leg * 17.26, v), 0.083],
+          [at(leg * 12.61, v), level - 2 * rise],
+          [at(leg * 8.11, v), level - rise],
+          [at(leg * 3.88, v), level],
+          [at(0, v), level],
+          [at(0, -2.89), level],
+        ]
+        const up = route(a, dir),
+          down = route(b, -dir)
+        assert(walker.teleport(...up[0][0], ...up[1][0]))
+        walker.north()
+        for (const [p, y] of up.slice(1)) cross(p, y)
+        cross([367, 194.5])
+        for (const [p, y] of down.reverse()) cross(p, y)
+      }
     walk(walker, [368.5, 194.5 + 18.5 * side], [368.5, 194.5 - 18.5 * side], 0.083, 'Under the stand gallery')
-    assert(walker.teleport(...a(13.8, 1.68), ...a(0, 1.68)))
+    walk(walker, a(-2.91, 1.69), a(2.91, 1.69), 0.083, 'Under the top landing')
+    assert(walker.teleport(...a(17.26, 1.18), ...a(0, 1.18)))
     walker.north()
-    cross(a(0, 1.68), 4.45)
-    cross(a(0, -2.45), 4.45)
-    cross([367, 194.5], 4.45)
+    cross(a(0, 1.18))
+    cross(a(0, -2.89))
+    // Approach the recessed doors from the long arcade, on both sides
+    // of the landing. Stop inside each recess and verify the back wall.
+    for (const u of [30.47, 46.72]) {
+      const x = 459.6 - 88.01 + 23.99 * (u / 65) ** 2
+      const z = 194.5 + side * u
+      cross([x - 2.24, z])
+      cross([x + 1.51, z])
+      walker.move(1, 0, 3)
+      assert(walker.pos.x < x + 2.01, 'Through the classroom door')
+      cross([x - 2.24, z])
+      cross(a(0, -2.89))
+    }
+    cross([367, 194.5])
     walker.move(side, 0, 8)
     assert(Math.abs(walker.pos.x - 367) < 4.3, 'Over the parapet or through the upper wall')
     close(walker.pos.y, 6.13, 'Stayed upstairs')

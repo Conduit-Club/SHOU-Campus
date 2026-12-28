@@ -1,5 +1,6 @@
 import source from '../assets/atlas.json' with { type: 'json' }
 import { PI, arc, cos, sin, smooth, inside } from './geometry.js'
+import { teachingGallery } from './stand-plan.js'
 import { firstPlan, secondPlan, bridgeOutline, teachingWalks, atWaterCourt } from './first-plan.js'
 import { libraryPlan } from './library-plan.js'
 import { gymPlan, swimPlan, sportsApron } from './gym-plan.js'
@@ -160,23 +161,8 @@ export const stands = [-1, 1].map((side) => {
   const outline = [[-half, front], ...curve(rear), [half, front]].map(world)
   return { west, half, front, pitch, rise, rear, wall, curve, outline, world, yaw: (side * PI) / 2 }
 })
-// Building 6 shares the west stand. At ground level the open arcade
-// continues for nine metres behind the roof line. Above it is a separate
-// gallery, reached from either outside stair. Inset its usable edges to
-// allow a pedestrian's clearance to the parapet and upper classroom wall.
-export const galleryLevel = 4.45
-function teachingStand() {
-  const { front, half, curve, wall, rear, world } = stands[0]
-  const shell = [[-half, front], ...curve(wall), [half, front]].map(world)
-  const columns = curve(rear).flatMap(([u, v], i) =>
-    i % 2 === 0 && i < 32 && Math.abs(u) > 3.5 ? [[shape(...world([u, v - 1.26]), 0.56, 0.52)]] : []
-  )
-  const strip = [...curve((u) => rear(u) - 0.62), ...curve((u) => wall(u) + 0.78).reverse()].map(([u, v]) =>
-    world([Math.max(-half + 0.55, Math.min(half - 0.55, u)), v])
-  )
-  return { groundGeo: [[shell], ...columns], walkways: [[galleryLevel, strip]] }
-}
-const teachingGround = teachingStand()
+export const sixthGallery = teachingGallery(stands[0])
+const teachingGround = { groundGeo: sixthGallery.groundGeo, walkways: sixthGallery.walkways }
 const standWalk = stands[0].curve((u) => stands[0].wall(u) - 0.26).map(stands[0].world)
 const sixthApron = [
   ...standWalk,
