@@ -145,6 +145,29 @@ export const southStairs = Array.from({ length: 4 }, (_, i) => [
   5.57 - i * 0.82,
   0.213 + i * 0.14,
 ])
+// The upper gallery returns across the same plan as the moon gate.
+// Only the last riser reaches it. Do not register the west span as
+// ground-level treads or walking through the portal would jump 6 m.
+export const archiveFlight = {
+  foot: -56.22,
+  inner: 16.81,
+  outer: 19.77,
+  west: -77.19,
+  top: 6.11 + libraryBase,
+  runs: Array.from({ length: 39 }, (_, i) => ((i + 1) % 5 ? 0.316 : 1.05)),
+}
+const { foot, inner, outer, west, top, runs } = archiveFlight
+export const archiveHead = runs.reduce((x, run) => x - run, foot)
+const gallery = [
+  [archiveHead + 0.023, inner + 0.39],
+  [archiveHead + 0.023, outer - 0.38],
+  [west + 0.54, outer - 0.38],
+  [west + 0.54, -5.14],
+  [-75.96, -5.14],
+  [-75.96, 16.53],
+  [archiveHead - 0.37, 16.53],
+  [archiveHead - 0.37, inner + 0.39],
+]
 export const archiveStairs = [
   [0, 82.45, 8.48, 3.48, 0.22],
   [0, 80.47, 7.92, 6.23, 0.41],
@@ -155,6 +178,7 @@ const rectangularSteps = (site, steps) =>
     rectangle([u, v, w, d]).map(([a, b]) => world(sitePoint(site, a, b))),
   ])
 export const libraryPlan = {
+  walkways: [[top, gallery]],
   landings: [
     ...mainStairs.map(({ radius, top, half, segments }) => [
       libraryBase + top,

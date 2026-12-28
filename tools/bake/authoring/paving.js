@@ -108,6 +108,20 @@ export function paving(source, roads, buildings, water) {
   ]) {
     layers[key].push(...extendPlazas(layers[key], streetCorners(margin)))
   }
+  // The traffic lanes run through the pale stone forecourt on
+  // Xuehai Road. Retain the centrelines and clip the asphalt and
+  // shoulders at the same joints as the parking and drainage grid.
+  for (const key of ['asphalt', 'edges']) {
+    const forecourt = [
+      [
+        [-54.28, -67.44],
+        [-38.21, -67.44],
+        [-38.21, 73.04],
+        [-54.28, 73.04],
+      ],
+    ]
+    layers[key] = opened(clipping.difference(layers[key], forecourt))
+  }
   const [, , , width, path] = parkBridge
   // The curved deck over the park channel supersedes the short chord
   // that extended into the planted shelf on both sides.

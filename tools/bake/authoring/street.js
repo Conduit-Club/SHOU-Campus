@@ -304,6 +304,8 @@ const footprints = {
 // The path across the drive to the pond and the first canteen's
 // western approach have no separate mapped footway over the apron.
 function lampClear(x, z, id) {
+  // No free-standing poles on the drains or under the hall.
+  if (id === -2049 && z > -67.44 && z < 73.04) return false
   if (inside([x, z], lifeCourt)) return false
   if (Math.abs(x + 68.1) < 1.55 && z > 654 && z < 674) return false
   if (z > 329 && z < 396 && Math.abs(x - (65.32 - 0.011 * (z - 365))) < 1.02) return false
@@ -408,12 +410,12 @@ export function streetLife({ mats, layout, edges, forest }) {
     parked.push([x, z])
     batch.push([x, z, a, y, scale])
   }
-  for (const { x, z, yaw, count, occupancy, covered, step: pitch, slant, skew } of parkingRows) {
+  for (const { x, z, yaw, count, occupancy, covered, paved, step: pitch, slant, skew } of parkingRows) {
     const fill = rng(3718 + Math.round(x * 1463 + z * 281))
     g.frame(x, z, yaw, () => {
       const w = pitch * count
       const paint = (x, z, w, d) => shape(x, z, w, d).map(([u, v]) => [u + skew * v, v])
-      g.surface('asphalt', paint(0, 0, w + 0.14, 5.58), 0.069, slant ? 0xb2aaa2 : 0x918c84)
+      g.surface('asphalt', paint(0, 0, w + 0.14, 5.58), 0.069, paved ? 0xb8b3a9 : slant ? 0xb2aaa2 : 0x918c84)
       for (let j = 0; j <= count; j++) {
         const u = pitch * (j - count * 0.5)
         g.surface('paint', paint(u, 0, 0.088, 5.13), 0.078, 0xeee4cf)

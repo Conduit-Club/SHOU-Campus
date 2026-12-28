@@ -3,11 +3,21 @@ import { PI, cos, sin, len, offset } from './geometry.js'
 import { shape, atlas, polyHit } from './fabric.js'
 import { siteTrees } from './enclosure-plan.js'
 import { canvas, texture, sign } from './materials.js'
+import { archiveStair } from './archive-stair.js'
 import { readingReturn } from './library-plan.js'
 import { squarePaving } from './plaza-grade.js'
 import { plazaBank } from './plaza-bank.js'
 import { lowHedge } from './architecture.js'
-import { dedication, gardenBeds, southBeds, arcLawn, archiveWalk, lowerStair, eastBed } from './plaza-plan.js'
+import {
+  dedication,
+  gardenBeds,
+  southBeds,
+  arcLawn,
+  archiveWalk,
+  archiveWidth,
+  lowerStair,
+  eastBed,
+} from './plaza-plan.js'
 
 // The four rows have different phases along the avenue. Use the surviving
 // trunks, including the omissions at crossings, rather than a fifth grid.
@@ -305,16 +315,116 @@ function wingGardens(g) {
   g.gateBlock(45.71, 12.19, 6.23, 5.16)
   lowHedge(g, 42.04, 30.84, 6.81, 0.14, false, PI / 2)
   g.guard(...eastBed, eastBed[0])
-  lowHedge(g, -31.27, -40.14, 29.11, 0.14, false, PI / 2)
-  for (const z of [-2.48, 13.22]) lowHedge(g, -79.98, z, 6.25, 0.14, false, PI / 2)
-  // The stone path tucked against the lake winds back towards the
-  // two parking aprons at either end of the long hall.
-  g.strip('pavers', archiveWalk, 2.33, 0.065, 0xa79d8f)
-  for (const a of [-1.11, 1.11]) g.strip('stone', offset(archiveWalk, a), 0.13, 0.074, 0xc3b9ab)
-  g.surface('pavers', shape(-81.25, 5.38, 6.41, 4.47), 0.077, 0xb6aca0)
+  for (const z of [-20.15, -29.85, -39.55, -49.25]) lowHedge(g, -33.12, z, 9.64, 0.14, false, PI / 2)
+  for (const x of [-32.41, -36.28]) lowHedge(g, x, -57.17, 5.46, 0.14, false, PI / 2)
+  lowHedge(g, -34.45, -60.39, 5.97, 0.14)
+  // The path from Jimei Road comes in behind the planting. The
+  // narrow spur flares towards the pair of shallow entrance steps.
+  g.strip('pavers', archiveWalk, archiveWidth, 0.067, 0xb1a697)
+  for (const a of [-1, 1])
+    g.strip('stone', offset(archiveWalk, (a * (archiveWidth - 0.09)) / 2), 0.098, 0.073, 0xc7beaf)
+  g.surface(
+    'pavers',
+    [
+      [-83.42, 4.67],
+      [-79.34, 4.52],
+      [-79.02, 4.13],
+      [-79.02, 6.63],
+      [-79.34, 6.24],
+      [-83.42, 6.09],
+    ],
+    0.077,
+    0xb6aca0
+  )
+  // Leave the walls and the lawn clear where no pots are present.
+  for (const line of [
+    [
+      [-78.6, -0.07],
+      [-79.65, -1.56],
+      [-79.87, -3.52],
+      [-79.31, -5.76],
+      [-78.32, -7.13],
+      [-76.37, -8.31],
+      [-74.31, -8.69],
+    ],
+    [
+      [-77.21, 12.78],
+      [-78.21, 12.89],
+      [-79.27, 12.41],
+      [-80.16, 11.39],
+      [-80.34, 10.37],
+    ],
+    [
+      [-78.02, -13.27],
+      [-76.77, -14.76],
+      [-74.57, -15.28],
+      [-69.36, -15.91],
+      [-66.75, -15.56],
+      [-65.45, -14.86],
+    ],
+    [
+      [-75.91, 22.36],
+      [-73.84, 22.18],
+      [-70.27, 22.31],
+      [-68.62, 22.81],
+      [-67.42, 23.67],
+    ],
+  ]) {
+    for (let i = 1; i < line.length; i++) {
+      const [x, z] = line[i - 1],
+        [u, v] = line[i]
+      lowHedge(
+        g,
+        (x + u) / 2,
+        (z + v) / 2,
+        len(line[i], line[i - 1]) + 0.12,
+        0.031,
+        false,
+        Math.atan2(z - v, u - x)
+      )
+    }
+  }
 }
 
+// Slotted drains border the parking strips on both sides of the
+// light stone carriageway. The centre joint runs under the span.
+function xuehai(g) {
+  const limits = [
+    [-67.44, -48.04, -40.05],
+    [-19.4, -48.04, -40.05],
+    [-10.72, -49.06, -40.61],
+    [16.31, -49.06, -40.61],
+    [21.48, -50.04, -41.15],
+    [73.04, -50.04, -41.15],
+  ]
+  for (const t of [0, 0.5, 1]) {
+    const line = limits.map(([z, x, u]) => [x + (u - x) * t, z])
+    g.strip('stone', line, t === 0.5 ? 0.12 : 0.174, 0.054, t === 0.5 ? 0xa39d97 : 0x595955)
+  }
+  for (let i = 1; i < limits.length; i++) {
+    const [a, left, right] = limits[i - 1],
+      [b, l, r] = limits[i]
+    const n = Math.round((b - a) / 5.24)
+    for (let j = 0; j < n; j++) {
+      const z = a + ((b - a) * j) / n
+      const x = left + ((l - left) * j) / n,
+        u = right + ((r - right) * j) / n
+      g.strip(
+        'stone',
+        [
+          [x + 0.087, z],
+          [u - 0.087, z],
+        ],
+        0.17,
+        0.052,
+        0x9f9b91
+      )
+    }
+  }
+}
 export function libraryPlaza(g) {
+  g.group('图文信息中心 · 学海路地坪', () => xuehai(g))
+  g.group('校史馆 · 露台外楼梯', () => archiveStair(g))
   g.group('图文信息中心 · 下沉楼梯', () => lowerEntrance(g))
   g.group('图文信息中心 · 北门侧坡', () => readingRamp(g))
   g.group('图文信息中心 · 阅览翼绿带与校史馆石径', () => wingGardens(g))

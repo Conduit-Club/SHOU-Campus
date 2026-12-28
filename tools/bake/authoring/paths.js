@@ -201,6 +201,10 @@ function align([id, , , , path]) {
         [300.89, 400.64],
         [308.67, 407.29],
       ]
+    // Jimei stops at the centre of the north-south carriageway.
+    // Its rounded cap should not project into the opposite parking row.
+    case 376530528:
+      return [[-44, -22.28], ...path.slice(1)]
     case 376530529:
       return path.slice(0, -1)
     // Two blue walks pass the central grove north of Xuanyue. They

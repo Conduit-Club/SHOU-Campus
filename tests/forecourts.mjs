@@ -465,6 +465,16 @@ function checkLibrary(walker, floor) {
 // the seam between a forecourt and the street can be easy to step over.
 function checkJoints(floor) {
   const cover = (x, z) => assert.doesNotMatch(floor(x, z).surface, softGround, 'Paving joint ' + [x, z])
+  // Check the parking breaks at the two ends of the archive walk
+  // and both sides of the junction with Jimei Road.
+  for (const z of [18.29, 29.49])
+    for (const side of [-0.45, 0.45]) {
+      for (let x = -56.21; x < -46; x += 0.12) cover(x, z + side)
+    }
+  for (const z of [-64, -52, -37, -23, -16, -5, 4, 12, 21, 29, 49, 69]) {
+    for (const x of [-48, -46, -44, -42])
+      assert.match(floor(x, z).surface, /^(?:paving|stone)$/, 'Stone aisle at ' + [x, z])
+  }
   for (const centre of [-130.18, -95.11]) {
     for (const dx of [-9, 0, 9]) for (let z = -425.47; z <= -415; z += 0.11) cover(centre + dx, z)
   }
@@ -691,7 +701,7 @@ export function checkForecourts(walker, nodes, places, layout, street, markings)
     ['Upper promenade', ...plazaArc(35.81, 143, 268, 104)],
     ['West end of the waterfront', ...plazaArc(39.17, 225, 235.93, 17), [53.02, -73.58]],
     ['Eastern garden behind the flag', ...road(-1891).slice(-3), atFlag(0, -3.16)],
-    ['West portal', [-47.18, -9.05], ...road(-1897), [-46.26, 19.54]],
+    ['West portal', [-79.41, -29.8], ...road(-1897), [-46, 29.49]],
     ['Life sciences court', [-261.58, 54.71], [-274.49, 52.55], [-305.27, 52.55]],
     [
       'South return at D',

@@ -126,6 +126,25 @@ function checkLowerPromenade(walker) {
       advance(walker, p, top, 'Lower plaza walk')
   }
 }
+// Ascend from the street, follow the gallery across the portal,
+// then take the same flight down without resetting the eye level.
+function checkArchive(walker) {
+  for (const z of [17.45, 18.29, 19.13]) {
+    const points = [
+      [[-51.71, z], 0.083],
+      [[-76.29, z], 6.12],
+      [[-76.29, 14.61], 6.12],
+      [[-76.29, 5.38], 6.12],
+      [[-76.29, -4.81], 6.12],
+    ]
+    assert(walker.teleport(...points[0][0], ...points[1][0]))
+    walker.north()
+    for (const [point, y] of [...points.slice(1), ...points.slice(0, -1).reverse()])
+      advance(walker, point, y, 'Archive gallery')
+  }
+  walk(walker, [-83.4, 5.38], [-76.51, 5.38], 0.42, 'Below the gallery')
+  assert.equal(walker.at(-65.1, 19.88), null, 'Archive planted wall')
+}
 function checkTeachingBridge(walker) {
   for (const side of [-0.42, 0, 0.42]) {
     const west = 16.32 + side,
@@ -243,6 +262,7 @@ export function checkEntrances(walker, layout) {
   checkStand(walker)
   checkTeachingBridge(walker)
   checkLowerPromenade(walker)
+  checkArchive(walker)
   for (const u of [1.5, 12.64]) assert.equal(walker.at(...atCivic(u, 5.3)), null, 'Office courtyard bed')
   walk(walker, atCivic(17.73, 10.92), atCivic(6.88, 10.92), 0.363, 'Across the shared landing')
   walk(walker, atCivic(6.88, 17.48), atCivic(13.91, 17.48), 0.363, 'Office side door')
@@ -463,7 +483,33 @@ export function checkEntrances(walker, layout) {
 // Use the decoded render meshes as an independent check on the walking
 // data. An old GLB paired with the new footprints could otherwise pass
 // the navigation tests while leaving visitors suspended above a stair.
+function checkArchiveMesh(walker, nodes) {
+  const steps = []
+  for (const node of nodes) {
+    const batch = node.getExtension('EXT_mesh_gpu_instancing')
+    if (!batch) continue
+    const p = batch.getAttribute('TRANSLATION'),
+      size = batch.getAttribute('SCALE')
+    if (!p || !size) continue
+    for (let i = 0; i < p.getCount(); i++) {
+      const [x, y, z] = p.getElement(i, [])
+      if (x > -56 || x < -74 || Math.abs(z - 18.29) > 0.01) continue
+      const [w, h, d] = size.getElement(i, [])
+      if (Math.abs(d - 2.96) < 0.01) steps.push([x, y + h / 2, w])
+    }
+  }
+  assert.equal(steps.length, 39, 'Archive treads before the top landing')
+  let edge = -56.22
+  for (const [i, [x, y, w]] of steps.sort((a, b) => b[0] - a[0]).entries()) {
+    close(x + w / 2, edge, 'No gap at archive riser ' + i)
+    close(y, 0.083 + ((i + 1) * (6.12 - 0.083)) / 40, 'Archive step ' + i)
+    for (const z of [17.45, 18.29, 19.13]) close(walker.at(x, z), y, 'Archive mesh at ' + [x, z])
+    edge = x - w / 2
+  }
+  close(edge, -73.682, 'Archive landing')
+}
 export function checkEntranceMeshes(walker, layout, nodes) {
+  checkArchiveMesh(walker, nodes)
   const faces = []
   const parts =
     /^(海洋信息工程大楼|文科大楼|行政楼|海洋科技大楼|综合体育馆|游泳馆|苏友楼|第一教学楼|一二教 · 水院|第[一二三]餐厅|海星广场|明湖 · 圆台|学生活动中心|学术文化中心|食品学院|海洋生物资源与管理学院|水产与生命学院|水产实验楼|水产动物营养与环境研究中心|工程学院|第五教学楼).* · (pavers|stone|paving)$/

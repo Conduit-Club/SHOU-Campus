@@ -17,7 +17,15 @@ import { paving, clearTrunks, extendPlazas } from './paving.js'
 import { mingPaths, inBank } from './ming-plan.js'
 import { streetPlan } from './street-plan.js'
 import { vergePoint, clearedVerge, westWells } from './verges.js'
-import { lakeLink, archiveWalk, libraryApron, libraryTrees, stairOpening, flagPaths } from './plaza-plan.js'
+import {
+  lakeLink,
+  archiveWalk,
+  archiveWidth,
+  libraryApron,
+  libraryTrees,
+  stairOpening,
+  flagPaths,
+} from './plaza-plan.js'
 import { pierApproach, gardenWalks, shoreline } from './jing-plan.js'
 import { parkWater, oldParkWater, parkTrees, hutAccess, inParkClearing } from './park-plan.js'
 import { terraceHeight } from '../../../src/engine/navigation/terrace.js'
@@ -787,6 +795,8 @@ const trees = source.trees
     // No tree growing through the hedge that divides the two ramps.
     if (terraceHeight(x, z) === null) return false
     if (inBank(x, z)) return false
+    // The paved aisle either side of the history hall is uninterrupted.
+    if (x > -56.4 && x < -39.2 && z > -65 && z < 73.04) return false
     if (onRoadSpan(x, z) || inWeatherLawn(x, z) || inParkClearing(x, z)) return false
     if (x > 64.5 && x < 166 && z > 594.8 && z < 669.64 && x + z < 780.18) return false
     if (
@@ -1200,7 +1210,7 @@ roads.push(
 roads.push([-1880, '', 'path', 1.46, northTrail, 1])
 roads.push([-1881, '', 'path', 2.47, hutAccess, 1])
 roads.push([-1882, '', 'path', 2.52, lakeLink, 1, 1])
-roads.push([-1897, '', 'path', 2.36, archiveWalk, 1])
+roads.push([-1897, '', 'path', archiveWidth, archiveWalk, 1])
 roads.push([-1898, '', 'path', 2.6, flagPaths[1], 1])
 roads.push(...oceanDrives, ...northDrives, ...pierApproach, ...gardenWalks, ...mingPaths)
 for (const [i, [width, path]] of courtLinks.entries()) roads.push([-1814 - i, '', 'path', width, path, 1])

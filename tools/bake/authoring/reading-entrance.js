@@ -87,3 +87,46 @@ export function readingEntrance(g) {
     })
   })
 }
+
+// Looking east across Xuehai Road, DJI_0860 at 00:03–00:06.
+// The four blind panels sit proud of a solid wall, with narrow slots
+// at the top, two flanking lights and a low row behind the planting.
+export function readingWest(g) {
+  g.group('阅览翼 · 学海路西墙', () => {
+    const brick = 0x77736c
+    const trim = 0xc9c4b9
+    g.frame(-60.02, 34.31, 0, () => {
+      g.box('brick', 0, 0.45, 0.061, 38.14, 10.53, 0.38, brick)
+      g.box('stone', 0, 10.96, 0.083, 38.22, 0.19, 0.47, trim)
+      for (const s of sides) {
+        const u = s * 16.78
+        windows(g, u, 1.2, 0.29, 0.772, 8.88, 1, { tone: C.teal, transom: 0.77, bar: 0.07, panes: 1, warm: 0 })
+        g.box('stone', u, 3.33, 0.408, 0.824, 1.89, 0.198, C.stone)
+        g.box('stone', u, 10.04, 0.316, 0.823, 0.169, 0.304, trim)
+        const x = s * 10.69
+        windows(g, x, 5.05, 0.288, 1.57, 4.34, 1, { tone: 0x364d52, panes: 2, transom: 0.47, bar: 0.061, warm: 0 })
+        g.box('stone', x, 4.36, 0.328, 1.615, 0.76, 0.313, trim)
+        g.box('stone', x, 9.34, 0.33, 1.616, 1.56, 0.257, trim)
+      }
+      for (let i = 0; i < 4; i++) {
+        const x = (i - 1.5) * 4.866
+        g.box('brick', x, 4.52, 0.377, 4.748, 6.52, 0.967, brick)
+        g.box('stone', x, 4.48, 0.533, 4.75, 0.381, 0.741, C.sand)
+        g.box('stone', x, 11.02, 0.377, 4.78, 0.112, 0.998, trim)
+        g.box('solid', x, 10.184, 0.857, 3.12, 0.282, 0.043, 0x343434)
+        g.box('metal', x, 10.412, 0.902, 3.264, 0.086, 0.181, C.zinc)
+      }
+      for (let j = -2; j <= 2; j++) {
+        const x = j * 3.74
+        g.box('stone', x, 0.43, 0.239, 3.742, 2.182, 0.331, C.stone)
+        g.box('glass', x, 0.55, 0.434, 2.93, 1.89, 0.117, 0x414747)
+        for (let i = 0; i < 9; i++) g.box('metal', x, 0.619 + i * 0.206, 0.513, 2.91, 0.088, 0.116, 0x767571)
+      }
+      g.box('stone', 0, 2.57, 0.29, 18.95, 0.19, 0.562, trim)
+    })
+    g.frame(-83.03, 31.35, 0, () => {
+      keyGrid(g, -0.39, 6.07, 0.162, 3.02, 2.93, 4, 0.136, 0xd8bea6)
+      windows(g, 0, 0.79, 0.089, 4.91, 2.57, 3, { transom: 0.73, tone: 0x374c4e, warm: 0 })
+    })
+  })
+}

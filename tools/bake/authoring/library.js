@@ -4,12 +4,12 @@ import { tower, HEIGHT, TOWER_Y } from './tower.js'
 import { libraryDoors } from './library-doors.js'
 import { readingLights } from './library-roof.js'
 import { podium } from './podium.js'
-import { readingRoof, readingEntrance } from './reading-entrance.js'
+import { readingRoof, readingEntrance, readingWest } from './reading-entrance.js'
 import { archiveColumns, archiveStairs } from './library-plan.js'
-import { sides, windows, parapet, moon, rails, plantPot } from './details.js'
+import { sides, windows, parapet, moon } from './details.js'
 
 function historyHall(g) {
-  signMaterial(g.mats, 'history', '校史馆', '#eee2c3', 'KaiTi, STKaiti, serif', 20)
+  signMaterial(g.mats, 'history', '校史馆', '#443931', 'KaiTi, STKaiti, serif', 20)
   const b = (...p) => g.box(...p)
   // The east-west campus street continues below the clear-span third storey.
   g.frame(-20.62, 0, 0, () => {
@@ -40,33 +40,21 @@ function historyHall(g) {
         g.frame(s * 10.58, 33.39, (s * PI) / 2, () =>
           windows(g, 0, 1.06, 0.03, 11.17, 3.91, 7, { tone: C.teal, transom: 0.71 })
         )
-        g.frame(s * 10.58, 70.93, (s * PI) / 2, () =>
-          windows(g, 0, 1.44, 0.06, 11.74, 2.68, 6, { tone: C.teal, transom: 0.7 })
-        )
         g.frame(0, s === 1 ? 40.41 : 63.53, s === 1 ? 0 : PI, () => {
           windows(g, 0, 0.23, 0.07, 17.51, 4.82, 12, { tone: C.teal, transom: 0.69 })
           for (let i = -2; i <= 2; i++) b('stone', i * 4.6, 0.12, 0.11, 0.49, 4.98, 0.58, C.base)
         })
         for (let i = 0; i < 5; i++) b('light', s * 5.4, 5.09, 42.51 + i * 4.35, 1.58, 0.09, 0.29, 0xffefca)
       }
-      // Stair enclosure tapering into the end façade.
-      for (let s of sides)
-        g.frame(s * 11.02, 72.91, (s * PI) / 2, () => {
-          const v = s
-          const a = [
-            [-7.23, 0.096],
-            [7.23, 0.096],
-            [7.23, 1.22],
-            [0.09, 5.52],
-            [-7.23, 5.52],
-          ]
-          const profile = v === 1 ? a : a.map(([x, y]) => [-x, y])
-          g.wall('brick', profile, [], 0.02, 0.93, C.brick)
-          g.beam('stone', [0.09 * v, 5.54, 0.06], [7.25 * v, 1.22, 0.06], 1.08, 0.21, C.sand)
-          b('stone', v * -3.57, 5.5, 0.03, 7.43, 0.19, 1.06, C.sand)
-          for (let i = -1; i <= 1; i++)
-            windows(g, -3.64 * s + i * 2.42, 1.19, 0.53, 1.31, 1.77, 1, { tone: C.teal })
-        })
+      // A narrow clerestory overlooks the garden. The exterior flight
+      // abuts the opposite wall and is built with the walkable plaza.
+      g.frame(-10.58, 70.93, -PI / 2, () => {
+        for (let j = -1; j <= 1; j++) {
+          windows(g, 3.44 * j, 3.26, 0.06, 2.65, 1.43, 2, { tone: C.teal, transom: 0.76 })
+          b('stone', 3.44 * j, 3.15, 0.1, 2.86, 0.14, 0.34, C.sand)
+        }
+        b('stone', 0, 4.84, 0.17, 14.87, 0.23, 0.51, C.sand)
+      })
     })
     g.group('校史馆 · 石材窗楣及瓦面', () => {
       b('stone', 0, 9.94, 44.75, 22.82, 4.41, 57.71, C.sand)
@@ -92,27 +80,36 @@ function historyHall(g) {
           for (let i = -16; i <= 16; i++) b('metal', i * 1.77, 14.41, 0.095, 0.115, 0.24, 0.29, C.alu)
           b('metal', 0, 14.65, 0.12, 57.98, 0.135, 0.37, C.zinc)
         })
-      b('roof', 0, 14.35, 44.82, 22.35, 0.24, 57.7, 0x37373d)
-      for (let i = -4; i <= 4; i++) b('metal', i * 2.35, 14.59, 44.7, 0.045, 0.037, 57.37, 0x56565a)
+      b('stone', 0, 14.35, 44.82, 22.35, 0.12, 57.7, 0xb7aba0)
+      for (let i = -2; i <= 2; i++) b('metal', i * 4.24, 14.47, 44.7, 0.035, 0.012, 57.37, 0x948778)
+      for (let i = -6; i <= 6; i++) b('metal', 0, 14.47, 44.7 + i * 4.23, 22.29, 0.01, 0.028, 0x9b9187)
       b('stone', 0, 13.84, 73.12, 23.1, 0.96, 1, C.sand)
       b('metal', 0, 14.8, 73.14, 23.36, 0.17, 0.94, C.zinc)
       const pt = (x, t, o = 0) => [x, 14.08 - 3.58 * t + o, 73.56 + 8.56 * t]
-      for (let i = -1; i <= 1; i++) {
-        const l = i === -1 ? -11.44 : i === 0 ? -1.58 : 1.58,
-          r = i === 1 ? 11.44 : i === 0 ? 1.58 : -1.58
-        const t = i === 0 ? 0.42 : 1
-        g.face('roof', [pt(l, 1), pt(r, 1), pt(r, t === 1 ? 0 : t), pt(l, t === 1 ? 0 : t)], C.tile, [
+      // The slot visible from the lake is cut through the tiled slope.
+      // Its cheeks meet the recessed roof door, not a second strip of tile.
+      const tile = (l, r, t) =>
+        g.face('roof', [pt(l, t), pt(r, t), pt(r, 0), pt(l, 0)], C.tile, [
           l,
-          0,
+          8.6 * (1 - t),
           r,
-          0,
+          8.6 * (1 - t),
           r,
           8.6,
           l,
           8.6,
         ])
+      tile(-11.44, -1.58, 1)
+      tile(1.58, 11.44, 1)
+      tile(-1.58, 1.58, 0.42)
+      b('stone', 0, 9.71, 77.67, 22.86, 0.74, 8.86, C.sand)
+      b('stone', 0, 10.44, 77.02, 3.36, 2.11, 0.3, C.sand)
+      libraryDoors(g, 0, 10.45, 77.2, 1.51, 1, 1.94)
+      for (const s of sides) {
+        const u = s * 1.58
+        const cheek = [pt(u, 0.42), [u, 10.44, 77.15], [u, 10.44, 82.12], pt(u, 1)]
+        g.face('stone', s > 0 ? cheek : cheek.reverse(), C.sand)
       }
-      g.face('roof', [pt(-1.6, 0.43), pt(1.6, 0.43), pt(1.6, 0), pt(-1.6, 0)], C.tile)
       for (let s of sides) {
         const a = pt(s * 11.43, 0),
           f = pt(s * 11.43, 1)
@@ -120,13 +117,21 @@ function historyHall(g) {
         g.beam('stone', pt(s * 11.46, 0, 0.09), pt(s * 11.46, 1, 0.09), 0.3, 0.25, C.sand)
         g.beam('stone', pt(s * 1.64, 0.42, 0.09), pt(s * 1.64, 1, 0.09), 0.19, 0.23, C.stone)
       }
-      b('stone', 0, 12.47, 77.19, 3.49, 0.18, 0.37, C.sand)
+      b('stone', 0, 12.5, 77.19, 3.49, 0.18, 0.37, C.sand)
       b('stone', 0, 9.48, 81.8, 23.49, 1.12, 0.79, C.sand)
       b('metal', 0, 9.27, 81.64, 23.73, 0.22, 1.29, C.bronze)
       b('solid', 0, 9.34, 77.41, 23.42, 0.42, 9.16, C.stone)
-      windows(g, 0, 6.07, 80.24, 20.6, 3.31, 13, { tone: C.teal, panes: 2, transom: 0.75 })
-      for (let i = -2; i <= 2; i++) b('stone', i * 5.39, 5.59, 81.09, 0.64, 3.84, 0.77, C.sand)
-      rails(g, [-10.7, 81.75], [10.7, 81.75], 5.9, 1.04, 0.055, C.bronze)
+      for (let i = -2; i <= 2; i++) b('stone', i * 5.39, 5.59, 80.25, 0.64, 3.84, 0.52, C.sand)
+      for (const u of [-8.085, -2.695, 2.695])
+        windows(g, u, 6.11, 80.2, 4.83, 3.27, 3, { tone: C.teal, panes: 2, transom: 0.75 })
+      windows(g, 6.88, 6.11, 80.2, 2.47, 3.27, 2, { tone: C.teal, panes: 2, transom: 0.75 })
+      windows(g, 9.24, 8.71, 80.2, 2.23, 0.68, 2, { tone: C.teal, transom: 0 })
+      libraryDoors(g, 9.24, 6.11, 80.24, 2.14, 1, 2.51)
+      b('stone', 0, 5.55, 81.87, 22.9, 0.58, 0.54, C.sand)
+      b('brick', 0, 6.11, 81.91, 22.48, 0.71, 0.28, C.brick)
+      b('stone', 0, 6.82, 81.91, 22.55, 0.12, 0.39, C.sand)
+      b('brick', -11.06, 6.09, 81.14, 0.33, 0.73, 1.68, C.brick)
+      b('stone', -11.06, 6.82, 81.14, 0.42, 0.12, 1.67, C.sand)
     })
     g.group('校史馆 · 月洞门', () => {
       for (const [u, v, w, d, top] of archiveStairs)
@@ -161,9 +166,8 @@ function historyHall(g) {
         }
       }
       b('stone', 0, 5.86, 82.23, 6.66, 0.23, 0.59, C.sand)
-      b('solid', 0, 5.11, 82.31, 2.81, 0.68, 0.163, C.bronze)
+      b('solid', 0, 5.11, 82.31, 2.81, 0.68, 0.163, C.sand)
       sign(g, 'history', 0, 5.13, 82.42, 2.29, 0.62)
-      for (let s of sides) plantPot(g, s * 3.19, 82.73, 0.42, 1.13)
     })
   })
 }
@@ -198,15 +202,7 @@ function readingWing(g) {
       for (let j = 0; j < 10; j++)
         windows(g, -5.51 + j * 1.932, 1.12, 0.048, 1.106, 3.016, 1, { bar: 0.069, sill: true })
     })
-    g.frame(-60.02, 34.31, 0, () => {
-      for (let j = -5; j <= 5; j++) {
-        windows(g, j * 3.19, 1.06, 0.06, 2.3, 3.19, 2, { tone: C.teal, transom: 0.7, sill: true })
-        windows(g, j * 3.19, 5.77, 0.065, 2.3, 3.39, 2, { tone: C.blue, transom: 0.71, sill: true })
-      }
-      for (const s of sides) b('brick', s * 18.08, 0.15, 0.1, 1.76, 10.63, 0.55, C.coal)
-      b('stone', 0, 4.68, 0.082, 35.2, 0.51, 0.44, C.sand)
-      b('stone', 0, 9.23, 0.082, 35.2, 0.33, 0.44, C.stone)
-    })
+    readingWest(g)
     b('glass', -35.05, 1, 18.06, 10.56, 7.4, 16.56, C.teal)
     for (let s of sides)
       g.frame(-35.15, s === 1 ? 26.78 : 9.17, s === 1 ? 0 : PI, () =>

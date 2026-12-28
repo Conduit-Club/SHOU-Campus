@@ -167,6 +167,7 @@ async function desktop(browser, url) {
     ['水产与生命学院E楼', 'b21'],
     ['图书馆南门', 'librarySouth'],
     ['图文北门', 'libraryNorth'],
+    ['校史馆外楼梯', 'archiveStair'],
     ['C楼月洞门', 'cMoon'],
     ['本科生近邻宝', 'b2'],
     ['研究生近邻宝', 'b184'],

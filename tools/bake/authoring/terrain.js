@@ -258,6 +258,7 @@ export function makeTerrain(mats) {
           7.9,
           ([x, z], a) => {
             if (
+              (id === -2049 && z > -69.08 && z < 74.7) ||
               (local && (wet(x, z) || inTraffic(x, z, 1.81, id) || onCrossing(x, z, 1.91))) ||
               onSideCrossing(x, z, 1.7)
             )

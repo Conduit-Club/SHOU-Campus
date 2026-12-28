@@ -62,11 +62,14 @@ function row(x, z, count, angle, occupancy = 0.61, tilt = 0) {
   const width = count * step + Math.abs(skew) * 5.58
   return { x, z, yaw, c: cos(yaw), s: sin(yaw), count, occupancy, step, slant, skew, width }
 }
+const paved = (...p) => ({ ...row(...p), paved: true })
 const covered = (u, v, n) => ({ ...row(...sitePoint(civicCourt, u, v), n, 45, 0.58), covered: true })
 export const parkingRows = [
   // The western aprons of the library. Keep the planted south edge clear.
-  row(-51.06, -45.93, 14, 90, 0.35),
-  row(-53.07, 48.62, 10, 90, 0.32),
+  paved(-51.06, -48.37, 14, 90, 0.35),
+  paved(-52.21, -10.39, 2, 90, 0.51),
+  paved(-53.07, 24.57, 3, 90, 0.35),
+  paved(-53.07, 51.34, 15, 90, 0.32),
   // The west stand and the north turn of the east track.
   row(332.76, 189.33, 13, 45),
   row(337.12, 198.07, 10, 45),
@@ -106,8 +109,9 @@ export const parkingRows = [
   row(-95.11, -422.68, 7, 0, 0.69),
   // North wall of the reading wing, with the aisle on the lakeside.
   row(-12.39, -68.12, 10, 0, 0.21, -34),
-  row(-36.98, -51.57, 4, 90, 0.26),
-  row(-38.07, 56.43, 5, 90, 0.35),
+  // Keep the slots in front of the screens, clear of the projecting corner.
+  paved(-36.98, -34.8, 14, 90, 0.19),
+  paved(-38.07, 56.43, 5, 90, 0.35),
 ]
 
 // Access aisles on the paved side of each row. OSM marks the arc along
