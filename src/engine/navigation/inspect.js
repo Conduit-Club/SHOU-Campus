@@ -166,6 +166,20 @@ export function inspection(model, nav, atlas) {
     if (item.id === 'heart' && x < -29 && z >= -6 && z <= 16) {
       return objects.find((o) => o.id === 'archive')
     }
+    if (item.id === 'heart' && x > 10 && z > 31.5)
+      return {
+        ...item,
+        id: 'librarySouth',
+        title: byId.librarySouth.title,
+        caption: '南侧斜面入口朝向明湖南岸步道，经过两块树池可到台阶。',
+      }
+    if (item.id === 'heart' && z < -36 && x > -30)
+      return {
+        ...item,
+        id: 'libraryNorth',
+        title: byId.libraryNorth.title,
+        caption: '北侧阅览翼的玻璃雨棚面向图文广场。',
+      }
     if (item.id === 'b56' && x > -283.6 && z < 18.75)
       return {
         ...item,

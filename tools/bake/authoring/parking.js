@@ -51,11 +51,17 @@ export function atCycleRow(x, z, pad = 0) {
 // Local X follows a row of bays, positive Z points along the cars.
 // Surveyed strips stop before the trees, footpaths and entrances.
 // Occupancy and paint are illustrative. All dimensions are in metres.
-function row(x, z, count, angle, occupancy = 0.61) {
-  const yaw = angle * D
-  return { x, z, yaw, c: cos(yaw), s: sin(yaw), count, occupancy }
-}
 export const pitch = 2.62
+function row(x, z, count, angle, occupancy = 0.61, tilt = 0) {
+  const yaw = angle * D
+  const slant = tilt * D
+  // In slanted parking the normal distance between two cars remains
+  // the same. Expand the pitch along the kerb, not the depth of the row.
+  const step = pitch / cos(slant)
+  const skew = Math.tan(slant)
+  const width = count * step + Math.abs(skew) * 5.58
+  return { x, z, yaw, c: cos(yaw), s: sin(yaw), count, occupancy, step, slant, skew, width }
+}
 const covered = (u, v, n) => ({ ...row(...sitePoint(civicCourt, u, v), n, 45, 0.58), covered: true })
 export const parkingRows = [
   // The western aprons of the library. Keep the planted south edge clear.
@@ -98,6 +104,10 @@ export const parkingRows = [
   // the drive. Leave the planting between them intact.
   row(-130.18, -422.68, 7, 0, 0.77),
   row(-95.11, -422.68, 7, 0, 0.69),
+  // North wall of the reading wing, with the aisle on the lakeside.
+  row(-12.39, -68.12, 10, 0, 0.21, -34),
+  row(-36.98, -51.57, 4, 90, 0.26),
+  row(-38.07, 56.43, 5, 90, 0.35),
 ]
 
 // Access aisles on the paved side of each row. OSM marks the arc along
@@ -176,9 +186,6 @@ export function inBays(x, z, margin = 0) {
     const dx = x - r.x,
       dz = z - r.z
     if (Math.abs(dx) > 44 || Math.abs(dz) > 44) return false
-    return (
-      Math.abs(dx * r.c - dz * r.s) < (r.count * pitch) / 2 + margin &&
-      Math.abs(dx * r.s + dz * r.c) < 2.85 + margin
-    )
+    return Math.abs(dx * r.c - dz * r.s) < r.width / 2 + margin && Math.abs(dx * r.s + dz * r.c) < 2.85 + margin
   })
 }

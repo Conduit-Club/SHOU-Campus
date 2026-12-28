@@ -1,4 +1,5 @@
 import frames from '../assets/frames.json' with { type: 'json' }
+import { readingDoor, southDoor, librarySite } from './library-plan.js'
 import { gates } from './heritage.js'
 import { biology, information, ocean, civicCourt, sitePoint } from './research-plan.js'
 import { thirdGate } from './north-courts.js'
@@ -26,6 +27,10 @@ import {
 
 export const initial = 'heart'
 const [gateX, gateZ] = fromJunction(0, gateSix.gate)
+function libraryApproach(door, distance, height) {
+  const point = (v) => sitePoint(librarySite, ...sitePoint(door, 0, v))
+  return [...point(distance), ...point(0), height]
+}
 function fieldApproach(name) {
   const { from, to } = fieldPaths.find((p) => p.id === name)
   return [...from, ...to, 2.33]
@@ -188,12 +193,30 @@ const catalog = [
     'tower',
   ],
   [
+    'librarySouth',
+    '图文南门',
+    '图文信息中心南门',
+    [20.8, 10.65, 42.38],
+    [50.1, 16.3, 70.43, 17.53, 5.03, 42.31, 42],
+    libraryApproach(southDoor, 14.65, 2.88),
+    '图书馆南门 图文南侧入口',
+  ],
+  [
+    'libraryNorth',
+    '图文北侧门厅',
+    '图文信息中心北侧阅览翼',
+    [9.84, 10.68, -52.62],
+    [40.8, 16.34, -81.15, 5.59, 4.27, -50.71, 42],
+    libraryApproach(readingDoor, 16.44, 2.93),
+    '图书馆北门 图文北门 北阅览厅',
+  ],
+  [
     'archive',
     '校史馆',
     '校史馆',
     [-76, 15, 5],
     [-105, 9, 15, -74, 7, 4, 40],
-    [-85.47, 5.38, -75.91, 5.38, 2.88],
+    [-84.15, 5.38, -75.88, 5.38, 2.82],
     '架空连廊 月洞门',
   ],
   [
@@ -211,7 +234,7 @@ const catalog = [
     '公镠岛',
     [-114, 10, -5],
     [-119, 91, 123, -123, 2, -19, 41],
-    [-79.46, -4.23, -115, 0, 3],
+    [-84.27, -3.44, -115, 0, 3],
     '岛屿 明湖湖心岛',
     'ming',
   ],

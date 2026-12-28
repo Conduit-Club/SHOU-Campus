@@ -9,6 +9,10 @@ const shifts = new Map(
     [137.1, -18.2, 136.34, -17.44],
     [74.5, 72.6, 74.5, 71.32],
     [74.5, 290.1, 74.5, 289.43],
+    // The strip of trees and the two walks south of the library.
+    [40.8, 61.7, 36.73, 61.91],
+    [42.9, 59.7, 37.73, 57.64],
+    [13.6, -72.2, 14.18, -74.27],
     // Faculty and service lots. Use the verges at the ends of the bays.
     [-135.4, -255.7, -133.34, -256.81],
     [-132.5, -250.4, -130.72, -251.25],

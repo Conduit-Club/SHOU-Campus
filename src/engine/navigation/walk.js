@@ -170,7 +170,9 @@ export function createWalker(world) {
     }
     // A flight is modelled as stacked boxes. Select the highest tread
     // beneath the visitor, including the slanted dining hall entrances.
-    let height = 0.083
+    // The library service stair descends below the plaza. Use ordinary
+    // ground only if no authored tread or landing supports this point.
+    let height = -Infinity
     for (const landing of landings) if (inPoly(x, z, landing)) height = Math.max(height, landing.top)
     for (const step of treads) {
       const dx = x - step.x
@@ -180,7 +182,7 @@ export function createWalker(world) {
       if (Math.abs(u) <= step.halfW && Math.abs(dx * step.s + dz * step.c) <= step.halfD)
         height = Math.max(height, step.top + u * step.slope)
     }
-    return height
+    return height === -Infinity ? 0.083 : height
   }
   function teleport(x, z, u, v, elevation = 3.1) {
     let y = at(x, z, true)

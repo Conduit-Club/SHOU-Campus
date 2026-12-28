@@ -9,6 +9,7 @@ import { raisedBasins, basinLevel } from './classroom-plan.js'
 import { streetLife } from './street.js'
 
 import { makeLibrary } from './library.js'
+import { stairOpening } from './plaza-plan.js'
 import { librarySite, libraryBase } from './library-plan.js'
 import { atlas, makeSurfaceMats, facade } from './fabric.js'
 import { gateOne } from './layout.js'
@@ -85,9 +86,20 @@ export function campus() {
   // Local XY becomes world X,-Z when the water is laid flat.
   const lakeLevel = -1.22
   const courtShapes = raisedBasins.map((ring) => new T.Shape(ring.map(([x, z]) => new T.Vector2(x, -z))))
+  // The northern library stairs reach below lake level. Subtract their
+  // footprint here too, so the reflection cannot cross the lower treads.
+  const lake = new T.Shape(
+    [
+      [-2575, -2525],
+      [2575, -2525],
+      [2575, 2525],
+      [-2575, 2525],
+    ].map(([x, y]) => new T.Vector2(x, y))
+  )
+  lake.holes.push(new T.Path(stairOpening.map(([x, z]) => new T.Vector2(x, -z))))
   const water = new T.Mesh(
     mergeGeometries([
-      new T.PlaneGeometry(5150, 5050),
+      new T.ShapeGeometry(lake),
       new T.ShapeGeometry(courtShapes).translate(0, 0, basinLevel - lakeLevel),
     ]),
     new T.MeshStandardMaterial({ color: 0x276d7d, roughness: 0.24 })

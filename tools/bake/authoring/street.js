@@ -33,7 +33,7 @@ import { bays, edgeOfRoad, streetFrame, fromStreet } from './shangyuan-plan.js'
 import { theatreParking } from './theatre-grounds.js'
 import { onLibraryBed } from './plaza-plan.js'
 import { hallBays } from './service-plan.js'
-import { atCycleRow, cycleRows, inBays, parkingRows, pitch } from './parking.js'
+import { atCycleRow, cycleRows, inBays, parkingRows } from './parking.js'
 import { nearBarrier, siteTrees } from './enclosure-plan.js'
 import { northFootway, thirdGate, fireAprons } from './north-courts.js'
 
@@ -407,27 +407,28 @@ export function streetLife({ mats, layout, edges, forest }) {
     parked.push([x, z])
     batch.push([x, z, a, y, scale])
   }
-  for (const { x, z, yaw, count, occupancy, covered } of parkingRows) {
+  for (const { x, z, yaw, count, occupancy, covered, step: pitch, slant, skew } of parkingRows) {
     const fill = rng(3718 + Math.round(x * 1463 + z * 281))
     g.frame(x, z, yaw, () => {
       const w = pitch * count
-      g.surface('asphalt', shape(0, 0, w + 0.14, 5.58), 0.069, 0x918c84)
+      const paint = (x, z, w, d) => shape(x, z, w, d).map(([u, v]) => [u + skew * v, v])
+      g.surface('asphalt', paint(0, 0, w + 0.14, 5.58), 0.069, slant ? 0xb2aaa2 : 0x918c84)
       for (let j = 0; j <= count; j++) {
         const u = pitch * (j - count * 0.5)
-        g.surface('paint', shape(u, 0, 0.088, 5.13), 0.078, 0xeee4cf)
+        g.surface('paint', paint(u, 0, 0.088, 5.13), 0.078, 0xeee4cf)
         if (covered && (j % 3 === 0 || j === count)) {
           for (const s of sides) g.trim(u, 0.08, s * 2.25, 0.15, 3, 0.16, 0xa29b8e)
           g.trim(u, 3.08, 0, 0.18, 0.15, 5.65, 0xa09d98)
         }
         if (j === count) continue
-        g.surface('paint', shape(u + pitch / 2, 2.51, pitch - 0.056, 0.09), 0.078, 0xf7eedc)
+        g.surface('paint', paint(u + pitch / 2, 2.51, pitch - 0.056, 0.09), 0.078, 0xf7eedc)
         if (covered) {
           for (const s of sides) g.pane(u + pitch / 2, 3.23, s * 1.41, pitch - 0.06, 0.105, 2.77, 0x283d56)
           g.trim(u, 3.23, 0, 0.064, 0.098, 5.58, 0x999e9f)
         }
         if (fill() >= occupancy) continue
         const [px, , pz] = g.world(u + pitch / 2 + 0.12 * (fill() - 0.5), 0, (fill() - 0.5) * 0.21)
-        add(px, pz, g.rot + (fill() < 0.18 ? PI : 0) + (fill() - 0.5) * 0.048, 0.078, fill)
+        add(px, pz, g.rot + slant + (fill() < 0.18 ? PI : 0) + (fill() - 0.5) * 0.048, 0.078, fill)
       }
     })
   }

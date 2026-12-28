@@ -1,4 +1,4 @@
-import { PI, TAU, arc, cos, sin, lerp, max, tint, rng } from './geometry.js'
+import { PI, arc, cos, sin, lerp, max, tint, rng } from './geometry.js'
 import { C } from './materials.js'
 export const sides = [-1, 1]
 export const quarterTurns = [0, PI / 2, PI, PI * 1.5]
@@ -130,20 +130,19 @@ export function skylight(g, x, z, w, d, y, h, nx = 7, nz = 7) {
   }
   g.box('metal', x, top - 0.05, z, 0.18, 0.18, d + 0.1, C.trim)
 }
-export function moon(g, x, z, y, r, wallWidth, height, m = 'brick', tone = C.brick, door = false) {
-  const cy = y + r + 0.16
-  const circle = (a) => arc(x, cy, a, 0, TAU, 56).slice(0, -1)
-  const contour = [
-    [x - wallWidth * 0.5, y],
-    [x + wallWidth * 0.5, y],
-    [x + wallWidth * 0.5, y + height],
-    [x - wallWidth * 0.5, y + height],
-  ]
-  g.wall(m, contour, [circle(r)], z, 0.58, tone)
-  g.wall('stone', circle(r + 0.29), [circle(r - 0.015)], z + 0.29, 0.32, C.sand)
-  g.wall('solid', circle(r + 0.38), [circle(r + 0.28)], z + 0.312, 0.16, C.stone)
-  if (door) windows(g, x, y, z - 0.96, r * 2.3, 2 * r + 0.3, 4, { tone: C.teal })
-  else for (let i = 0; i < 3; i++) g.box('metal', x, y + 0.28 + i * 0.24, z, r * 2, 0.045, 0.05, C.alu)
+export function moon(g, x, z, y, r, wallWidth, height) {
+  const half = wallWidth * 0.5
+  // Cut the arc at the door sill. A complete ring would leave a
+  // continuous stone lip suspended across the opening.
+  const angle = 2.443
+  const cy = y - r * cos(angle)
+  const edge = (radius) => arc(x, cy, radius, -angle, angle, 48)
+  const contour = [[x - half, y], ...edge(r), [x + half, y], [x + half, y + height], [x - half, y + height]]
+  const border = (lo, hi) => [...edge(lo), ...edge(hi).reverse()]
+  g.wall('brick', contour, [], z, 0.58, C.coal)
+  g.wall('stone', border(r - 0.015, r + 0.29), [], z + 0.29, 0.32, C.sand)
+  g.wall('solid', border(r + 0.28, r + 0.38), [], z + 0.312, 0.16, C.stone)
+  windows(g, x, y, z - 1.31, r * 2.3, 2 * r + 0.3, 4, { tone: C.teal, warm: 0 })
 }
 export function plantPot(g, x, z, y, s = 1) {
   g.cyl('solid', x, y, z, 0.25 * s, 0.55 * s, C.bronze, 10, 0.36 * s)

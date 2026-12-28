@@ -37,7 +37,11 @@ function floorProbe(nodes, paintOnly = false) {
     )
       continue
     if (node.getExtension('EXT_mesh_gpu_instancing')) continue
-    const minimum = node.getName().startsWith('半月桥 · ') ? -0.52 : 0.02
+    const minimum = node.getName().includes(' · 下沉楼梯 · ')
+      ? -3.5
+      : node.getName().startsWith('半月桥 · ')
+        ? -0.52
+        : 0.02
     const graded = /桥 · (asphalt|paving)$|半月桥 · 南岸小广场|明湖 · 圆台|海洋生物资源与管理学院 · 镜湖北岸/.test(
       node.getName()
     )
@@ -323,10 +327,23 @@ function checkGalleryMeshes(nodes, layout) {
 }
 
 function checkLibrary(walker, floor) {
+  for (const x of [22.06, 22.53, 23]) {
+    let z = -31.31
+    for (let i = 0; i < 20; i++) {
+      const run = i === 19 ? 2.24 : i === 9 ? 1.29 : 0.355
+      const y = 0.083 - 0.165 * (i + 1)
+      const v = z + run / 2
+      const top = floor(x, v).height
+      assert(Math.abs(top - y) < 0.002, 'Ground across sunken stair ' + [x, v, top, y])
+      assert(Math.abs(walker.at(x, v) - y) < 0.002, 'Mismatch on sunken stair ' + [x, v])
+      z += run
+    }
+  }
   const diag = (3 * Math.PI) / 4
   for (const [name, site, outer, inner, levels] of [
-    ['Library fan', { x: 17.7, z: 14.95, yaw: diag }, 31, 26.4, [262, 421, 580, 739, 898, 1057]],
+    ['Library fan', { x: 17.7, z: 14.95, yaw: diag }, 32, 26.4, [217, 337, 457, 577, 697, 817, 937, 1057]],
     ['Reading wing', { x: 9.84, z: -52.62, yaw: diag }, 6, 1.29, [230, 370, 510, 650, 790]],
+    ['Library south', { x: 20.8, z: 42.38, yaw: Math.atan2(15.16, 15) }, 6.4, 1.16, [223, 363, 503, 643]],
     ['Moon gate', { x: -75.47, z: 5.38, yaw: -Math.PI / 2 }, 6, 1.14, [230, 420]],
   ])
     for (const u of [-0.71, 0, 0.71]) {
@@ -546,6 +563,21 @@ export function checkForecourts(walker, nodes, places, layout, street, markings)
   }
   for (const [x, z] of siteTrees) assert(!inside([x, z], lifeCourt), 'Tree on the life sciences apron')
   const paths = [
+    ['Library south between beds', [32.15, 74.91], [32.15, 54.54], [22.1, 43.68]],
+    ['Library south east return', [42, 74.91], [42, 53.47], [31.09, 52.5]],
+    ['Library south west return', [6.09, 74.68], [6.09, 53.87], [25.37, 53.87]],
+    ['Library north walk', [-38.85, -63.64], [5.04, -63.64], [18.71, -61.64]],
+    [
+      'Library north to main portal',
+      [19.71, -62.49],
+      [26.51, -46.16],
+      [26.51, -17.62],
+      [42.36, -9.71],
+      [36.51, -3.86],
+    ],
+    ['Inside the library vestibule', [37.75, -5.1], [35.97, -3.32]],
+    ['Sunken stair approach', [32.64, -32.76], [22.53, -32.76], [22.53, -22.13]],
+    ['West portal', [-47.18, -9.05], ...road(-1897), [-46.26, 19.54]],
     ['Life sciences court', [-261.58, 54.71], [-274.49, 52.55], [-305.27, 52.55]],
     [
       'South return at D',
@@ -835,6 +867,8 @@ export function checkForecourts(walker, nodes, places, layout, street, markings)
   const arrivals = new Set([
     'heart',
     'entrance',
+    'librarySouth',
+    'libraryNorth',
     'archive',
     'living',
     'lifeB',

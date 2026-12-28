@@ -23,8 +23,8 @@ export const readingPlan = [
 export const podiumPlan = [
   [-39, -13.6],
   [-11.4, -13.6],
-  [-11.4, -39.8],
-  [1, -39.8],
+  [-11.4, -42.6],
+  [1, -42.6],
   [1, -23.3],
   [8.8, -23.3],
   [23.96, -8.3],
@@ -57,19 +57,32 @@ const history = rectangle([-20.62, 49.25, 22.82, 65.74])
 // all four pairs evenly put the second pair in the eastern traffic lane.
 export const archiveColumns = [40.87, 44.56, 56.04, 63.43]
 const supports = [
-  rectangle([-20.62, 80.85, 4.86, 0.32]),
+  rectangle([-20.62, 80.74, 4.86, 0.43]),
   ...archiveColumns.flatMap((v) => [-1, 1].map((s) => rectangle([-20.62 + s * 9.93, v, 1.23, 1.47]))),
   rectangle([-20.62, 33.35, 21.12, 14.02]),
   rectangle([-20.62, 70.98, 21.12, 14.86]),
   ...[-1, 1].map((s) => rectangle([-20.62 + s * 7.74, 80.09, 7.33, 4.27])),
 ]
+const frame = { x: entry.x, z: entry.z, yaw: entry.angle }
+const mainDoors = [
+  [0, 25.01, 14.34, 0.47],
+  ...[-1, 1].flatMap((s) => [
+    [s * 2.22, 26.56, 1.98, 0.22],
+    [s * 3.15, 25.81, 0.18, 1.58],
+    [s * 3.98, 26.12, 0.84, 0.84],
+  ]),
+].map((box) => rectangle(box).map(([u, v]) => sitePoint(frame, u, v)))
 const polygons = (rings) => rings.map((r) => [r.map(world)])
 // The landmark is placed one centimetre above the campus datum. Reuse
 // each actual tread outline for navigation, including the arc chord ends.
 export const libraryBase = 0.01
-export const mainStairs = Array.from({ length: 6 }, (_, i) => ({
-  radius: 30.16 - i * 0.49,
-  top: 0.252 + i * 0.159,
+// Four risers per flight in the low frontal pass (DJI_0195).
+// The common landing is much deeper than an ordinary tread.
+const rise = 0.12
+export const mainStairs = [31.41, 31.07, 30.73, 30.39, 28.94, 28.6, 28.26, 27.92].map((radius, i) => ({
+  radius,
+  rise,
+  top: 0.207 + i * rise,
   half: 32.6 * D,
   segments: 42,
 }))
@@ -81,9 +94,24 @@ export const readingStairs = Array.from({ length: 5 }, (_, i) => [
   7.15 - i * 0.71,
   0.22 + i * 0.14,
 ])
+// Follow the diagonal itself. A rounded rotation at the edge of the
+// podium used to put the glazing behind the masonry at one end.
+const [se, sw] = podiumPlan.slice(5, 7)
+export const southDoor = {
+  x: (se[0] + sw[0]) / 2,
+  z: (se[1] + sw[1]) / 2,
+  yaw: Math.atan2(sw[1] - se[1], se[0] - sw[0]),
+}
+export const southStairs = Array.from({ length: 4 }, (_, i) => [
+  0,
+  1.78,
+  10.93 - i * 0.36,
+  5.57 - i * 0.82,
+  0.213 + i * 0.14,
+])
 export const archiveStairs = [
-  [0, 82.45, 24.29, 3.48, 0.22],
-  [0, 80.47, 23.9, 6.23, 0.41],
+  [0, 82.45, 8.48, 3.48, 0.22],
+  [0, 80.47, 7.92, 6.23, 0.41],
 ]
 const rectangularSteps = (site, steps) =>
   steps.map(([u, v, w, d, top]) => [
@@ -97,10 +125,11 @@ export const libraryPlan = {
       corner(entry.x, entry.z, radius + 0.032, entry.angle - half, entry.angle + half).map(world),
     ]),
     ...rectangularSteps(readingDoor, readingStairs),
+    ...rectangularSteps(southDoor, southStairs),
     ...rectangularSteps({ x: -20.62, z: 0, yaw: 0 }, archiveStairs),
   ],
   geo: polygons([tower, history, ...wings, entrance(entry.radius)]),
   heights: [HEIGHT, 14.97, 11.95, 11.66, 10.54, 11.13, 11.13, 11.25],
   h: HEIGHT,
-  groundGeo: polygons([tower, ...supports, ...wings, entrance(24.66)]),
+  groundGeo: polygons([tower, ...supports, ...mainDoors, ...wings, entrance(24.66)]),
 }

@@ -397,16 +397,6 @@ export function makeCommons(mats) {
       },
       3
     )
-    // Keep the planters inside the paved recesses, clear of the north
-    // bridge, the west service lane and the walk along the south bank.
-    for (const [x, z, w, d] of [
-      [-31.27, -42, 3.14, 31],
-      [-26.24, 65.54, 10.14, 2.95],
-      [7.64, 69.23, 15.47, 2.16],
-    ]) {
-      g.trim(x, 0.065, z, w, 0.19, d, 0xa69e8e)
-      g.box('grass', x, 0.2, z, w - 0.55, 0.37, d - 0.55, 0x607b39)
-    }
     g.frame(5, 26, -PI / 2, () => sculptures(g))
   })
   spongePark(g)

@@ -3,7 +3,18 @@ import { PI, TAU, cos, sin, len, offset } from './geometry.js'
 import { shape, atlas, span, polyHit } from './fabric.js'
 import { siteTrees } from './enclosure-plan.js'
 import { canvas, texture, sign } from './materials.js'
-import { dedication, lakeLink, libraryBeds } from './plaza-plan.js'
+import { lowHedge } from './architecture.js'
+import {
+  dedication,
+  lakeLink,
+  libraryBeds,
+  gardenBeds,
+  southBeds,
+  arcLawn,
+  archiveWalk,
+  lowerStair,
+  eastBed,
+} from './plaza-plan.js'
 
 // The four rows have different phases along the avenue. Use the surviving
 // trunks, including the omissions at crossings, rather than a fifth grid.
@@ -141,7 +152,122 @@ function timberWalk(g) {
   }
 }
 
+// DJI_0172, 00:55–01:05. The narrow opening behind the flowers
+// descends towards the main lobby. The intermediate landing, lower
+// sill and door details are estimates from the block-model sections.
+function lowerEntrance(g) {
+  const { x, head, end, width } = lowerStair
+  const mid = (head + end) / 2
+  const half = width / 2
+  const bottom = 0.083 - 20 * 0.165
+  let z = head
+  for (let i = 0; i < 20; i++) {
+    const d = i === 19 ? end - z : i === 9 ? 1.29 : 0.355
+    const top = 0.083 - (i + 1) * 0.165
+    g.tread(x, top - 0.197, z + d / 2, width + 0.065, 0.197, d, 0x827c75, 'stone')
+    g.trim(x, top - 0.009, z + d - 0.046, width, 0.012, 0.069, 0xb3b0a5)
+    z += d
+  }
+  // Close the vertical cut at the head. Retain the entire stairwell
+  // between the low wall under the shrubs and the stone flower bed.
+  g.box('stone', x, -0.22, head - 0.093, width + 0.24, 0.294, 0.186, 0x9f9c94)
+  for (const sign of [-1, 1]) {
+    const a = x + sign * half
+    g.box('stone', a + sign * 0.13, bottom - 0.14, mid, 0.26, 0.676 - bottom, end - head + 0.24, 0xb0a99b)
+    g.trim(a + sign * 0.13, 0.53, mid, 0.33, 0.075, end - head + 0.31, 0xc9c1ad)
+    g.guard([a, head], [a, end])
+    g.beam(
+      'metal',
+      [a - sign * 0.075, 0.029, head],
+      [a - sign * 0.075, -1.492, head + 3.17],
+      0.101,
+      0.051,
+      0x57534e
+    )
+    g.beam(
+      'metal',
+      [a - sign * 0.075, -1.492, head + 3.17],
+      [a - sign * 0.075, -1.492, head + 4.52],
+      0.101,
+      0.051,
+      0x57534e
+    )
+    g.beam(
+      'metal',
+      [a - sign * 0.075, -1.492, head + 4.52],
+      [a - sign * 0.075, bottom + 0.139, end - 2.31],
+      0.101,
+      0.051,
+      0x57534e
+    )
+    for (let i = 1; i <= 7; i++)
+      g.trim(a - sign * 0.003, bottom, head + i * 1.27, 0.01, 0.527 - bottom, 0.012, 0x827f75)
+  }
+  // The opening is protected on three sides. The lower floor terminates
+  // at a pair of doors, with no implied access to an interior scene.
+  g.guard([x - half, end - 0.25], [x + half, end - 0.25])
+  g.box('stone', x, bottom - 0.18, end + 0.125, width + 0.42, 0.783 - bottom, 0.25, 0x8a867d)
+  g.trim(x, bottom, end - 0.043, 1.93, 2.41, 0.14, 0x43484b)
+  for (const s of [-1, 1]) {
+    g.trim(x + s * 0.454, bottom + 0.058, end - 0.135, 0.88, 2.272, 0.053, 0x5d686c)
+    g.pane(x + s * 0.454, bottom + 1.18, end - 0.183, 0.59, 0.85, 0.052, 0x37474e)
+    g.trim(x + s * 0.122, bottom + 0.85, end - 0.246, 0.04, 0.64, 0.09, 0xd0cec4)
+  }
+  g.trim(x, bottom + 2.58, end - 0.165, 1.04, 0.096, 0.32, 0xd6d3c6)
+  g.box('pavers', x, 0.029, head - 1.36, 2.41, 0.054, 2.72, 0x9b958e)
+  g.trim(x, 0.083, head - 0.42, width, 0.006, 0.26, 0x504f4c)
+  for (let i = -16; i <= 16; i++) g.trim(x + i * 0.061, 0.089, head - 0.42, 0.021, 0.008, 0.263, 0xa09c90)
+  const flowers = shape(24.28, -23.53, 1.38, 15.98)
+  g.prism('stone', flowers, 0.026, 0.475, 0xbdb4a3, 'garden', 0x81604d)
+  g.strip('stone', flowers, 0.184, 0.53, 0xccc6b7, true)
+  g.gateBlock(24.28, -23.53, 1.38, 15.98)
+  const flank = [
+    [21.58, -20.98],
+    [24.94, -20.98],
+    [24.94, -15.54],
+    [24.41, -15.54],
+    [23.57, -11.69],
+    [21.58, -11.69],
+  ]
+  g.prism('stone', flank, 0.017, 0.566, 0xb7af9f, 'garden', 0x707e45)
+  g.guard(...flank.slice(2, 5))
+}
+
+function wingGardens(g) {
+  for (const [x, z, w, d] of southBeds) {
+    g.strip('pavers', shape(x, z, w + 2.53, d + 2.59), 0.24, 0.074, 0x918577, true)
+    g.strip('stone', shape(x, z, w + 2.98, d + 3.04), 0.1, 0.077, 0xeee4d1, true)
+  }
+  g.surface('garden', arcLawn, 0.073, 0x8d9c50)
+  g.strip('stone', arcLawn, 0.14, 0.091, 0xb6ae9f, true)
+  for (const [x, z, w, d] of gardenBeds) {
+    const bed = shape(x, z, w, d)
+    g.prism('stone', bed, 0.013, 0.118, 0xb8b3a6, 'garden', 0x859750)
+    g.strip('stone', bed, 0.145, 0.144, 0xcac5b2, true)
+    g.gateBlock(x, z, w, d)
+  }
+  for (const x of [15.82, 21.16, 26.49]) lowHedge(g, x, 57.14, 5.14, 0.14)
+  lowHedge(g, 38.72, 62.46, 10.74, 0.14, false, PI / 2)
+  lowHedge(g, -0.31, 60.88, 16.67, 0.14, false, PI / 2)
+  for (const z of [-38.81, -31.31, -23.81, -16.31]) lowHedge(g, 20.75, z, 7.46, 0.14, false, PI / 2)
+  for (const x of [21.92, 22.73, 23.54, 24.35]) lowHedge(g, x, -38.62, 8.46, 0.14, false, PI / 2)
+  g.prism('stone', eastBed, 0.018, 0.438, 0xb9b3a4, 'garden', 0x77904e)
+  g.strip('stone', eastBed, 0.18, 0.48, 0xc6bdac, true)
+  g.gateBlock(45.71, 12.19, 6.23, 5.16)
+  lowHedge(g, 42.04, 30.84, 6.81, 0.14, false, PI / 2)
+  g.guard(...eastBed, eastBed[0])
+  lowHedge(g, -31.27, -40.14, 29.11, 0.14, false, PI / 2)
+  for (const z of [-2.48, 13.22]) lowHedge(g, -79.98, z, 6.25, 0.14, false, PI / 2)
+  // The stone path tucked against the lake winds back towards the
+  // two parking aprons at either end of the long hall.
+  g.strip('pavers', archiveWalk, 2.33, 0.065, 0xa79d8f)
+  for (const a of [-1.11, 1.11]) g.strip('stone', offset(archiveWalk, a), 0.13, 0.074, 0xc3b9ab)
+  g.surface('pavers', shape(-81.25, 5.38, 6.41, 4.47), 0.077, 0xb6aca0)
+}
+
 export function libraryPlaza(g) {
+  g.group('图文信息中心 · 下沉楼梯', () => lowerEntrance(g))
+  g.group('图文信息中心 · 阅览翼绿带与校史馆石径', () => wingGardens(g))
   g.group('图文信息中心广场 · 题词石与铺地', () => mainSquare(g))
   g.group('镜湖 · 滨水木步道', () => timberWalk(g))
 }

@@ -1,11 +1,11 @@
 {
-  "places": 119,
+  "places": 121,
   "frames": 11,
   "rooms": 91,
   "sites": 31,
   "cameras": 204,
   "bytes": {
-    "campus": 43232952,
+    "campus": 43516616,
     "rooms": 44270612
   },
   "files": [
@@ -133,13 +133,13 @@
     {
       "group": "campus",
       "id": "canopy",
-      "bytes": 2325924,
-      "triangles": 16666572,
-      "instances": 73370,
+      "bytes": 2330484,
+      "triangles": 16692482,
+      "instances": 73518,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "b14d1d2f77690dc23679a9e581616dd407d2df190241667f36c4974448770949"
+      "sha256": "13ada8aaa8bf2ce2c285d3a521a7330a5abc3743fa37682ba0eca5ee0133f81c"
     },
     {
       "group": "rooms",
@@ -199,13 +199,13 @@
     {
       "group": "campus",
       "id": "collision",
-      "bytes": 1600792,
+      "bytes": 1608028,
       "triangles": 0,
       "instances": 0,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "4cf3d2a32d7c8bb9ea890f8d99d1e36831ecab91ed6a336f2953abf3d8dcf495"
+      "sha256": "388a0856d2185d56d891a0378125701a795e366a98c3393dfed828b2e4a5202b"
     },
     {
       "group": "rooms",
@@ -463,13 +463,13 @@
     {
       "group": "campus",
       "id": "foliage",
-      "bytes": 1181292,
-      "triangles": 297504,
-      "instances": 37188,
+      "bytes": 1183716,
+      "triangles": 298096,
+      "instances": 37262,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "403747b4dc9ad89293f2c87665f8eea2ba7f6df009b533aa99c4d218304611e9"
+      "sha256": "759153c0e572fdaa96f9bd82fc9269b5a88cdf31495129902d1d6cbd82352389"
     },
     {
       "group": "rooms",
@@ -694,24 +694,24 @@
     {
       "group": "campus",
       "id": "land",
-      "bytes": 2470140,
-      "triangles": 183608,
+      "bytes": 2471504,
+      "triangles": 183677,
       "instances": 10459,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "d76851c9bed3952f363adb6b96c9f4cf29ba325861e95197a15e050e2f78f235"
+      "sha256": "201bcc47adf8acdad518e171c655439c9e9e764ab721ed42833a6ea13be42072"
     },
     {
       "group": "campus",
       "id": "landmark",
-      "bytes": 3153552,
-      "triangles": 99402,
+      "bytes": 3361012,
+      "triangles": 107736,
       "instances": 0,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "5c431d0f2f05edde3cd6fd114209bd32f97bbdb188df404023ae9923b634fa9b"
+      "sha256": "329223e8ac1b908d258b16ae60f3a465ffd7ede93053cd07f6fef97cff5fdef2"
     },
     {
       "group": "rooms",
@@ -804,13 +804,13 @@
     {
       "group": "campus",
       "id": "overview",
-      "bytes": 3510224,
-      "triangles": 161031,
+      "bytes": 3523272,
+      "triangles": 161890,
       "instances": 0,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "596d0de901eb6df85d575098c50c49438bf4907e2851c7775377670ad74f143e"
+      "sha256": "b8623f69c32a624d21385a59ea5eb30c85c31c1e7ff453a932ef9ff5bbc8d793"
     },
     {
       "group": "rooms",
@@ -826,13 +826,13 @@
     {
       "group": "campus",
       "id": "plaza",
-      "bytes": 4672160,
-      "triangles": 114666,
-      "instances": 2061,
+      "bytes": 4716676,
+      "triangles": 118360,
+      "instances": 2300,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "5a4a2c9acb552fc8d5f13f2e70d70f80fc564fc7f15bc57cdd593d2f8b662300"
+      "sha256": "fddbf6434468c27c465de5278f673e0a7629c82c5278407593a8ea5d7916e3f2"
     },
     {
       "group": "rooms",
@@ -1002,13 +1002,13 @@
     {
       "group": "campus",
       "id": "street",
-      "bytes": 567964,
-      "triangles": 944784,
-      "instances": 9809,
+      "bytes": 571020,
+      "triangles": 951308,
+      "instances": 9838,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "15d9300eb1ff004864f4c579918095498ea52fdb2a6cbb5f3f55438a1a831993"
+      "sha256": "ec3decbdebbffad28d9a836455707f250ba42e1a1556bd0d55de814417ee3e65"
     },
     {
       "group": "rooms",

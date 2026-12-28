@@ -1,6 +1,7 @@
 import { Build, PI, cos, sin, offset } from './geometry.js'
 import { C, sign, signMaterial } from './materials.js'
 import { tower, HEIGHT, TOWER_Y } from './tower.js'
+import { libraryDoors } from './library-doors.js'
 import { podium } from './podium.js'
 import { readingPlan, archiveColumns, readingDoor, readingStairs, archiveStairs } from './library-plan.js'
 import { sides, windows, parapet, skylight, moon, rails, keyGrid, plantPot } from './details.js'
@@ -129,13 +130,17 @@ function historyHall(g) {
       for (const [u, v, w, d, top] of archiveStairs)
         b('stone', u, 0.09, v, w, top - 0.09, d, top > 0.3 ? C.pave : C.lightPave)
       for (let s of sides) {
+        b('stone', s * 9.73, 0.043, 80.09, 3.51, 0.54, 4.38, C.stone)
+        b('stone', s * 6.97, 0.046, 79.48, 3.68, 0.429, 3.32, C.stone)
+        b('stone', s * 4.96, 0.046, 80.09, 2.07, 0.42, 3.91, C.stone)
         b('brick', s * 9.73, 0.37, 80.09, 3.36, 5.02, 4.27, C.brick)
         windows(g, s * 6.97, 0.44, 80.89, 3.67, 3.87, 3, { tone: C.teal, transom: 0.61 })
         b('stone', s * 7.54, 4.36, 81.56, 6.75, 0.22, 1.18, C.sand)
         b('stone', s * 8.79, 5.29, 81.69, 5.71, 0.45, 0.83, C.stone)
         b('brick', s * 4.96, 0.36, 81.51, 1.94, 4.09, 1.0, C.brick)
       }
-      moon(g, 0, 81.81, 0.36, 2.11, 8.35, 5.54, 'brick', C.coal, true)
+      moon(g, 0, 81.81, 0.41, 2.11, 8.35, 5.49)
+      libraryDoors(g, 0, 0.41, 80.76, 2.68, 1, 2.72)
       for (let s of sides) {
         // Stepped Jiangnan-style cornice above the moon gate.
         let p = [s * 3.23, 5.98, 82.16]
@@ -190,21 +195,36 @@ function readingWing(g) {
       for (let s of sides) b('brick', s * 14.81, 0.11, 0.046, 1.31, 10.15, 0.29, C.brick)
     })
     g.frame(readingDoor.x, readingDoor.z, readingDoor.yaw, () => {
-      windows(g, 0, 0.74, 0, 16.47, 6.72, 10, { transom: 0.66, bar: 0.09, panes: 1 })
+      windows(g, 0, 0.74, 0.096, 16.47, 6.72, 10, { transom: 0.66, bar: 0.09, panes: 1 })
       for (let s of sides) {
         b('stone', s * 8.36, 0.66, 0.17, 0.72, 7.02, 0.67, C.stone)
         b('brick', s * 10.46, 0.185, 0.17, 3.6, 10.01, 1.02, C.coal)
         keyGrid(g, s * 10.46, 7.67, 0.75, 2.36, 1.78, 3, 0.084, 0x966d4d)
       }
+      libraryDoors(g, 0, 0.78, 0.297, 6.58, 3, 2.7)
       b('stone', 0, 4.09, 2.13, 17.46, 0.86, 4.59, C.sand)
       for (let i = 0; i < 12; i++) b('metal', -7.78 + i * 1.415, 3.99, 1.86, 0.077, 0.12, 3.71, C.bronze)
-      let p = [
+      const p = [
         [-8.5, 4.95, 4.13],
         [8.5, 4.95, 4.13],
         [4.33, 8.23, 0],
         [-4.33, 8.23, 0],
       ]
       g.face('skylight', p, C.blue)
+      for (const s of sides) {
+        const outer = [s * 8.5, 4.95, 0]
+        const top = [s * 4.33, 8.23, 0]
+        g.face('skylight', [[s * 8.5, 4.95, 4.13], outer, top], C.blue)
+        g.beam('metal', outer, top, 0.15, 0.13, C.alu)
+        for (const z of [1.38, 2.76]) g.beam('metal', [s * 8.5, 4.95, z], top, 0.082, 0.115, C.alu)
+      }
+      for (const t of [0.33, 0.66]) {
+        const w = 8.5 - 4.17 * t,
+          y = 5 + 3.28 * t,
+          z = 4.13 * (1 - t)
+        g.beam('metal', [-w, y, z], [w, y, z], 0.09, 0.14, C.alu)
+        for (const s of sides) g.beam('metal', [s * w, y, z], [s * w, y, 0], 0.09, 0.14, C.alu)
+      }
       for (let i = 0; i <= 12; i++)
         g.beam('metal', [-8.5 + (i * 17) / 12, 5, 4.13], [-4.33 + (i * 8.66) / 12, 8.28, 0], 0.09, 0.14, C.alu)
       for (const [u, v, w, d, top] of readingStairs) b('stone', u, top - 0.15, v, w, 0.15, d, C.lightPave)

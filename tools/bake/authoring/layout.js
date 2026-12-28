@@ -17,7 +17,7 @@ import { paving, clearTrunks, extendPlazas } from './paving.js'
 import { mingPaths, inBank } from './ming-plan.js'
 import { streetPlan } from './street-plan.js'
 import { vergePoint, clearedVerge, westWells } from './verges.js'
-import { lakeLink } from './plaza-plan.js'
+import { lakeLink, archiveWalk, libraryApron, libraryTrees, stairOpening } from './plaza-plan.js'
 import { pierApproach, gardenWalks, shoreline } from './jing-plan.js'
 import { parkWater, oldParkWater, parkTrees, hutAccess, inParkClearing } from './park-plan.js'
 import { terraceHeight } from '../../../src/engine/navigation/terrace.js'
@@ -1199,6 +1199,7 @@ roads.push(
 roads.push([-1880, '', 'path', 1.46, northTrail, 1])
 roads.push([-1881, '', 'path', 2.47, hutAccess, 1])
 roads.push([-1882, '', 'path', 2.52, lakeLink, 1])
+roads.push([-1897, '', 'path', 2.36, archiveWalk, 1])
 roads.push(...oceanDrives, ...northDrives, ...pierApproach, ...gardenWalks, ...mingPaths)
 for (const [i, [width, path]] of courtLinks.entries()) roads.push([-1814 - i, '', 'path', width, path, 1])
 export const { crossings, onCrossing, inTraffic, nearFootwayAxis } = streetPlan(roads)
@@ -1212,7 +1213,10 @@ const surfaces = { ...source.surfaces, ...paving(source, roads, buildings, water
 surfaces.grass = surfaces.grass.map(([outer, ...holes]) => {
   const keep = holes.filter((ring) => !oldBasin(ring) && !oldParkWater(ring))
   if (holes.some(oldParkWater)) keep.push(parkWater)
-  return [outer, ...keep].map(shoreline)
+  const parts = [outer, ...keep].map(shoreline)
+  if (inside(stairOpening[0], outer) && !keep.some((ring) => inside(stairOpening[0], ring)))
+    parts.push(stairOpening)
+  return parts
 })
 // Replace the aprons of the temporary site offices with the occupied parcels.
 // The old park apron was one solid polygon right up to the pond,
@@ -1234,6 +1238,7 @@ surfaces.plaza = surfaces.plaza
   .map((polygon) => {
     const p = polygon[0],
       b = bounds(p)
+    if (p[0][0] === 45.52 && p[0][1] === 30.55) return [libraryApron(p), stairOpening]
     // The old north apron included two speculative rectangular wells
     // and ran diagonally over the front road. Keep the library portion.
     if (p[0][0] === 111.45 && p[0][1] === -430.08) return [[[109.58, -430.13], ...p.slice(18)]]
@@ -1370,6 +1375,8 @@ surfaces.plaza = surfaces.plaza
   })
 surfaces.plaza.push(
   ...extendPlazas(surfaces.plaza, yardPads),
+  [shape(-80.89, 5.38, 7.19, 5.03)],
+  [shape(-78.14, 5.38, 2.94, 8.82)],
   ...aisles.map((p) => [p]),
   // The shared approach to Building 5 is paved across to the nearby
   // parking bays. The north-south path runs within that wider apron.
@@ -1581,6 +1588,7 @@ export const atlas = {
       i % 3 ? 0xa34939 : 0x913f32,
     ]),
     ...clearTrunks(lifeTrees(trees), roads, bounds),
+    ...libraryTrees,
   ]),
   roads,
   surfaces,

@@ -27,7 +27,7 @@ import { parkBridge } from '../tools/bake/authoring/paths.js'
 import { strip } from '../tools/bake/authoring/paving.js'
 import { yards } from '../tools/bake/authoring/workyards.js'
 import { hallBays, hallPortal, inQuay } from '../tools/bake/authoring/service-plan.js'
-import { parkingRows, pitch, aisles, cycleRows } from '../tools/bake/authoring/parking.js'
+import { parkingRows, aisles, cycleRows } from '../tools/bake/authoring/parking.js'
 import { retailPlan, fromStreet, arcadeBays } from '../tools/bake/authoring/shangyuan-plan.js'
 import { offset, mix2, len, spaced } from '../tools/bake/authoring/geometry.js'
 import {
@@ -191,6 +191,8 @@ for (const node of street.filter((n) => n.getName() === '停车带、花坛、�
 }
 assert.equal(hedgeCount, 2, 'Both planted strips beside Suyou remain')
 const localRoads = atlas.roads.filter((row) => row[5])
+const localIds = localRoads.map(([id]) => id).filter((id) => id < 0)
+assert.equal(new Set(localIds).size, localIds.length, 'Duplicate authored path ID')
 // Test the full width through bends, not just the centre of the path.
 // Check each span separately so the opening between the ends stays clear.
 const fixedFences = barriers
@@ -261,8 +263,7 @@ const planted = [
   [235, -407, 41, 9, -0.4],
 ].map((parts) => barrier(shape(...parts), 'green space'))
 const occupied = [...ground, ...fixedFences, ...planted, ...aisles.map((ring) => barrier(ring, 'access aisle'))]
-for (const { x, z, count, yaw } of parkingRows) {
-  const width = count * pitch
+for (const { x, z, width, yaw } of parkingRows) {
   checkRectangle(x, z, yaw, width / 2, 2.65, occupied)
   occupied.push(barrier(shape(x, z, width, 5.3, yaw), 'parking row'))
 }
@@ -638,6 +639,19 @@ function passages() {
   assert.deepEqual([...levels], [83, 225, 370, 515, 660], 'Four risers from the walk to the square')
   for (let v = 49.81; v < 71; v += 0.21) pass(...atPond(16.74, v), 'West edge of the steps')
   for (let u = -24; u <= 53; u += 0.25) pass(...atPond(u, 34.82), 'Quay along Building 2')
+  // Go down the flight behind the library's azaleas and return, with
+  // and without the exported wall slice. Prevent side entry at grade.
+  assert(walker.teleport(22.53, -32.56, 22.53, -21.31))
+  walker.move(0, 1, 10.28)
+  assert(Math.abs(walker.pos.y - (1.68 - 3.217)) < 0.02, 'Bottom of the lower library stairs')
+  walker.move(0, -1, 10.28)
+  assert(Math.abs(walker.pos.y - 1.763) < 0.02, 'Back to library plaza')
+  for (const p of [
+    [21.54, -26.6],
+    [23.57, -24.3],
+    [22.53, -21.49],
+  ])
+    assert.equal(walker.at(...p), null, 'Lower library stair wall ' + p)
   // Open section of Xuehai Road beneath the history hall. The portal
   // in the west wall is separate from the road under the archive.
   const [, , , width, [, north, south]] = atlas.roads.find(([id]) => id === -2049)
@@ -877,6 +891,17 @@ for (const [key, y, material] of [
 const water = land.find((n) => n.getExtras()?.role === 'water')
 const surface = water.getMesh().listPrimitives()[0].getAttribute('POSITION')
 assert.equal(water.getExtras().basins.regions.length, raisedBasins.length)
+// Below the eighth step the deck is lower than the water sheet. A
+// waterproof opening has to survive packing as well as triangulation.
+const lakeIndices = water.getMesh().listPrimitives()[0].getIndices().getArray()
+for (let j = 0; j < lakeIndices.length; j += 3) {
+  const face = [0, 1, 2].map((i) => surface.getElement(lakeIndices[j + i], []))
+  if (face[0][2] > 0.1) continue
+  const pg = [face.map(([x, v]) => [x, -v])]
+  for (const x of [21.55, 22.53, 23.51])
+    for (const z of [-31.28, -27.3, -21.18])
+      assert(!polyHit([x, z], pg), 'Water across the library stair at ' + [x, z])
+}
 for (const ring of raisedBasins)
   for (const [x, z] of ring) {
     let gap = Infinity

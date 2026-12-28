@@ -206,6 +206,9 @@ function align([id, , , , path]) {
     // meet at its south end, with no third path through the tree pits.
     case -2053:
       return null
+    // Footway between the north reading-room wall and the angled stalls.
+    case 376546839:
+      return [path[0], [-32.6, -63.35], [11.07, -63.35], ...path.slice(2)]
     case 376546851:
       return [
         [-43.56, -107.9],

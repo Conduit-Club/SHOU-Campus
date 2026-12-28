@@ -1,7 +1,7 @@
 import { PI, D, cos, sin, lerp, offset } from './geometry.js'
 import { C, signMaterial, sign } from './materials.js'
 import { windows, keyGrid, sides, parapet, plantPot, skylight } from './details.js'
-
+import { mainVestibule, southEntrance } from './library-doors.js'
 import { entry, podiumPlan, mainStairs } from './library-plan.js'
 export { entry }
 export const lobbyPoint = (u, v) => [
@@ -50,19 +50,32 @@ function entrance(g) {
         g.ring('stone', 0, 0, 24.05, 26.23, f, t, 1, 0.6, C.stone, 16)
         g.ring('stone', 0, 0, 24.22, 26.26, f, t, 1.59, 0.095, C.sand, 16)
       }
-      for (const { radius, top, half, segments } of mainStairs) {
+      for (const [i, { radius, top, rise, half, segments }] of mainStairs.entries()) {
         const last = radius === mainStairs.at(-1).radius
         band(
           last ? 'pave' : 'stone',
           23.82,
-          radius - 0.34,
-          top - 0.16,
-          0.16,
-          last ? 0xc3bcb0 : 0xada8a1,
+          radius - 0.053,
+          top - rise,
+          rise,
+          last ? 0xbcb7af : 0x969593,
           half,
           segments
         )
-        band('solid', radius - 0.34, radius + 0.032, top - 0.16, 0.16, C.lightPave, half, segments)
+        band('solid', radius - 0.053, radius + 0.032, top - rise, rise - 0.04, 0x787774, half, segments)
+        band('solid', radius - 0.053, radius + 0.032, top - 0.04, 0.04, C.lightPave, half, segments)
+        // Narrow dark strips follow the columns across the lower tread,
+        // intermediate landing and top platform.
+        const inside = last ? 26.59 : mainStairs[i + 1].radius + 0.036
+        for (const s of sides) {
+          const r = (radius + inside) / 2
+          const a = 0.165 * s
+          g.frame(0, 0, a, () => {
+            for (const u of [-0.36, 0.36])
+              for (const dx of [-0.061, 0, 0.061])
+                g.box('solid', u + dx, top - 0.004, r, 0.026, 0.008, radius - inside, 0x706d68)
+          })
+        }
       }
       // Glass portal, reveals, door transoms and black metal handles.
       windows(g, 0, 1.05, 24.96, 14.3, 5.36, 10, {
@@ -72,17 +85,8 @@ function entrance(g) {
         tone: 0x395260,
         warm: 0.08,
       })
-      g.box('metal', 0, 1.05, 25.19, 6.48, 3.54, 0.53, C.bars)
-      windows(g, 0, 1.06, 25.52, 6.06, 3.29, 6, {
-        transom: 0.76,
-        bar: 0.082,
-        border: 0.11,
-        tone: 0x466176,
-        warm: 0.04,
-      })
-      for (let i = -3; i <= 3; i++) g.box('metal', i * 1.01, 1.12, 25.75, 0.036, 2.31, 0.062, C.bronze)
-      for (let s of sides) {
-        g.box('metal', s * 0.19, 1.77, 25.79, 0.047, 0.81, 0.061, C.alu)
+      mainVestibule(g)
+      for (const s of sides) {
         g.box('brick', s * 7.31, 1.05, 24.15, 0.57, 5.87, 3.69, C.brick)
         for (let i = 0; i < 3; i++) {
           g.box('stone', s * (7.01 + i * 0.223), 1.04, 25.53 + i * 0.109, 0.239, 5.67, 0.23, C.sand)
@@ -91,7 +95,7 @@ function entrance(g) {
         g.cyl('stone', s * 3.98, 1.036, 26.12, 0.426, 5.52, C.stone, 24, 0.404)
         g.cyl('stone', s * 3.98, 1.03, 26.12, 0.53, 0.24, C.base, 24)
         g.cyl('stone', s * 3.98, 6.23, 26.12, 0.525, 0.25, C.sand, 24)
-        for (const p of [4.67, 8.78]) plantPot(g, s * p, Math.sqrt(27 ** 2 - p * p) - 0.06, 1.05, 1.08)
+        for (const p of [4.78, 8.78]) plantPot(g, s * p, Math.sqrt(27.2 ** 2 - p * p), 1.05, 0.89)
       }
       band('stone', 22.88, 27.14, 6.64, 1.28, C.stone, 32.8 * D)
       band('stone', 22.78, 27.21, 7.88, 0.13, C.sand, 32.85 * D)
@@ -182,14 +186,17 @@ export function podium(g) {
       g.line('stone', p, q, 9.96, 0.59, 0.42, C.sand)
       g.line('metal', p, q, 10.53, 0.08, 0.45, C.alu)
     }
-    g.frame(16.51, -15.5, (3 * PI) / 4, () => {
-      windows(g, 0, 1.08, 0.05, 17.04, 7.86, 10, { tone: C.teal, transom: 0.68 })
-      for (let s of sides) g.box('stone', s * 8.63, 0.13, 0.17, 0.46, 9.15, 0.54, C.stone)
-      g.box('stone', 0, 9.01, 0.22, 17.74, 0.61, 0.63, C.sand)
-      g.box('stone', 0, 4.4, 0.18, 17.66, 0.31, 0.42, C.stone)
-      g.box('metal', 0, 4.49, 2.09, 12.24, 0.28, 4.4, C.alu)
-      for (let j = 0; j < 4; j++)
-        g.box('stone', 0, 0.08 + j * 0.22, 2.14, 16.8 - j * 0.36, 0.23, 6 - j * 0.63, C.pave)
+    southEntrance(g)
+    // Two openings on the short return, followed by the low glazed
+    // bay at right angles to it. The stair tower retains a solid back.
+    g.frame(4.94, -23.3, PI, () => {
+      for (const u of [-1.45, 1.45]) windows(g, u, 1.18, 0.094, 2.16, 3.04, 2, { tone: C.teal, sill: true })
+      g.box('stone', 0, 4.46, 0.069, 7.75, 0.16, 0.42, C.stone)
+    })
+    g.frame(1.01, -26.11, PI / 2, () => {
+      windows(g, 0, 0.84, 0.117, 5.59, 3.48, 4, { tone: C.teal, transom: 0.78, warm: 0 })
+      g.box('stone', 0, 4.47, 0.118, 5.87, 0.153, 0.49, C.stone)
+      g.box('brick', 3.16, 0.09, 0.096, 0.51, 4.58, 0.438, C.coal)
     })
     g.frame(23.96, -0.73, PI / 2, () => {
       for (let i = -2; i <= 2; i++) {
