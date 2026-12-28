@@ -131,6 +131,39 @@ outline(
   court(-10.6, -151.52, 12.39, -129.34)
 )
 
+// The internal corner towers project into the open courts. Keep their
+// actual footprints when the map is in use and before the detailed
+// collision layer has arrived. The small extension at Food B is one storey.
+export const courtReturns = new Map([
+  [34, [[-182.26, -131.08, 6.98, 7.23, 23.42]]],
+  [
+    35,
+    [
+      [-99.11, -130.98, 5.43, 6.87, 23.11],
+      [-72.68, -152.32, 4.16, 7.46, 21.13],
+      [-98.93, -142.21, 3.16, 12.79, 4.93],
+    ],
+  ],
+])
+for (const [id, parts] of courtReturns) {
+  const { plan } = faculties.get(id)
+  plan.heights = [plan.h, ...parts.map((r) => r[4])]
+  plan.h = Math.max(...plan.heights)
+  plan.geo.push(...parts.map((r) => [rectangle(r)]))
+}
+
+// The round stair bay projects into Marine B's court. Use the curve for
+// the glass screen as well as the position check on entering walk mode.
+export const marineBay = [
+  [12.41, -133.34],
+  ...arc(10.69, -131.02, 2.32, PI, 1.5 * PI, 10),
+  [8.37, -129.29],
+  [12.41, -129.29],
+]
+const marine = faculties.get(36).plan
+marine.geo.push([marineBay])
+marine.heights = [marine.h, 18.44]
+
 // The tiled ridge follows the bend in Engineering B. On its lake side,
 // a square stair tower stands at the end of the flat entrance terrace.
 export function ribbon(axis, d) {
@@ -335,6 +368,9 @@ export const facultyCourts = [
   [-131.77, -142.13, 24.7, 13.82],
   [-115.97, -142, 14.02, 17.94],
   [-58.38, -150.35, 19.63, 14.73],
+  // Continuous stone edging along the long bed beside Food B.
+  [-49.79, -129.77, 1.21, 26.37],
+  [-51.16, -142.54, 3.62, 1.23],
   [-52.48, -157.55, 7.47, 8.64],
   [-32.69, -143.48, 14.32, 47.83],
   [-32.69, -121.11, 14.32, 9.12],
@@ -357,9 +393,10 @@ for (const e of [porches.get(42)[1], porches.get(43)[0]]) {
 }
 // Detached planting beds in the forecourts and along the blue paths.
 // Keep clear walks past both long sides, including the ramp approach.
+export const lifeParterre = [-151.66, -144.61, 6.12, 6.45]
 export const courtBeds = [
   [-156.31, -192.95, 13.29, 3.61],
-  [-151.66, -144.61, 6.12, 6.45],
+  lifeParterre,
   [-31.54, -142.28, 5.46, 5.8],
   [-33.17, -156.23, 5.51, 2.35],
   [-32.91, -130.29, 9.01, 8.19],
@@ -376,7 +413,7 @@ export const avenueGroves = [
 // square bed in front of the central door. Keep the side doors open.
 export const courtTrees = [
   [-33.12, -156.21, 0, 5.74],
-  [-28.84, -130.01, 0, 7.21],
+  [-29.91, -130.24, 0, 7.21, 0.72],
   [-32.16, -128.93, 0, 6.27],
   [-36.08, -128.07, 4, 4.55],
   [-35.71, -132.25, 4, 3.41],
@@ -386,6 +423,51 @@ export const courtTrees = [
   [-55.47, -131.77, 0, 7.41],
   [-53.13, -138.57, 0, 6.72],
   [-35.26, -169.33, 0, 6.51],
+  // The two runs of the shelter meet beneath the trees at Marine.
+  [-1.68, -149.11, 0, 6.74, 0.65],
+  [-5.18, -148.81, 4, 5.88, 0.72],
+  [5.63, -148.35, 4, 5.37, 0.69],
+  [8.64, -141.17, 0, 7.75, 0.67],
+  [-6.48, -135.21, 4, 5.81, 0.58],
+  [-1.68, -132.04, 4, 6.17, 0.63],
+  [3.19, -132.01, 6, 1.47],
+  [7.89, -136.44, 6, 1.39],
+  // Food B. Trees and the climbers are concentrated on the west
+  // and north sides. The gap towards the short west range is paved.
+  [-93.18, -142.15, 0, 7.21, 0.84],
+  [-90.13, -134.18, 4, 6.38, 0.73],
+  [-94.72, -150.55, 0, 5.91, 0.68],
+  [-83.68, -133.82, 0, 6.72, 0.62],
+  [-78.05, -139.36, 6, 1.97],
+  [-94.46, -139.62, 6, 1.37],
+  [-93.24, -144.54, 6, 1.06],
+  // Rows by the opposite forecourts break at the tiled cross street.
+  // The trees closer to the windows are shorter than the roadside row.
+  [-145.31, -154.36, 0, 7.74],
+  [-151.62, -156.4, 0, 5.66],
+  [-150.68, -164.38, 0, 7.02],
+  [-153.31, -169.14, 0, 5.67],
+  [-145.22, -131.2, 0, 7.39],
+  [-149.56, -128.65, 0, 8.36],
+  [-154.48, -126.88, 0, 6.18],
+  [-150.18, -117.57, 0, 7.94],
+  [-129.15, -152.37, 0, 6.88],
+  [-127.41, -158.15, 0, 7.91],
+  [-129.73, -166.32, 0, 7.51],
+  [-124.28, -133.21, 0, 5.68],
+  [-130.86, -121.1, 0, 7.36],
+  [-124.7, -115.44, 0, 5.84],
+  [-153.72, -154.19, 6, 1.59],
+  [-155.81, -153.35, 6, 1.47],
+  [-151.63, -153.9, 6, 1.31],
+  [-148.95, -153.62, 6, 1.16],
+  [-147.02, -153.35, 6, 1.36],
+  [-156.97, -130.34, 6, 1.19],
+  [-153.04, -131.22, 6, 1.37],
+  [-125.49, -134.11, 6, 1.14],
+  [-125.84, -150.96, 6, 1.54],
+  [-130.12, -150.89, 6, 1.32],
+  [-132.44, -150.37, 6, 1.12],
 ]
 const linkPaths = facultyLinks.map(({ axis, d }) => ribbon(axis, d + 3.8))
 export function inFacultyWay(x, z) {

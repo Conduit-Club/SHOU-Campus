@@ -91,6 +91,10 @@ export const parkingRows = [
   row(-17.85, 184.42, 4, 0, 0.63),
   // Short edge of the paved court, well away from either entrance.
   row(...inGym(-39.34, -20.39), 7, 45, 0.46),
+  // Two pockets outside the south fence of B014, each opening to
+  // the drive. Leave the planting between them intact.
+  row(-130.18, -422.68, 7, 0, 0.77),
+  row(-95.11, -422.68, 7, 0, 0.69),
 ]
 
 // Access aisles on the paved side of each row. OSM marks the arc along

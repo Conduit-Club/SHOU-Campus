@@ -352,13 +352,92 @@ function checkLibrary(walker, floor) {
 // the seam between a forecourt and the street can be easy to step over.
 function checkJoints(floor) {
   const cover = (x, z) => assert.doesNotMatch(floor(x, z).surface, softGround, 'Paving joint ' + [x, z])
+  for (const centre of [-130.18, -95.11]) {
+    for (const dx of [-9, 0, 9]) for (let z = -425.47; z <= -415; z += 0.11) cover(centre + dx, z)
+  }
+  for (let x = -145; x <= -75; x += 0.24) {
+    cover(x, -427.7)
+    assert.match(floor(x, -430.32).surface, softGround, 'B014 south planting strip ' + x)
+  }
+  for (const x of [-146, -113.26, -79.71])
+    assert.match(floor(x, -420.5).surface, softGround, 'B014 parking has overrun the verge ' + x)
   for (const [x0, x1, rows] of [
+    // The long north/south runs between the playing court and street.
+    [-32.32, 49.27, [310.56, 310.76, 310.97]],
+    [-32.32, 53.92, [393.02, 393.11, 393.24]],
+    [242.66, 264.22, [425.81, 425.92, 426.13]],
+    [252.12, 266.51, [366.19, 366.42, 366.71]],
+    [97.48, 106.18, [124.3, 124.44]],
+    [123.61, 154.38, [141.55, 141.81, 141.97]],
+    [-270.29, -256.41, [-300.72, -300.32, -299.81]],
     [114, 168, [187.85, 188.05, 188.3]],
     [-98, -56.5, [-191.6, -191, -190.45]],
     [-93, 0, [239, 240.18, 241.3, 253.49, 254.41]],
     [7, 24, [-182, -181.72, -181.36]],
   ])
     for (const z of rows) for (let x = x0; x <= x1; x += 0.1) cover(x, z)
+  for (const [z0, z1, xs] of [
+    [350.92, 387.52, [266.4, 266.71, 266.94]],
+    [406.71, 423.25, [-125.69, -125.61]],
+    [557.26, 574.41, [-126.22, -125.88, -125.63]],
+    [-142.83, -116.78, [-49.97, -49.61, -49.37]],
+  ])
+    for (const x of xs) for (let z = z0; z <= z1; z += 0.1) cover(x, z)
+  for (const [from, to] of [
+    [
+      [-407.91, 219.36],
+      [-375.69, 186.68],
+    ],
+    [
+      [-517.12, 252.33],
+      [-493.73, 228.84],
+    ],
+    [
+      [136.34, 70.58],
+      [151.34, 55.96],
+    ],
+    [
+      [264.27, -120.84],
+      [277.43, -108.16],
+    ],
+    [
+      [183.07, 180.94],
+      [186.68, 177.08],
+    ],
+    [
+      [-231.47, -34.58],
+      [-226.92, -35.26],
+    ],
+    [
+      [-233.34, -229.82],
+      [-229.13, -234.78],
+    ],
+    [
+      [-226.52, -238.21],
+      [-222.39, -243.01],
+    ],
+    [
+      [111.25, 667.11],
+      [112.87, 666.77],
+    ],
+    [
+      [307.83, -418.22],
+      [312.55, -422.96],
+    ],
+    [
+      [325.87, -411.18],
+      [328.83, -408.21],
+    ],
+    [
+      [44.98, 633.19],
+      [49.43, 633.19],
+    ],
+    [
+      [-124.88, 632.93],
+      [-120.6, 632.93],
+    ],
+  ])
+    spaced([from, to], 0.088, ([x, z]) => cover(x, z))
   for (const [x, z0] of [
     [-94, 228],
     [-55, 235],
@@ -466,6 +545,45 @@ export function checkForecourts(walker, nodes, places, layout, street, markings)
       [-89.76, 518.84],
       [-89.38, 443.23],
     ].map(([x, z], i) => ['Court ' + (i + 6) + ' apron', [x, z - 2.7], [x, z + 1.58]]),
+    ['Life Sciences B, clipped court', [-209.2, -142.3], [-180.4, -142.3]],
+    [
+      'Life Sciences B, outside the inset',
+      [-206.95, -133.76],
+      [-206.95, -151.39],
+      [-181.44, -151.39],
+      [-181.44, -136.7],
+    ],
+    ['Food B, east aisle', [-75.8, -132.21], [-75.8, -146.8], [-78.25, -146.8]],
+    [
+      'Food B, between beds',
+      [-96.1, -147.61],
+      [-96.1, -136.7],
+      [-90.2, -136.7],
+      [-90.2, -144],
+      [-86, -144],
+      [-86, -148],
+    ],
+    ['Food B, under trellis', [-90.1, -148], [-78.25, -148], [-78.25, -146.8]],
+    ['Court 12, paved edge', [-177.1, -411.53], [-166.83, -411.53]],
+    ['Court 12, east edge', [-161.41, -411.53], [-151.3, -411.53]],
+    ['South of the B pickup', [-214.52, -382.62], [-200.3, -382.62]],
+    ['B pickup, east recess', [-197.17, -405.02], [-201.59, -405.02]],
+    ['B pickup, route beside the road', [-200.56, -386.63], [-200.56, -410.54]],
+    [
+      'B pickup to court 12',
+      [-200.66, -405.02],
+      [-197.16, -405.02],
+      [-197.16, -415.04],
+      [-164.12, -415.04],
+      [-164.12, -407.92],
+    ],
+    ...[-1, 1].map((side) => [
+      'B002 and B003, cross passage ' + side,
+      [-164.12, -407.92],
+      [-164.12 + side * 15.33, -407.92],
+    ]),
+    ['Marine court, inner door', [-9.28, -142.52], [0.54, -142.52], [0.54, -136.15]],
+    ['Marine court, canopy elbow', [-4.11, -135.61], [4.93, -135.61], [4.93, -145.05]],
     ['Information lobby', atInformation(80.52, -20.305), atInformation(52.14, -20.305)],
     ['Information tower', atInformation(71.39, 0), atInformation(49.48, 0)],
     ['Information doors', atInformation(51.36, 0), atInformation(58.52, 0), atInformation(58.52, -20.305)],
@@ -793,6 +911,61 @@ export function checkForecourts(walker, nodes, places, layout, street, markings)
     [-76.4, 741],
   ]) {
     assert.equal(floor(...pt).surface, 'uncovered', 'Old paving over shoreline bed ' + pt)
+  }
+  for (const [x, z] of [
+    [-5.25, -149.56],
+    [8.54, -139.46],
+    [-6.4, -135.61],
+    [-0.84, -131.77],
+    [-92.08, -141.87],
+    [-94.52, -149.79],
+    [-87.76, -133.47],
+    [-78.14, -139.85],
+    [-153.12, -145.84],
+    [-152.82, -143.74],
+    [-150.13, -144.61],
+  ]) {
+    assert.equal(floor(x, z).surface, 'garden', 'Faculty court bed ' + [x, z])
+    assert.equal(walker.at(x, z), null, 'Faculty court planter ' + [x, z])
+  }
+  for (const [x, z] of [
+    [-84.82, -145.89],
+    [-88.86, -150.73],
+    [3.46, -136.98],
+    [-4.61, -136.98],
+    [8.4, -131],
+    [-97.4, -142.2],
+    [-182.1, -134.72],
+  ])
+    assert.equal(walker.at(x, z), null, 'Walked through a post or court wall ' + [x, z])
+  for (const [x, z] of [
+    [10, -131.21],
+    [-98, -142.2],
+    [-182.1, -133.44],
+  ])
+    assert.equal(walker.at(x, z, true), null, 'Spawn inside a stair bay or entrance return ' + [x, z])
+  for (const side of [-1, 1]) {
+    for (const [dx, z, top] of [
+      [1.16, -411.91, 0.223],
+      [1.16, -411.59, 0.363],
+      [1.16, -411.19, 0.503],
+      [0, -409.33, 0.503],
+      [12.1, -407.92, 0.503],
+      [13.86, -407.92, 0.363],
+      [14.22, -407.92, 0.223],
+    ]) {
+      const x = -164.12 + side * dx
+      assert(Math.abs(floor(x, z).height - top) < 0.003, 'Court 12 surface ' + [x, z])
+      assert(Math.abs((walker.at(x, z) ?? -1) - top) < 0.001, 'Court 12 walking height ' + [x, z])
+    }
+  }
+  for (const [x, z, level] of [
+    [-100.825, -449.02, 0.188],
+    [-151.975, -407.27, 0.608],
+    [-176.265, -407.27, 0.608],
+  ]) {
+    assert(Math.abs(floor(x, z).height - level) < 0.002, 'Graduate threshold surface ' + [x, z])
+    assert(Math.abs((walker.at(x, z) ?? -1) - level) < 0.002, 'Graduate threshold step ' + [x, z])
   }
   assert.equal(walker.at(41.35, 664.917), null, 'Postal box')
   assert.equal(walker.at(69.08, -29.08), null, 'Dedication stone')

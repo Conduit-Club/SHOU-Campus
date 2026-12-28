@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
 import { checkAccess, checkBoundaryPlan } from './enclosures.mjs'
 import { checkCourtyards, checkDoorPlates, checkLodgeRoofs } from './housing.mjs'
+import { checkCrowns } from './planting.mjs'
 import { checkForecourts } from './forecourts.mjs'
 import { checkEntrances, checkEntranceMeshes } from './entrances.mjs'
 import { barriers, siteTrees } from '../tools/bake/authoring/enclosure-plan.js'
-import { BufferAttribute, Matrix4, Quaternion } from 'three'
+import { BufferAttribute, Matrix4, Quaternion, Vector3 } from 'three'
 import { Population } from '../src/engine/rendering/instances.ts'
 import { Document, NodeIO } from '@gltf-transform/core'
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
@@ -279,19 +280,47 @@ const carsAndBuildings = [
     }),
   ...layout.water.map((polygon) => ({ polygon, name: 'water', ...bounds(polygon[0]) })),
 ]
-for (const node of street.filter((n) => n.getName() === '车辆 · solid')) {
+// Reconstruct each street instance the same way as the GLB loader. Use
+// the exported collision shapes at both detail levels, including scale.
+const population = new Population()
+function instancesOf(node, count) {
   const batch = node.getExtension('EXT_mesh_gpu_instancing')
-  const instances = batch.getAttribute('TRANSLATION')
-  for (let i = 0; i < instances.getCount(); i++) {
-    const [x, , z] = instances.getElement(i, [])
-    if (node.getExtras().lod.level === 0) {
-      const [, y, , w] = batch.getAttribute('ROTATION').getElement(i, [])
-      const yaw = 2 * Math.atan2(y, w),
-        scale = batch.getAttribute('SCALE').getElement(i, [])[0]
+  const pos = batch.getAttribute('TRANSLATION'),
+    rot = batch.getAttribute('ROTATION'),
+    size = batch.getAttribute('SCALE')
+  const { lod } = node.getExtras()
+  const transforms = new Float32Array(pos.getCount() * 16)
+  const data = []
+  for (let i = 0; i < pos.getCount(); i++) {
+    const p = new Vector3().fromArray(pos.getElement(i, []))
+    const q = new Quaternion().fromArray(rot.getElement(i, []))
+    const scale = size ? new Vector3().fromArray(size.getElement(i, [])) : new Vector3(1, 1, 1)
+    new Matrix4().compose(p, q, scale).toArray(transforms, i * 16)
+    data.push([p.x, p.z, 2 * Math.atan2(q.y, q.w), scale.x])
+  }
+  const discs = population.register({
+    name: node.getName(),
+    userData: { lod },
+    instanceMatrix: { array: transforms },
+  })
+  assert.equal(discs.length, pos.getCount() * count, node.getName() + ' collision layer')
+  walker.setObstacles(discs, 'props')
+  return data
+}
+for (const node of street.filter((n) => n.getName() === '车辆 · solid')) {
+  const { level } = node.getExtras().lod
+  for (const [x, z, yaw, scale] of instancesOf(node, level ? 0 : 5)) {
+    if (level === 0) {
+      for (const longitudinal of [-2.32, 0, 2.32])
+        assert.equal(
+          walker.at(...sitePoint({ x, z, yaw }, 0, longitudinal * scale)),
+          null,
+          'Walked through car at ' + [x, z]
+        )
       checkRectangle(x, z, yaw, scale * 0.925, scale * 2.345, carsAndBuildings)
       carsAndBuildings.push(barrier(shape(x, z, scale * 1.85, scale * 4.69, yaw), 'vehicle'))
     }
-    cars[node.getExtras().lod.level].push([x, z, 1.32])
+    cars[level].push([x, z, yaw, scale])
     assert(!onPlayingField(x, z, 2.75), 'Vehicle on a sports surface at ' + [x, z])
     assert(!onGateApproach(x, z, 2.75), 'Vehicle in the approach to Gate 6')
     assert(
@@ -302,7 +331,19 @@ for (const node of street.filter((n) => n.getName() === '车辆 · solid')) {
 }
 assert(cars[0].length > 0)
 assert.deepEqual(cars[0], cars[1], 'Distant and near cars must occupy the same places')
-walker.setObstacles(cars[0], 'props')
+for (const node of street.filter((n) => /^(路椅|道路照明) · solid$/.test(n.getName()))) {
+  const bench = node.getName().startsWith('路椅')
+  const { level } = node.getExtras().lod
+  for (const [x, z, yaw] of instancesOf(node, bench ? 5 : level ? 0 : 1)) {
+    if (!bench && level) continue
+    for (const u of bench ? [-1, 0, 1] : [0])
+      assert.equal(
+        walker.at(...sitePoint({ x, z, yaw }, u, 0)),
+        null,
+        'Walked through ' + node.getName() + ' at ' + [x, z]
+      )
+  }
+}
 // Check the full area occupied by bicycle shelters and the actual wheel
 // positions. A clear stand centre would miss a roof over a wall or road.
 const lanesAndBuildings = [
@@ -329,34 +370,17 @@ for (const { x, z, yaw, width, depth } of cycleRows) {
   racks.push(barrier(shape(x, z, width, depth, yaw), 'bicycle shelter'))
 }
 const bikes = [[], []]
-const population = new Population()
 for (const node of street.filter((n) => n.getName() === '校园自行车 · solid')) {
-  const batch = node.getExtension('EXT_mesh_gpu_instancing')
-  const pos = batch.getAttribute('TRANSLATION'),
-    rot = batch.getAttribute('ROTATION')
-  const { lod } = node.getExtras()
-  const transforms = new Float32Array(pos.getCount() * 16)
-  for (let i = 0; i < pos.getCount(); i++) {
-    const [x, y, z] = pos.getElement(i, [])
-    const q = new Quaternion().fromArray(rot.getElement(i, []))
-    new Matrix4()
-      .makeRotationFromQuaternion(q)
-      .setPosition(x, y, z)
-      .toArray(transforms, i * 16)
-    bikes[lod.level].push([x, z])
-    if (!lod.level) checkRectangle(x, z, 2 * Math.atan2(q.y, q.w), 0.29, 0.86, lanesAndBuildings)
+  const { level } = node.getExtras().lod
+  for (const [x, z, yaw] of instancesOf(node, level ? 0 : 3)) {
+    bikes[level].push([x, z, yaw])
+    if (!level) checkRectangle(x, z, yaw, 0.29, 0.86, lanesAndBuildings)
   }
-  const discs = population.register({
-    name: node.getName(),
-    userData: { lod },
-    instanceMatrix: { array: transforms },
-  })
-  assert.equal(discs.length, lod.level === 0 ? pos.getCount() * 3 : 0, 'Bicycle collision layer')
-  walker.setObstacles(discs, 'props')
 }
 assert(bikes[0].length > 0)
 assert.deepEqual(bikes[0], bikes[1], 'Bike positions must match at both distances')
 for (const [x, z] of bikes[0]) assert.equal(walker.at(x, z), null, 'Walked through bicycle')
+checkCrowns(await meshes('canopy'), layout.buildings)
 for (const node of await meshes('foliage')) {
   if (node.getExtras().lod?.level !== 0 || node.getName().includes('灌木')) continue
   const instances = node.getExtension('EXT_mesh_gpu_instancing')
@@ -734,6 +758,18 @@ passages()
 const collision = (await meshes('collision'))[0].getMesh().listPrimitives()[0].getAttribute('POSITION')
 walker.loadEdges(new BufferAttribute(collision.getArray(), 3))
 passages()
+// Check both shoulders of the walking line after loading the actual
+// walls and street furniture. The booms, service gate and Gate 6 island
+// already have their own checks above for separated pedestrian access.
+for (const [id, , , , line] of localRoads.filter((r) => r[2] !== 'axis')) {
+  for (const side of [-0.42, 0.42])
+    spaced(offset(line, side), 0.2, ([x, z]) => {
+      if ([376414382, 376414386, 376414394].includes(id) && Math.hypot(x - gateOne.x, z - gateOne.z) < 13) return
+      if (id === 376546169 && Math.abs(x + z - 760.18) < 1) return
+      if (id === 376530497 && Math.abs(toJunction(x, z)[1] - gateSix.gate) < 1) return
+      pass(x, z, 'Route ' + id + ' offset ' + side)
+    })
+}
 // Check both feet of the exported full-detail figures. The other tier
 // uses one silhouette at the same position. The walkway surface and the
 // shoe origins can differ by a few centimetres, less than one riser.

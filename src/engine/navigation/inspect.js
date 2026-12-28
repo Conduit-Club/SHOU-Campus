@@ -94,6 +94,8 @@ export function inspection(model, nav, atlas) {
     if (b.entryNorth != null || b.kind === 'lodge') caption = entranceCaption(b)
     if (b.kind === 'annex') caption = '院内单层配套用房，功能和立面细节为估算。'
     if (b.id === 44) caption = '校内邮政服务点，位于快递中心西侧。门廊、窗口和邮筒按存档及校园手册示意。'
+    if (b.id === 184) caption = '第十二小区西侧的研究生区近邻宝。东侧入口朝向小区，门面和招牌按航拍与存档示意。'
+    if (b.id === 185) caption = '快递点南侧的低矮屋顶。外形按俯视影像估计，用途待核实。'
     if (b.id === 183) caption = '总平图中标有独立轮廓。外形和层高按影像估计，用途待核实。'
     if (b.id === 41) caption = '文科大楼及第二图书馆。经济管理学院和外国语学院在这里。'
     if (b.id === 27)

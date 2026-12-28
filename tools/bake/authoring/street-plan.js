@@ -54,9 +54,11 @@ function arm(edges, [id, x, z, length]) {
 }
 
 export function streetPlan(roads) {
-  const edges = []
+  const edges = [],
+    paths = []
   for (const [id, , type, w, line, here] of roads) {
-    if (!here || !['road', 'ring', 'side'].includes(type)) continue
+    if (!here || !['road', 'ring', 'side', 'path'].includes(type)) continue
+    const segments = type === 'path' ? paths : edges
     for (let i = 1; i < line.length; i++) {
       const [x, z] = line[i - 1],
         [a, b] = line[i]
@@ -64,7 +66,7 @@ export function streetPlan(roads) {
         dz = b - z,
         d2 = dx * dx + dz * dz
       if (d2 < 0.001) continue
-      edges.push({
+      segments.push({
         id,
         w,
         x,
@@ -101,7 +103,16 @@ export function streetPlan(roads) {
     }
     return corners.some((p) => p.id !== except && p.arm !== except && inTurn(x, z, p, margin))
   }
-  return { crossings, onCrossing, inTraffic }
+  // Keep a continuous central lane on the walk, including the round
+  // ends at junctions and the inside of bends.
+  function nearFootwayAxis(x, z, r) {
+    return paths.some((e) => {
+      if (x < e.x0 - r || x > e.x1 + r || z < e.z0 - r || z > e.z1 + r) return false
+      const t = projection(e, x, z)
+      return (x - e.x - t * e.dx) ** 2 + (z - e.z - t * e.dz) ** 2 < r * r
+    })
+  }
+  return { crossings, onCrossing, inTraffic, nearFootwayAxis }
 }
 
 // Rounded returns where Qiuzhi and Lingyun meet Yuanding. The arc is

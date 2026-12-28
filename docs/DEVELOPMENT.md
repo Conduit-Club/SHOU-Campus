@@ -63,20 +63,22 @@ SHOU-Campus/
 | 区域 | 主要文件 |
 | --- | --- |
 | 教学科研与海剧场 | `blocks.js`、`first-plan.js`、`first.js`、`water-court.js`、`classroom-plan.js`、`theatre-grounds.js` |
-| 学院、科研楼与行政楼 | `faculty-plan.js`、`lakefront-plan.js`、`research-plan.js`、`west-plan.js`、`north-courts.js` |
+| 学院、科研楼与行政楼 | `faculty-plan.js`、`lakefront-plan.js`、`research-plan.js`、`west-plan.js`、`north-courts.js`、`faculty-courts.js`、`marine-court.js` |
 | 图文信息中心 | `library.js`、`tower.js`、`podium.js` |
-| 公寓、食堂、活动中心与风雨操场 | `residence.js`、`dormitory.js`、`graduate.js`、`north-housing.js`、`campus-life.js`、`service-plan.js`、`workyards.js` |
+| 公寓、食堂、活动中心与风雨操场 | `residence.js`、`dormitory.js`、`graduate.js`、`graduate-twins.js`、`graduate-fourteen.js`、`graduate-parcels.js`、`north-housing.js`、`campus-life.js`、`service-plan.js`、`workyards.js` |
 | 上元路共享区 | `shangyuan-plan.js`、`shared.js`、`shop-windows.js` |
 | 体育场、看台和体育馆 | `sports.js`、`stands.js`、`gym.js` |
 | 校界、院落与场地围栏 | `campus-limit.js`、`enclosure-plan.js`、`barriers.js` |
 | 校门、过街与停车 | `gate-one.js`、`gate-six.js`、`parking.js`、`street.js` |
-| 桥梁、地面与步道 | `bridges.js`、`terrain.js`、`landmarks.js`、`paths.js`、`paving.js` |
+| 桥梁、地面与步道 | `bridges.js`、`terrain.js`、`landmarks.js`、`paths.js`、`paving.js`、`apron-edges.js` |
 
 ```sh
 pixi run bake campus
 pixi run audit-models
 pixi run pnpm exec node tests/exterior.mjs
 ```
+
+路灯、长椅、汽车和自行车的碰撞范围由 `street.js` 写入 GLB。每种设施只在一组实例上存储 `lod.footprint`，每个圆用局部横向、纵向和半径表示。`Population.register` 按实例的朝向、比例和位移还原占地，烘焙行人落脚点和浏览器漫游共用这一套数据。调整位置后用室外测试复查路中与两侧、人行横道、门厅和台阶。
 
 各区的坐标基准、影像日期和比对范围见[外景核对记录](SURVEY.md)。校验时用两级 GLB 的俯投影核对导航轮廓，结果写入[建筑坐标和长宽表](../reports/exterior.md)，并输出[可叠加到 WGS84 底图的轮廓](../reports/exterior.geojson)。调试时可搜索「升旗台」和「斑马线」，或使用 `?view=flag` 与 `?view=crosswalk&mode=walk`。
 

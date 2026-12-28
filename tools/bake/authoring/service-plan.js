@@ -1,6 +1,55 @@
 import { PI } from './geometry.js'
 import { rectangle, sitePoint } from './research-plan.js'
 
+// West of B002/B003. The 2022 barrel-vaulted shell is still visible on
+// the 2025 ortho. The east opening spans the middle of the long wall
+// in the December section. Recess it here as well as in the model.
+export const parcelB = { x: -204.26, z: -405.03, w: 5.88, d: 15.43, opening: 4.82, inset: 1.08 }
+function counterRing({ x, z, w, d, opening, inset }) {
+  const r = x + w / 2
+  return [
+    [x - w / 2, z - d / 2],
+    [r, z - d / 2],
+    [r, z - opening / 2],
+    [r - inset, z - opening / 2],
+    [r - inset, z + opening / 2],
+    [r, z + opening / 2],
+    [r, z + d / 2],
+    [x - w / 2, z + d / 2],
+  ]
+}
+// Two much lower roof strips farther south. Their use is unverified.
+// They are kept separate from the named pickup point and its sign.
+export const parcelOutbuildings = [
+  { x: -208.13, z: -386.97, w: 12.79, d: 5.78, yaw: -0.078, h: 3.18 },
+  { x: -208.44, z: -393.31, w: 11.61, d: 2.98, yaw: -0.044, h: 2.82 },
+]
+export const westServices = [
+  { id: 184, name: '研究生区快递点', kind: 'service', origin: 0, h: 4.22, f: 1, geo: [[counterRing(parcelB)]] },
+  {
+    id: 185,
+    name: '生活服务',
+    kind: 'service',
+    origin: 0,
+    h: 3.18,
+    f: 1,
+    heights: parcelOutbuildings.map((b) => b.h),
+    geo: parcelOutbuildings.map((b) => [rectangle([0, 0, b.w, b.d]).map(([u, v]) => sitePoint(b, u, v))]),
+  },
+]
+export const parcelAprons = [
+  [
+    [-207.51, -413.28],
+    [-199.31, -413.28],
+    [-199.31, -378.91],
+    [-202.48, -378.91],
+    [-202.48, -381.73],
+    [-215.35, -381.72],
+    [-214.49, -395.39],
+    [-207.51, -395.39],
+  ],
+]
+
 // The north and west sides of the badminton hall each have two shutter
 // openings. The four blue blocks in the world survey sit above those bays.
 // The east wall runs straight for the first 16 m, then follows the boundary.

@@ -1,10 +1,12 @@
 import { atlas, span, shape } from './fabric.js'
-import { edges, course, parapet, splitRoof, planter } from './architecture.js'
+import { edges, course, parapet, splitRoof } from './architecture.js'
 import { sides } from './details.js'
 import { sign } from './materials.js'
 import { faculties, facultyLinks, ribbon, porches, avenueGroves, courtBeds } from './faculty-plan.js'
 
 import { facultyPortal } from './faculty-entries.js'
+import { marineCourt, marineRoof } from './marine-court.js'
+import { enclosedCourt, lifeHedges } from './faculty-courts.js'
 
 const cornice = 0xe9e5da,
   lintel = 0xc6bdb0,
@@ -38,7 +40,6 @@ function bays(g, length, id, attic, yard, opening, rows = 4) {
       g.trim(x, y - 0.12, 0.058, w + 0.24, h + 0.22, 0.14, attic ? cornice : 0xb8b2a8)
       g.unit(k % 17 === 0 ? 'hot' : 'pane', x, y, 0.14, w, h, 0.085, k % 3 === 0 ? glass : 0x283a45)
       g.trim(x, y - 0.18, 0.138, w + 0.43, 0.19, 0.47, attic ? cornice : lintel)
-      if (yard) continue
       g.trim(x, y + h * 0.71, 0.193, w, 0.064, 0.091, slate)
       g.trim(x, y, 0.194, 0.066, h, 0.083, slate)
     }
@@ -63,29 +64,6 @@ export function doorway(g, caption, { x, z, yaw, w }, textWidth) {
     g.unit('illuminated', 0, 3.69, 1.94, w * 0.66, 0.055, 0.19, 0xffebce)
     g.trim(0, 3.78, 3.08, w + 0.74, 0.91, 0.29, 0x524840)
     sign(g, caption, 0, 3.916, 3.242, Math.min(w, textWidth), 0.63)
-  })
-}
-
-function courtyard(g, hole) {
-  const [[x1, z1], [x2], [, z2]] = hole
-  const w = x2 - x1,
-    d = z2 - z1
-  g.frame((x1 + x2) / 2, (z1 + z2) / 2, 0, () => {
-    g.surface(
-      'paving',
-      [
-        [-w / 2, -d / 2],
-        [-w / 2, d / 2],
-        [w / 2, d / 2],
-        [w / 2, -d / 2],
-      ],
-      0.09,
-      0xb0aa9c
-    )
-    for (const s of sides) {
-      planter(g, 0, s * (d * 0.5 - 3.46), w - 6.83, 2.43)
-      g.trim(s * (w / 2 - 1.7), 0.09, 0, 0.23, 0.047, d, 0x989184)
-    }
   })
 }
 
@@ -115,6 +93,7 @@ function footways(g) {
     g.box('garden', x, 0.11, z, w - 0.33, 0.117, d - 0.33, 0x81964e)
     g.gateBlock(x, z, w, d)
   }
+  lifeHedges(g)
   for (const s of sides) {
     const x = -43.56 + 4.15 * s
     const path = [
@@ -136,7 +115,6 @@ const serviceRoofs = {
   33: [-135.24, -205.8, 0, 3],
   34: [-219.13, -141.92, Math.PI / 2, 5],
   35: [-66.75, -137.17, 0, 2],
-  36: [17.99, -143.28, Math.PI / 2, 5],
 }
 export function terracePlant(g, x, z, yaw, n) {
   g.frame(x, z, yaw, () => {
@@ -158,7 +136,7 @@ export function terracePlant(g, x, z, yaw, n) {
 // Leave the lower bays out of the actual porch opening. Keep the high
 // windows over a lintel, except where a full-height curtain wall replaces them.
 function opening(id, ring, i) {
-  if ((id === 36 && (i === 0 || i === 4)) || (id === 35 && i === 10))
+  if ((id === 36 && (i === 0 || i === 4)) || (id === 35 && i === 10) || (id === 34 && (i === 3 || i === 7)))
     return { center: 0, half: 20, height: terrace }
   if (id === 36 && i === 5) return { center: 22, half: 3.41, height: terrace }
   if ((id === 36 && (i === 6 || i === 7)) || (id === 42 && i === 1))
@@ -187,21 +165,37 @@ export function facultyWing(g, id, [ring, hole], ranges, lakeCut) {
   for (const face of hole ? [ring, hole] : [ring]) {
     const yard = face === hole
     const rows = (faculties.get(id)?.plan.f ?? 4) - 1
-    edges(g, face, (l, i) =>
-      bays(g, l, id + i, false, yard, yard ? undefined : lakeCut ? lakeCut(i) : opening(id, face, i), rows)
-    )
+    edges(g, face, (l, i) => {
+      if (yard && id === 36 && (i === 1 || i === 3)) return
+      // The one-storey range on the west of Food B has its own windows.
+      const gap = yard
+        ? id === 35 && i === 3
+          ? { center: 0, half: 6.46, height: 5.11 }
+          : undefined
+        : lakeCut
+          ? lakeCut(i)
+          : opening(id, face, i)
+      bays(g, l, id + i, false, yard, gap, rows)
+    })
     const foot = yard ? face : (lower ?? face)
     course(g, foot, 0.08, 0.52, 0.32, 0x8f8780)
     course(g, foot, (floor * 4) / rows + 0.02, 0.15, 0.32, lintel)
     course(g, face, terrace - 0.41, 0.39, 0.43, cornice)
     parapet(g, face, terrace, lintel, 0.21, 0.36)
   }
-  if (hole) courtyard(g, hole)
+  if (id === 36) {
+    g.surface('paving', hole, 0.083, 0xb2a48c)
+    marineCourt(g)
+    marineRoof(g)
+  } else if (hole) enclosedCourt(g, id, hole)
   if (serviceRoofs[id]) terracePlant(g, ...serviceRoofs[id])
   for (const { axis, d } of ranges) {
     const range = ribbon(axis, d).reverse()
     g.prism('stone', range, terrace, eaves - terrace, cornice, 'roof', 0x9c978d)
-    edges(g, range, (length, i) => bays(g, length, id + i, true, false))
+    edges(g, range, (length, i) => {
+      if (id === 34 && i === 1) return
+      bays(g, length, id + i, true, false)
+    })
     course(g, range, eaves - 0.29, 0.29, 0.79, cornice)
     splitRoof(g, axis, eaves, d / 2 + 0.57, 2.05, 2.84, 0x42454c, true)
   }

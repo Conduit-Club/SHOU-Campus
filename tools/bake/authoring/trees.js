@@ -369,7 +369,7 @@ export function makeGrove(records) {
   }
   // The two pruned trees outside A067 are narrower than open-grown
   // specimens. Apply the same multiplier at each viewing distance.
-  for (const [x, z, ty, h, width = 1] of records) {
+  for (const [x, z, ty, h, width = 1, colour] of records) {
     const palette = colors[ty],
       kind = types[ty]
     const key =
@@ -392,7 +392,7 @@ export function makeGrove(records) {
       h,
       a: rand() * TAU,
       aspect: width * (0.74 + 0.33 * rand()),
-      c: palette[Math.floor(rand() * palette.length)],
+      c: colour ?? palette[Math.floor(rand() * palette.length)],
     })
   }
   for (let [key, { kind, records }] of cells) {

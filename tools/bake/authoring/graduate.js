@@ -3,6 +3,8 @@ import { bounds } from './layout.js'
 import { hip } from './details.js'
 
 import { unitDoors } from './residence.js'
+import { twinFront } from './graduate-twins.js'
+import { fourteen } from './graduate-fourteen.js'
 import { stairDoor } from './dormitory.js'
 
 const sides = [-1, 1]
@@ -190,23 +192,31 @@ function northFace(g, b, w, d, h) {
 }
 
 function endTower(g, b, w, d, top, side) {
+  const twin = b.id === 25
+  const recess = twin ? 1.62 : 0
   const wide = 3.26,
-    z = -1.53
-  const step = top / b.f
+    z = -1.53 + recess / 2
+  const step = top / b.f,
+    run = d - 3.08 - recess
   const x = side * (w / 2 - wide / 2)
-  g.trim(x, 0.06, z, wide, b.h - 0.42, d - 3.08, shell)
-  g.trim(x, b.h - 0.36, z, wide + 0.32, 0.26, d - 2.83, 0x334852)
-  g.trim(x, b.h - 0.1, z, wide + 0.38, 0.1, d - 2.79, coping)
-  g.trim(x, b.h, z, wide - 0.39, 0.044, d - 3.44, slate)
+  g.trim(x, 0.06, z, wide, b.h - 0.42, run, shell)
+  g.trim(x, b.h - 0.36, z, wide + 0.32, 0.26, run + 0.25, 0x334852)
+  g.trim(x, b.h - 0.1, z, wide + 0.38, 0.1, run + 0.29, coping)
+  g.trim(x, b.h, z, wide - 0.39, 0.044, run - 0.36, slate)
   g.frame((side * w) / 2, z, (side * PI) / 2, () => {
     for (let k = 0; k < b.f; k++) {
       const y = k * step
+      if (twin) {
+        g.pane(side * 0.28, y + 0.84, 0.036, 6.99, 0.26, 0.149, frame)
+        g.pane(4.41 * side, y + 1.14, 0.04, 0.85, 1.19, 0.151, glass)
+        continue
+      }
       g.pane(side * 1.87, y + 1.2, 0.036, b.f === 6 ? 1.17 : 2.9, b.f === 6 ? 0.92 : 0.41, 0.128, frame)
     }
-    g.trim(0, top - 0.57, 0.05, d - 3.08, 0.18, 0.16, 0xb1aca0)
+    g.trim(0, top - 0.57, 0.05, run, 0.18, 0.16, 0xb1aca0)
     for (let j = 0; j < 7; j++) g.trim(0, top + 0.53 + j * 0.38, 0.081, 6.83, 0.112, 0.21, 0xb4ada1)
     // Stacked wrap-around balconies at the exposed ends.
-    const u = -side * (d / 2 + 0.05)
+    const u = -side * (d / 2 + 0.05 - recess / 2)
     for (let k = 0; k < b.f; k++) {
       const y = k * step
       g.trim(u, y + 0.07, -0.6, 2.88, 0.23, 2.71, coping)
@@ -269,6 +279,7 @@ function roof(g, b, w, d, h, first, last) {
     }
     g.trim(0, ridge + 0.66, 0.682, 15.8, 0.12, 0.11, 0xc2c5c1)
   }
+  if (b.id === 25) return
   g.trim(0, h - 0.15, -0.302 * d, 4.48, 3.86, 0.387 * d, shell)
   g.trim(0, h + 3.71, -0.302 * d, 4.69, 0.22, 0.387 * d + 0.16, 0x41515c)
   g.trim(0, h + 3.93, -0.302 * d, 4.83, 0.19, 0.387 * d + 0.29, coping)
@@ -283,32 +294,17 @@ export function northApartments(g, b) {
     for (let i = 0; i < count; i++) {
       const u = span * (i - (count - 1) / 2)
       g.frame(u, 0, 0, () => {
-        g.trim(0, 0.08, 0, span - 0.015, h - 0.09, d - 2.31, shell)
+        const setback = b.id === 25 ? 1.48 : b.id === 24 ? 0.98 : 0
+        g.trim(0, 0.08, setback / 2, span, h - 0.079, d - 2.31 - setback, shell)
         if (b.f === 6) lowBalconies(g, b, span, d, h)
         else towerBalconies(g, b, span, d, h, i === 0, i === count - 1)
         if (b.eaves) northFace(g, b, span, d, h)
-        else {
-          g.frame(0, -d / 2, PI, () => {
-            for (const s of sides) {
-              g.trim(s * span * 0.247, 0.085, -0.548, span * 0.35, h - 0.08, 1.23, shell)
-              for (let j = 0; j < b.f; j++) {
-                const y = (j * h) / b.f
-                for (const t of [-1, 1]) {
-                  const v = s * span * 0.247 + t * 1.83
-                  g.pane(v, y + 1.1, 0.12, 1.22, 1.47, 0.15, glass)
-                  g.trim(v, y + 1.02, 0.18, 1.48, 0.1, 0.24, coping)
-                }
-                g.trim(s * (span * 0.25 + 1.34), y + 0.18, 0.11, span * 0.43 - 2.4, 0.134, 0.14, 0xc4bdb2)
-              }
-            }
-            g.pane(0, 2.83, 0.05, 3.65, h - 3.28, 0.21, 0x4f6466)
-            for (let j = 1; j <= b.f; j++) g.trim(0, (j * h) / b.f - 0.37, 0.213, 3.77, 0.31, 0.31, coping)
-          })
-        }
-        roof(g, b, span, d, h, i === 0, i === count - 1)
+        if (b.id !== 24) roof(g, b, span, d, h, i === 0, i === count - 1)
       })
     }
-    for (const s of sides) endTower(g, b, w, d, h, s)
+    if (b.id === 25) twinFront(g, w, d, h, b.h)
+    if (b.id === 24) fourteen(g, b, w, d, h)
+    else for (const s of sides) endTower(g, b, w, d, h, s)
     if (!b.eaves) unitDoors(g, b, w, d)
   })
 }

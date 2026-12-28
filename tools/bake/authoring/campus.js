@@ -127,6 +127,9 @@ export function campus() {
   const collision = [library, institutes, living, sports, plaza]
   const edges = walkEdges(collision)
   const enclosures = makeBarriers(mats)
+  // Fences already use continuous centre lines. Their low entrances
+  // also contribute steps and cheek guards, independently of walkEdges.
+  const approaches = [...collision, enclosures]
   const { buildings, bridges: bridgeData, town, assumed } = atlas
   const layout = {
     buildings,
@@ -136,12 +139,12 @@ export function campus() {
     assumed,
     boundary: campusOutline,
     barriers: barriers.map((b) => b.points),
-    guards: collision.flatMap((m) => m.guards ?? []),
+    guards: approaches.flatMap((m) => m.guards ?? []),
     gateBlocks: [...institutes.gateBlocks, ...enclosures.gateBlocks, ...living.gateBlocks, ...plaza.gateBlocks],
-    landings: collision.flatMap((m) => m.landings ?? []),
+    landings: approaches.flatMap((m) => m.landings ?? []),
     // The boarding platform is above the narrow waterside walk.
     deck: [...atlas.surfaces.deck, [deckAccess], [returnStair]],
-    treads: collision.flatMap((m) => m.treads ?? []),
+    treads: approaches.flatMap((m) => m.treads ?? []),
   }
   const life = streetLife({ mats, layout, edges, forest }),
     lights = life.lamps,

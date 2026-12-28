@@ -9,6 +9,7 @@ import { minorEntrances } from './side-gates.js'
 import { course, glassDoors } from './architecture.js'
 import { researchBuildings } from './research.js'
 import { westLab } from './west-labs.js'
+import { graduateParcels, lowSheds } from './graduate-parcels.js'
 import { parcelCentre, postOffice, serviceHut, stores, weatherLawn } from './service.js'
 import { workyards } from './workyards.js'
 import { administration } from './administration.js'
@@ -338,6 +339,8 @@ export function makeLiving(mats) {
       )
     } else if (b.id === 2) g.group(b.name, () => parcelCentre(g, b))
     else if (b.id === 44) g.group(b.name, () => postOffice(g, b))
+    else if (b.id === 184) g.group(b.name, () => graduateParcels(g, b))
+    else if (b.id === 185) g.group(b.name, () => lowSheds(g))
     else if (b.id === 170) g.group(b.name, () => stores(g))
     else if (b.id === 169) g.group(b.name, () => serviceHut(g))
     else if (b.id === 183)

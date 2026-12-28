@@ -116,10 +116,46 @@ function foodC(g, { depth: z, w, steps: { top: y } }, key) {
   letter(g, 'C', post, 5.15, z + 3.37)
 }
 
+// Two projecting end faces frame the entrance to Life B. The broad
+// horizontal screen cuts across the foot of the upper vertical fins.
+function lifeEnds(g) {
+  for (const [x, z] of [
+    [-162.92, -122.34],
+    [-162.02, -162.38],
+  ])
+    g.frame(x, z, PI / 2, () => {
+      for (const k of [-1, 0, 1]) {
+        const u = k * 3.61
+        g.trim(u, 0.85, 0.091, 3.31, 3.69, 0.25, pale)
+        lights(g, u, 1.04, 0.25, 2.86, 3.25, 2, 2)
+      }
+      g.trim(0, 4.55, 0.24, 12.91, 0.51, 1.36, sill)
+      g.trim(0, 4.98, 0.46, 12.39, 4.14, 0.96, brick)
+      lights(g, 0, 5.27, 1.02, 11.94, 3.13, 10, 3)
+      for (let i = -5; i <= 5; i++) g.trim(i * 1.19, 5.11, 1.19, 0.19, 3.64, 0.36, sill)
+      g.trim(0, 8.71, 0.62, 13.02, 0.41, 1.68, white)
+      g.trim(0, 9.12, 0.29, 12.93, 0.26, 1.49, sill)
+      g.trim(0, 9.34, 0.12, 10.63, 9.71, 0.51, white)
+      lights(g, 0, 9.48, 0.48, 9.96, 9.29, 8, 6)
+      for (let j = -4; j <= 4; j++) g.trim(j * 1.245, 9.23, 0.6, 0.35, 9.87, 0.59, white)
+      for (const u of [-6.46, 6.46]) {
+        g.trim(u, 15.21, 0.26, 2.47, 4.14, 0.64, white)
+        lights(g, u, 16.27, 0.64, 1.31, 2.18, 1, 2)
+      }
+      for (const y of [12.06, 15.39]) g.trim(0, y, 0.55, 10.34, 0.18, 0.21, sill)
+    })
+}
+
 function lifeB(g, key) {
+  // Two glazed returns flank the central brick arch. They end inside
+  // the raised forecourt, leaving the full width of the stairs clear.
   const { top: y, front } = lifeBSteps
   entrySteps(g, { ...lifeBSteps, rails: false })
   for (let i = -2; i <= 2; i++) g.trim(i * 3.74, y, front / 2, 0.31, 0.005, front, 0xa39a8b)
+  // The rectangular border between the two middle stripes is visible
+  // from the cross street as well as in the orthophoto.
+  g.trim(0, y + 0.001, 4.48, 1.69, 0.007, 2.84, 0x95897c)
+  g.trim(0, y + 0.008, 4.48, 1.45, 0.003, 2.58, 0xaea396)
   lights(g, 0, y, 0.26, 21.87, 15.21 - y, 28, 12)
   g.trim(0, 11.44, 0.39, 21.89, 1.41, 0.27, brick)
   g.trim(0, 11.34, 0.53, 21.89, 0.21, 0.37, pale)
@@ -139,6 +175,15 @@ function lifeB(g, key) {
     g.trim(s * 5.25, y + 1.29, z + 0.13, 3.74, 0.17, 0.38, frame)
     g.trim(s * 5.12, 2.42, z + 0.01, 1.05, 1.23, 0.11, pale)
     g.trim(s * 5.12, 2.54, z + 0.079, 0.83, 1, 0.04, 0xbbaa89)
+  }
+  for (const side of sides) {
+    const x = 9.66 * side
+    g.trim(x, y, 1.96, 2.63, 13.21, 3.16, brick)
+    lights(g, x, 0.72, 3.61, 2.21, 12.06, 3, 10)
+    g.frame(x - 1.32 * side, 1.93, (-side * PI) / 2, () => lights(g, 0, 0.74, 0.054, 2.91, 12.02, 4, 10))
+    g.trim(x, 12.91, 1.94, 2.96, 0.33, 3.61, sill)
+    g.trim(x, 13.67, 1.94, 2.93, 0.22, 3.47, white)
+    g.gateBlock(x, 1.96, 2.63, 3.16)
   }
   letter(g, 'B', 5.26, 6.56, z + 0.043)
 }
@@ -385,6 +430,7 @@ export function facultyPortal(g, id, name) {
   if (id === 36) glazedCorner(g)
   if (id === 35) foodEastEnd(g)
   if (id === 34) {
+    lifeEnds(g)
     const { x, z, yaw } = facultyEntries.get(id)
     g.frame(x, z, yaw, () => lifeB(g, key))
     return

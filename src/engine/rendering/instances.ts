@@ -33,30 +33,22 @@ export class Population {
     this.batches.push(info)
     this.changed = true
     const obstacles: Obstacle[] = []
-    const bicycle = family === 'street' && mesh.name.includes('校园自行车')
-    if (
-      level === 0 &&
-      ((family === 'trees' && info.colors && !mesh.name.includes('灌木')) ||
-        (family === 'street' && mesh.name.includes('车辆')) ||
-        bicycle)
-    ) {
-      for (let i = 0; i < info.transforms.length; i += 16) {
-        if (bicycle) {
-          // Follow the wheelbase along local Z without blocking the aisle
-          // between racks. Only the low-detail batch registers obstacles.
-          const m = info.transforms
-          for (const t of [-0.5, 0, 0.5]) {
-            obstacles.push([m[i + 12] + t * m[i + 8], m[i + 14] + t * m[i + 10], 0.47])
+    // Each street object contributes one local footprint, irrespective of
+    // material count and detail level. The instance includes yaw and scale.
+    const discs: Obstacle[] | undefined = mesh.userData.lod.footprint
+    const trunk = family === 'trees' && !level && info.colors && !mesh.name.includes('灌木')
+    const m = info.transforms
+    if (discs || trunk)
+      for (let i = 0; i < m.length; i += 16) {
+        const x = m[i + 12],
+          z = m[i + 14],
+          scale = m[i + 5]
+        if (trunk) obstacles.push([x, z, 0.33 + 0.021 * scale])
+        if (discs)
+          for (const [u, v, r] of discs) {
+            obstacles.push([x + u * m[i] + v * m[i + 8], z + u * m[i + 2] + v * m[i + 10], r * scale])
           }
-          continue
-        }
-        obstacles.push([
-          info.transforms[i + 12],
-          info.transforms[i + 14],
-          family === 'trees' ? 0.33 + 0.021 * info.transforms[i + 5] : 1.32,
-        ])
       }
-    }
     return obstacles
   }
   visibleCount() {

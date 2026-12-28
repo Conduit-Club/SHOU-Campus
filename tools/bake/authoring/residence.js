@@ -504,7 +504,7 @@ export function numberPlates(g, buildings) {
               plate(0, 2.88, v + 0.729)
               g.frame(0, 0, PI, () => plate(0, 2.88, v + 0.729))
             } else if (b.eaves) plate(entryX(b, w, index), 2.87, v + 1.382)
-            else plate(entryX(b, w, index), 2.78, v + 1.815)
+            else plate(entryX(b, w, index), 2.78 + (b.lobbyRise ?? 0), v + 1.815)
           })
         }
       })
@@ -517,20 +517,27 @@ const entryX = (b, w, index) =>
   ((b.entries ?? b.northUnits?.length) === 2 ? (index - 0.5) * w * 0.5 : (b.entryOffset ?? 0)) *
   (facesNorth(b) ? -1 : 1)
 export function unitDoors(g, b, w, d) {
-  g.frame(0, 0, facesNorth(b) ? PI : 0, () => {
-    const n = b.entries ?? b.northUnits?.length ?? 1
-    for (let i = 0; i < n; i++) {
-      g.frame(entryX(b, w, i), d / 2, 0, () => {
-        g.trim(0, 0.11, 0.44, 3.85, 2.86, 0.96, 0xbeb6a8)
-        g.pane(0, 0.19, 0.97, 3.27, 2.67, 0.17, 0x314856)
-        for (const x of [-0.83, 0, 0.83]) g.trim(x, 0.18, 1.06, 0.067, 2.69, 0.091, 0x394548)
-        for (const s of sides) g.trim(s * 0.14, 0.91, 1.14, 0.04, 0.76, 0.06, 0xc1bdad)
-        g.trim(0, 2.44, 1.06, 3.31, 0.089, 0.096, 0x817d75)
-        g.trim(0, 2.96, 0.65, 4.55, 0.28, 2.12, 0xddd4c6)
-        g.trim(0, 0.084, 1.22, 4.12, 0.104, 1.77, 0xbdb4a7)
-      })
-    }
-  })
+  g.frame(
+    0,
+    0,
+    facesNorth(b) ? PI : 0,
+    () => {
+      const n = b.entries ?? b.northUnits?.length ?? 1
+      for (let i = 0; i < n; i++) {
+        g.frame(entryX(b, w, i), d / 2, 0, () => {
+          g.trim(0, 0.11, 0.44, 3.85, 2.86, 0.96, 0xbeb6a8)
+          g.pane(0, 0.19, 0.97, 3.27, 2.67, 0.17, 0x314856)
+          for (const x of [-0.83, 0, 0.83]) g.trim(x, 0.18, 1.06, 0.067, 2.69, 0.091, 0x394548)
+          for (const s of sides) g.trim(s * 0.14, 0.91, 1.14, 0.04, 0.76, 0.06, 0xc1bdad)
+          g.trim(0, 2.44, 1.06, 3.31, 0.089, 0.096, 0x817d75)
+          g.trim(0, 2.96, 0.65, 4.55, 0.28, 2.12, 0xddd4c6)
+          if (b.id === 24 || b.id === 25) g.tread(0, 0.084, 1.11, 4.12, 0.104, 1.4, 0xbdb4a7, 'stone')
+          else g.trim(0, 0.084, 1.22, 4.12, 0.104, 1.77, 0xbdb4a7)
+        })
+      }
+    },
+    b.lobbyRise ?? 0
+  )
 }
 
 // The pair just south of the west track in DJI_0842. Their salmon fins,

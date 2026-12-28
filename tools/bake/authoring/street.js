@@ -26,6 +26,7 @@ import {
   onSideCrossing,
   onCrossing,
   inTraffic,
+  nearFootwayAxis,
 } from './layout.js'
 import { bays, edgeOfRoad, streetFrame, fromStreet } from './shangyuan-plan.js'
 import { theatreParking } from './theatre-grounds.js'
@@ -219,7 +220,7 @@ const roofs = atlas.buildings.filter((b) => !b.base).flatMap((b) => b.geo.map((p
 const access = atlas.roads
   .filter(([, , type, , , local]) => local && type !== 'axis')
   // The June 2026 traffic notice reserves all of Qiuzhi Rd for access.
-  .map(([, name, type, width, line]) => strip(line, type === 'path' || name === '求志路' ? width / 2 : 0.29))
+  .map(([, name, type, width, line]) => strip(line, type === 'path' || name === '求志路' ? width / 2 : 0.76))
 const keptClear = fireAprons.map(([a, b, z, d]) => [shape((a + b) / 2, z, b - a + 0.9, d + 0.75)])
 const noParking = [...roofs, ...[...atlas.water, ...access, ...keptClear].map((pg) => ({ pg, ...bounds(pg[0]) }))]
 // Clip wall and bank segments against the actual oriented car box.
@@ -253,6 +254,9 @@ function fitsCar(x, z, yaw, scale, neighbours) {
   }
   if (noParking.some(overlaps) || neighbours.some(overlaps)) return false
   const ring = shape(x, z, 2 * w, 2 * d, yaw)
+  // An end of a car can be on the slope while the centre is still
+  // on the level road. The deck needs the full width of both approaches.
+  if (ring.some(([u, v]) => heightOnBridge(u, v) !== null)) return false
   neighbours.push({ pg: [ring], ...bounds(ring) })
   return true
 }
@@ -279,8 +283,52 @@ function clear(x, z, d = 0) {
     return false
   return true
 }
-// Use the same positions for the detailed model and its long-range proxy.  A
-// two-box silhouette is sufficient at the scale of the whole school.
+const sidewalks = [...atlas.surfaces.walk, ...atlas.surfaces.edges, ...atlas.surfaces.plaza].map((pg) => ({
+  pg,
+  ...bounds(pg[0]),
+}))
+function paved(x, z) {
+  return sidewalks.some((p) => x >= p.xmin && x <= p.xmax && z >= p.zmin && z <= p.zmax && polyHit([x, z], p.pg))
+}
+
+// Local [across, along, radius] discs. A single batch supplies the
+// footprint for all materials and detail levels.
+const footprints = {
+  车辆: [-1.55, -0.775, 0, 0.775, 1.55].map((z) => [0, z, 1.18]),
+  校园自行车: [-0.5, 0, 0.5].map((z) => [0, z, 0.47]),
+  路椅: [-0.8, -0.4, 0, 0.4, 0.8].map((x) => [x, -0.03, 0.54]),
+  道路照明: [[0, 0, 0.414]],
+}
+// The path across the drive to the pond and the first canteen's
+// western approach have no separate mapped footway over the apron.
+function lampClear(x, z, id) {
+  if (Math.abs(x + 68.1) < 1.55 && z > 654 && z < 674) return false
+  if (z > 329 && z < 396 && Math.abs(x - (65.32 - 0.011 * (z - 365))) < 1.02) return false
+  if (id === -2054 || (x > 28 && x < 50 && z > 663 && z < 667)) return false
+  if (
+    x > 64 &&
+    x < 66 &&
+    z > 596 &&
+    z < 667 &&
+    hallBays.some((b) => b.edge === 4 && Math.abs(z - b.centre) < 3.83)
+  )
+    return false
+  return (
+    !nearFootwayAxis(x, z, 0.97) &&
+    clear(x, z, 0.39) &&
+    !onGateApproach(x, z, 1.1) &&
+    !besideGate(x, z, 1.1) &&
+    !onSideCrossing(x, z, 1.2) &&
+    !onCrossing(x, z, 1.58) &&
+    !atLodge(x, z, 0.78, 0.56) &&
+    !inTraffic(x, z, 0.48) &&
+    !nearBarrier(x, z, 0.56) &&
+    !atCycleRow(x, z, 0.38) &&
+    !inBays(x, z, 0.66) &&
+    !siteTrees.some(([a, b]) => (a - x) ** 2 + (b - z) ** 2 < 0.73 ** 2)
+  )
+}
+
 function pool(mats) {
   const root = new T.Group()
   function place(src, records, name, reach = 140, coarse = null) {
@@ -291,6 +339,8 @@ function pool(mats) {
       root.add(set)
       for (let mesh of set.children) {
         mesh.userData.lod = { family: 'street', level: j === 0 ? 1 : 0, reach }
+        if (j === (coarse ? 1 : 0) && mesh.name.endsWith(' · solid') && footprints[name])
+          mesh.userData.lod.footprint = footprints[name]
       }
     }
   }
@@ -309,7 +359,7 @@ function footing(layout, edges, forest, street) {
     [street, 'props'],
   ]) {
     root.traverse((mesh) => {
-      if (mesh.isInstancedMesh && mesh.userData.lod?.level === 0)
+      if (mesh.isInstancedMesh && (mesh.userData.lod?.level === 0 || mesh.userData.lod?.footprint))
         walker.setObstacles(population.register(mesh), layer)
     })
   }
@@ -409,27 +459,16 @@ export function streetLife({ mats, layout, edges, forest }) {
             if (cover.some((q) => len(q, [x, z]) < 9)) return
             cover.push([x, z])
             const yaw = angle + (s * PI) / 2
-            if (
-              !onGateApproach(x, z, 1.1) &&
-              !besideGate(x, z, 1.1) &&
-              !onSideCrossing(x, z, 1.2) &&
-              !onCrossing(x, z, 1.35) &&
-              !inTraffic(x, z, 0.48) &&
-              id !== -2054 &&
-              !(x > 28 && x < 50 && z > 663 && z < 667) &&
-              !(
-                x > 64 &&
-                x < 66 &&
-                z > 596 &&
-                z < 667 &&
-                hallBays.some((b) => b.edge === 4 && Math.abs(z - b.centre) < 3.83)
-              ) &&
-              !nearBarrier(x, z, 0.56) &&
-              !atCycleRow(x, z, 0.38) &&
-              !inBays(x, z, 0.66)
-            ) {
-              streetlights.push([x, z, yaw, 0.059, far ? 1.22 : 0.92])
-              lamps.push([x + sin(yaw) * 1.65, z + cos(yaw) * 1.65, far ? 8.65 : 6.57])
+            // Where the surveyed path runs through a row of lights,
+            // move the pole to its outer edge or omit it in a tight corner.
+            const scale = far ? 1.22 : 0.92
+            for (const step of [0, 0.43, 0.79, 1.08, 1.42]) {
+              const u = x - step * sin(yaw),
+                v = z - step * cos(yaw)
+              if ((step && !paved(u, v)) || !lampClear(u, v, id)) continue
+              streetlights.push([u, v, yaw, 0.059, scale])
+              lamps.push([u + sin(yaw) * 1.74 * scale, v + cos(yaw) * 1.74 * scale, 0.059 + 7 * scale])
+              break
             }
             if (!far && r() < 0.52)
               pick(people).push([
@@ -443,7 +482,8 @@ export function streetLife({ mats, layout, edges, forest }) {
           5
         )
         spaced(
-          offset(p, s * w * 0.244),
+          // Leave room to pass down the centre even on 6.1 m local streets.
+          offset(p, s * (far ? w * 0.244 : Math.max(1.82, w * 0.244))),
           far ? 41 : 33,
           ([x, z], angle) => {
             if (Math.abs(x) > 1410 || Math.abs(z) > 1450 || r() > (far ? 0.69 : 0.31) || !clear(x, z)) return
@@ -605,8 +645,8 @@ export function streetLife({ mats, layout, edges, forest }) {
               s = sin(gate.yaw)
             return Math.abs(dx * c - dz * s) < 5.3 && Math.abs(dx * s + dz * c) < 20.5
           }) &&
-          !onSideCrossing(x, z, 2.6) &&
-          !onCrossing(x, z, 2.51) &&
+          !onSideCrossing(x, z, 2.73 * scale + 0.13) &&
+          !onCrossing(x, z, 2.73 * scale + 0.13) &&
           !nearBarrier(x, z, 2.76) &&
           Math.hypot(x - thirdGate.x, z - thirdGate.z) > 15 &&
           fitsCar(x, z, yaw, scale, parkedBoxes)
@@ -628,7 +668,10 @@ export function streetLife({ mats, layout, edges, forest }) {
   props.place(
     seat,
     benches.filter(
-      ([x, z]) => !nearBarrier(x, z, 1.19) && !siteTrees.some(([u, v]) => Math.hypot(x - u, z - v) < 1.42)
+      ([x, z, yaw]) =>
+        !nearBarrier(x, z, 1.19) &&
+        !siteTrees.some(([u, v]) => Math.hypot(x - u, z - v) < 1.42) &&
+        footprints.路椅.every(([u, v, r]) => !nearFootwayAxis(...sitePoint({ x, z, yaw }, u, v), r + 0.47))
     ),
     '路椅',
     132

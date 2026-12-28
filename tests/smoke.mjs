@@ -151,6 +151,8 @@ async function desktop(browser, url) {
   await btn(p, '查找地点').click()
   await artifact(p, 'places')
   const field = p.locator('input[aria-label=搜索]')
+  await field.fill('近邻宝')
+  ok((await p.locator('.place-item').count()) === 2, 'Both collection points are searchable')
   await field.fill('七道门')
   ok((await p.locator('.place-item').count()) === 7, 'historic gates are searchable')
   for (const [query, place] of [
@@ -158,7 +160,9 @@ async function desktop(browser, url) {
     ['斑马线', 'crosswalk'],
     ['气象观测场', 'b163'],
     ['邮局', 'b44'],
-    ['近邻宝', 'b2'],
+    ['本科生近邻宝', 'b2'],
+    ['研究生近邻宝', 'b184'],
+    ['B区快递', 'b184'],
     ['4号楼', 'b68'],
     ['A25', 'b140'],
     ['二十五号楼', 'b140'],

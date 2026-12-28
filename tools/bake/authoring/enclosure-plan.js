@@ -129,10 +129,10 @@ function towerEntrance(id, z, width, pavement, left, right, rear) {
   const landing = base.zmin
   const depth = landing - z - 3.46
   const wings = [-1, 1].map((s) => shape(x + (s * (width + gap)) / 4, z + depth / 2, (width - gap) / 2, depth))
-  return { id, x, z, width, gap, depth, wings, left, right, rear, pavement, landing }
+  return { id, x, z, width, gap, depth, wings, left, right, rear, pavement, landing, rise: b.lobbyRise ?? 0 }
 }
 export const towerEntries = [
-  towerEntrance(25, -411.29, 27.36, -412.39, -194.08, -133.28, -383.87),
+  towerEntrance(25, -410.92, 27.36, -412.39, -194.08, -133.28, -383.87),
   towerEntrance(24, -453.43, 18.4, -460.24, -152.01, -68.82, -425.93),
 ]
 for (const { id, x, z, width, left, right, rear } of towerEntries) {
