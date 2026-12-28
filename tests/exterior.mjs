@@ -931,6 +931,11 @@ for (let j = 0; j < lakeIndices.length; j += 3) {
   const face = [0, 1, 2].map((i) => surface.getElement(lakeIndices[j + i], []))
   if (face[0][2] > 0.1) continue
   const pg = [face.map(([x, v]) => [x, -v])]
+  for (const x of [402.27, 403.25, 404.98, 405.62])
+    for (let z = 138.85; z < 250.35; z += 0.87)
+      assert(!polyHit([x, z], pg), 'Water across the lower stand aisle at ' + [x, z])
+  for (const x of [405.83, 406.71, 407.58])
+    for (const z of [189.46, 194.5, 199.04]) assert(!polyHit([x, z], pg), 'Water at the central flight ' + [x, z])
   for (const x of [21.55, 22.53, 23.51])
     for (const z of [-31.28, -27.3, -21.18])
       assert(!polyHit([x, z], pg), 'Water across the library stair at ' + [x, z])

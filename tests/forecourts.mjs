@@ -42,7 +42,7 @@ function floorProbe(nodes, paintOnly = false) {
     if (node.getExtension('EXT_mesh_gpu_instancing')) continue
     const maximum =
       node.getName() === '东看台 · 弧形楼梯 · stone' ? 4.46 : node.getName().includes('国旗台') ? 1.6 : 1.36
-    const minimum = / · (下沉楼梯|临水台阶|错层花坛|湖岸木栈道) · /.test(node.getName())
+    const minimum = / · (下沉楼梯|看台下沉通道|临水台阶|错层花坛|湖岸木栈道) · /.test(node.getName())
       ? -3.5
       : node.getName().startsWith('半月桥 · ')
         ? -0.52
@@ -311,6 +311,8 @@ function checkGalleryMeshes(nodes, layout) {
     // Four approaches, each with 3 x 8 risers and two intermediate
     // landings. Each top landing is part of the curved gallery slab.
     ['场馆及运动设施', 104, (x, z) => x > 357 && x < 378 && z > 143 && z < 246],
+    // Two entrances off the track, three flights leading to the rear.
+    ['场馆及运动设施', 45, (x, z) => x > 398.8 && x < 408 && z > 146 && z < 243],
     // A landing and 20 steps at each of the four ends.
     [
       '场馆及运动设施',
@@ -336,7 +338,13 @@ function checkGalleryMeshes(nodes, layout) {
     assert.equal(treads.length, count, batchName + ' stair and landing count')
     for (const tread of treads)
       assert(
-        rendered.some((box) => box.every((v, i) => Math.abs(v - tread[i]) < 0.001)),
+        rendered.some((box) =>
+          box.every((v, i) => {
+            const delta = v - tread[i]
+            // Quaternion compression can put a half turn on either side of ±π.
+            return Math.abs(i === 4 ? Math.atan2(Math.sin(delta), Math.cos(delta)) : delta) < 0.001
+          })
+        ),
         'Gallery GLB mismatch ' + tread
       )
   }
@@ -819,6 +827,15 @@ export function checkForecourts(walker, nodes, places, layout, street, markings)
       JSON.stringify(misplaced.slice(0, 10).map(([x, z]) => [x, z, floor(x, z).surface]))
   )
   checkGalleryMeshes(nodes, layout)
+  // The grass and plaza apertures must both survive triangulation.
+  for (const x of [402.34, 403.17, 404.55, 405.33])
+    for (let z = 138.87; z <= 250.21; z += 0.19) {
+      const p = floor(x, z)
+      assert(
+        Math.abs(p.height + 1.357) < 0.002 && p.surface === 'paving',
+        'Covered lower stand aisle at ' + [x, z, p.surface, p.height]
+      )
+    }
   checkEastSteps(walker, floor)
   checkRoads(layout, floor)
   checkCrossings(walker, floor, street, markings)
@@ -1172,6 +1189,8 @@ export function checkForecourts(walker, nodes, places, layout, street, markings)
     'c5',
     'c6',
     'sixthGallery',
+    'clinic',
+    'standWest',
     'standEast',
     'stadiumStair',
     'class',

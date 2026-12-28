@@ -10,10 +10,10 @@ import { streetLife } from './street.js'
 
 import { makeLibrary } from './library.js'
 import { ribbon } from './faculty-plan.js'
-import { stairOpenings, terraceFloor, inletFloor, bridgePassage, lakeLink, lowerRim } from './plaza-plan.js'
+import { terraceFloor, inletFloor, bridgePassage, lakeLink, lowerRim } from './plaza-plan.js'
 import { librarySite, libraryBase } from './library-plan.js'
 import { atlas, makeSurfaceMats, facade } from './fabric.js'
-import { gateOne } from './layout.js'
+import { dryOpenings, gateOne } from './layout.js'
 import { campusOutline } from './campus-limit.js'
 import { siteTrees, barriers, poolWater } from './enclosure-plan.js'
 import { walkEdges } from './collision.js'
@@ -87,7 +87,7 @@ export function campus() {
   // Local XY becomes world X,-Z when the water is laid flat.
   const lakeLevel = -1.22
   const courtShapes = raisedBasins.map((ring) => new T.Shape(ring.map(([x, z]) => new T.Vector2(x, -z))))
-  // Both library flights reach below lake level. Cut the reflection
+  // Both library flights and the track aisle reach below lake level. Cut the reflection
   // to the same outlines as the stone paving and the grass.
   const lake = new T.Shape(
     [
@@ -97,7 +97,7 @@ export function campus() {
       [-2575, 2525],
     ].map(([x, y]) => new T.Vector2(x, y))
   )
-  for (const opening of stairOpenings) lake.holes.push(new T.Path(opening.map(([x, z]) => new T.Vector2(x, -z))))
+  for (const opening of dryOpenings) lake.holes.push(new T.Path(opening.map(([x, z]) => new T.Vector2(x, -z))))
   const water = new T.Mesh(
     mergeGeometries([
       new T.ShapeGeometry(lake),

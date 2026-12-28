@@ -1,4 +1,5 @@
 import { len, mix2 } from './geometry.js'
+import { groundPassages } from './stand-west-plan.js'
 import { rectangle, sitePoint } from './research-plan.js'
 
 // West stand of the east field. In DJI_0180 each of the two balconies
@@ -30,9 +31,13 @@ export function teachingGallery({ front, half, curve, wall, rear, world }) {
     const point = (u, v) => sitePoint({ x, z, yaw }, u, v)
     return { i, x, z, yaw, point, half: len(p, q) / 2 }
   })
-  const shell = [[-half, front], ...inside, [half, front]].map(world)
+  const ground = groundPassages({ curve, wall, front, half, world })
+  // The two stairs already carry their landings on paired posts.
+  // Both approach axes beneath the medallions are clear in the aerials.
   const posts = outside.flatMap(([u, v], i) =>
-    i % 2 === 0 && i < outside.length - 1 && Math.abs(u) > 3.5 ? [[u, v - 1.26]] : []
+    i % 2 === 0 && i < outside.length - 1 && Math.abs(u) > 3.5 && !stairs.some((s) => s.i === i)
+      ? [[u, v - 1.26]]
+      : []
   )
   const columns = posts.map(([u, v]) => [rectangle([...world([u, v]), 0.56, 0.52])])
   const apron = outside.flatMap((p, i) => {
@@ -99,7 +104,8 @@ export function teachingGallery({ front, half, curve, wall, rear, world }) {
     posts,
     stairs,
     deck: [...apron, ...frontage.reverse()],
-    groundGeo: [[shell], ...columns],
+    ...ground,
+    groundGeo: [...ground.wallParts.map(({ ring }) => [ring.map(world)]), ...columns],
     walkways,
   }
 }

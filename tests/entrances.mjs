@@ -277,7 +277,45 @@ function checkEastGallery(walker) {
     }
 }
 
+function checkLowerStand(walker) {
+  const { world } = stands[0]
+  const bottom = -1.357,
+    level = 0.083
+  const at = (u, v) => world([u, v])
+  const move = (u, v, h = bottom) => advance(walker, at(u, v), h, 'West lower walk ' + [u, v])
+  for (const s of [-1, 1])
+    for (const offset of [-0.406, 0, 0.406]) {
+      const v = 52.86 + offset
+      assert(walker.teleport(...at(s * 10.8, v), ...at(s * 4.23, v)))
+      walker.north()
+      move(s * 7.165, v, -0.557)
+      move(s * 4.4, v)
+      move(s * 4.4, 55.41 + offset)
+      for (const u of [-45.34, 0, 45.34]) {
+        const x = u + offset
+        move(x, 55.41 + offset)
+        move(x, 58.915, -0.557)
+        move(x, 61.92, level)
+        move(x, u ? 81.54 : 94.74, level)
+        move(x, 55.41 + offset)
+      }
+      move(-s * 4.4, 55.41 + offset)
+      move(-s * 4.4, v)
+      move(-s * 7.165, v, -0.557)
+      move(-s * 10.8, v, level)
+    }
+  for (const [u, v] of [
+    [0, 51.83],
+    [7, 53.89],
+    [19, 53.89],
+    [45.34, 53.89],
+    [55.85, 55.48],
+    [16, 57.78],
+  ])
+    for (const s of [-1, 1]) assert.equal(walker.at(...at(u * s, v)), null, 'West lower wall ' + [u, v, s])
+}
 export function checkStand(walker) {
+  checkLowerStand(walker)
   checkEastGallery(walker)
   for (const stand of stands) checkSpectators(walker, stand)
   const stair = (side) => facing(370.048, 194.5 + side * 32.5, Math.atan((side * 29.45) / 65) - Math.PI / 2)
@@ -306,10 +344,17 @@ export function checkStand(walker) {
         for (const [p, y] of down.reverse()) cross(p, y)
       }
     walk(walker, [368.5, 194.5 + 18.5 * side], [368.5, 194.5 - 18.5 * side], 0.083, 'Under the stand gallery')
+    for (const through of [-1.26, 0, 1.26])
+      walk(walker, a(through, 8.91), a(through, -3.16), 0.083, 'Walk in below the upper rail')
     walk(walker, a(-2.91, 1.69), a(2.91, 1.69), 0.083, 'Under the top landing')
     assert(walker.teleport(...a(17.26, 1.18), ...a(0, 1.18)))
     walker.north()
     cross(a(0, 1.18))
+    cross(a(0, 3.22))
+    const [x0, z0] = a(0, 3.22),
+      [x1, z1] = a(0, 4.22)
+    walker.move(x1 - x0, z0 - z1, 2.45)
+    assert(Math.hypot(walker.pos.x - x0, walker.pos.z - z0) < 0.33, 'Off the west stair landing')
     cross(a(0, -2.89))
     // The four outer vomitories lead directly to the transverse aisle.
     // The centre pair has a partition between the stairs and the gallery.

@@ -166,6 +166,7 @@ export const stands = [-1, 1].map((side) => {
 })
 export const sixthGallery = teachingGallery(stands[0])
 export const eastGallery = shortGallery(stands[1])
+export const dryOpenings = [...stairOpenings, sixthGallery.opening]
 const standWalk = stands[0].curve((u) => stands[0].wall(u) - 0.26).map(stands[0].world)
 const sixthApron = [
   ...standWalk,
@@ -1230,7 +1231,7 @@ surfaces.grass = surfaces.grass.map(([outer, ...holes]) => {
   const keep = holes.filter((ring) => !oldBasin(ring) && !oldParkWater(ring))
   if (holes.some(oldParkWater)) keep.push(parkWater)
   const parts = [outer, ...keep].map((ring) => shoreline(ring, true))
-  for (const opening of stairOpenings) {
+  for (const opening of dryOpenings) {
     if (inside(opening[0], outer) && !keep.some((ring) => inside(opening[0], ring))) parts.push(opening)
   }
   return parts
@@ -1255,6 +1256,7 @@ surfaces.plaza = surfaces.plaza
   .map((polygon) => {
     const p = polygon[0],
       b = bounds(p)
+    if (p[0][0] === 369.43 && p[0][1] === 150.18) return [...polygon, sixthGallery.opening]
     if (p[0][0] === 45.52 && p[0][1] === 30.55) return [libraryApron(p), ...stairOpenings]
     // The old north apron included two speculative rectangular wells
     // and ran diagonally over the front road. Keep the library portion.

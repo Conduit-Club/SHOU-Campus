@@ -4,6 +4,7 @@ import { athletics, trackEdge, poolHouse, stands, westFlag, westPool, trackAnnex
 import { gymnasium } from './gym.js'
 import { hip, nationalFlag } from './details.js'
 import { grandstands } from './stands.js'
+import { fieldRim } from './stand-west-plan.js'
 import { installSeats } from './stand-seating.js'
 
 const sides = [-1, 1],
@@ -35,16 +36,24 @@ function track(g, east) {
   {
     const { start, end } = east ? athletics.eastSprint : athletics.sprint
     const x = -r - (w * lanes) / 2
-    const apron = east ? stands[0].front - trackEdge : 0
-    rect(
-      g,
-      x - apron / 2,
-      (start + end) / 2,
-      lanes * w + 2 * athletics.runoff + apron,
-      end - start,
-      0.085,
-      0xab483b
-    )
+    if (east) {
+      const front = stands[0].front,
+        inner = -r + athletics.runoff
+      g.surface(
+        'paint',
+        [
+          [-front, start],
+          [-front, fieldRim[0][0]],
+          ...fieldRim.map(([u, v]) => [-v, u]),
+          [-front, fieldRim.at(-1)[0]],
+          [-front, end],
+          [inner, end],
+          [inner, start],
+        ],
+        0.085,
+        0xab483b
+      )
+    } else rect(g, x, (start + end) / 2, lanes * w + 2 * athletics.runoff, end - start, 0.085, 0xab483b)
     for (let i = 0; i <= lanes; i++) {
       for (const [a, b] of [
         [start + 1, -L],

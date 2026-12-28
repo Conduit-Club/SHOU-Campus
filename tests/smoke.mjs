@@ -171,6 +171,8 @@ async function desktop(browser, url) {
     ['图文西平台', 'libraryWest'],
     ['六教外廊', 'sixthGallery'],
     ['东看台', 'standEast'],
+    ['门诊部', 'clinic'],
+    ['西看台下沉通道', 'standWest'],
     ['看台座席', 'standEast'],
     ['东体弧形楼梯', 'stadiumStair'],
     ['图文北门', 'libraryNorth'],

@@ -6,9 +6,9 @@ import { stands, sixthGallery, eastGallery } from './layout.js'
 import { standDeck as deck } from './stand-rows.js'
 import { standEnds, entrySigns, grandstandTiers } from './stand-seating.js'
 import { galleryLevel, standFlight } from './stand-plan.js'
-import { classroomBay } from './stand-classrooms.js'
+import { classroomBay, ribbonWindow } from './stand-classrooms.js'
 import { signMaterial, sign } from './materials.js'
-import { shopfront } from './architecture.js'
+import { westBase } from './stand-west.js'
 
 // View from the track is along local +Z. The concourse behind the large
 // stand is part of Building 6. The open rakes and vomitories follow the two
@@ -19,33 +19,14 @@ const white = 0xeeeae1,
   glass = 0x374e56
 const sides = [-1, 1]
 
-function windowBay(g, w, y, z, h, lit = false) {
-  g.pane(0, y, z, w, h, 0.16, frame)
-  const count = Math.round(w / 1.12)
-  for (let i = 0; i < count; i++) {
-    const x = w * ((i + 0.5) / count - 0.5)
-    g.unit(
-      lit && i % 3 ? 'hot' : 'pane',
-      x,
-      y + 0.086,
-      z + 0.083,
-      w / count - 0.086,
-      h - 0.18,
-      0.06,
-      i % 3 === 0 ? 0x485d61 : glass
-    )
-  }
-  g.trim(0, y + 0.7 * h, z + 0.132, w, 0.066, 0.063, frame)
-  g.trim(0, y - 0.11, z + 0.05, w + 0.19, 0.116, 0.37, fascia)
-}
-
 function envelope(g, plan) {
   const { half, front, wall, curve, west, seating } = plan
   const shell = curve(wall),
     edge = seating.edge,
     grade = (seating.highest - deck) / (wall(0) - edge)
   const base = west ? [[-half, front], ...shell, [half, front]] : eastGallery.shell
-  g.prism('concrete', base, 0.066, deck - 0.066, white, 'stone', 0xb0a598)
+  if (west) westBase(g, plan, base, deck)
+  else g.prism('concrete', base, 0.066, deck - 0.066, white, 'stone', 0xb0a598)
   const pt = ([u, v], h) => [u, h, v]
   const lip = ([u, v]) => [u, deck + (v - edge) * grade + 0.85, v]
   for (let i = 0; i < shell.length - 1; i++) {
@@ -57,13 +38,6 @@ function envelope(g, plan) {
     else eastBay(g, i, p, q, l, r, deck)
     g.beam('metal', l, r, 0.46, 0.18, white)
     g.beam('solid', pt(p, l[1] - 0.56), pt(q, r[1] - 0.56), 0.27, 0.99, 0xe7e4dd)
-    if (west)
-      span(g, p, q, (w) => {
-        g.trim(-w / 2, 0.08, 0.08, 0.32, 3.99, 0.45, white)
-        const middle = Math.abs(i + 1 - shell.length / 2) <= 0.5
-        if (middle || i % 7 === 3) shopfront(g, w - 0.58, 0.14, 0.07, 2.94, i, true)
-        else windowBay(g, w - 0.68, 1.11, 0.05, 1.81, i % 5 === 1)
-      })
   }
   for (const s of sides) {
     const p = [s * half, wall(half)],
@@ -76,21 +50,9 @@ function envelope(g, plan) {
     g.trim(s * half, 0.08, p[1], 0.33, t[1] - 0.19, 0.49, white)
   }
   if (!west) eastRear(g)
-  const n = 26,
-    panel = (half * 2) / n
   g.frame(0, front, PI, () => {
     if (!west) eastTrack(g, half, deck)
-    else {
-      g.trim(0, 0.09, 0, 2 * half, 0.46, 0.27, 0x797a75)
-      for (let i = 0; i < n; i++) {
-        g.frame((i + 0.5 - n / 2) * panel, 0, 0, () => {
-          if (i % 6 === 0 || i === n - 1 || i === n / 2) shopfront(g, panel - 0.61, 0.12, 0.08, 2.86, i)
-          else windowBay(g, panel - 0.66, 1.17, 0.064, 1.5, i % 3 === 0)
-          g.trim(-panel / 2, 0.08, 0.14, 0.39, deck - 0.08, 0.39, fascia)
-          g.trim(0, deck, 0.24, 0.064, 0.94, 0.081, frame)
-        })
-      }
-    }
+    else for (let i = -24; i <= 24; i++) g.trim(i * 2.69, deck, 0.253, 0.049, 0.96, 0.066, frame)
     g.trim(0, deck - 0.35, 0, 2 * half + 0.67, 0.4, 0.91, white)
     for (const y of [0.47, 0.94]) g.trim(0, deck + y, 0.24, 2 * half, 0.055, 0.064, frame)
   })
@@ -114,7 +76,7 @@ function stairRail(g, x0, x1, high, low, z, middle) {
   }
 }
 
-function galleryStair(g, { x, z, yaw, half }) {
+function galleryStair(g, { i: bay, x, z, yaw, half }) {
   const { front, inner, runs, steps, going, pause, rise } = standFlight
   const width = front - inner,
     centre = (front + inner) / 2
@@ -122,29 +84,43 @@ function galleryStair(g, { x, z, yaw, half }) {
   const end = half + runs * length + (runs - 1) * pause
   g.frame(x, z, yaw, () => {
     g.trim(0, galleryLevel - 1.02, front - 0.097, 2 * half + 0.025, 1.11, 0.22, white)
-    // A circular blue and white medallion on the projecting fascia.
-    for (const [r, d, c] of [
-      [0.436, 0.041, 0xf3f1e6],
-      [0.31, 0.049, 0x38617b],
-    ]) {
+    // The south landing carries the outpatient service medallion.
+    const disk = (x, y, r, d, c) => {
       const rim = Array.from({ length: 28 }, (_, i) => [
-        r * Math.cos((i * PI) / 14),
-        galleryLevel - 0.461 + r * Math.sin((i * PI) / 14),
-        front + d,
+        x + r * Math.cos((i * PI) / 14),
+        galleryLevel - 0.461 + y + r * Math.sin((i * PI) / 14),
+        front + 0.114 + d,
       ])
       for (let i = 0; i < rim.length; i++)
-        g.face('solid', [[0, galleryLevel - 0.461, front + d], rim[i], rim[(i + 1) % rim.length]], c)
+        g.face('solid', [[x, galleryLevel - 0.461 + y, front + 0.114 + d], rim[i], rim[(i + 1) % rim.length]], c)
     }
-    const mark = [
-      [-0.26, -0.513],
-      [0.02, -0.538],
-      [0.25, -0.36],
-      [0.1, -0.507],
-      [-0.037, -0.609],
-      [-0.18, -0.59],
-    ].map(([a, b]) => [a, galleryLevel + b, front + 0.062])
-    for (const i of [0, 1]) g.face('solid', [mark[i], mark[5 - i], mark[4 - i], mark[i + 1]], white)
-    g.guard([-half, front], [half, front])
+    if (bay === 24) {
+      disk(0, 0, 0.486, 0.042, 0x8e6772)
+      disk(0, 0, 0.459, 0.052, 0xf3f1e6)
+      for (const s of sides) {
+        disk(s * 0.205, 0, 0.162, 0.065, 0x8a3351)
+        disk(0, s * 0.205, 0.162, 0.066, 0x8a3351)
+      }
+      disk(0, 0, 0.185, 0.075, 0xf3f1e6)
+      for (const s of sides) {
+        disk(s * 0.151, 0, 0.083, 0.081, 0xf3f1e6)
+        disk(0, s * 0.151, 0.083, 0.082, 0xf3f1e6)
+      }
+    } else {
+      disk(0, 0, 0.436, 0.041, 0xf3f1e6)
+      disk(0, 0, 0.31, 0.049, 0x38617b)
+      const mark = [
+        [-0.26, -0.513],
+        [0.02, -0.538],
+        [0.25, -0.36],
+        [0.1, -0.507],
+        [-0.037, -0.609],
+        [-0.18, -0.59],
+      ].map(([a, b]) => [a, galleryLevel + b, front + 0.176])
+      for (const i of [0, 1]) g.face('solid', [mark[i], mark[5 - i], mark[4 - i], mark[i + 1]], white)
+    }
+    // The landing edge is enforced by its upper walk polygon.
+    // Keep the route beneath the sign clear at street level.
     stairRail(g, -half, half, galleryLevel, galleryLevel, front, false)
     for (const side of sides) {
       const lip = side * half
@@ -220,7 +196,7 @@ function timingBooth(g, z, h) {
   g.frame(0, z, PI, () => {
     g.trim(0, h - 2.09, 0, 8.58, 3.87, 4.16, white)
     for (const side of sides) {
-      g.frame(side * 1.32, 2.08, 0, () => windowBay(g, 2.29, h - 0.441, 0.044, 1.61))
+      g.frame(side * 1.32, 2.08, 0, () => ribbonWindow(g, 0, 2.29, h - 0.441, 1.61))
       g.pane(side * 3.31, h - 1.26, 2.124, 0.96, 2.34, 0.113, frame)
       g.unit('pane', side * 3.31, h - 1.21, 2.198, 0.814, 2.19, 0.061, glass)
       g.trim(side * 2.97, h - 0.43, 2.24, 0.064, 0.38, 0.048, 0xeae5db)
