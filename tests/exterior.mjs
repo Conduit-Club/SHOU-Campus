@@ -1196,17 +1196,16 @@ const vessel = points(plaza, /^中国渔政206 .* · roof$/)
 const hullBounds = bounds(vessel.map(([x, , z]) => [x, z]))
 assert(Math.abs(hullBounds.w - 7.2) < 0.005 && Math.abs(hullBounds.d - 41) < 0.005, 'Vessel overall dimensions')
 checkEntranceMeshes(walker, layout, [...academics, ...sports, ...houses, ...plaza])
+// The 60 m designation refers to the coping, independent of the
+// much smaller fittings on top. Check the two sets of vertices in
+// the exported building, after the tower's vertical transform.
+const landmark = await meshes('landmark')
+const roofTop = (pattern) => points(landmark, pattern).reduce((high, [, y]) => Math.max(high, y), -Infinity)
+assert(Math.abs(roofTop(/主塔 · 挑檐与顶层 · metal$/) - 60) < 0.03, 'Library roof datum')
+assert(Math.abs(roofTop(/主塔 · 屋顶机房与检修带 · metal$/) - 64) < 0.29, 'Library roof equipment')
 checkForecourts(
   walker,
-  [
-    ...land,
-    ...academics,
-    ...sports,
-    ...houses,
-    ...plaza,
-    ...(await meshes('landmark')),
-    ...(await meshes('bridges')),
-  ],
+  [...land, ...academics, ...sports, ...houses, ...plaza, ...landmark, ...(await meshes('bridges'))],
   locations.places,
   layout,
   street,

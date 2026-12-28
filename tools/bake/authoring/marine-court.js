@@ -2,7 +2,7 @@ import { marineBay } from './faculty-plan.js'
 import { PI, TAU, cos, sin } from './geometry.js'
 import { shape, span } from './fabric.js'
 import { glassDoors, parapet } from './architecture.js'
-import { sides } from './details.js'
+import { sides, dish } from './details.js'
 
 const stone = 0xd5cfc1,
   sill = 0xaca597,
@@ -177,32 +177,6 @@ function radome(g) {
     }
 }
 
-function dish(g, r) {
-  const n = 24,
-    h = r * 0.99
-  const pt = (k, i, back = 0) => {
-    const t = (i * TAU) / n
-    const x = r * k * sin(t),
-      y = r * 0.19 * k * k - back,
-      z = r * k * cos(t)
-    return [x, h + y * 0.6 - z * 0.8, y * 0.8 + z * 0.6]
-  }
-  g.cyl('metal', 0, 0, 0, 0.31 * r, 0.1 * r, trim, 12)
-  g.cyl('metal', 0, 0, 0, 0.079 * r, h, 0x6b716b, 10)
-  for (const s of sides) g.beam('metal', [0, 0.66 * h, 0], [r * 0.44 * s, 0, -0.26 * r], 0.094, 0.094, sill)
-  for (let i = 0; i < n; i++) {
-    for (const back of [0, r * 0.039]) {
-      for (let j = 0; j < 4; j++) {
-        const points = [pt(j / 4, i, back), pt((j + 1) / 4, i, back), pt((j + 1) / 4, i + 1, back)]
-        if (j) points.push(pt(j / 4, i + 1, back))
-        g.face('metal', back ? points.reverse() : points, back ? 0xb9bbb8 : white)
-      }
-    }
-    g.face('metal', [pt(1, i), pt(1, i, 0.039 * r), pt(1, i + 1, 0.039 * r), pt(1, i + 1)], stone)
-    if (i % 8 === 0) g.beam('metal', pt(0.89, i), [0, h + r * 0.35, r * 0.47], 0.035, 0.035, trim)
-  }
-  g.trim(0, h + r * 0.31, r * 0.47, r * 0.09, r * 0.09, r * 0.13, trim)
-}
 export function marineRoof(g) {
   g.frame(15.04, -142.57, 0, () => radome(g), 18.09)
   g.frame(15.46, -136.19, -0.66, () => dish(g, 2.09), 18.09)

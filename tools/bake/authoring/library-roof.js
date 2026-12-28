@@ -45,7 +45,7 @@ function monitors(g, count, pitch, length) {
 
 // Rectangular intake against the clerestory, then a short tapered
 // transition, blue cylinder and angled weather hood.
-function exhaust(g, x, z, yaw) {
+export function exhaust(g, x, z, yaw) {
   g.frame(x, z, yaw, () => {
     const sections = [
       [0.12, 0.59, 0.21],
@@ -77,7 +77,7 @@ function exhaust(g, x, z, yaw) {
   })
 }
 
-function condenserRow(g, x, z, count, yaw = 0) {
+export function condenserRow(g, x, z, count, yaw = 0) {
   g.frame(x, z, yaw, () => {
     const span = 1.31 * count
     for (const s of sides) g.box('metal', 0, 0, s * 0.293, span, 0.19, 0.108, frame)

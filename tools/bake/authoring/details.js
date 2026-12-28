@@ -1,4 +1,4 @@
-import { PI, arc, cos, sin, lerp, max, tint, rng } from './geometry.js'
+import { PI, TAU, arc, cos, sin, lerp, max, tint, rng } from './geometry.js'
 import { C } from './materials.js'
 export const sides = [-1, 1]
 export const quarterTurns = [0, PI / 2, PI, PI * 1.5]
@@ -12,6 +12,39 @@ export const oct = (r, k) => [
   [-r, k],
   [-r, -k],
 ]
+
+export function dish(g, r) {
+  const trim = 0x484b4b,
+    sill = 0xaca597,
+    stone = 0xd5cfc1,
+    white = 0xe9e5d8
+  const n = 24,
+    h = r * 0.99
+  const pt = (k, i, back = 0) => {
+    const t = (i * TAU) / n
+    const x = r * k * sin(t),
+      y = r * 0.19 * k * k - back,
+      z = r * k * cos(t)
+    return [x, h + y * 0.6 - z * 0.8, y * 0.8 + z * 0.6]
+  }
+  g.cyl('metal', 0, 0, 0, 0.31 * r, 0.1 * r, trim, 12)
+  g.cyl('metal', 0, 0, 0, 0.079 * r, h, 0x6b716b, 10)
+  for (const s of sides) g.beam('metal', [0, 0.66 * h, 0], [r * 0.44 * s, 0, -0.26 * r], 0.094, 0.094, sill)
+  for (let i = 0; i < n; i++) {
+    for (const back of [0, r * 0.039]) {
+      for (let j = 0; j < 4; j++) {
+        const points = [pt(j / 4, i, back), pt((j + 1) / 4, i, back), pt((j + 1) / 4, i + 1, back)]
+        if (j) points.push(pt(j / 4, i + 1, back))
+        g.face('metal', back ? points.reverse() : points, back ? 0xb9bbb8 : white)
+      }
+    }
+    g.face('metal', [pt(1, i), pt(1, i, 0.039 * r), pt(1, i + 1, 0.039 * r), pt(1, i + 1)], stone)
+    if (i % 8 === 0) g.beam('metal', pt(0.89, i), [0, h + r * 0.35, r * 0.47], 0.035, 0.035, trim)
+  }
+  const feed = [0, h + r * 0.31, r * 0.47, r * 0.09, r * 0.09, r * 0.13, trim]
+  if (g.trim) g.trim(...feed)
+  else g.box('metal', ...feed)
+}
 
 export function windows(g, x, y, z, w, h, n = 1, config = {}) {
   const {
