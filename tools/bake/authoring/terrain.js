@@ -12,6 +12,7 @@ import { patrolVessel } from './patrol-vessel.js'
 import { tingPavilions } from './bridge-details.js'
 import { mingWalk } from './ming-walk.js'
 import { jingWalk } from './jing-walk.js'
+import { upperBank } from './plaza-plan.js'
 import { avenueWells, libraryPlaza } from './library-plaza.js'
 import { spongePark } from './sponge-park.js'
 import { sculptures } from './art.js'
@@ -192,15 +193,21 @@ export function makeTerrain(mats) {
       flat(a, 'soil', parts, 0.022, sp.includes('soccer') ? 0x729453 : sp.includes('tennis') ? 0x638e80 : 0x988978)
     for (const [outer, ...holes] of atlas.water) {
       for (const path of [outer, ...holes]) {
-        for (let i = 0; i < path.length; i++) {
-          const p = path[i],
-            q = path[(i + 1) % path.length]
+        // The dry floor and the embankment are below the normal lawn.
+        // Keep the old vertical mud face out of the two-level junction.
+        const start = path.indexOf(upperBank[0])
+        const end = path.indexOf(upperBank.at(-1))
+        const bank =
+          start < 0 ? path : [...path.slice(Math.max(start, end)), ...path.slice(0, Math.min(start, end) + 1)]
+        for (let i = 0; i < bank.length - (start < 0 ? 0 : 1); i++) {
+          const p = bank[i],
+            q = bank[(i + 1) % bank.length]
           const points = [[...q], [...p], [...p], [...q]].map(([x, z], k) => [x, k < 2 ? -1.48 : 0, z])
           const color = [tint(0x524f43, 0.63), tint(0x524f43, 0.63), tint(0x979073, 1), tint(0x979073, 1)]
           a.face('bank', points, color)
         }
         if (Math.abs(path[0][0]) < 950 && Math.abs(path[0][1]) < 1020)
-          a.strip('soil', path, 0.53, 0.017, 0x827858, true)
+          a.strip('soil', bank, 0.53, 0.017, 0x827858, start < 0)
       }
     }
   })

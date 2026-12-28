@@ -1,4 +1,5 @@
 import frames from '../assets/frames.json' with { type: 'json' }
+import { plazaFlag, atFlag, dedication, inlet } from './plaza-plan.js'
 import { readingDoor, southDoor, librarySite } from './library-plan.js'
 import { gates } from './heritage.js'
 import { biology, information, ocean, civicCourt, sitePoint } from './research-plan.js'
@@ -44,7 +45,7 @@ const catalog = [
     '图文信息中心',
     [5, 62, 26],
     [270, 169, -172, 42, 6, -5, 43],
-    [86, -60, 35.93, -3.28, 13],
+    [87.41, -57.22, 35.93, -3.28, 13],
     '图书馆 图文广场 图文信息中心 校史馆',
     'tower',
   ],
@@ -168,9 +169,27 @@ const catalog = [
     '图文广场',
     [92, 1, -52],
     [136, 75, -115, 52, 10, -12, 46],
-    [53.72, -15.89, 69.08, -29.08, 1.49],
+    [...sitePoint(dedication, 0, 16.82), dedication.x, dedication.z, 1.82],
     '中央广场 圆形广场 百年校庆题词石 题词石',
     'plaza',
+  ],
+  [
+    'plazaFlag',
+    '广场旗台',
+    '图文广场国旗台',
+    [plazaFlag.x, 17.46, plazaFlag.z],
+    [133.64, 18.64, -91.44, 96.31, 3.68, -53.29, 43],
+    [...atFlag(0, 26.71), plazaFlag.x, plazaFlag.z, 6.83],
+    '图文中心国旗广场 图文信息中心升旗 国旗杆 升旗仪式',
+  ],
+  [
+    'plazaSteps',
+    '广场下沉步道',
+    '图文广场下沉步道',
+    [70.12, 1.58, -73.88],
+    [53.21, 18.16, -102.84, 75.58, 1.26, -62.17, 42],
+    [...sitePoint(inlet, 0, 33.01), ...sitePoint(inlet, 0, 21.59), 1.86],
+    '镜湖木栈道 图文广场台阶 临水台阶 下沉广场',
   ],
   [
     'motto',

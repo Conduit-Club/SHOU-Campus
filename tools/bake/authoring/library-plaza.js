@@ -1,20 +1,12 @@
 import { MeshStandardMaterial } from 'three'
-import { PI, TAU, cos, sin, len, offset } from './geometry.js'
-import { shape, atlas, span, polyHit } from './fabric.js'
+import { PI, cos, sin, len, offset } from './geometry.js'
+import { shape, atlas, polyHit } from './fabric.js'
 import { siteTrees } from './enclosure-plan.js'
 import { canvas, texture, sign } from './materials.js'
+import { squarePaving } from './plaza-grade.js'
+import { plazaBank } from './plaza-bank.js'
 import { lowHedge } from './architecture.js'
-import {
-  dedication,
-  lakeLink,
-  libraryBeds,
-  gardenBeds,
-  southBeds,
-  arcLawn,
-  archiveWalk,
-  lowerStair,
-  eastBed,
-} from './plaza-plan.js'
+import { dedication, gardenBeds, southBeds, arcLawn, archiveWalk, lowerStair, eastBed } from './plaza-plan.js'
 
 // The four rows have different phases along the avenue. Use the surviving
 // trunks, including the omissions at crossings, rather than a fifth grid.
@@ -66,90 +58,83 @@ function inscription(g) {
   })
   const { x, z, yaw } = dedication
   g.frame(x, z, yaw, () => {
-    g.box('stone', 0, 0.076, 0, 10.25, 0.074, 3.45, 0xb2a795)
-    g.box('garden', 0, 0.146, 0, 10.04, 0.036, 3.28, 0x77834b)
-    g.gateBlock(0, 0, 10.04, 3.28)
-    const edge = [
-      [-3.93, 0.16],
-      [-4.97, 1.86],
-      [-4.68, 2.26],
-      [-3.58, 2.56],
-      [-1.46, 2.68],
-      [-0.11, 2.51],
-      [1.43, 2.55],
-      [3.36, 2.69],
-      [4.29, 2.55],
-      [4.61, 2.11],
-      [4.79, 0.56],
-      [4.62, 0.17],
-    ]
-    const face = [
-      [-3.74, 0.23],
-      [-4.63, 1.81],
-      [-4.4, 2.09],
-      [-3.41, 2.35],
-      [-1.5, 2.48],
-      [-0.12, 2.35],
-      [1.36, 2.37],
-      [3.4, 2.46],
-      [4.18, 2.29],
-      [4.38, 2.04],
-      [4.54, 0.63],
-      [4.38, 0.23],
-    ]
-    g.wall('stone', edge, [], -0.14, 1.24, 0xb49d84)
-    for (let i = 0; i < edge.length; i++) {
-      const j = (i + 1) % edge.length
-      g.face(
-        'stone',
-        [
-          [...edge[i], 0.48],
-          [...face[i], 0.78],
-          [...face[j], 0.78],
-          [...edge[j], 0.48],
-        ],
-        i % 3 === 0 ? 0xa9947f : 0xbda88e
-      )
+    // DJI_0178: a broad first step surrounds the yellow-edged
+    // presentation platform. Retain a clear strip in front of the lamps.
+    g.tread(0, 0.08, 1.76, 15.34, 0.154, 11.62, 0xb4aea4, 'paving')
+    g.tread(0, 0.234, 2.188, 10.25, 0.139, 7.826, 0xc4bfb4, 'paving')
+    g.strip(
+      'paint',
+      [
+        [-5.07, 1.57],
+        [-5.07, 6.036],
+        [5.07, 6.036],
+        [5.07, 1.57],
+      ],
+      0.091,
+      0.382,
+      0xe1b453
+    )
+    for (let i = -3; i <= 3; i++) {
+      g.trim(i * 1.34, 0.36, 1.49, 0.046, 0.18, 0.045, 0x353938)
+      g.trim(i * 1.34, 0.513, 1.49, 0.257, 0.14, 0.088, 0x454847)
+      g.unit('illuminated', i * 1.34, 0.533, 1.44, 0.211, 0.103, 0.016, 0xf2eddf)
     }
-    g.wall('stone', face, [], 0.762, 0.036, 0xbeaa92)
-    sign(g, 'dedication', 0.28, 0.41, 0.795, 6.11, 1.83)
+    g.frame(
+      0,
+      0,
+      0,
+      () => {
+        g.box('stone', 0, 0.072, 0, 10.25, 0.078, 3.45, 0xb2a795)
+        g.box('garden', 0, 0.146, 0, 10.04, 0.036, 3.28, 0x77834b)
+        g.gateBlock(0, 0, 10.04, 3.28)
+        const edge = [
+          [-3.93, 0.16],
+          [-4.97, 1.86],
+          [-4.68, 2.26],
+          [-3.58, 2.56],
+          [-1.46, 2.68],
+          [-0.11, 2.51],
+          [1.43, 2.55],
+          [3.36, 2.69],
+          [4.29, 2.55],
+          [4.61, 2.11],
+          [4.79, 0.56],
+          [4.62, 0.17],
+        ]
+        const face = [
+          [-3.74, 0.23],
+          [-4.63, 1.81],
+          [-4.4, 2.09],
+          [-3.41, 2.35],
+          [-1.5, 2.48],
+          [-0.12, 2.35],
+          [1.36, 2.37],
+          [3.4, 2.46],
+          [4.18, 2.29],
+          [4.38, 2.04],
+          [4.54, 0.63],
+          [4.38, 0.23],
+        ]
+        g.wall('stone', edge, [], -0.14, 1.24, 0xb49d84)
+        for (let i = 0; i < edge.length; i++) {
+          const j = (i + 1) % edge.length
+          g.face(
+            'stone',
+            [
+              [...edge[i], 0.48],
+              [...face[i], 0.78],
+              [...face[j], 0.78],
+              [...edge[j], 0.48],
+            ],
+            i % 3 === 0 ? 0xa9947f : 0xbda88e
+          )
+        }
+        g.wall('stone', face, [], 0.762, 0.036, 0xbeaa92)
+        sign(g, 'dedication', 0.28, 0.41, 0.795, 6.11, 1.83)
+      },
+      0.252
+    )
   })
-}
-
-function mainSquare(g) {
-  const disc = (r, y, c) => g.ring('paving', 92, -52, 0, r, 0, TAU, y, 0, c, 120)
-  const band = (r, w, y, c) => g.ring('paving', 92, -52, r - w / 2, r + w / 2, 0, TAU, y, 0, c, 120)
-  disc(37.58, 0.08, 0xd9d2c3)
-  disc(21.4, 0.085, 0xcac1b2)
-  for (const r of [6.14, 12.37, 18.64]) {
-    band(r, 0.87, 0.091, 0xe4dbca)
-    band(r + 0.59, 0.112, 0.096, 0xaaa191)
-  }
-  disc(1.83, 0.096, 0xece2cd)
-  band(37.26, 0.57, 0.087, 0xbaad9e)
-  band(21.51, 0.34, 0.093, 0xded5c5)
-  for (const outline of libraryBeds) {
-    g.surface('garden', outline, 0.13, 0x889851)
-    g.strip('stone', outline, 0.23, 0.144, 0xb7b1a2, true)
-  }
-  // The two darker recesses at the lake stair have stone edges.
-  for (const yaw of [214, 225]) {
-    const a = (yaw * PI) / 180
-    g.ring('stone', 92, -52, 23.28, 33.7, a - 0.083, a + 0.083, 0.088, 0.23, 0xb7ada0, 9)
-    g.ring('pavers', 92, -52, 23.59, 33.39, a - 0.07, a + 0.07, 0.32, 0, 0x7f786d, 9)
-  }
-  inscription(g)
-}
-
-function timberWalk(g) {
-  g.strip('pavers', lakeLink, 2.52, 0.104, 0x986950)
-  for (const side of [-1, 1]) g.strip('pavers', offset(lakeLink, side * 1.19), 0.13, 0.114, 0x6f4b3e)
-  for (let i = 1; i < lakeLink.length; i++) {
-    span(g, lakeLink[i - 1], lakeLink[i], (length) => {
-      for (let j = 0.23; j < length - 0.1; j += 0.39)
-        g.surface('paint', shape(j - length / 2, 0, 0.021, 2.21), 0.111, 0x775643)
-    })
-  }
 }
 
 // DJI_0172, 00:55–01:05. The narrow opening behind the flowers
@@ -268,6 +253,7 @@ function wingGardens(g) {
 export function libraryPlaza(g) {
   g.group('图文信息中心 · 下沉楼梯', () => lowerEntrance(g))
   g.group('图文信息中心 · 阅览翼绿带与校史馆石径', () => wingGardens(g))
-  g.group('图文信息中心广场 · 题词石与铺地', () => mainSquare(g))
-  g.group('镜湖 · 滨水木步道', () => timberWalk(g))
+  g.group('图文信息中心广场 · 铺地', () => squarePaving(g))
+  g.group('图文信息中心广场 · 题词石', () => inscription(g))
+  plazaBank(g)
 }

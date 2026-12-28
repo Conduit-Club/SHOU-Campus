@@ -2,6 +2,7 @@ import { padApproach } from '../tools/bake/authoring/ming-plan.js'
 import assert from 'node:assert/strict'
 import { Ray, Vector3 } from 'three'
 import { atPond } from '../tools/bake/authoring/first-plan.js'
+import { inlet, plazaArc } from '../tools/bake/authoring/plaza-plan.js'
 import { inGym } from '../tools/bake/authoring/gym-plan.js'
 import { sitePoint, atOcean, atCivic, atInformation } from '../tools/bake/authoring/research-plan.js'
 
@@ -98,6 +99,32 @@ function advance(walker, [x, z], top, label) {
   close(walker.pos.z, z, label + ' Z')
   for (let j = 0; j < 14; j++) walker.move(0, 0, 0)
   close(walker.pos.y, 1.68 + top, label + ' height')
+}
+// Descend from the circle, pass below the same path seen from
+// above, then follow either branch without resetting the walker.
+function checkLowerPromenade(walker) {
+  const at = (v) => sitePoint(inlet, 0, v)
+  for (const west of [false, true]) {
+    const route = [
+      [at(21.85), 1.235],
+      [at(26.94), 0.179],
+      [at(32.62), -0.877],
+      [at(35.79), -0.877],
+      ...plazaArc(39.334, 225, west ? 235.96 : 159.58, west ? 8 : 30).map((p) => [p, -0.877]),
+    ]
+    if (west)
+      route.push(
+        [[47.31, -73.55], -0.877],
+        [[35.91, -73.55], -0.877],
+        [[49.19, -60.27], -0.877],
+        [[36.79, -60.27], 0.083]
+      )
+    else route.push([[105.75, -88.93], -0.877], [[129.53, -111.62], 0.104])
+    assert(walker.teleport(...route[0][0], ...at(39)))
+    walker.north()
+    for (const [p, top] of [...route.slice(1), ...route.slice(0, -1).reverse()])
+      advance(walker, p, top, 'Lower plaza walk')
+  }
 }
 function checkTeachingBridge(walker) {
   for (const side of [-0.42, 0, 0.42]) {
@@ -215,6 +242,7 @@ function checkStand(walker) {
 export function checkEntrances(walker, layout) {
   checkStand(walker)
   checkTeachingBridge(walker)
+  checkLowerPromenade(walker)
   for (const u of [1.5, 12.64]) assert.equal(walker.at(...atCivic(u, 5.3)), null, 'Office courtyard bed')
   walk(walker, atCivic(17.73, 10.92), atCivic(6.88, 10.92), 0.363, 'Across the shared landing')
   walk(walker, atCivic(6.88, 17.48), atCivic(13.91, 17.48), 0.363, 'Office side door')
@@ -377,6 +405,18 @@ export function checkEntrances(walker, layout) {
     close(walker.at(...padApproach(r)), top, 'Ming landing')
     walk(walker, ramp, padApproach(r), top, 'Round stone steps')
   }
+  // The strip of lawn behind the lower boardwalk returns to grade.
+  sections++
+  for (const x of [32.7, 46.5, 57.6]) {
+    for (let i = 0; i <= 20; i++)
+      close(walker.at(x, -75.42 - (2.94 * i) / 20), -0.877 + (0.877 * i) / 20, 'Library embankment')
+    walk(walker, [x, -74], [x, -78.27], (-0.877 * 0.09) / 2.94, 'Leaving the boardwalk')
+    walk(walker, [x, -78.27], [x, -74], -0.877, 'Back to the boardwalk')
+  }
+  // From the lower boards to the small circular terrace at Banyue.
+  sections++
+  walk(walker, [105.75, -88.93], [129.53, -111.62], 0.104, 'Banyue incline')
+  walk(walker, [129.53, -111.62], [105.75, -88.93], -0.877, 'Lower boards')
   // A48–50 and A77–79 are level undercrofts, not stepped rows.
   assert.equal(layout.treads.filter((row) => row[6]).length, 26 + sections)
   walk(walker, [107.18, 114.39], [107.18, 123.39], 0.083, 'North path to the garden ramp')
@@ -401,7 +441,12 @@ export function checkEntranceMeshes(walker, layout, nodes) {
   const faces = []
   const parts =
     /^(海洋信息工程大楼|文科大楼|行政楼|海洋科技大楼|综合体育馆|游泳馆|苏友楼|第一教学楼|一二教 · 水院|第[一二三]餐厅|海星广场|明湖 · 圆台|学生活动中心|学术文化中心|食品学院|海洋生物资源与管理学院|水产与生命学院|水产实验楼|水产动物营养与环境研究中心|工程学院|第五教学楼).* · (pavers|stone|paving)$/
-  for (const node of nodes.filter((n) => parts.test(n.getName()))) {
+  for (const node of nodes.filter(
+    (n) =>
+      parts.test(n.getName()) ||
+      n.getName() === '图文广场 · 错层花坛 · garden' ||
+      n.getName() === '图文广场 · 湖岸木栈道 · pavers'
+  )) {
     for (const prim of node.getMesh().listPrimitives()) {
       const pos = prim.getAttribute('POSITION'),
         indices = prim.getIndices()?.getArray()

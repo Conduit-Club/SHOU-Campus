@@ -11,6 +11,21 @@ import {
   sportsFences,
   towerEntries,
 } from './enclosure-plan.js'
+import {
+  squareRim,
+  lakeLink,
+  inletFloor,
+  lowerRim,
+  terraceOpening,
+  terraceBeds,
+  longBed,
+  libraryBeds,
+  gardenBeds,
+  arcLawn,
+  eastBed,
+  stoneBed,
+} from './plaza-plan.js'
+import { rectangle } from './research-plan.js'
 import { PI } from './geometry.js'
 import {
   athletics,
@@ -90,6 +105,20 @@ export function baseMap(size, span, x, z, withCity) {
   g.stroke()
   g.restore()
   poly(atlas.water, '#83c6cd')
+  poly([[squareRim]], '#e3e1d4')
+  poly([[terraceOpening]], '#cdc4b4')
+  poly([[inletFloor]], '#c6bda9')
+  poly([[lowerRim]], '#af8869')
+  g.strokeStyle = '#af8869'
+  g.lineWidth = 2.52
+  g.beginPath()
+  path(lakeLink)
+  g.stroke()
+  poly(
+    [...libraryBeds, ...terraceBeds, longBed, ...gardenBeds.map(rectangle), arcLawn, eastBed].map((p) => [p]),
+    '#a1bf85'
+  )
+  poly([[stoneBed]], '#aa8d73')
   g.strokeStyle = '#f9f8e7'
   for (const [, , x, z, a, L, w] of atlas.bridges) {
     g.lineWidth = w

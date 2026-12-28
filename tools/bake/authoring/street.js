@@ -8,6 +8,7 @@ import { wet } from './terrain.js'
 import { createWalker } from '../../../src/engine/navigation/walk.js'
 import { Population } from '../../../src/engine/rendering/instances.ts'
 import { sitePoint, ocean, atOcean } from './research-plan.js'
+import { squareGrade } from '../../../src/engine/navigation/plaza.js'
 import { terraceHeight } from '../../../src/engine/navigation/terrace.js'
 import { lifeCourt } from './west-plan.js'
 import { inShelter } from './bridge-plan.js'
@@ -690,6 +691,7 @@ export function streetLife({ mats, layout, edges, forest }) {
   for (let group of people) {
     for (let i = group.length - 1; i >= 0; i--) {
       const [x, z] = group[i]
+      group[i][3] += squareGrade(x, z)
       if (
         gates.some(([u, v]) => Math.hypot(x - u, z - v) < 7.13) ||
         nearBarrier(x, z, 0.59) ||

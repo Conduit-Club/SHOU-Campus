@@ -13,6 +13,9 @@ export function walkEdges(objects) {
       v = [new T.Vector3(), new T.Vector3(), new T.Vector3()]
     root.traverse((obj) => {
       if (!obj.isMesh) return
+      // The upper flag steps straddle the fixed cut. The pole has a
+      // footprint and the two faces are already registered as treads.
+      if (obj.name === '图文广场 · 国旗台 · stone') return
       const geom = obj.geometry
       if (!geom.boundingBox) geom.computeBoundingBox()
       const pos = geom.attributes.position,

@@ -4,7 +4,7 @@ import { atlas, span, shape } from './fabric.js'
 import { opened, strip } from './paving.js'
 import { jing, gardenWalks, boardwalk, banyue } from './jing-plan.js'
 import { bridgeSquare } from './jing-terrace.js'
-import { lakeLink } from './plaza-plan.js'
+import { lakeLink, eastSlope } from './plaza-plan.js'
 
 const wood = 0x875745
 const rail = 0x593e32
@@ -54,7 +54,6 @@ function bridgeEnds(g) {
     [1.286, 1.474],
   ])
     railing(g, arc(jing.x, jing.z, 23.22, a * PI, b * PI, Math.ceil(44 * (b - a))), true)
-  railing(g, offset(lakeLink, -1.16).slice(1, -1))
   // The raised pale stone coping is open on both approach paths.
   g.frame(banyue.x, banyue.z, banyue.yaw, () => {
     g.box('stone', -21.82, -0.41, 0, 6.92, 0.507, 14.64, 0xbab4a6)
@@ -134,6 +133,8 @@ function gardens(g) {
     ),
     ...boardwalk.map(([, , , w, line]) => strip(line, w / 2 + 0.55)),
     strip(lakeLink, 1.57),
+    [eastSlope],
+    [arc(92, -52, 41.52, 0, TAU, 126).slice(0, -1)],
     [arc(jing.x, jing.z, 21.07, 0, TAU, 92).slice(0, -1)],
     ...atlas.surfaces.axis,
     ...atlas.surfaces.plaza,

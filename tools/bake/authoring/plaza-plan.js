@@ -1,4 +1,5 @@
-import { PI, arc, inside } from './geometry.js'
+import { PI, arc, inside, offset } from './geometry.js'
+import { square } from '../../../src/engine/navigation/plaza.js'
 import { rectangle, sitePoint } from './research-plan.js'
 
 // Southwest face towards the library. Measured relative to the
@@ -8,36 +9,140 @@ export const stoneBed = rectangle([0, 0, 10.04, 3.28]).map((p) => sitePoint(dedi
 // The wooden walk lies at the water's edge, outside the paved sectors.
 // It joins the west of the smaller circle just south of Banyue Bridge.
 export const lakeLink = [
-  [103.28, -85.24],
-  [105.6, -88.24],
+  [105.75, -88.93],
   [129.53, -111.62],
   [133.06, -112.72],
 ]
+export const plazaFlag = { x: 114.82, z: -74.82, yaw: -PI / 4 }
+export const atFlag = (u, v) => sitePoint(plazaFlag, u, v)
+// The straight radial sight line hits the pole. Both footways turn
+// out of the central circle onto the paved shoulders of the platform.
+export const flagPaths = [-1, 1].map((s) => [
+  [106.77, -67.61],
+  atFlag(4.86 * s, 5.08),
+  atFlag(4.86 * s, -1.91),
+  atFlag(2.79 * s, -3.16),
+  atFlag(0, -3.16),
+])
+export const plazaArc = (radius, a, b, n = 18) => arc(92, -52, radius, (a * PI) / 180, (b * PI) / 180, n)
+// Rectilinear paths cut across the annulus. The broad paths towards
+// the stone, flag and avenue have parallel edges even at the inner rim.
+function sector(a, b, left, right) {
+  const rim = (r) =>
+    arc(92, -52, r, (a * PI) / 180 + Math.asin(left / r), (b * PI) / 180 - Math.asin(right / r), 16)
+  return [...rim(22.84), ...rim(33.3).reverse()]
+}
 export const libraryBeds = [
-  [4, 33],
-  [52, 86],
-  [94, 124],
-  [147, 176],
-  [184, 204],
-  [234, 266],
-].map(([a, b]) => {
-  const start = (a * PI) / 180,
-    end = (b * PI) / 180
-  return [...arc(92, -52, 22.84, start, end, 13), ...arc(92, -52, 33.3, end, start, 13)]
+  sector(0, 45, 1.74, 6.21),
+  sector(45, 90, 6.21, 1.74),
+  sector(90, 135, 1.74, 6.64),
+  sector(135, 180, 6.64, 1.74),
+  sector(180, 211.24, 1.74, 0.82),
+  sector(238.76, 270, 0.82, 1.74),
+  sector(270, 315, 1.74, 6.62),
+  sector(315, 360, 6.62, 1.74),
+  [[48.14, -50.35], [54.17, -50.35], ...plazaArc(37.93, 272.5, 291.11, 9), [46.05, -47.86]],
+  [...plazaArc(38.12, -22.82, 9.14, 15), [87.21, -3.87]],
+]
+export const inlet = { x: 92, z: -52, yaw: (-3 * PI) / 4, outer: 34.36, inner: 23.35, half: 12.38 }
+export const inletArc = (r, lo = -inlet.half, hi = inlet.half) => plazaArc(r, 225 + lo, 225 + hi)
+export const plazaOpening = [...inletArc(inlet.inner), ...inletArc(inlet.outer).reverse()]
+// Two runs of eight risers divided by a broad intermediate landing.
+// The passage beneath the outer arc has its own walking level.
+export const inletStair = { first: 23.36, width: 3.36, run: 0.389, count: 16, landing: 2.08 }
+export const squareRim = plazaArc(square.radius, 0, 360, 144).slice(0, -1)
+export const promenade = (r, end, a, b, n) => [...plazaArc(r, a, b, n), ...plazaArc(end, b, a, n)]
+export const eastSlope = promenade(37.46, square.toe, 90, 145.75, 48)
+export const lowerRim = [...plazaArc(37.36, 150.8, 231.19, 84), ...plazaArc(40.82, 234.99, 150.8, 84)]
+export const inletFloor = promenade(23.26, 38.1, 212.62, 237.38, 28)
+export const toBridge = plazaArc(39.334, 225, 159.58, 33)
+// The two piers hold up the outer walk. Their footprints only block
+// the lower level. Both the centre and side aisles continue under it.
+export const pierAxes = [-2.71, 2.71]
+export const bridgePassage = [
+  square.low,
+  promenade(33.16, 38.43, 213.54, 236.46, 25),
+  ...pierAxes.map((u) => rectangle([u, 34.63, 0.96, 1.14]).map((p) => sitePoint(inlet, ...p))),
+]
+// The diagonal facing the library and the straight south return
+// descend together. At each change in level clip the east end to the
+// same circular wall as the promenade. Shared vertices avoid seams
+// between the cut, the risers and the lower pavement.
+const terraceNorth = -75.42
+export const alongRim = (z, radius = 37.81) => [92 - Math.sqrt(radius ** 2 - (z + 52) ** 2), z]
+export const terraceSteps = Array.from({ length: 8 }, (_, i) => {
+  const q = 97.67 + 0.64 * i
+  const z = -54.82 - 0.45 * i
+  return [[q + terraceNorth, terraceNorth], [q + z, z], alongRim(z)]
 })
-libraryBeds.push(
+const base = terraceSteps.at(-1)[2][1]
+const lowerArc = Array.from({ length: 22 }, (_, i) => alongRim(base + ((i + 1) * (terraceNorth - base)) / 22))
+export const terraceRim = [...terraceSteps.map((line) => line[2]), ...lowerArc]
+export const terraceFloor = [...terraceSteps.at(-1), ...lowerArc]
+export const terraceSlope = [terraceFloor[0][0], 58.63, terraceNorth, -78.36]
+const terraceEdge = [...terraceSteps[0].slice(0, 2), ...terraceRim]
+export const terraceOpening = [
+  ...terraceEdge,
+  [terraceSlope[1], terraceNorth],
+  [terraceSlope[1], terraceSlope[3]],
+  [terraceSlope[0], terraceSlope[3]],
+  terraceFloor[0],
+]
+export const terraceBeds = [
   [
-    [68.57, -49.97],
-    [57.54, -49.96],
-    [59.37, -42.51],
+    [27.62, -70.69],
+    [37.22, -70.69],
+    [40.94, -66.94],
+    [31.39, -66.94],
   ],
   [
-    [83.37, -30.42],
-    [79.19, -22.41],
-    [89.88, -19.45],
-    [89.98, -29.33],
-  ]
-)
+    [33.43, -64.98],
+    [42.86, -64.98],
+    [46.52, -61.27],
+    [37.14, -61.27],
+  ],
+  [
+    [39.42, -59.32],
+    [48.38, -59.32],
+    [51.62, -56.07],
+    [42.7, -56.07],
+  ],
+  [
+    [40.33, -70.69],
+    [56.48, -70.69],
+    [54.58, -66.94],
+    [44.08, -66.94],
+  ],
+  [
+    [46.04, -64.98],
+    [53.84, -64.98],
+    [52.71, -61.27],
+    [49.75, -61.27],
+  ],
+]
+export const longHedge = [
+  [-1.04, -71.23],
+  [23.75, -71.23],
+  [40.55, -54.43],
+]
+export const longBed = [...offset(longHedge, -0.84), ...offset(longHedge, 0.84).reverse()]
+// In the dry recess the stone paving reaches under the bridge.
+// Keep the cut in the lawn continuous through to the lower terrace.
+const shoreCut = [...plazaArc(37.36, 150.8, 212.62, 46), ...inletArc(23.26)]
+const landing = plazaArc(37.81, 237.38, 237, 1)[0]
+const westCut = [...terraceEdge.filter(([, z], i) => !i || z > landing[1]), landing]
+// The land meets the landward edge of the sloping timber walk.
+export const landward = offset(lakeLink.slice(0, 2), 1.235)
+const bend = [landward[1], ...plazaArc(40.79, 156.78, 150.8, 7)]
+export const upperBank = [...bend, ...shoreCut, [58.63, -75.42], [60.82, -78.36]]
+export const lawnCut = [
+  ...bend,
+  ...shoreCut,
+  ...westCut.toReversed(),
+  terraceFloor[0],
+  [terraceSlope[0], terraceSlope[3]],
+  [60.82, terraceSlope[3]],
+]
 // Unlike the broad square on the east, the west side of the archive
 // has a narrow winding lakeside path and a single spur to the moon gate.
 export const archiveWalk = [
@@ -74,12 +179,19 @@ export function libraryApron(p) {
     [-45, -67.44],
     [-36.87, -67.44],
     [-32.4, -72.22],
-    [19.73, -72.22],
-    [20, -78.54],
-    ...p.slice(25, -2),
-    [51.82, 18.23],
-    [50.75, 25.12],
-    [48.97, 28.24],
+    // Expose the bank behind the timber deck all the way to the
+    // upper lawn. A closed cut here would leave a thin line of tiles.
+    [terraceEdge[0][0], -72.22],
+    ...westCut,
+    ...shoreCut.toReversed(),
+    // The open apron runs to the avenue. Only the triangular plot
+    // beside the inscription is planted, not the entire diagonal.
+    ...plazaArc(37.39, 150.55, 121.48),
+    ...p.slice(-10, -7),
+    [65.24, 24.06],
+    [57.91, 33.37],
+    [55.47, 30.94],
+    [48.31, 29.67],
   ]
 }
 // The return alongside the reading wing descends below grade. Cut the
@@ -149,6 +261,7 @@ export const libraryTrees = [
   ]),
   ...[-3.91, -0.62, 10.84, 14.57].map((z) => [-78.63, z, 6, 1.32]),
 ]
+const terraces = [terraceOpening, longBed]
 const gardens = [
   arcLawn,
   eastBed,
@@ -157,7 +270,14 @@ const gardens = [
   ...gardenBeds.map(rectangle),
 ]
 export function onLibraryBed(x, z) {
-  if (x > 52 && x < 130 && z > -90 && z < -14)
-    return [stoneBed, ...libraryBeds].some((ring) => inside([x, z], ring))
+  if (x > -2 && x < 65 && z < -53 && z > -79 && terraces.some((ring) => inside([x, z], ring))) return true
+  if (
+    x > 45 &&
+    x < 131 &&
+    z > -91 &&
+    z < -4 &&
+    [stoneBed, plazaOpening, ...libraryBeds].some((ring) => inside([x, z], ring))
+  )
+    return true
   return x > -82 && x < 51 && z > -57 && z < 70 && gardens.some((ring) => inside([x, z], ring))
 }

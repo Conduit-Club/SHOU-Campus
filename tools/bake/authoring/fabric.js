@@ -88,18 +88,20 @@ export class Kit extends Build {
       }
     }
   }
-  // Both endpoints are in the current local frame. The optional seventh
-  // tread value is the rise per metre along local X.
-  ramp(x0, x1, z, d, left, right, color) {
+  // Local X follows the fall line. The optional eighth value cuts
+  // back one corner where a bank meets a curved walk.
+  ramp(x0, x1, z, d, left, right, color, { material = 'paving', skirt, taper = 0 } = {}) {
     const w = x1 - x0,
       [x, top, v] = this.world((x0 + x1) / 2, (left + right) / 2, z)
-    this.treads.push([x, v, w, d, this.rot, top, (right - left) / w])
+    const step = [x, v, w, d, this.rot, top, (right - left) / w]
+    if (taper) step.push(taper)
+    this.treads.push(step)
     const a = z - d / 2,
       b = z + d / 2
     this.face(
-      'paving',
+      material,
       [
-        [x0, left, b],
+        [x0, left, b - taper],
         [x1, right, b],
         [x1, right, a],
         [x0, left, a],
@@ -107,11 +109,12 @@ export class Kit extends Build {
       color
     )
     for (const side of [b, a]) {
+      const start = side === b ? b - taper : a
       const points = [
-        [x0, 0.02, side],
-        [x1, 0.02, side],
+        [x0, skirt ? left - skirt : 0.02, start],
+        [x1, skirt ? right - skirt : 0.02, side],
         [x1, right, side],
-        [x0, left, side],
+        [x0, left, start],
       ]
       this.face('stone', side === b ? points : points.reverse(), color)
     }

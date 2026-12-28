@@ -250,7 +250,7 @@ export class Build {
       const q = flip ? [p[i], p[j], p[k]] : [p[i], p[k], p[j]]
       this.face(
         m,
-        q.map((pt) => at(pt, y)),
+        q.map((pt) => at(pt, typeof y === 'function' ? y(...pt) : y)),
         col
       )
     }

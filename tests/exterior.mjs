@@ -16,6 +16,7 @@ import locations from '../src/content/places.json' with { type: 'json' }
 import { createWalker } from '../src/engine/navigation/walk.js'
 import { polyHit } from '../src/engine/math.js'
 import { thirdGate, northFootway, apartmentGreen, fireAprons } from '../tools/bake/authoring/north-courts.js'
+import { inlet, plazaFlag } from '../tools/bake/authoring/plaza-plan.js'
 import { sitePoint, biology, ocean } from '../tools/bake/authoring/research-plan.js'
 import { facultyEntries, facultyLinks } from '../tools/bake/authoring/faculty-plan.js'
 import { galleryFive, rearLink, lakeEntries } from '../tools/bake/authoring/lakefront-plan.js'
@@ -652,6 +653,38 @@ function passages() {
     [22.53, -21.49],
   ])
     assert.equal(walker.at(...p), null, 'Lower library stair wall ' + p)
+  // Both sides of the stair and the path under the span are dry.
+  // Test movement in both directions, including the lower side aisles.
+  const opening = (u, v) => sitePoint(inlet, u, v)
+  for (const side of [-1, 1]) {
+    for (const [u, v] of [
+      [1.59, 26.71],
+      [1.59, 30.94],
+      [0, 34.44],
+      [0, 37.41],
+      [0, 40.72],
+    ])
+      assert.equal(walker.at(...opening(side * u, v)), null, 'Inlet guard ' + [side * u, v])
+    for (const v of [23.07, 24.12, 26.31, 27.87, 35.59, 36.43])
+      pass(...opening(side * 0.84, v), 'Inlet stair and upper bridge')
+  }
+  for (const u of [-4.92, 0, 4.92]) {
+    const v = u ? 27.42 : 21.53
+    const start = opening(u, v),
+      end = opening(u, 39.05)
+    assert(walker.teleport(...start, ...end))
+    walker.move(0, 1, 39.05 - v)
+    assert(len([walker.pos.x, walker.pos.z], end) < 0.01, 'Walk under the library promenade ' + u)
+    assert(Math.abs(walker.pos.y - 0.803) < 0.01, 'Wrong level outside the opening')
+    walker.move(0, -1, 39.05 - v)
+    assert(len([walker.pos.x, walker.pos.z], start) < 0.01, 'Return from the lower walking deck')
+  }
+  for (const u of [-2.71, 2.71]) {
+    assert(walker.teleport(...opening(u, 32.51), ...opening(u, 35.83)))
+    walker.move(0, 1, 3.32)
+    assert(len([walker.pos.x, walker.pos.z], opening(u, 35.83)) > 1.25, 'Underpass pier')
+  }
+  assert.equal(walker.at(plazaFlag.x, plazaFlag.z), null, 'Flagpole base')
   // Open section of Xuehai Road beneath the history hall. The portal
   // in the west wall is separate from the road under the archive.
   const [, , , width, [, north, south]] = atlas.roads.find(([id]) => id === -2049)
@@ -959,6 +992,12 @@ assert(
 )
 assert(poleLine.z < westZ - half - radius - lanes * lane && clearance.metal < 7.25, 'Wrong bend or flag setback')
 const overview = await meshes('overview')
+assert(
+  points(overview, /^plaza-overview-massing/).some(
+    ([x, y, z]) => Math.hypot(x - plazaFlag.x, z - plazaFlag.z) < 0.19 && y > 15.54
+  ),
+  'Library flag missing in the overview'
+)
 assert(
   points(overview, /^sports-overview-massing/).some(
     ([x, y, z]) => Math.hypot(x - westX, z - poleLine.z) < 0.2 && y > 14

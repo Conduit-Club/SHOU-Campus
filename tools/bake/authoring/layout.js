@@ -17,7 +17,7 @@ import { paving, clearTrunks, extendPlazas } from './paving.js'
 import { mingPaths, inBank } from './ming-plan.js'
 import { streetPlan } from './street-plan.js'
 import { vergePoint, clearedVerge, westWells } from './verges.js'
-import { lakeLink, archiveWalk, libraryApron, libraryTrees, stairOpening } from './plaza-plan.js'
+import { lakeLink, archiveWalk, libraryApron, libraryTrees, stairOpening, flagPaths } from './plaza-plan.js'
 import { pierApproach, gardenWalks, shoreline } from './jing-plan.js'
 import { parkWater, oldParkWater, parkTrees, hutAccess, inParkClearing } from './park-plan.js'
 import { terraceHeight } from '../../../src/engine/navigation/terrace.js'
@@ -821,6 +821,7 @@ const trees = source.trees
     if (atLodge(x, z, 2.6)) return false
     if (inClassroomWay(x, z)) return false
     if (atWaterCourt(x, z)) return false
+    if (x > 64 && x < 102 && x + z < 89 && x + z > 70) return false
     if (x > 470 && x < 660 && z < 160 && z > -27) {
       const u = (x - 595 - z + 61) * Math.SQRT1_2
       const v = (x - 595 + z - 61) * Math.SQRT1_2
@@ -1198,13 +1199,14 @@ roads.push(
 )
 roads.push([-1880, '', 'path', 1.46, northTrail, 1])
 roads.push([-1881, '', 'path', 2.47, hutAccess, 1])
-roads.push([-1882, '', 'path', 2.52, lakeLink, 1])
+roads.push([-1882, '', 'path', 2.52, lakeLink, 1, 1])
 roads.push([-1897, '', 'path', 2.36, archiveWalk, 1])
+roads.push([-1898, '', 'path', 2.6, flagPaths[1], 1])
 roads.push(...oceanDrives, ...northDrives, ...pierApproach, ...gardenWalks, ...mingPaths)
 for (const [i, [width, path]] of courtLinks.entries()) roads.push([-1814 - i, '', 'path', width, path, 1])
 export const { crossings, onCrossing, inTraffic, nearFootwayAxis } = streetPlan(roads)
 const water = classroomWater(
-  source.water.filter(([ring]) => !oldParkWater(ring)).map((poly) => poly.map(shoreline))
+  source.water.filter(([ring]) => !oldParkWater(ring)).map((poly) => poly.map((ring) => shoreline(ring)))
 )
 water.push([parkWater])
 const surfaces = { ...source.surfaces, ...paving(source, roads, buildings, water) }
@@ -1213,7 +1215,7 @@ const surfaces = { ...source.surfaces, ...paving(source, roads, buildings, water
 surfaces.grass = surfaces.grass.map(([outer, ...holes]) => {
   const keep = holes.filter((ring) => !oldBasin(ring) && !oldParkWater(ring))
   if (holes.some(oldParkWater)) keep.push(parkWater)
-  const parts = [outer, ...keep].map(shoreline)
+  const parts = [outer, ...keep].map((ring) => shoreline(ring, true))
   if (inside(stairOpening[0], outer) && !keep.some((ring) => inside(stairOpening[0], ring)))
     parts.push(stairOpening)
   return parts

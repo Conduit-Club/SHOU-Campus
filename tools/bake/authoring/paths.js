@@ -7,6 +7,7 @@ import { arc, TAU, len } from './geometry.js'
 import { northFootway } from './north-courts.js'
 import { parkPaths, jetties } from './park-plan.js'
 import { poolWay } from './workyards.js'
+import { flagPaths } from './plaza-plan.js'
 
 // Approach the open bridge end rather than running into a side parapet.
 function bridgePoint(id, u, v) {
@@ -206,6 +207,8 @@ function align([id, , , , path]) {
     // meet at its south end, with no third path through the tree pits.
     case -2053:
       return null
+    case 386836390:
+      return flagPaths[0]
     // Footway between the north reading-room wall and the angled stalls.
     case 376546839:
       return [path[0], [-32.6, -63.35], [11.07, -63.35], ...path.slice(2)]

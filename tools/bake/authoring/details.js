@@ -144,6 +144,38 @@ export function moon(g, x, z, y, r, wallWidth, height) {
   g.wall('solid', border(r + 0.28, r + 0.38), [], z + 0.312, 0.16, C.stone)
   windows(g, x, y, z - 1.31, r * 2.3, 2 * r + 0.3, 4, { tone: C.teal, warm: 0 })
 }
+export function nationalFlag(g, top, z, scale = 1) {
+  // Keep the star field almost flat, so both sides remain legible.
+  const cloth = (u, v) => [
+    u * scale,
+    top - scale * (v + 0.065 * u),
+    z + (scale * 0.16 * Math.sin(3.8 * u - 0.5 * v) * Math.max(0, u - 1.2)) / 1.5,
+  ]
+  for (let j = 0; j < 18; j++) {
+    const u = j * 0.15
+    g.face('paint', [cloth(u, 0), cloth(u + 0.15, 0), cloth(u + 0.15, 1.8), cloth(u, 1.8)], 0xc82922)
+  }
+  for (const [x, y, r] of [
+    [5, 5, 3],
+    [10, 2, 1],
+    [12, 4, 1],
+    [12, 7, 1],
+    [10, 9, 1],
+  ]) {
+    const start = x === 5 ? 0 : Math.atan2(5 - x, y - 5)
+    const pts = Array.from({ length: 10 }, (_, j) => {
+      const a = start + (PI * j) / 5,
+        radius = (j % 2 ? 0.382 : 1) * r
+      return cloth((x + Math.sin(a) * radius) * 0.09, (y - Math.cos(a) * radius) * 0.09)
+    })
+    for (const s of sides) {
+      const center = cloth(x * 0.09, y * 0.09)
+      center[2] += s * 0.011
+      const face = pts.map(([x, y, z]) => [x, y, z + s * 0.011])
+      face.forEach((p, j) => g.face('paint', [center, p, face[(j + 1) % 10]], 0xffdc52))
+    }
+  }
+}
 export function plantPot(g, x, z, y, s = 1) {
   g.cyl('solid', x, y, z, 0.25 * s, 0.55 * s, C.bronze, 10, 0.36 * s)
   g.cyl('solid', x, y + 0.49 * s, z, 0.39 * s, 0.11 * s, C.coal, 12)

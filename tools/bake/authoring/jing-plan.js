@@ -1,4 +1,5 @@
 import { jing } from '../../../src/engine/navigation/terrace.js'
+import { upperBank, lawnCut } from './plaza-plan.js'
 import { PI, arc } from './geometry.js'
 import { sitePoint } from './research-plan.js'
 
@@ -54,7 +55,7 @@ export const banyue = { x: 125.3, z: -138, yaw: -PI / 4 }
 export const onBanyue = (u, v) => sitePoint(banyue, u, v)
 // Cut both the water and the inverse lawn mask from this same curve.
 // The survey used a few straight chords and left turf under the planks.
-export function shoreline(ring) {
+export function shoreline(ring, lawn = false) {
   const anchor = (u, v) => ring.findIndex(([x, z]) => x === u && z === v)
   const north = anchor(117.73, -144.32)
   if (north === -1) return ring
@@ -75,6 +76,12 @@ export function shoreline(ring) {
     ...arc(jing.x, jing.z, 23.05, 0.821 * PI, 1.482 * PI, 46),
     ...old.slice(b + 1),
   ]
+  // Use the same outer radius as the suspended promenade. The old
+  // surveyed chords left slivers of lawn below the stone coping.
+  const approach = walk.findIndex(([x, z]) => x === 104.44 && z === -89.11)
+  const corner = walk.findIndex(([x, z]) => x === 63.31 && z === -79.89)
+  if (approach < 0 || corner < approach) throw Error('Missing library bank anchors')
+  walk.splice(approach, corner - approach + 1, ...(lawn ? lawnCut : upperBank))
   return forward ? walk : walk.reverse()
 }
 
@@ -123,8 +130,9 @@ export const gardenWalks = [
     [-18.09, -13.81],
     [-29.15, -1.92],
     [-29.15, 24.68],
-    [-45.4, 24.68],
-    [-51.47, 11.24],
+    [-43.87, 24.68],
+    [-43.87, -1.414],
+    [-49.83, -1.414],
   ]),
   path(-1892, 1.84, [
     [-29.15, 16.78],

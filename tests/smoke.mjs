@@ -157,6 +157,8 @@ async function desktop(browser, url) {
   ok((await p.locator('.place-item').count()) === 7, 'historic gates are searchable')
   for (const [query, place] of [
     ['升旗台', 'flag'],
+    ['国旗广场', 'plazaFlag'],
+    ['下沉步道', 'plazaSteps'],
     ['斑马线', 'crosswalk'],
     ['气象观测场', 'b163'],
     ['邮局', 'b44'],

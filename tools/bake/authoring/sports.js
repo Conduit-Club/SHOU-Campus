@@ -2,7 +2,7 @@ import { PI, TAU, arc, loop } from './geometry.js'
 import { Kit, shape } from './fabric.js'
 import { athletics, trackEdge, poolHouse, stands, westFlag, westPool, trackAnnex } from './layout.js'
 import { gymnasium } from './gym.js'
-import { hip } from './details.js'
+import { hip, nationalFlag } from './details.js'
 import { grandstands } from './stands.js'
 
 const sides = [-1, 1],
@@ -170,31 +170,7 @@ function westPerimeter(g) {
         g.cyl('metal', s * 2.2, 0.93, -0.4, 0.145, h, 0xd4d6d5, 10, 0.061)
         g.cyl('metal', s * 2.2, 0.93 + h, -0.4, 0.103, 0.15, 0xc7b48c, 10)
       }
-      const cloth = (u, v) => [u, 14.14 - v - 0.065 * u, -0.4 + (0.16 * Math.sin(3.8 * u - 0.5 * v) * u) / 2.7]
-      for (let j = 0; j < 18; j++) {
-        const u = j * 0.15
-        g.face('paint', [cloth(u, 0), cloth(u + 0.15, 0), cloth(u + 0.15, 1.8), cloth(u, 1.8)], 0xc82922)
-      }
-      for (const [x, y, r] of [
-        [5, 5, 3],
-        [10, 2, 1],
-        [12, 4, 1],
-        [12, 7, 1],
-        [10, 9, 1],
-      ]) {
-        const start = x === 5 ? 0 : Math.atan2(5 - x, y - 5)
-        const pts = Array.from({ length: 10 }, (_, j) => {
-          const a = start + (PI * j) / 5,
-            radius = (j % 2 ? 0.382 : 1) * r
-          return cloth((x + Math.sin(a) * radius) * 0.09, (y - Math.cos(a) * radius) * 0.09)
-        })
-        for (const s of sides) {
-          const center = cloth(x * 0.09, y * 0.09)
-          center[2] += s * 0.011
-          const face = pts.map(([x, y, z]) => [x, y, z + s * 0.011])
-          face.forEach((p, j) => g.face('paint', [center, p, face[(j + 1) % 10]], 0xffdc52))
-        }
-      }
+      nationalFlag(g, 14.14, -0.4)
     })
   )
 }

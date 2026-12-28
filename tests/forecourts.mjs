@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { Matrix4, Ray, Vector3 } from 'three'
+import { atFlag, inlet, dedication, toBridge, plazaArc } from '../tools/bake/authoring/plaza-plan.js'
 import { moonWalk, lifeCourt } from '../tools/bake/authoring/west-plan.js'
 import { atPond } from '../tools/bake/authoring/first-plan.js'
 import { inCourt, basins } from '../tools/bake/authoring/classroom-plan.js'
@@ -37,14 +38,15 @@ function floorProbe(nodes, paintOnly = false) {
     )
       continue
     if (node.getExtension('EXT_mesh_gpu_instancing')) continue
-    const minimum = node.getName().includes(' · 下沉楼梯 · ')
+    const minimum = / · (下沉楼梯|临水台阶|错层花坛|湖岸木栈道) · /.test(node.getName())
       ? -3.5
       : node.getName().startsWith('半月桥 · ')
         ? -0.52
         : 0.02
-    const graded = /桥 · (asphalt|paving)$|半月桥 · 南岸小广场|明湖 · 圆台|海洋生物资源与管理学院 · 镜湖北岸/.test(
-      node.getName()
-    )
+    const graded =
+      /图文信息中心广场 · 铺地|图文广场 · (湖岸木栈道|错层花坛)|桥 · (asphalt|paving)$|半月桥 · 南岸小广场|明湖 · 圆台|海洋生物资源与管理学院 · 镜湖北岸/.test(
+        node.getName()
+      )
     const matrix = new Matrix4().fromArray(node.getWorldMatrix())
     for (const prim of node.getMesh().listPrimitives()) {
       const pos = prim.getAttribute('POSITION')
@@ -52,7 +54,7 @@ function floorProbe(nodes, paintOnly = false) {
       const vertex = (i) => new Vector3(...pos.getElement(indices?.[i] ?? i, [])).applyMatrix4(matrix)
       for (let j = 0; j < (indices?.length ?? pos.getCount()); j += 3) {
         const a = vertex(j)
-        if (a.y < minimum || a.y > 1.36) continue
+        if (a.y < minimum || a.y > (node.getName().includes('国旗台') ? 1.6 : 1.36)) continue
         const b = vertex(j + 1),
           c = vertex(j + 2)
         if (!graded && (Math.abs(b.y - a.y) > 0.001 || Math.abs(c.y - a.y) > 0.001)) continue
@@ -70,8 +72,8 @@ function floorProbe(nodes, paintOnly = false) {
   }
   const ray = new Ray(new Vector3(), new Vector3(0, -1, 0)),
     hit = new Vector3()
-  return (x, z) => {
-    ray.origin.set(x, 1.4, z)
+  return (x, z, ceiling = 1.64) => {
+    ray.origin.set(x, ceiling, z)
     let height = -Infinity,
       surface = 'uncovered'
     for (const { a, b, c, material } of grid.get(key(tile(x), tile(z))) ?? [])
@@ -327,6 +329,27 @@ function checkGalleryMeshes(nodes, layout) {
 }
 
 function checkLibrary(walker, floor) {
+  // Sample both arms through the changes of grade. The bounding boxes
+  // touch where the upper and lower sides of a return share a Z value.
+  for (let i = 0; i < 8; i++) {
+    const y = 0.083 - (i + 1) * 0.12
+    for (const [x, z] of [
+      [37.72 + 0.64 * i, -60.27],
+      [32.04 + 0.64 * i, -65.95],
+      [53.08, -55.045 - 0.45 * i],
+      [53.08, -54.82 - 0.45 * (i + 1)],
+    ]) {
+      const h = walker.at(x, z)
+      assert(h !== null && Math.abs(h - y) < 0.002, 'Flower bed tread ' + [x, z, h, y])
+      if (x === 53.08 && z === -54.82 - 0.45 * (i + 1)) continue
+      assert(Math.abs(floor(x, z).height - y) < 0.002, 'Flower bed mesh ' + [x, z, y])
+    }
+  }
+  for (let x = 28; x < 60; x += 0.3) {
+    assert(floor(x, -78.45).height < 0.02, 'Paving between two banks at ' + x)
+  }
+  for (let x = 29.13; x < 60; x += 0.3)
+    assert(Math.abs(floor(x, -73.17).height + 0.873) < 0.002, 'Interrupted boardwalk at ' + x)
   for (const x of [22.06, 22.53, 23]) {
     let z = -31.31
     for (let i = 0; i < 20; i++) {
@@ -337,6 +360,70 @@ function checkLibrary(walker, floor) {
       assert(Math.abs(top - y) < 0.002, 'Ground across sunken stair ' + [x, v, top, y])
       assert(Math.abs(walker.at(x, v) - y) < 0.002, 'Mismatch on sunken stair ' + [x, v])
       z += run
+    }
+  }
+  for (const [site, samples] of [
+    [
+      inlet,
+      Array.from({ length: 16 }, (_, i) => [
+        23.36 + i * 0.389 + (i > 7 ? 1.691 : 0) + (i === 7 ? 1.04 : 0.1945),
+        1.235 - (2.112 * (i + 1)) / 16,
+      ]),
+    ],
+    [
+      dedication,
+      [
+        [7.24, 0.234],
+        [4.01, 0.373],
+      ],
+    ],
+    [
+      { x: 114.82, z: -74.82, yaw: -Math.PI / 4 },
+      [
+        [1.615, 1.368],
+        [1.08, 1.501],
+      ],
+    ],
+  ])
+    for (const [v, y] of samples)
+      for (const u of [-0.52, 0, 0.52]) {
+        const p = sitePoint(site, u, v)
+        const mesh = floor(...p).height
+        const h = walker.at(...p)
+        assert(
+          h !== null && Math.abs(h - y) < 0.002 && Math.abs(mesh - y) < 0.002,
+          'Square steps ' + [p, y, h, mesh]
+        )
+      }
+  assert.equal(walker.at(...atFlag(0, 0)), null, 'Square pole')
+  for (const side of [-1, 1])
+    for (const v of [23.59, 25.89, 27.81])
+      assert.equal(walker.at(...sitePoint(inlet, side * 1.605, v)), null, 'Waterside railing')
+  for (const u of [-1.04, -0.6, 0, 0.6, 1.04]) {
+    for (let v = 23.21; v < 23.42; v += 0.003) {
+      const p = sitePoint(inlet, u, v)
+      const h = walker.at(...p)
+      assert(h !== null && h > 1.1, 'Drop at the curved stair entrance ' + p)
+      assert(Math.abs(floor(...p).height - h) < 0.008, 'Stair lip ' + p)
+    }
+  }
+  for (const u of [-4.5, -3, 0, 3, 4.5]) {
+    for (let v = 26.49; v < 33.85; v += 0.29) {
+      const p = sitePoint(inlet, u, v)
+      const h = walker.at(...p, false, -0.877)
+      const actual = floor(...p)
+      assert(
+        h !== null && Math.abs(h - actual.height) < 0.012,
+        'Paving over the lower stair ' + [u, v, h, actual.height]
+      )
+    }
+  }
+  for (const d of [34.93, 35.58, 36.78]) {
+    for (const u of [-4.9, 0, 4.9]) {
+      const [x, z] = sitePoint(inlet, u, d)
+      assert(Math.abs(floor(x, z, -0.4).height + 0.877) < 0.006, 'Paving missing below span')
+      assert(Math.abs(floor(x, z).height - 1.232) < 0.018, 'Upper promenade is open')
+      assert.equal(walker.at(x, z, false, -0.877), -0.877, 'Underpass returns to upper level')
     }
   }
   const diag = (3 * Math.PI) / 4
@@ -577,6 +664,24 @@ export function checkForecourts(walker, nodes, places, layout, street, markings)
     ],
     ['Inside the library vestibule', [37.75, -5.1], [35.97, -3.32]],
     ['Sunken stair approach', [32.64, -32.76], [22.53, -32.76], [22.53, -22.13]],
+    [
+      'Upper terrace to the boards',
+      [42.42, -51.83],
+      [42.42, -54.65],
+      [36.81, -60.27],
+      [49.16, -60.27],
+      [36.09, -73.34],
+      [57.15, -73.34],
+    ],
+    ['North flower beds', [36.81, -60.27], [31.15, -65.95], [50.57, -65.95]],
+    ['Lower promenade', [53.15, -51.83], ...arc(92, -52, 39.04, -1.638, -2.15, 22), [54.28, -73.21]],
+    ['Flag east shoulder', [92, -52], ...road(-1898)],
+    ['Flag from centre', [92, -52], atFlag(0, 1.01)],
+    ['Dedication from the library', sitePoint(dedication, 0, 18), sitePoint(dedication, 0, 2.12)],
+    ['Plaza inlet', [92, -52], sitePoint(inlet, 0, 33.2)],
+    ['Upper promenade', ...plazaArc(35.81, 143, 268, 104)],
+    ['West end of the waterfront', ...plazaArc(39.17, 225, 235.93, 17), [53.02, -73.58]],
+    ['Eastern garden behind the flag', ...road(-1891).slice(-3), atFlag(0, -3.16)],
     ['West portal', [-47.18, -9.05], ...road(-1897), [-46.26, 19.54]],
     ['Life sciences court', [-261.58, 54.71], [-274.49, 52.55], [-305.27, 52.55]],
     [
@@ -734,16 +839,7 @@ export function checkForecourts(walker, nodes, places, layout, street, markings)
     ['Shared teaching avenue', inCourt(-4.84, -56.2), inCourt(-4.84, 67.21)],
     ['Third teaching moon door', inCourt(-88.9, 30.88), inCourt(-85.17, 30.88)],
     ['Arcade below the stand', [368.5, 176], [368.5, 213]],
-    [
-      'Library to Banyue promenade',
-      [92, -52],
-      [108, -69],
-      [117, -78.25],
-      [114.22, -81.09],
-      [103.28, -85.24],
-      ...road(-1882).slice(1),
-      [140.12, -124.1],
-    ],
+    ['Library to Banyue promenade', ...toBridge, ...road(-1882), [140.12, -124.1]],
     ...[
       -3156,
       386836321,

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { bounds, polyHit, clamp, cos, sin } from '../math.js'
+import { squareGrade } from './plaza.js'
 import { terraceHeight } from './terrace.js'
 import { bridgeProfiles } from './bridges.js'
 
@@ -73,8 +74,8 @@ export function createWalker(world) {
   // Over an open ground-floor passage, X/Z alone cannot decide whether
   // the visitor is upstairs. Use the last supported height, not the eye
   // height, which lags the steps during smoothing.
-  const walkways = atlas.buildings.flatMap((b) =>
-    (b.walkways ?? []).map(([top, outline]) => ({ top, pg: [outline], ...bounds(outline) }))
+  const walkways = [...(atlas.walkways ?? []), ...atlas.buildings.flatMap((b) => b.walkways ?? [])].map(
+    ([top, outline, ...holes]) => ({ top, pg: [outline, ...holes], ...bounds(outline) })
   )
   let feet = 0.083
   const approximate = new Set(atlas.assumed.map((b) => b[0]))
@@ -83,7 +84,7 @@ export function createWalker(world) {
     .flatMap(([id, h, k, ps]) => ps.map((pg) => ({ id, pg, ...bounds(pg[0]), inferred: approximate.has(id) })))
   const path = atlas.deck.map((pg) => ({ pg, ...bounds(pg[0]) }))
   const theatre = atlas.buildings.find((b) => b.kind === 'theatre')?.site
-  const treads = (atlas.treads ?? []).map(([x, z, w, d, yaw, top, slope = 0]) => ({
+  const treads = (atlas.treads ?? []).map(([x, z, w, d, yaw, top, slope = 0, taper = 0]) => ({
     x,
     z,
     // The same seam can round just outside both rotated rectangles.
@@ -92,11 +93,14 @@ export function createWalker(world) {
     halfD: d / 2 + 1e-6,
     radius: (w + d) / 2,
     slope,
+    taper: taper / w,
     c: cos(yaw),
     s: sin(yaw),
     top,
   }))
-  const inPoly = (x, z, b) => x > b.xmin && x < b.xmax && z > b.zmin && z < b.zmax && polyHit([x, z], b.pg)
+  // Match the half-open intervals in the polygon test. At the common
+  // edge of two lower landings a strict minimum would return street level.
+  const inPoly = (x, z, b) => x >= b.xmin && x < b.xmax && z >= b.zmin && z < b.zmax && polyHit([x, z], b.pg)
 
   let pos = new T.Vector3(92, 1.7, -52),
     yaw = 0,
@@ -140,13 +144,7 @@ export function createWalker(world) {
     if (fences.clash(x, z, 0.42) || gates.some((b) => inPoly(x, z, b))) return null
     const floor = deck(x, z)
     if (floor !== undefined) return floor
-    if (
-      wet(x, z) &&
-      !path.some((b) => inPoly(x, z, b)) &&
-      Math.hypot(x - 92, z + 52) > 37 &&
-      Math.hypot(x - 154, z + 112) > 20
-    )
-      return null
+    if (wet(x, z) && !path.some((b) => inPoly(x, z, b)) && Math.hypot(x - 154, z + 112) > 20) return null
     if (block?.clash(x, z)) return null
     if ((entry || !block) && borders.some((b) => inPoly(x, z, b))) return null
     if (options.city && fringe.some((p) => (!p.inferred || options.extra) && inPoly(x, z, p))) return null
@@ -179,10 +177,12 @@ export function createWalker(world) {
       if (Math.abs(dx) > step.radius) continue
       const dz = z - step.z,
         u = dx * step.c - dz * step.s
-      if (Math.abs(u) <= step.halfW && Math.abs(dx * step.s + dz * step.c) <= step.halfD)
+      if (Math.abs(u) > step.halfW) continue
+      const v = dx * step.s + dz * step.c
+      if (v >= -step.halfD && v <= step.halfD - step.taper * (step.halfW - u))
         height = Math.max(height, step.top + u * step.slope)
     }
-    return height === -Infinity ? 0.083 : height
+    return height === -Infinity ? 0.083 + squareGrade(x, z) : height
   }
   function teleport(x, z, u, v, elevation = 3.1) {
     let y = at(x, z, true)

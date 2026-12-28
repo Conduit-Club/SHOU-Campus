@@ -9,7 +9,8 @@ import { raisedBasins, basinLevel } from './classroom-plan.js'
 import { streetLife } from './street.js'
 
 import { makeLibrary } from './library.js'
-import { stairOpening } from './plaza-plan.js'
+import { ribbon } from './faculty-plan.js'
+import { stairOpening, terraceFloor, inletFloor, bridgePassage, lakeLink, lowerRim } from './plaza-plan.js'
 import { librarySite, libraryBase } from './library-plan.js'
 import { atlas, makeSurfaceMats, facade } from './fabric.js'
 import { gateOne } from './layout.js'
@@ -146,6 +147,7 @@ export function campus() {
   const layout = {
     buildings,
     water: [...atlas.water, [poolWater]],
+    walkways: [bridgePassage],
     bridges: bridgeData,
     town,
     assumed,
@@ -155,7 +157,15 @@ export function campus() {
     gateBlocks: [...institutes.gateBlocks, ...enclosures.gateBlocks, ...living.gateBlocks, ...plaza.gateBlocks],
     landings: approaches.flatMap((m) => m.landings ?? []),
     // The boarding platform is above the narrow waterside walk.
-    deck: [...atlas.surfaces.deck, [deckAccess], [returnStair]],
+    deck: [
+      ...atlas.surfaces.deck,
+      [deckAccess],
+      [returnStair],
+      [inletFloor],
+      [terraceFloor],
+      [lowerRim],
+      [ribbon(lakeLink, 2.52)],
+    ],
     treads: approaches.flatMap((m) => m.treads ?? []),
   }
   const life = streetLife({ mats, layout, edges, forest }),

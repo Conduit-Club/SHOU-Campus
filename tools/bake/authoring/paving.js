@@ -8,7 +8,6 @@ import { parkDecks } from './park-plan.js'
 import { parkBridge } from './paths.js'
 import { boardwalk, rimDeck } from './jing-plan.js'
 import { mingDecks } from './ming-plan.js'
-import { lakeLink } from './plaza-plan.js'
 
 // The atlas contains both road centrelines and the old merged pavement.
 // Rebuild only where the centrelines changed, including the footprint of
@@ -115,9 +114,7 @@ export function paving(source, roads, buildings, water) {
   const decks = source.surfaces.deck.filter(
     ([ring]) => !ring.some(([x, z]) => Math.hypot(x + 153.98, z - 695.71) < 0.05)
   )
-  const timber = opened(
-    clipping.union([rimDeck], [ribbon(lakeLink, 2.52)], ...boardwalk.map(([, , , w, line]) => [ribbon(line, w)]))
-  )
+  const timber = opened(clipping.union([rimDeck], ...boardwalk.map(([, , , w, line]) => [ribbon(line, w)])))
   layers.deck = [...decks, [ribbon(path, width)], ...parkDecks, ...mingDecks, ...timber]
   return layers
 }
