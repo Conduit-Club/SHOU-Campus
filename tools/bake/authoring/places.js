@@ -30,6 +30,10 @@ import {
 } from './layout.js'
 
 export const initial = 'heart'
+function sportsView(u, y, v) {
+  const [x, z] = inGym(u, v)
+  return [x, y, z]
+}
 const [gateX, gateZ] = fromJunction(0, gateSix.gate)
 function libraryApproach(door, distance, height, face = 0) {
   const point = (v) => sitePoint(librarySite, ...sitePoint(door, 0, v))
@@ -393,8 +397,8 @@ const catalog = [
     '体育馆',
     '体育馆',
     [601, 22, 67],
-    [519, 99, 208, 573, 6, 52, 44],
-    [...inGym(-61.67, 15.84), ...inGym(-44.93, 24.39), 4.3],
+    [...sportsView(-104.91, 64, -50.77), ...sportsView(-3.21, 7.61, 9.97), 47],
+    [...inGym(-28.47, -13.22), ...inGym(2.71, -17.49), 5.71],
     '综合体育馆 东区 游泳馆',
     'stadium',
   ],
@@ -679,7 +683,7 @@ for (let p of places) {
     p.words += ' 食品学院A楼 食品A'
   }
   if (p.id === 'b30') {
-    p.pose = [...inGym(-56.14, -17.67), 35, ...inGym(1.07, -63.45), 6, 48]
+    p.pose = [...sportsView(-38.61, 31, -3.04), ...sportsView(-1.31, 6.27, -61.43), 44]
     p.words += ' 室内恒温游泳馆 室内泳池 泳馆'
   }
   if (p.id === 'b169') p.words += ' 泵站 示范园'

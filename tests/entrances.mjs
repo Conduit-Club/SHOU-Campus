@@ -16,7 +16,6 @@ const life = facing(-306.55, 52.54, Math.PI / 2)
 const moon = facing(-278.89, 14.1, (3 * Math.PI) / 4)
 const nutrition = facing(-354.68, 91.36, Math.PI)
 const north = facing(104.24, 159.69, Math.PI)
-const gym = (u, v) => inGym(-43.57 - v, 24.39 + u)
 const suyou = facing(-1.299, 177.243, -0.02245)
 const gardenNorth = facing(95.45, 124.7226, Math.PI)
 
@@ -33,9 +32,24 @@ const routes = [
   ['Office wing', (u, v) => atCivic(17.73 - u, 8.42 - v), 14.86, -3.15, 2, 0.363, 1.835, 6.1],
   ['Quadrant end door', (u, v) => atCivic(-11.47 + v, -16.82 - u), 13.89, 1.4, 2, 0.363, 1.24, 3.23],
   ['Ocean science tower', (x, z) => atOcean(0.635 + x, 21.78 + z), 14.72, 1.68, 3, 0.503, 7.76, 4.88],
-  ['Gym', gym, 12.3, 1.26, 4, 0.643, 7.23, 4.13],
-  ['Gallery facing pool', (u, v) => inGym(-1.64 - u, -27.51 - v), 8.1, 1.27, 4, 0.643, 4.765, 2.44],
-  ['Gallery back', (u, v) => inGym(-1.64 + u, 50.33 + v), 7.7, 1.26, 4, 0.643, 4.765, 3.27],
+  ...[14.08, 22.1, 30.12, 38.14].map((z, i) => [
+    'Gym west ' + i,
+    (u, v) => inGym(-40.96 - v, z + u),
+    11.34,
+    1.18,
+    4,
+    0.643,
+    3.47,
+    1.48,
+  ]),
+  ...[
+    [-21.43, 5.61],
+    [-9.84, 3.54],
+    [2.22, 3.54],
+    [13.84, 5.61],
+  ].map(([z, w], i) => ['Gym east ' + i, (u, v) => inGym(45.58 + v, z - u), 4.15, 1.23, 3, 0.503, w / 2, 1.985]),
+  ['Gallery back', (u, v) => inGym(1.24 + u, 55.59 + v), 6.51, 1.26, 4, 0.643, 3.985, 2.51],
+  ['Gym annex', (u, v) => inGym(16.16 + u, 50.2 + v), 4.18, 1.11, 3, 0.503, 1.537, 1.38],
   ['First teaching north', north, 10.93, 2.16, 6, 0.923, 5.31, 3.84],
   ['Round hall south', facing(110.14, 178.46), 11.67, 1.5, 6, 0.923, 3.04, 2.73],
   ['South west', facing(137.5, 182.18), 8.11, 1.36, 6, 0.923, 3.11, 2.06],
@@ -433,6 +447,52 @@ function checkSpectators(walker, { west, half, front, world, seating }) {
   }
 }
 
+// The three exterior steps face both the forecourt and the pool.
+// Cross the corner on the diagonal as well as on both main axes.
+function gymProfiles(probe) {
+  for (const [i, h] of [0.503, 0.363, 0.223].entries()) {
+    const d = i * 0.38 - 0.19
+    for (const v of [-23.6, -17.49, -11.6]) probe(inGym(-6.48 - d, v), h, 'Colonnade ' + v)
+    for (const u of [-5.3, -0.8, 1.15]) probe(inGym(u, -27.65 - d), h, 'Gallery end ' + u)
+    probe(inGym(-6.48 - d, -27.65 - d), h, 'Corner ' + i)
+  }
+}
+
+function checkGym(walker) {
+  gymProfiles(([x, z], h, t) => close(walker.at(x, z), h, t))
+  walk(walker, inGym(-14.48, -35.65), inGym(-4.48, -25.65), 0.503, 'Cross the corner')
+  for (const v of [-23.6, -17.49, -11.6]) {
+    walk(walker, inGym(-17, v), inGym(1.48, v), 0.503, 'To gym entrance')
+    walk(walker, inGym(1.48, v), inGym(-17, v), 0.083, 'Out from colonnade')
+  }
+  for (const s of [-0.41, 0, 0.41]) {
+    const x = 1.15 + s
+    for (let i = 0; i < 2; i++) {
+      const a = -9.21 + i * 6.075
+      for (let j = 0; j < 14; j++)
+        close(walker.at(...inGym(x, a + (j + 0.5) * 0.347)), 0.503 + (14 * i + j + 1) * 0.154, 'Gym upper steps')
+    }
+    const path = [
+      [x, -32.37, 0.083],
+      [x, -11.7, 0.503],
+      [x, -3.96, 2.659],
+      [x, 2.05, 4.815],
+    ]
+    assert(walker.teleport(...inGym(x, -32.37), ...inGym(x, -11.7)))
+    walker.north()
+    for (const [u, v, y] of [...path.slice(1), ...path.slice(0, -1).reverse()])
+      advance(walker, inGym(u, v), y, 'Upper hall from pool lane')
+  }
+  for (const [u, v] of [
+    [1.15, 3.15],
+    [-2.52, -14.54],
+    [0.006, -6.14],
+    [2.3, 0.43],
+    [-42.15, 26.11],
+  ])
+    assert.equal(walker.at(...inGym(u, v)), null, 'Gym rail or pier ' + [u, v])
+}
+
 // The same two flights turn through a right angle. Sample both arms
 // independently, including the level space between the flights.
 function poolProfiles(probe) {
@@ -700,8 +760,6 @@ export function checkEntrances(walker, layout) {
   for (const [name, at, side, start, front, run, count, top, base = 0.083] of [
     ['Life sciences', life, -1, 6.09, 6.57, 4.5, 1, 0.443],
     ['Nutrition', nutrition, -1, 2.79, 3.37, 4.5, 1, 0.443],
-    ['Gym south', gym, 1, 7.23, 4.13, 7, 1, 0.643],
-    ['Gym north', gym, -1, 7.23, 4.13, 7, 1, 0.643],
     ['First', north, 1, 5.31, 3.84, 5.3, 2, 0.923],
     ['Suyou', suyou, -1, 3.25, 3.02, 7.5, 1, 0.683],
     ['Marine west', facing(-14.28, -140.28, -Math.PI / 2), -1, 5.31, 9.92, 4.5, 1, 0.443],
@@ -722,6 +780,7 @@ export function checkEntrances(walker, layout) {
     walk(walker, p(length + 0.44), p(-0.65), top, name + ' ramp uphill')
     walk(walker, p(-0.65), p(length + 0.44), base, name + ' ramp downhill')
   }
+  checkGym(walker)
   checkPool(walker)
   sections += 3
   const ramp = padApproach(8.47)
@@ -866,6 +925,7 @@ export function checkEntranceMeshes(walker, layout, nodes) {
     if (!slope || d === 1.085) continue
     for (const t of [-0.46, 0, 0.46]) check([x + w * t * Math.cos(yaw), z - w * t * Math.sin(yaw)], 'Ramp')
   }
+  gymProfiles((p, _, name) => check(p, name))
   poolProfiles((p, _, name) => check(p, name))
   for (const r of [5.01, 4.7, 4.33]) check(padApproach(r), 'Curved tread')
   for (let i = 0; i < 9; i++) check([377.3 - (i + 0.5) * 0.57, -130.6], 'Theatre fan')

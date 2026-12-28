@@ -997,6 +997,32 @@ const ribs = sports
   .filter((n) => n.getName().includes('金属肋条'))
   .reduce((n, mesh) => n + mesh.getExtension('EXT_mesh_gpu_instancing').getAttribute('TRANSLATION').getCount(), 0)
 assert(ribs > 2000, 'Missing instanced gym cladding')
+// The map is X,Z. A camera needs its height between those two values.
+for (const [id, u, v] of [
+  ['gym', 0, 10],
+  ['b30', 0, -64],
+]) {
+  const [x, y, z, tx, ty, tz] = locations.places.find((p) => p.id === id).pose
+  const [a, b] = inGym(u, v)
+  assert(
+    Math.hypot(tx - a, tz - b) < 9 && ty > 1 && ty < 12 && y > 25 && Math.hypot(x - tx, z - tz) > 47,
+    id + ' framing'
+  )
+}
+const wingRoofs = points(sports, /综合体育馆 · 金属曲墙与连廊 · roof$/)
+for (const [inner, outer, h] of [
+  [-5, -45.4, 21.77],
+  [7, 46.3, 14.61],
+]) {
+  const ends = wingRoofs.filter(
+    ([x, , z]) => Math.abs((x - sportsSite.x - z + sportsSite.z) * Math.SQRT1_2 - outer) < 0.24
+  )
+  assert(ends.length && ends.every(([, y]) => Math.abs(y - h) < 0.04), 'Gym eave ' + outer)
+  const base = wingRoofs.filter(
+    ([x, , z]) => Math.abs((x - sportsSite.x - z + sportsSite.z) * Math.SQRT1_2 - inner) < 0.4
+  )
+  assert(base.length && base.every(([, y]) => h - y > 1.89 && h - y < 2.25), 'Gym roof pitch ' + inner)
+}
 // A bridge would not block pedestrians at ground level. Also check
 // the full height of the exported glass and zinc volumes.
 for (const [x, , z] of points(sports, /综合体育馆 · 金属曲墙与连廊 · /)) {

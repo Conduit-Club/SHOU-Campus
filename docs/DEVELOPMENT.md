@@ -50,7 +50,7 @@ SHOU-Campus/
 
 网页仅请求 GLB 模型。输入的校园平面数据、生成脚本和运行时场景隔离。React 管理离散交互状态，Three.js 的相机和动画在引擎内部更新。导航数据按米制近似，X 向东，Y 向上，Z 向南。室内使用各自的局部坐标。
 
-**首屏**先显示地表、校园远景和远景植被。三者共约 7.00 MB，不含 JS、天空、导航图层等。图文信息中心、学院楼、运动场、桥梁和街区按相机位置渐进加载。细节层解码完毕后才隐藏同名远景，加载失败时保留原有轮廓。俯视缩远后重新使用远景层，手机会回收不在使用的细节区。
+**首屏**先显示地表、校园远景和远景植被。三者共约 7.32 MB，不含 JS、天空、导航图层等。图文信息中心、学院楼、运动场、桥梁和街区按相机位置渐进加载。细节层解码完毕后才隐藏同名远景，加载失败时保留原有轮廓。俯视缩远后重新使用远景层，手机会回收不在使用的细节区。
 
 **植被和生活设施**以 GPU 实例存储。树冠、树干和车辆由距离筛选器切换细节。渲染与墙体截线分离，切换 LOD 不会改变门廊和步行通道的位置。移动时降低部分后处理开销，停稳后恢复。自动画质按空闲时的刷新间隔校准。不同设备的表现以实际帧时间为准。
 
@@ -67,7 +67,7 @@ SHOU-Campus/
 | 图文信息中心 | `library.js`、`tower.js`、`podium.js` |
 | 公寓、食堂、活动中心与风雨操场 | `residence.js`、`dormitory.js`、`graduate.js`、`graduate-twins.js`、`graduate-fourteen.js`、`graduate-parcels.js`、`north-housing.js`、`campus-life.js`、`service-plan.js`、`workyards.js` |
 | 上元路共享区 | `shangyuan-plan.js`、`shared.js`、`shop-windows.js` |
-| 体育场、看台和体育馆 | `sports.js`、`stands.js`、`gym.js` |
+| 体育场、看台和体育馆 | `sports.js`、`stands.js`、`gym.js`、`gym-*.js`、`natatorium.js`、`pool-steps.js` |
 | 校界、院落与场地围栏 | `campus-limit.js`、`enclosure-plan.js`、`barriers.js` |
 | 校门、过街与停车 | `gate-one.js`、`gate-six.js`、`parking.js`、`street.js` |
 | 桥梁、地面与步道 | `bridges.js`、`terrain.js`、`landmarks.js`、`paths.js`、`paving.js`、`apron-edges.js` |

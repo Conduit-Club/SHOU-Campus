@@ -34,7 +34,7 @@
 | 19 | [第四教学楼](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89488%2C30.88633%2C19&mode=explore&active=12718) | 265.5 | -59.3 | 80.6 × 79.3 | 1.02 | 40.1° | 23.6 | 100.00% | 100.00% |
 | 20 | [食品学院北楼](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89145%2C30.88797%2C19&mode=explore&active=12718) | -62.5 | -241.0 | 63.1 × 39.0 | 1.62 | 90.0° | 22.8 | 100.00% | 99.99% |
 | 21 | [水产动物营养与环境研究中心](https://livingatlas.arcgis.com/wayback/#mapCenter=121.88831%2C30.88489%2C19&mode=explore&active=12718) | -362.8 | 100.9 | 40.3 × 38.7 | 1.04 | 90.0° | 8.5 | 100.00% | 99.99% |
-| 22 | [体育馆](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89840%2C30.88517%2C19&mode=explore&active=12718) | 602.9 | 69.5 | 95.2 × 78.2 | 1.22 | 45.0° | 19.9 | 99.85% | 99.80% |
+| 22 | [体育馆](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89843%2C30.88516%2C19&mode=explore&active=12718) | 605.5 | 70.7 | 97.3 × 82.6 | 1.18 | 45.0° | 21.8 | 100.00% | 99.99% |
 | 23 | [第三教学楼](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89425%2C30.88580%2C19&mode=explore&active=12718) | 205.7 | 0.5 | 80.6 × 79.3 | 1.02 | 49.9° | 23.6 | 100.00% | 99.97% |
 | 24 | [第15小区 · B14](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89095%2C30.88977%2C19&mode=explore&active=12718) | -110.3 | -439.7 | 70.7 × 15.0 | 4.70 | 90.3° | 41.5 | 100.00% | 100.00% |
 | 25 | [第12小区 · B3、B2](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89038%2C30.88939%2C19&mode=explore&active=12718) | -164.1 | -398.0 | 48.5 × 15.0 | 3.24 | 90.6° | 43.0 | 100.00% | 100.00% |

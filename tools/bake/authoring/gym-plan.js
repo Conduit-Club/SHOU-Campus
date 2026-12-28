@@ -5,13 +5,45 @@ import { rectangle, sitePoint } from './research-plan.js'
 // gallery ends at the open court, well short of the pool building.
 export const sportsSite = { x: 595, z: 61, yaw: PI / 4 }
 export const inGym = (u, v) => sitePoint(sportsSite, u, v)
+// Roof, curved fascia and base are different outlines. Within each
+// wing the positive X axis points away from the glazed spine. The
+// roof falls towards the spine, including above the tall hall.
 export const halls = [
-  [-26.69, 24.39, 42.72, 51.56, 19.88],
-  [25.24, -3.72, 43.72, 47.58, 19.88],
+  {
+    west: true,
+    inner: 2.91,
+    flat: 45.41,
+    flatHeight: 21.77,
+    lip: 48.12,
+    base: 40.96,
+    low: 2.68,
+    high: 50.42,
+    sill: 4.31,
+    upper: 9.23,
+    bottom: 7.21,
+    transom: 11.69,
+  },
+  {
+    west: false,
+    inner: 5.39,
+    flat: 46.36,
+    flatHeight: 14.61,
+    lip: 49.18,
+    base: 45.58,
+    low: -26.99,
+    high: 19.94,
+    sill: 3.94,
+    upper: 6.73,
+    bottom: 5.26,
+    transom: 8.81,
+  },
 ]
-export const annex = [11.38, 35.18, 15.71, 31.02, 13.94]
-export const spine = [-1.64, 11.41, 10.32, 77.84, 16.82]
-export const lobby = [-0.98, 9.65, 17.91, 19.86]
+export const annex = [12.85, 35.07, 14.92, 30.26, 11.81]
+export const spine = [1.24, 14.405, 8.3, 82.37, 15.58]
+export const centreLevel = 0.503
+export const westBays = [14.08, 22.1, 30.12, 38.14]
+export const hallSurface = (wing, x) => wing.flatHeight + (x - wing.flat) * 0.052
+
 // The ends of the natatorium flare out over the lawn. Use their widest
 // section for the overview, and the seven lower bays for walking.
 export const natatorium = [4.32, -67.89, 72.48, 35.92, 16.08]
@@ -21,12 +53,27 @@ export const poolDoor = 1.78
 export const poolLevel = 1.227
 const rings = (parts) => parts.map((p) => [rectangle(p).map(([x, z]) => inGym(x, z))])
 
-const roofs = [...halls, annex, spine]
+function wingFootprint({ west, inner, low, high, lip, base, flatHeight }, ground = false) {
+  const outer = ground ? base : lip
+  return [
+    ((west ? -1 : 1) * (inner + outer)) / 2,
+    (low + high) / 2,
+    outer - inner,
+    high - low - (ground ? 0.94 : 0),
+    flatHeight,
+  ]
+}
+const roofs = [...halls.map((h) => wingFootprint(h)), annex, spine]
 export const gymPlan = {
   geo: rings(roofs),
   heights: roofs.map((p) => p[4]),
   h: Math.max(...roofs.map((p) => p[4])),
-  groundGeo: rings([...halls.map(([x, z, w, d]) => [x, z, w - 8.92, d - 0.89]), annex, spine, lobby]),
+  groundGeo: rings([
+    ...halls.map((h) => wingFootprint(h, true)),
+    annex,
+    [1.24, 29.38, 8.3, 52.42],
+    [4.05, -11.805, 2.68, 29.95],
+  ]),
 }
 export const swimPlan = {
   geo: rings([natatorium]),
