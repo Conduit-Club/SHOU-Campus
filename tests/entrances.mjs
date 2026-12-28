@@ -263,6 +263,25 @@ export function checkEntrances(walker, layout) {
   checkTeachingBridge(walker)
   checkLowerPromenade(walker)
   checkArchive(walker)
+  // Distinguish the recesses from the outer wall, both before
+  // and after loading the cut through the detailed mesh.
+  const south = facing(18.45624, 39.45624, Math.PI / 4)
+  for (const u of [-2.04, 0, 2.04]) {
+    walk(walker, south(u, 8), south(u, -3.07), 1.057, 'South vestibule')
+    assert.equal(walker.at(...south(u, -4)), null, 'Tower doors')
+  }
+  for (const z of [49.1, 49.91, 50.72]) walk(walker, [8.1, z], [0.88, z], 1.063, 'South gallery steps')
+  for (const z of [42.83, 48.501, 48.502, 49.91, 51.318, 51.319, 57.53])
+    close(walker.at(1.31, z), 1.063, 'South gallery floor ' + z)
+  walk(walker, [1.31, 42.83], [1.31, 57.53], 1.063, 'Along the full colonnade')
+  for (const x of [36.11, 38.17]) walk(walker, [x, 36.43], [x, 28.35], 0.083, 'East return')
+  for (const [x, z] of [
+    [37.14, 29.71],
+    [2.51, 48.25],
+    [2.51, 51.57],
+    [2.51, 41.61],
+  ])
+    assert.equal(walker.at(x, z), null, 'Portico column ' + [x, z])
   for (const u of [1.5, 12.64]) assert.equal(walker.at(...atCivic(u, 5.3)), null, 'Office courtyard bed')
   walk(walker, atCivic(17.73, 10.92), atCivic(6.88, 10.92), 0.363, 'Across the shared landing')
   walk(walker, atCivic(6.88, 17.48), atCivic(13.91, 17.48), 0.363, 'Office side door')

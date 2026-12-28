@@ -1,6 +1,7 @@
 import frames from '../assets/frames.json' with { type: 'json' }
 import { plazaFlag, atFlag, dedication, inlet } from './plaza-plan.js'
-import { readingDoor, readingGlass, southDoor, librarySite } from './library-plan.js'
+import { readingDoor, readingGlass, librarySite } from './library-plan.js'
+import { southDoor, southGlass } from './library-south-plan.js'
 import { gates } from './heritage.js'
 import { biology, information, ocean, civicCourt, sitePoint } from './research-plan.js'
 import { thirdGate } from './north-courts.js'
@@ -215,10 +216,28 @@ const catalog = [
     'librarySouth',
     '图文南门',
     '图文信息中心南门',
-    [20.8, 10.65, 42.38],
-    [50.1, 16.3, 70.43, 17.53, 5.03, 42.31, 42],
-    libraryApproach(southDoor, 14.65, 2.88),
+    [18.46, 10.65, 39.46],
+    [49.84, 17.61, 69.81, 18.46, 6.03, 39.46, 42],
+    libraryApproach(southDoor, 15.71, 3.48, southGlass),
     '图书馆南门 图文南侧入口',
+  ],
+  [
+    'readingGallery',
+    '图文南翼柱廊',
+    '图文信息中心南翼柱廊',
+    [2.72, 6.47, 49.91],
+    [25.66, 11.81, 59.41, 3.31, 3.81, 50.06, 43],
+    [13.69, 49.91, -0.23, 49.91, 3.51],
+    '图书馆南翼 阅览厅柱廊 五跨柱廊',
+  ],
+  [
+    'readingReturn',
+    '图文东翼门廊',
+    '图文信息中心东翼门廊',
+    [37.14, 6.47, 29.89],
+    [49.76, 12.26, 51.13, 35.41, 4.66, 28.22, 43],
+    [36.11, 41.89, 36.11, 27.53, 3.21],
+    '图文东侧门廊 图书馆东翼 楼梯间',
   ],
   [
     'libraryNorth',

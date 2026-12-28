@@ -1,4 +1,6 @@
 import { PI, arc, inside, offset } from './geometry.js'
+import { entry, librarySite, mainStairs } from './library-plan.js'
+import { atSouth, southStairs } from './library-south-plan.js'
 import { square } from '../../../src/engine/navigation/plaza.js'
 import { rectangle, sitePoint } from './research-plan.js'
 
@@ -220,12 +222,19 @@ export function libraryApron(p) {
 export const lowerStair = { x: 22.53, width: 2.08, head: -31.31, end: -21.13 }
 const { x, width, head, end } = lowerStair
 export const stairOpening = rectangle([x, (head + end) / 2, width + 0.12, end - head + 0.12])
+// Close the end of the fan with the same radial edge as the actual
+// treads. Include half the stone border in the planter setback.
+export const mainReturn = (r) =>
+  sitePoint(librarySite, ...sitePoint({ x: entry.x, z: entry.z, yaw: entry.angle - mainStairs[0].half }, -0.09, r))
 export const eastBed = [
-  [43.39, 9.33],
-  [48.47, 8.34],
-  [50.19, 10.23],
-  [50.25, 16.38],
-  [48.07, 17.59],
+  mainReturn(26.3),
+  mainReturn(mainStairs[0].radius + 0.032),
+  [50.55, 8.09],
+  [53.96, 10.23],
+  [53.96, 26.17],
+  [51.16, 26.17],
+  [51.16, 16.84],
+  [47.53, 16.84],
   [47.48, 14.91],
   [44.04, 14.89],
 ]
@@ -237,15 +246,57 @@ export const southBeds = [
 ]
 export const gardenBeds = [
   ...southBeds,
-  [-0.82, 60.9, 2.57, 17.76],
+  [3.975, 64.03, 2.49, 11.84],
+  [3.89, 54.77, 2.29, 6.71],
+  [3.89, 45.15, 2.29, 6.56],
+
   [19.94, -27.45, 3.04, 31.79],
   [23.14, -38.66, 3.36, 9.37],
   [22.47, -16.34, 2.02, 9.55],
-  [43.58, 30.86, 4.32, 7.44],
+
   // The return below the short north wall is a complete planter,
   // not an extra row of stalls on the way to the reading entrance.
   [-31.635, -34.744, 4.18, 39.152],
   [-33.04, -57.81, 13.13, 6.98],
+]
+// Stone edging turns along both walls and opens just outside
+// the two splayed ends of the eight south entrance treads.
+const endCap = (side, step) => {
+  const [, v, w, d] = step
+  return sitePoint(librarySite, ...atSouth(side * (w / 2 + 0.075), v + d / 2))
+}
+export const portalBeds = [
+  [
+    [5.04, 42.06],
+    [15.41, 42.06],
+    endCap(-1, southStairs.at(-1)),
+    endCap(-1, southStairs[0]),
+    [16.23, 45.81],
+    [5.04, 45.11],
+  ],
+  [
+    [21.53, 36.91],
+    [21.53, 29.89],
+    [32.87, 29.89],
+    [32.26, 31.06],
+    [23.94, 32.13],
+    [24.43, 37.42],
+    endCap(1, southStairs[0]),
+    endCap(1, southStairs.at(-1)),
+  ],
+  // One continuous curb around the projecting end of the stairwell.
+  [
+    [41.28, 29.88],
+    [47.6, 29.88],
+    [47.6, 25.75],
+    [51.19, 25.75],
+    [51.19, 26.19],
+    [51.79, 26.19],
+    [51.79, 30.64],
+    [48.01, 30.64],
+    [48.01, 35.38],
+    [41.28, 35.38],
+  ],
 ]
 export const arcLawn = [
   ...arc(-6.34, 37.45, 30.37, -1.157, -0.105, 26),
@@ -279,9 +330,14 @@ export const libraryTrees = [
   [46.57, 12.56, 0, 4.04, 0.85],
   [48.53, 10.68, 0, 3.67, 0.88],
   [45.12, 10.52, 6, 1.51],
-  [43.15, 30.02, 0, 4.19, 0.88],
-  [44.81, 32.97, 6, 1.79],
+  [43.22, 33.02, 0, 3.46, 0.79],
+  [46.86, 32.49, 6, 1.79],
   [49.39, 13.4, 6, 1.34],
+  [50.98, 11.91, 6, 2.21],
+  [51.83, 14.69, 6, 2.35],
+  [52.73, 17.59, 6, 1.53],
+  [52.76, 24.7, 6, 1.48],
+  [50.45, 28.16, 6, 1.37],
   ...Array.from({ length: 19 }, (_, i) => [
     24.26,
     -31.09 + i * 0.825,
@@ -316,6 +372,7 @@ export const libraryTrees = [
 ]
 const terraces = [terraceOpening, longBed]
 const gardens = [
+  ...portalBeds,
   arcLawn,
   eastBed,
   stairOpening,

@@ -561,6 +561,14 @@ export function streetLife({ mats, layout, edges, forest }) {
       add(...fromStreet([u, edgeOfRoad(u) - 2.72]), streetFrame[2] - Math.atan2(2.21, 5.01), 0.096)
     }
   }
+  // Loose bicycles on the building side of the large lawn in
+  // DJI_0180. Leave the path from the lake and both side aisles clear.
+  for (const x of [
+    11.96, 12.86, 13.84, 14.78, 15.79, 18.63, 19.54, 20.53, 21.46, 22.29, 23.29, 25.85, 26.81, 27.71,
+  ]) {
+    const z = 55.29 + 0.126 * Math.cos(x * 4.31)
+    if (clear(x, z)) cycles.push([x, z, -0.108 + 0.153 * Math.sin(x * 2.64), 0.08])
+  }
   // Open bicycle parking in DJI_0047. Leave the three steps and
   // the clear line to the centre pair of doors free of bikes.
   for (const [u, v, n] of [

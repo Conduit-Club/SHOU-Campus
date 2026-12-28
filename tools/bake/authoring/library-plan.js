@@ -1,5 +1,18 @@
 import { PI, D, arc } from './geometry.js'
-import { oct } from './details.js'
+import {
+  towerPlan,
+  lantern,
+  towerFoot,
+  podiumPlan,
+  podiumFoot,
+  protectSouth,
+  southDoor,
+  southStairs,
+  portico,
+  porticoStairs,
+  galleryDeck,
+  galleryTop,
+} from './library-south-plan.js'
 import { HEIGHT } from './tower.js'
 import { rectangle, sitePoint } from './research-plan.js'
 
@@ -27,26 +40,6 @@ export const readingPlan = [
   [-78.98, 31.35],
   [-87.1, 31.35],
 ]
-export const podiumPlan = [
-  [-39, -13.6],
-  [-11.4, -13.6],
-  [-11.4, -42.6],
-  [1, -42.6],
-  [1, -23.3],
-  [8.8, -23.3],
-  [23.96, -8.3],
-  [23.96, 7.1],
-  [44, 7.1],
-  [44, 13.4],
-  [12.4, 13.4],
-  [12.4, 43.13],
-  [7.95, 43.13],
-  [7.95, 28.15],
-  [-36.37, 28.15],
-  [-36.37, 12.8],
-  [-39, 12.8],
-]
-
 const world = ([u, v]) => [librarySite.x - v, librarySite.z + u]
 const corner = (x, z, r, a, b, steps = 24) => [[x, z], ...arc(x, z, r, a, b, steps)]
 const entrance = (radius) => corner(entry.x, entry.z, radius, -PI, -PI / 2)
@@ -55,7 +48,6 @@ const readingBay = [
   rectangle([11.45, 36.55, 5.57, 15.53]),
   rectangle([36.66, 11.34, 15.53, 5.57]),
 ]
-const tower = oct(15.93, 10.12)
 const wings = [readingPlan, podiumPlan, ...readingBay]
 const history = rectangle([-20.62, 49.25, 22.82, 65.74])
 // Preserve the road beneath the span and the recess up to the glass
@@ -130,21 +122,6 @@ export const readingReturn = {
   z: -59.35,
   top: libraryBase + readingStairs.at(-1)[0],
 }
-// Follow the diagonal itself. A rounded rotation at the edge of the
-// podium used to put the glazing behind the masonry at one end.
-const [se, sw] = podiumPlan.slice(5, 7)
-export const southDoor = {
-  x: (se[0] + sw[0]) / 2,
-  z: (se[1] + sw[1]) / 2,
-  yaw: Math.atan2(sw[1] - se[1], se[0] - sw[0]),
-}
-export const southStairs = Array.from({ length: 4 }, (_, i) => [
-  0,
-  1.78,
-  10.93 - i * 0.36,
-  5.57 - i * 0.82,
-  0.213 + i * 0.14,
-])
 // The upper gallery returns across the same plan as the moon gate.
 // Only the last riser reaches it. Do not register the west span as
 // ground-level treads or walking through the portal would jump 6 m.
@@ -186,10 +163,23 @@ export const libraryPlan = {
     ]),
     ...readingStairs.map(([y, outline]) => [libraryBase + y, outline.map(([u, v]) => world(atReading(u, v)))]),
     ...rectangularSteps(southDoor, southStairs),
+    ...rectangularSteps(portico, porticoStairs.slice(0, -1)),
+    [galleryTop + libraryBase, galleryDeck.map(([u, v]) => world(sitePoint(portico, u, v)))],
     ...rectangularSteps({ x: -20.62, z: 0, yaw: 0 }, archiveStairs),
   ],
-  geo: polygons([tower, history, ...wings, entrance(entry.radius)]),
-  heights: [HEIGHT, 14.97, 11.95, 11.66, 10.54, 11.13, 11.13, 11.25],
+  geo: polygons([towerPlan, history, ...wings, entrance(entry.radius), rectangle(lantern)]),
+  heights: [HEIGHT, 14.97, 11.95, 11.66, 10.54, 11.13, 11.13, 11.25, 15.62],
   h: HEIGHT,
-  groundGeo: polygons([tower, ...supports, ...mainDoors, vestibule, ...wings, entrance(24.66)]),
+  groundGeo: polygons([
+    towerFoot,
+    ...protectSouth,
+    ...supports,
+    ...mainDoors,
+    vestibule,
+    readingPlan,
+    podiumFoot,
+    ...readingBay,
+    entrance(24.66),
+    rectangle(lantern),
+  ]),
 }

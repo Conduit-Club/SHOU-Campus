@@ -1,6 +1,8 @@
 import { PI, rng, tint } from './geometry.js'
+import { towerFoot } from './library-south-plan.js'
 import { C } from './materials.js'
-import { sides, quarterTurns, oct, windows, keyGrid } from './details.js'
+import { sides, quarterTurns, oct, windows } from './details.js'
+import { libraryScreen } from './library-lantern.js'
 
 // SHOU's construction report gives a height of 60 m and 12 tower floors.
 export const HEIGHT = 60
@@ -11,7 +13,8 @@ export function tower(g) {
   const box = (...args) => g.box(...args)
   const slab = (y, h, r, k, col, m = 'stone') => g.prism(m, oct(r, k), y, h, col)
   g.group('主塔 · 八角形主体', () => {
-    slab(0.15, 42.55, 15.93, 10.12, C.brick, 'brick')
+    g.prism('brick', towerFoot, 0.15, 4.21, C.brick)
+    slab(4.36, 38.34, 15.93, 10.12, C.brick, 'brick')
     slab(42.55, 0.64, 16.14, 10.32, C.sand)
     slab(43.11, 7.85, 14.02, 10.08, C.sand)
     slab(50.89, 0.24, 14.16, 10.04, C.alu, 'metal')
@@ -22,6 +25,10 @@ export function tower(g) {
     g.frame(0, 0, angle, () => {
       g.group('主塔 · 竖向窗带', () => {
         const z = 16.24
+        // The curtain wall stops above the two low wings. Otherwise
+        // its lower mullions would cut through the end of the gallery.
+        const podium = i === 1 || i === 2
+        const low = podium ? 8.79 : 1
         for (const s of sides) {
           box('brick', s * 8.23, 0.21, 16.13, 3.78, 42.35, 0.83, C.brick)
           box('stone', s * 8.23, 42.56, 16.17, 3.8, 0.65, 0.94, C.sand)
@@ -37,19 +44,22 @@ export function tower(g) {
         box('stone', 0, 39.6, 16.42, 13.38, 0.14, 0.58, C.stone)
         for (let j = 0; j < 4; j++) {
           let a = (j - 1.5) * 3.235
-          box('metal', a, 1.0, z, 3.14, 37.09, 0.23, 0x1a2931)
+          box('metal', a, low, z, 3.14, 38.09 - low, 0.23, 0x1a2931)
           for (let k = 0; k < 9; k++) {
+            const warm = rand() < 0.28,
+              light = 0.83 + 0.5 * rand()
+            if (podium && k < 2) continue
             const y = 2.35 + k * 4.0
             const h = k === 8 ? 3.38 : 3.96
             box(
-              rand() < 0.28 ? 'glassWarm' : 'glass',
+              warm ? 'glassWarm' : 'glass',
               a,
               y,
               z + 0.19,
               2.935,
               h,
               0.18,
-              tint(k % 2 ? C.glass : 0x527381, 0.83 + 0.5 * rand())
+              tint(k % 2 ? C.glass : 0x527381, light)
             )
             box('solid', a, y + 0.04, z + 0.295, 2.89, 0.53, 0.052, 0xb7bcb6)
             box('glass', a, y + 0.51, z + 0.28, 2.9, 0.32, 0.055, 0x344857)
@@ -65,8 +75,8 @@ export function tower(g) {
             for (let s of sides) box('metal', a + s * 1.468, y + h - 0.48, z + 0.525, 0.105, 0.45, 0.59, C.bars)
           }
           for (let s of sides) {
-            box('metal', a + s * 1.488, 1.0, z + 0.49, 0.135, 37.15, 0.54, 0x20252b)
-            box('metal', a + s * 1.508, 1.0, z + 0.73, 0.046, 37.15, 0.065, 0x59564f)
+            box('metal', a + s * 1.488, low, z + 0.49, 0.135, 38.15 - low, 0.54, 0x20252b)
+            box('metal', a + s * 1.508, low, z + 0.73, 0.046, 38.15 - low, 0.065, 0x59564f)
           }
           windows(g, a, 40.06, 16.02, 2.88, 2.57, 2, {
             tone: C.teal,
@@ -132,21 +142,30 @@ export function tower(g) {
       g.frame(0, 0, PI / 4, () => {
         g.group('主塔 · 切角与石饰', () => {
           const z = 18.62
-          box('stone', 0, 0.25, z - 0.17, 8.68, 42.79, 0.51, C.sand)
+          const base = i === 1 ? 8.29 : 0.25
+          box('stone', 0, base, z - 0.17, 8.68, 43.04 - base, 0.51, C.sand)
           for (let s of sides) {
             box('stone', s * 3.92, 0.22, z + 0.14, 0.57, 42.8, 0.52, C.stone)
             box('solid', s * 3.62, 0.3, z + 0.32, 0.08, 42.86, 0.14, C.trim)
           }
-          windows(g, 0, 6, z + 0.195, 5.27, 31.63, 5, { tone: C.teal, bar: 0.06, border: 0.13, transom: 0 })
-          for (let k = 0; k < 16; k++) box('metal', 0, 6.8 + k * 1.93, z + 0.34, 5.27, 0.062, 0.17, C.bars)
+          const sill = i === 1 ? 8.31 : 6
+          windows(g, 0, sill, z + 0.195, 5.27, 37.63 - sill, 5, {
+            tone: C.teal,
+            bar: 0.06,
+            border: 0.13,
+            transom: 0,
+          })
+          for (let k = i === 1 ? 1 : 0; k < 16; k++)
+            box('metal', 0, 6.8 + k * 1.93, z + 0.34, 5.27, 0.062, 0.17, C.bars)
           box('brick', 0, 11.71, z + 0.61, 4.16, 24.14, 0.58, 0x796d61)
           box('stone', 0, 35.81, z + 0.58, 4.24, 0.15, 0.75, C.stone)
           box('stone', 0, 12.08, z + 0.92, 0.21, 20.25, 0.13, C.stone)
           box('stone', 0, 31.72, z + 1.04, 1.94, 2.25, 0.2, C.sand)
           box('stone', 0, 31.91, z + 1.17, 1.6, 1.9, 0.08, C.stone)
-          box('stone', 0, 10.14, z + 0.76, 4.21, 1.73, 0.33, C.sand)
-          box('solid', 0, 10.08, z + 0.97, 3.38, 1.49, 0.1, C.bronze)
-          keyGrid(g, 0, 10.07, z + 1.08, 3.41, 1.54, 4, 0.09, C.stone)
+          const grille = i === 1 ? 8.35 : 9.18
+          box('solid', 0, grille, z + 0.77, 3.86, 11.57 - grille, 0.16, C.bronze)
+          libraryScreen(g, 0, grille + 0.04, z + 0.96, 3.86, 11.48 - grille, 3, i === 1 ? 3 : 2)
+          for (const s of sides) box('stone', s * 1.98, grille, z + 0.9, 0.154, 11.66 - grille, 0.27, C.stone)
           box('stone', 0, 11.62, z + 0.88, 4.45, 0.33, 0.55, C.sand)
           box('stone', 0, 38.73, z + 0.21, 3.21, 3.51, 0.23, C.trim)
           windows(g, 0, 39.06, z + 0.4, 2.59, 2.9, 2, { tone: C.teal, bar: 0.07, transom: 0.55 })

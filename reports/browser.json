@@ -27,6 +27,8 @@
     "生命学院D楼 resolves to b56",
     "水产与生命学院E楼 resolves to b21",
     "图书馆南门 resolves to librarySouth",
+    "图文南翼柱廊 resolves to readingGallery",
+    "图文东翼门廊 resolves to readingReturn",
     "图文北门 resolves to libraryNorth",
     "校史馆外楼梯 resolves to archiveStair",
     "C楼月洞门 resolves to cMoon",
@@ -403,28 +405,28 @@
         "/models/campus/bridges.glb",
         "/models/campus/sports.glb",
         "/models/campus/housing.glb",
-        "/models/campus/sports.glb",
-        "/models/campus/landmark.glb",
         "/models/campus/housing.glb",
         "/models/campus/landmark.glb",
+        "/models/campus/landmark.glb",
+        "/models/campus/sports.glb",
         "/models/campus/sports.glb",
         "/models/campus/landmark.glb",
         "/models/campus/district.glb",
         "/models/campus/sports.glb",
-        "/models/campus/district.glb",
-        "/models/campus/housing.glb",
-        "/models/campus/landmark.glb",
-        "/models/campus/housing.glb",
-        "/models/campus/landmark.glb",
-        "/models/campus/sports.glb",
-        "/models/campus/district.glb",
         "/models/campus/landmark.glb",
         "/models/campus/sports.glb",
         "/models/campus/landmark.glb",
         "/models/campus/housing.glb",
         "/models/campus/district.glb",
         "/models/campus/landmark.glb",
-        "/models/campus/bridges.glb"
+        "/models/campus/landmark.glb",
+        "/models/campus/sports.glb",
+        "/models/campus/landmark.glb",
+        "/models/campus/housing.glb",
+        "/models/campus/district.glb",
+        "/models/campus/landmark.glb",
+        "/models/campus/bridges.glb",
+        "/models/campus/academics.glb"
       ]
     }
   ],
@@ -524,7 +526,7 @@
       "id": "first101",
       "valid": true,
       "cameras": 3,
-      "moved": 3,
+      "moved": 2,
       "errors": 0,
       "geometries": 28,
       "textures": 7
@@ -551,7 +553,7 @@
       "id": "centreWalk",
       "valid": true,
       "cameras": 2,
-      "moved": 2,
+      "moved": 1,
       "errors": 0,
       "geometries": 22,
       "textures": 14
@@ -560,7 +562,7 @@
       "id": "service",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 28,
       "textures": 7
@@ -569,7 +571,7 @@
       "id": "lounge",
       "valid": true,
       "cameras": 2,
-      "moved": 2,
+      "moved": 1,
       "errors": 0,
       "geometries": 18,
       "textures": 13
@@ -587,7 +589,7 @@
       "id": "centre102",
       "valid": true,
       "cameras": 2,
-      "moved": 2,
+      "moved": 1,
       "errors": 0,
       "geometries": 25,
       "textures": 7
@@ -731,7 +733,7 @@
       "id": "fourPass",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 15,
       "textures": 7
@@ -740,7 +742,7 @@
       "id": "fourLanding",
       "valid": true,
       "cameras": 2,
-      "moved": 2,
+      "moved": 1,
       "errors": 0,
       "geometries": 16,
       "textures": 8
@@ -956,7 +958,7 @@
       "id": "aquatic101",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 19,
       "textures": 7
@@ -992,7 +994,7 @@
       "id": "original",
       "valid": true,
       "cameras": 2,
-      "moved": 2,
+      "moved": 1,
       "errors": 0,
       "geometries": 20,
       "textures": 8
@@ -1244,7 +1246,7 @@
       "id": "sdju",
       "valid": true,
       "cameras": 2,
-      "moved": 2,
+      "moved": 1,
       "errors": 0,
       "geometries": 14,
       "textures": 7
@@ -1380,6 +1382,20 @@
     [
       "librarySouth",
       "librarySouth",
+      null,
+      true,
+      0
+    ],
+    [
+      "readingGallery",
+      "readingGallery",
+      null,
+      true,
+      0
+    ],
+    [
+      "readingReturn",
+      "readingReturn",
       null,
       true,
       0

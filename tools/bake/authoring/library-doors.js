@@ -1,7 +1,5 @@
-import { C } from './materials.js'
 import { sides, windows } from './details.js'
 import { PI } from './geometry.js'
-import { southDoor, southStairs } from './library-plan.js'
 
 const metal = 0x474c50
 // The library is a standalone Build. Keep each pair of door leaves
@@ -44,32 +42,4 @@ export function mainVestibule(g) {
   windows(g, 0, 3.65, 26.57, 6.39, 0.95, 3, { transom: 0, warm: 0, bar: 0.068, tone: 0x556872 })
   g.box('metal', 0, 4.564, 25.84, 6.67, 0.13, 1.92, 0x585b5b)
   g.box('metal', 0, 3.557, 26.57, 6.48, 0.17, 0.31, metal)
-}
-
-export function southEntrance(g) {
-  const { x, z, yaw } = southDoor
-  g.frame(x, z, yaw, () => {
-    windows(g, 0, 0.64, 0.118, 10.94, 8.27, 7, { tone: C.teal, transom: 0.54, bar: 0.081 })
-    for (const s of sides) {
-      // Two light piers and dark side bays either side of the canopy.
-      g.box('brick', s * 7.85, 0.11, 0.042, 4.68, 9.87, 0.29, C.coal)
-      g.box('stone', s * 5.67, 0.09, 0.192, 0.49, 9.43, 0.57, C.stone)
-      g.box('stone', s * 7.91, 0.09, 0.22, 4.18, 0.62, 0.24, C.stone)
-      g.box('stone', s * 5.27, 0.09, 0.3, 0.14, 4.13, 0.36, C.sand)
-      g.frame(s * 5.84, 1.42, 0, () => {
-        g.beam('metal', [0, 3.18, -1.12], [0, 4.245, 1.18], 0.091, 0.13, metal)
-      })
-    }
-    g.box('stone', 0, 8.94, 0.18, 11.78, 0.61, 0.63, C.sand)
-    g.box('stone', 0, 4.41, 0.25, 11.47, 0.315, 0.51, C.stone)
-    g.box('metal', 0, 4.216, 1.68, 12.31, 0.184, 3.54, 0x7b8181)
-    g.box('metal', 0, 4.396, 3.41, 12.46, 0.18, 0.23, 0xabb3b2)
-    for (let j = -4; j <= 4; j++) g.box('metal', j * 1.383, 4.154, 1.82, 0.087, 0.118, 3.25, 0x626969)
-    libraryDoors(g, 0, 0.633, 0.314, 6.76, 3, 2.72)
-    g.box('metal', 0, 3.37, 0.28, 10.87, 0.13, 0.27, metal)
-    for (const [u, v, w, d, top] of southStairs) {
-      g.box('stone', u, 0.052, v, w, top - 0.052, d, 0xb7b2a8)
-      g.box('solid', u, top - 0.046, v + d / 2 + 0.006, w, 0.046, 0.013, 0xe1dbcf)
-    }
-  })
 }

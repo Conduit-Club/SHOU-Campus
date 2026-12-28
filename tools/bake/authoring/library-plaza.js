@@ -12,6 +12,7 @@ import {
   dedication,
   gardenBeds,
   southBeds,
+  portalBeds,
   arcLawn,
   archiveWalk,
   archiveWidth,
@@ -307,14 +308,26 @@ function wingGardens(g) {
   }
   for (const x of [15.82, 21.16, 26.49]) lowHedge(g, x, 57.14, 5.14, 0.14)
   lowHedge(g, 38.72, 62.46, 10.74, 0.14, false, PI / 2)
-  lowHedge(g, -0.31, 60.88, 16.67, 0.14, false, PI / 2)
+  lowHedge(g, 4.64, 64.09, 11.34, 0.14, false, PI / 2)
+  for (const z of [54.84, 45.01]) lowHedge(g, 4.54, z, 6.29, 0.14, false, PI / 2)
+  for (const bed of portalBeds) {
+    g.prism('stone', bed, 0.038, 0.124, 0xc1b6a4, 'garden', 0x808f42)
+    g.strip('stone', bed, 0.148, 0.189, 0xd0c7b7, true)
+    g.guard(...bed, bed[0])
+  }
+  lowHedge(g, 9.58, 44.53, 9.27, 0.16, false, -0.061)
+  lowHedge(g, 15.53, 44.03, 2.35, 0.16, false, -0.574)
+  lowHedge(g, 22.87, 35.08, 5.51, 0.16, false, PI / 2)
+  lowHedge(g, 27.37, 30.84, 8.66, 0.16, false, 0.073)
   for (const z of [-38.81, -31.31, -23.81, -16.31]) lowHedge(g, 20.75, z, 7.46, 0.14, false, PI / 2)
   for (const x of [21.92, 22.73, 23.54, 24.35]) lowHedge(g, x, -38.62, 8.46, 0.14, false, PI / 2)
   g.prism('stone', eastBed, 0.018, 0.438, 0xb9b3a4, 'garden', 0x77904e)
   g.strip('stone', eastBed, 0.18, 0.48, 0xc6bdac, true)
   g.gateBlock(45.71, 12.19, 6.23, 5.16)
-  lowHedge(g, 42.04, 30.84, 6.81, 0.14, false, PI / 2)
+  lowHedge(g, 42.04, 32.65, 4.51, 0.14, false, PI / 2)
   g.guard(...eastBed, eastBed[0])
+  g.gateBlock(44.54, 32.61, 6.35, 5.12)
+  g.gateBlock(49.59, 28.11, 3.72, 4.04)
   for (const z of [-20.15, -29.85, -39.55, -49.25]) lowHedge(g, -33.12, z, 9.64, 0.14, false, PI / 2)
   for (const x of [-32.41, -36.28]) lowHedge(g, x, -57.17, 5.46, 0.14, false, PI / 2)
   lowHedge(g, -34.45, -60.39, 5.97, 0.14)

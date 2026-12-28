@@ -1,9 +1,12 @@
 import { PI, D, cos, sin, lerp, offset } from './geometry.js'
 import { C, signMaterial, sign } from './materials.js'
-import { windows, keyGrid, sides, parapet, plantPot, skylight } from './details.js'
-import { mainVestibule, southEntrance } from './library-doors.js'
+import { windows, sides, plantPot, skylight } from './details.js'
+import { mainVestibule } from './library-doors.js'
+import { stairLantern } from './library-lantern.js'
+import { southEntrance } from './library-south.js'
 import { fanLights, podiumLights } from './library-roof.js'
-import { entry, podiumPlan, mainStairs } from './library-plan.js'
+import { entry, mainStairs } from './library-plan.js'
+import { podiumPlan, podiumFoot } from './library-south-plan.js'
 export { entry }
 export const lobbyPoint = (u, v) => [
   entry.x + u * cos(entry.angle) + v * sin(entry.angle),
@@ -114,27 +117,7 @@ function entrance(g) {
       band('tile', 0, 4.88, 11.01, 0.62, 0x525358)
       fanLights(g)
     })
-    // The stair lantern sticks up to one side of the arc, with an open fretwork screen.
-    g.box('brick', -5.12, 0.11, -33.18, 12.22, 14.1, 18.85, C.brick)
-    g.box('stone', -5.14, 14.17, -33.12, 12.27, 0.28, 18.97, C.stone)
-    g.box('tile', -5.16, 14.41, -33.2, 11.99, 0.11, 18.61, C.zinc)
-    g.frame(-5.12, -42.62, PI, () => {
-      windows(g, 0, 2.53, 0.12, 6.18, 10.99, 4, { tone: C.teal, transom: 0.27 })
-      for (let i = 0; i < 3; i++) g.box('metal', 0, 5.57 + i * 2.16, 0.238, 6.3, 0.113, 0.32, C.bars)
-      for (let s of sides) g.box('brick', s * 4.29, 0.11, 0.14, 2.15, 14.28, 0.81, C.coal)
-      keyGrid(g, 0, 10.65, 0.52, 6.25, 2.9, 5, 0.105, 0xc5a17b)
-      for (let s of sides) g.box('stone', s * 3.1, 10.58, 0.48, 0.21, 3.01, 0.35, C.sand)
-      g.box('stone', 0, 10.56, 0.49, 6.24, 0.21, 0.35, C.sand)
-      g.box('stone', 0, 13.41, 0.49, 6.24, 0.21, 0.35, C.sand)
-    })
-    g.frame(-11.26, -36.34, -PI / 2, () => {
-      windows(g, 0.45, 2.14, 0.08, 7.74, 10.72, 4, { transom: 0.26 })
-      keyGrid(g, 0.46, 10.83, 0.25, 7.82, 2.23, 5, 0.09, 0xcfa484)
-      g.box('brick', -1.64, 1, 0.35, 1.4, 9.81, 0.78, C.brick)
-    })
-    g.box('concrete', -4.98, 14.49, -36.31, 6.02, 1.56, 7.37, C.base)
-    parapet(g, -5.12, -33.16, 12.43, 18.8, 14.49, 0.34, C.stone)
-    for (let i = 0; i < 3; i++) g.box('metal', -1.45, 14.54, -27.2 - i * 1.67, 2.99, 1.09, 1.43, C.alu)
+    stairLantern(g)
   })
 }
 function lakeArc(g) {
@@ -176,8 +159,9 @@ function lakeArc(g) {
 export function podium(g) {
   g.group('基座 · 门厅及连廊', () => {
     const plan = podiumPlan
-    g.prism('brick', plan, 0.09, 10.13, C.brick, 'tile', C.tile)
-    g.prism('stone', offset(plan, -0.052, true), 0.09, 0.75, C.stone)
+    g.prism('brick', podiumFoot, 0.09, 4.67, C.brick)
+    g.prism('brick', plan, 4.76, 5.46, C.brick, 'tile', C.tile)
+    g.prism('stone', offset(podiumFoot, -0.052, true), 0.09, 0.75, C.stone)
     for (let i = 0; i < plan.length; i++) {
       let p = plan[i],
         q = plan[(i + 1) % plan.length]
@@ -185,27 +169,6 @@ export function podium(g) {
       g.line('metal', p, q, 10.53, 0.08, 0.45, C.alu)
     }
     southEntrance(g)
-    // Two openings on the short return, followed by the low glazed
-    // bay at right angles to it. The stair tower retains a solid back.
-    g.frame(4.94, -23.3, PI, () => {
-      for (const u of [-1.45, 1.45]) windows(g, u, 1.18, 0.094, 2.16, 3.04, 2, { tone: C.teal, sill: true })
-      g.box('stone', 0, 4.46, 0.069, 7.75, 0.16, 0.42, C.stone)
-    })
-    g.frame(1.01, -26.11, PI / 2, () => {
-      windows(g, 0, 0.84, 0.117, 5.59, 3.48, 4, { tone: C.teal, transom: 0.78, warm: 0 })
-      g.box('stone', 0, 4.47, 0.118, 5.87, 0.153, 0.49, C.stone)
-      g.box('brick', 3.16, 0.09, 0.096, 0.51, 4.58, 0.438, C.coal)
-    })
-    g.frame(23.96, -0.73, PI / 2, () => {
-      for (let i = -2; i <= 2; i++) {
-        windows(g, i * 2.79, 1.37, 0.037, 1.93, 3.06, 2, { tone: C.teal })
-        windows(g, i * 2.79, 5.78, 0.037, 1.93, 3.12, 2, { tone: C.teal })
-      }
-    })
-    g.frame(32.55, 7, PI, () => {
-      windows(g, 0, 1, 0.06, 14.11, 3.14, 7, { tone: C.glass })
-      windows(g, 0, 5.09, 0.06, 14.11, 3.8, 7, { tone: C.glass })
-    })
     g.frame(-0.29, 28.17, 0, () => {
       for (let i = -3; i < 4; i++) {
         windows(g, i * 2.27, 1.26, 0.025, 1.57, 3.08, 1, { transom: 0.77, sill: true })

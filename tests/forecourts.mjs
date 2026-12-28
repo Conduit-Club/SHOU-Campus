@@ -438,7 +438,20 @@ function checkLibrary(walker, floor) {
   for (const [name, site, outer, inner, levels] of [
     ['Library fan', { x: 17.7, z: 14.95, yaw: diag }, 32, 26.4, [217, 337, 457, 577, 697, 817, 937, 1057]],
     ['Reading wing', { x: 6.33, z: -49.07, yaw: diag }, 7.11, 2.64, [230, 370, 510, 650, 790]],
-    ['Library south', { x: 20.8, z: 42.38, yaw: Math.atan2(15.16, 15) }, 6.4, 1.16, [223, 363, 503, 643]],
+    [
+      'Library south',
+      { x: 18.45624, z: 39.45624, yaw: Math.PI / 4 },
+      6.4,
+      -3.12,
+      [217, 337, 457, 577, 697, 817, 937, 1057],
+    ],
+    [
+      'Library south gallery',
+      { x: 2.72, z: 49.91, yaw: Math.PI / 2 },
+      3.5,
+      -2.12,
+      [223, 363, 503, 643, 783, 923, 1063],
+    ],
     ['Moon gate', { x: -75.47, z: 5.38, yaw: -Math.PI / 2 }, 6, 1.14, [230, 420]],
   ])
     for (const u of [-0.71, 0, 0.71]) {
@@ -465,6 +478,14 @@ function checkLibrary(walker, floor) {
 // the seam between a forecourt and the street can be easy to step over.
 function checkJoints(floor) {
   const cover = (x, z) => assert.doesNotMatch(floor(x, z).surface, softGround, 'Paving joint ' + [x, z])
+  // Follow the east edge of the entrance fan all the way along
+  // the treads and the intermediate landing. The kerb is continuous.
+  const end = { x: 17.7, z: 14.95, yaw: (102.4 * Math.PI) / 180 }
+  for (let r = 27.66; r < 31.4; r += 0.04) {
+    const point = sitePoint(end, -0.095, r)
+    const { height, surface } = floor(...point)
+    assert(surface === 'stone' && Math.abs(height - 0.48) < 0.01, 'Library fan edging at ' + point)
+  }
   // Check the parking breaks at the two ends of the archive walk
   // and both sides of the junction with Jimei Road.
   for (const z of [18.29, 29.49])
@@ -669,6 +690,8 @@ export function checkForecourts(walker, nodes, places, layout, street, markings)
   for (const [x, z] of siteTrees) assert(!inside([x, z], lifeCourt), 'Tree on the life sciences apron')
   const paths = [
     ['Library south between beds', [32.15, 74.91], [32.15, 54.54], [22.1, 43.68]],
+    ['South gallery approach', [8.01, 74.29], [8.01, 49.91], [0.9, 49.91]],
+    ['East return door', [42.19, 52.4], [37.14, 37.1], [37.14, 31.49], [36.02, 30.77], [36.02, 28.26]],
     ['Library south east return', [42, 74.91], [42, 53.47], [31.09, 52.5]],
     ['Library south west return', [6.09, 74.68], [6.09, 53.87], [25.37, 53.87]],
     ['Reading side return', [-9.1, -63.51], [-9.1, -61.91], [2.2, -61.91], [2.2, -55.88], [8.66, -51.4]],
@@ -983,6 +1006,8 @@ export function checkForecourts(walker, nodes, places, layout, street, markings)
     'heart',
     'entrance',
     'librarySouth',
+    'readingGallery',
+    'readingReturn',
     'libraryNorth',
     'archive',
     'living',
