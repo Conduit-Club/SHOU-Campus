@@ -1,4 +1,5 @@
-import { PI, offset } from './geometry.js'
+import { atBend, atNorth, bendAngle } from './track-bend-plan.js'
+import { D, PI, offset } from './geometry.js'
 import { shape } from './fabric.js'
 import { pitch } from './parking.js'
 import { sixthCourt, chargingRow, canalHedge, standHedge } from './sixth-court-plan.js'
@@ -174,6 +175,15 @@ function courtLight(g, u, v) {
 }
 
 export function sixthForecourt(g) {
+  g.group('东体育场 · 北弯停车区', () => {
+    g.frame(...atBend(15.92, -5.9), bendAngle * D, () => {
+      g.surface('pavers', shape(0, 0, 26.26, 11.24), 0.066, 0x938f80)
+      g.surface('stone', shape(-13.19, 0, 0.127, 11.35), 0.068, 0xada997)
+      g.surface('stone', shape(0, 5.632, 26.49, 0.119), 0.068, 0xb3ad9d)
+    })
+    for (const point of [atNorth(-14.59, -3.36), atNorth(-9.24, 3.35), atBend(-3.23, -10.45), atBend(2.53, -0.47)])
+      courtLight(g, ...point)
+  })
   const { x, z, yaw } = sixthCourt
   g.frame(x, z, yaw, () => {
     g.group('六教 · 河岸车棚', () => g.frame(chargingRow.u, chargingRow.v, 0, () => chargingBays(g)))

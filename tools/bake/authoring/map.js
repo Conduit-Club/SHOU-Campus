@@ -31,6 +31,7 @@ import {
   athletics,
   trackEdge,
   westFlag,
+  eastFlag,
   gateSix,
   gateOne,
   driveOutline,
@@ -156,7 +157,7 @@ export function baseMap(size, span, x, z, withCity) {
   )
   poly([[poolWater]], '#83c6cd')
   g.fillStyle = '#b4a493'
-  g.fillRect(westFlag.x - westFlag.width / 2, westFlag.z - westFlag.depth / 2, westFlag.width, westFlag.depth)
+  for (const { x, z, width, depth } of [westFlag, eastFlag]) g.fillRect(x - width / 2, z - depth / 2, width, depth)
   for (const [x, z] of [athletics.east, athletics.west]) {
     for (const radius of [trackEdge, athletics.radius]) {
       const half = athletics.straightHalf + radius

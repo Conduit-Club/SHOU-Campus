@@ -1,3 +1,4 @@
+import { atNorth } from './track-bend-plan.js'
 import { ribbon } from './faculty-plan.js'
 
 // These open seams remain connected to the surrounding lawn at one or
@@ -70,12 +71,19 @@ const corners = new Map(
       [508.68, 240.52],
       [506.66, 240.52],
     ],
+    // The old rectangular slab reached the canal. Return it under
+    // the access lane so the trees and bank continue beyond the gate.
+    [[373.5, 122.41], atNorth(-44.67, -6.48), atNorth(-35.77, -7.67)],
+    [[374.41, 121.46]],
+    [[376.96, 121.46]],
+    [[376.98, 118.8]],
+    [[379.24, 116.46], atNorth(-25.43, -7.42)],
     // In the aerial the parking bays terminate at the wire fence.
     // Leave the triangle inside the bend and the tip outside the
     // gate planted. The small paved throat continues to the stair.
     [
       [459.04, 116.5],
-      [391.9, 116.46],
+      atNorth(-18.83, -7.3),
       [393.17, 119.35],
       [393.55, 120.25],
       [394.44, 121.05],

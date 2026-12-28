@@ -22,6 +22,7 @@ import {
   bounds,
   lodgeSetback,
   westFlag,
+  eastFlag,
   fromJunction,
   gateSix,
   gateOne,
@@ -600,6 +601,15 @@ places.push({
   pose: [westFlag.x, 38, westFlag.z + 88, westFlag.x, 3, westFlag.z + 9, 42],
   walk: [westFlag.x, westFlag.z + 26, westFlag.x, westFlag.z, 6.6],
   words: '升旗台 旗杆 国旗 北弯道 西体育场',
+})
+places.push({
+  id: 'eastFlag',
+  title: '东操场升旗台',
+  short: '东体旗台',
+  pin: [eastFlag.x, 17.8, eastFlag.z + eastFlag.poles],
+  pose: [eastFlag.x - 32, 26, eastFlag.z + 43, eastFlag.x, 4.2, eastFlag.z + 3.9, 40],
+  walk: [eastFlag.x, eastFlag.z + 24.8, eastFlag.x, eastFlag.z, 6.85],
+  words: '东操场升旗台 东体旗台 东体育场 北弯道 旗杆 国旗',
 })
 const [stripeX, stripeZ] = fromJunction(0, gateSix.crossing)
 const [exitX, exitZ] = fromJunction(0, gateSix.gate - 30)

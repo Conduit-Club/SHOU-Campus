@@ -34,6 +34,7 @@ import { retailPlan, fromStreet, arcadeBays } from '../tools/bake/authoring/shan
 import { offset, mix2, len, spaced } from '../tools/bake/authoring/geometry.js'
 import {
   athletics,
+  eastFlag,
   trackAnnex,
   westPool,
   trackClearance,
@@ -860,6 +861,32 @@ for (const id of ['east', 'west']) {
   }
 }
 const sports = await meshes('sports')
+// Inspect the actual arc marks and corners of both turf meshes. A
+// centreline walk cannot see white fragments on the grass or a hidden line.
+for (const [key, field] of [
+  ['东体育场 · 看台与跑道', athletics.east],
+  ['西体育场 · 田径场', athletics.west],
+]) {
+  const radial = (x, z) => Math.hypot(x - field[0], Math.max(0, Math.abs(z - field[1]) - half))
+  for (const [x, , z] of points(sports, new RegExp(key + ' · turf$')))
+    assert(radial(x, z) < radius - 0.075, key + ' grass crosses lane one')
+  const paint = points(sports, new RegExp(key + ' · paint$'))
+  const marks = paint.filter(([, y]) => Math.abs(y - 0.115) < 0.0001)
+  for (const [x, , z] of marks) {
+    const d = radial(x, z)
+    assert(d > radius && d <= radius + lane * lanes + 0.01, key + ' misplaced stagger ' + [x, z])
+  }
+  for (const s of [-1, 1])
+    for (let k = 1; k < lanes; k++)
+      assert(
+        marks.some(
+          ([x, , z]) => s * (z - field[1]) > half && Math.abs(radial(x, z) - radius - lane * (k + 1)) < 0.01
+        ),
+        key + ' stagger ' + [s, k]
+      )
+  for (const [x, y, z] of paint)
+    if (y > 0.106 && y < 0.1195) assert(radial(x, z) > radius - 0.06, key + ' track marking on pitch ' + [x, z])
+}
 const shed = points(sports, /西体育场 · 西南侧用房 · roof$/)
 for (const [x, y, z] of shed) {
   assert(trackClearance(x, z, athletics.west) > 3, 'Southwest room on west track')
@@ -968,8 +995,8 @@ assert.equal(sports.filter((n) => /东体育场.* · roof$/.test(n.getName())).l
 points(sports, /西看台与第六教学楼 · sixthTeaching/)
 // At a bend the closest point can be halfway along the lip of a step.
 // Sample the edges of the exported triangles at most 10 cm apart.
-function flagClearance(type) {
-  const mesh = sports.find((n) => n.getName().endsWith('西体育场 · 升旗台 · ' + type))?.getMesh()
+function flagClearance(type, [name, field] = ['西体育场', athletics.west]) {
+  const mesh = sports.find((n) => n.getName().endsWith(name + ' · 升旗台 · ' + type))?.getMesh()
   assert(mesh, 'Missing flag ' + type)
   let nearest = Infinity
   for (const primitive of mesh.listPrimitives()) {
@@ -983,7 +1010,7 @@ function flagClearance(type) {
         const count = Math.max(1, Math.ceil(10 * Math.hypot(a - x, b - z)))
         for (let k = 0; k < count; k++) {
           const u = k / count
-          nearest = Math.min(nearest, trackClearance(x + (a - x) * u, z + (b - z) * u, athletics.west))
+          nearest = Math.min(nearest, trackClearance(x + (a - x) * u, z + (b - z) * u, field))
         }
       }
     }
@@ -1000,7 +1027,46 @@ assert(
   'Poles must straddle the field axis, facing south'
 )
 assert(poleLine.z < westZ - half - radius - lanes * lane && clearance.metal < 7.25, 'Wrong bend or flag setback')
+const mastZ = eastFlag.z + eastFlag.poles
+const eastPoles = points(sports, /东体育场 · 升旗台 · metal$/)
+for (const i of [-1, 0, 1]) {
+  const x = eastFlag.x + i * 2.04
+  assert(
+    eastPoles.some(([u, y, v]) => Math.hypot(x - u, mastZ - v) <= 0.11 && y > (i ? 16.39 : 17.55)),
+    'East flag pole ' + i
+  )
+  assert.equal(walker.at(x, mastZ), null, 'Walked through a flag pole')
+  for (let j = 0; j <= 7; j++) {
+    const z = eastFlag.z + eastFlag.depth / 2 + (j - 0.5) * 0.343
+    assert(
+      Math.abs(pass(eastFlag.x + i * 0.55, z, 'East track flag steps') - (1.27 - j * 0.149)) < 0.002,
+      'East track flag tread ' + j
+    )
+  }
+}
+assert(flagClearance('metal', ['东体育场', athletics.east]) > 4.86, 'East poles on the rubber')
+assert(flagClearance('stone', ['东体育场', athletics.east]) > -0.04, 'East flag steps in the track')
+for (let i = 0; i < 10; i++)
+  for (let j = half - 112; j <= half + 2; j += 0.27)
+    pass(athletics.east[0] - radius - (i + 0.5) * lane, athletics.east[1] + j, 'East sprint ' + (i + 1))
+const digits = points(sports, /东体育场 · 看台与跑道 · sprintDigits$/)
+for (let i = 0; i < 10; i++)
+  for (const z of [half - 113.29, half - 0.564])
+    assert(
+      digits.some(
+        ([u, , v]) =>
+          Math.abs(u - athletics.east[0] + radius + (i + 0.5) * lane) < 0.61 &&
+          Math.abs(v - athletics.east[1] - z) < 0.59
+      ),
+      'Missing sprint number ' + [i + 1, z]
+    )
 const overview = await meshes('overview')
+assert(
+  points(overview, /^sports-overview-massing/).some(
+    ([x, y, z]) => Math.hypot(x - eastFlag.x, z - mastZ) < 0.17 && y > 17.52
+  ),
+  'East flag missing in overview'
+)
 assert(
   points(overview, /^plaza-overview-massing/).some(
     ([x, y, z]) => Math.hypot(x - plazaFlag.x, z - plazaFlag.z) < 0.19 && y > 15.54
@@ -1313,7 +1379,9 @@ console.log(
     (numbered.length + north.length) +
     ' numbers, ' +
     2 * lanes +
-    ' lanes, ' +
+    ' oval lanes, ' +
+    athletics.eastSprint.lanes +
+    ' east sprint lanes, ' +
     cars[0].length +
     ' vehicles, ' +
     bikes[0].length +

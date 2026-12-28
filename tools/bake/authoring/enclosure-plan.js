@@ -1,3 +1,4 @@
+import { turnGate } from './track-bend-plan.js'
 import { perimeter } from './campus-limit.js'
 import { yardFences } from './workyards.js'
 import { inWeather } from './west-plan.js'
@@ -206,14 +207,7 @@ const eastEnd = (sign) => {
   const b = [eastX + east.front + 4.18, eastZ + sign * (east.half + sideSteps.width + (sign < 0 ? 4.15 : -0.06))]
   const bend =
     sign < 0
-      ? [
-          [a[0], 121.33],
-          [407.2, 121.33],
-          [428.1, 105.72],
-          [462.6, 90.25],
-          [466.45, 90.25],
-          [b[0], 141.07],
-        ]
+      ? [[a[0], 121.33], [407.2, 121.33], ...turnGate, [462.6, 90.25], [466.45, 90.25], [b[0], 141.07]]
       : [
           [a[0], 270.7],
           [415.04, 285.32],

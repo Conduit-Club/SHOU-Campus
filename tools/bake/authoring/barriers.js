@@ -3,6 +3,7 @@ import { Kit, shape, span } from './fabric.js'
 import { PI } from './geometry.js'
 import { canvas, texture, sign, signMaterial } from './materials.js'
 import { barriers, eastEntries, fieldPaths, towerEntries } from './enclosure-plan.js'
+import { turnGate, atBend } from './track-bend-plan.js'
 import { entrySteps } from './entry-steps.js'
 import { dutyFittings } from './residence.js'
 
@@ -298,19 +299,33 @@ function towerGate(g, { x, z, id, pavement, landing, width, gap, depth, rise }) 
     rise
   )
 }
+// The video shows a small plate fixed beside the opening. The grass
+// island, lamp and end stair are all visible above it. No overhead beam.
 function eastGates(g) {
-  signMaterial(g.mats, 'eastAccess', '东体育场', '#f6f6ec', 'Microsoft YaHei,sans-serif', 17)
   for (const { x, z, from, jamb, gap } of eastEntries) {
     const side = Math.sign(from[0] - x)
     g.frame(x, z, (side * PI) / 2, () => {
       const j = side * Math.sign(z - jamb) * (gap / 2 - 0.04)
       gatePost(g, j, heights.track)
-      g.trim(0, 2.38, 0, gap + 0.17, 0.105, 0.18, steel)
-      g.trim(0, 2.44, 0, 2.79, 0.56, 0.218, blue)
-      g.trim(0, 3, 0, 2.92, 0.066, 0.294, cap)
-      for (const s of sides) g.frame(0, 0, s > 0 ? 0 : PI, () => sign(g, 'eastAccess', 0, 2.51, 0.12, 1.85, 0.425))
+      g.trim(-j, 1.387, 0.093, 0.492, 0.31, 0.051, 0xe7e7dd)
+      g.trim(-j, 1.418, 0.121, 0.405, 0.027, 0.021, steel)
     })
   }
+  // The radial service approach is paved on both sides. Keep the
+  // wire intact across the two leaves, as in the ground-level MC slice.
+  span(g, ...turnGate, (w) => {
+    for (const s of sides) {
+      g.trim(s * (w / 2 - 0.091), 0.073, 0, 0.157, 2.38, 0.126, steel)
+      g.trim(s * 0.052, 0.122, 0, 0.074, 2.224, 0.09, steel)
+      for (const y of [0.294, 1.912]) g.trim(s * (w / 2 - 0.127), y, 0.04, 0.31, 0.118, 0.131, iron)
+    }
+    g.trim(0, 1.092, -0.046, 0.53, 0.171, 0.173, iron)
+    g.trim(0.07, 1.063, -0.154, 0.077, 0.119, 0.049, 0xc8ac65)
+  })
+  span(g, atBend(-0.74, -14.82), atBend(-0.74, 9.64), (w) => {
+    g.surface('paving', shape(0, 0, w, 4.36), 0.069, 0xb9b7af)
+    for (const s of sides) g.surface('stone', shape(0, s * 2.112, w, 0.125), 0.072, 0xc7c2b6)
+  })
 }
 export function makeBarriers(mats) {
   screen(mats, 'pickets', false)

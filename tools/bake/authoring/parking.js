@@ -1,6 +1,7 @@
 import { D, cos, sin, offset, inside } from './geometry.js'
 import { sitePoint, civicCourt } from './research-plan.js'
 import { inGym } from './gym-plan.js'
+import { atNorth, atBend, bendAngle, bendDrive } from './track-bend-plan.js'
 import { atSixth, chargingRow } from './sixth-court-plan.js'
 import { atPond } from './first-plan.js'
 
@@ -82,7 +83,12 @@ export const parkingRows = [
   paved(...atSixth(chargingRow.u, chargingRow.v), chargingRow.count, 45, 0.53),
   paved(...atSixth(0.72, 0.67), 13, 45, 0.49),
   paved(...atSixth(-3.88, 11.08), 10, 45, 0.36),
-  row(412.07, 110.14, 10, 45),
+  row(...atNorth(0, -1.57), 10, 45, 0.47),
+  // Stagger both groups on the deep unmarked pad. Keep every
+  // vehicle accessible from the aisle without double parking.
+  { ...row(...atBend(7.91, -3.96), 4, bendAngle, 0.55), unmarked: true },
+  { ...row(...atBend(20.36, -7.56), 5, bendAngle, 0.6), unmarked: true },
+  paved(...atBend(9.87, -22.61), 11, bendAngle, 0.46),
   // North teaching precinct. Leave the lobby steps and the opening
   // of the library garden clear. The eastern lot follows the fence.
   row(121.63, -410.25, 6, 0, 0.47),
@@ -137,10 +143,7 @@ export const aisles = [
       [363.05, 154.24],
       [371.62, 142.04],
       [381.36, 130.01],
-      [397.16, 116.79],
-      [413.62, 99.24],
-      [421.35, 92.72],
-      [433.62, 86.04],
+      ...bendDrive,
     ],
   ],
   [4.63, [atSixth(-19.78, -4.82), atSixth(18.46, -4.82)]],

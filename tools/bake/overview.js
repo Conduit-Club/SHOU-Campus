@@ -20,7 +20,7 @@ function faceLimit(id, name, threshold) {
   // Both terraces are real openings in the plaza. Preserve the small
   // triangles against the returns and over the submerged inlet.
   if (/^图文广场 · (临水台阶|错层花坛|镜湖岸栏) · (stone|paving)$/.test(name)) return 0.014
-  if (name.startsWith('西体育场 · 升旗台 · ') || name.startsWith('六号门 · ')) return 0.015
+  if (/^[东西]体育场 · 升旗台 · /.test(name) || name.startsWith('六号门 · ')) return 0.015
   if (name.startsWith('西体育场 · 龙舟棚 · ')) return 0.06
   if (id === 'district' || id === 'blocks') return threshold
   if (/ · (roof|skylight|tile)$/.test(name)) return 0.15

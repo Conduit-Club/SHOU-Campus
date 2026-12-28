@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { Matrix4, Ray, Vector3 } from 'three'
+import { atNorth, atBend, bendDrive } from '../tools/bake/authoring/track-bend-plan.js'
 import { atSixth, canalHedge, standHedge } from '../tools/bake/authoring/sixth-court-plan.js'
 import { onStair } from '../tools/bake/authoring/stand-east-plan.js'
 import { atFlag, inlet, dedication, toBridge, plazaArc } from '../tools/bake/authoring/plaza-plan.js'
@@ -573,6 +574,13 @@ function checkJoints(floor) {
     [-37.33, 74.33],
   ])
     assert.match(floor(...atSixth(u, v)).surface, softGround, 'Lost bank beside Muhai Bridge ' + [u, v])
+  for (const [u, v] of [
+    [-15.7, -2.59],
+    [-31.9, -14.92],
+    [1, 5.6],
+  ])
+    assert.match(floor(...atNorth(u, v)).surface, softGround, 'Lost lawn by the north bend ' + [u, v])
+  for (let u = -2.84; u <= 1.37; u += 0.08) for (const v of [-0.42, 0, 0.42]) cover(...atBend(u, v))
   // Follow the east edge of the entrance fan all the way along
   // the treads and the intermediate landing. The kerb is continuous.
   const end = { x: 17.7, z: 14.95, yaw: (102.4 * Math.PI) / 180 }
@@ -1068,6 +1076,14 @@ export function checkForecourts(walker, nodes, places, layout, street, markings)
     ],
     ['Shared teaching avenue', inCourt(-4.84, -56.2), inCourt(-4.84, 67.21)],
     ['Third teaching moon door', inCourt(-88.9, 30.88), inCourt(-85.17, 30.88)],
+    ...[-1.5, 1.5].map((d) => [
+      'North parking aisle ' + d,
+      ...offset([[381.36, 130.01], ...bendDrive.slice(0, -1)], d),
+    ]),
+    ...[-2.16, -0.74, 0.68].flatMap((u) => [
+      ['Approach to the north field gate ' + u, atBend(u, -14.06), atBend(u, -0.72)],
+      ['Inside the north field gate ' + u, atBend(u, 0.72), atBend(u, 7.61)],
+    ]),
     ...[-4.82, 5.92, 18.65].flatMap((v, i) =>
       [-1.36, 0, 1.36].map((d) => [
         'Sixth court aisle ' + [i, d],
@@ -1190,6 +1206,8 @@ export function checkForecourts(walker, nodes, places, layout, street, markings)
     ['Food C drive', [-49.52, -275.83], [-49.52, -254.93]],
     ['Haixing stage', [91.3, 417.92], [174.68, 417.92]],
   ]
+  for (let u = -2.96; u <= 1.51; u += 0.09)
+    assert.equal(walker.at(...atBend(u, 0)), null, 'Walked through closed north field gate ' + u)
   const ting = bridgeProfiles(layout).bridges.find((b) => b.id === 'ting')
   for (const s of [-1, 1])
     for (const side of [-1, 1]) {

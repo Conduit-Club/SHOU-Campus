@@ -74,6 +74,7 @@ import {
   atDoor,
 } from './faculty-plan.js'
 import { lakePlan, lakeDoors, lakePads } from './lakefront-plan.js'
+import { atBend, atTurnPad, bendDrive, bendPads } from './track-bend-plan.js'
 import { atSixth, sixthParking, inSixthCourt, sixthTrees } from './sixth-court-plan.js'
 import { inBays, inAisle, aisles } from './parking.js'
 import {
@@ -123,7 +124,7 @@ export const athletics = {
   runoff: 1.15,
   // The straight on the pool side extends past both tangency points.
   sprint: { start: -68, end: 70 },
-  eastSprint: { start: -65, end: 65 },
+  eastSprint: { start: -65, end: 65, lanes: 10 },
 }
 export const trackEdge = athletics.radius + athletics.lane * athletics.lanes + athletics.runoff
 // Register the outdoor pool against the west pitch. The two centres
@@ -143,6 +144,15 @@ export const westFlag = {
   z: athletics.west[1] - athletics.straightHalf - trackEdge - 6.6,
   width: 13.3,
   depth: 8.6,
+}
+// The concrete steps face the tangent to the north bend. Only the
+// bottom step reaches the rubber. The pole line sits on the rear half.
+export const eastFlag = {
+  x: athletics.east[0],
+  z: athletics.east[1] - athletics.straightHalf - trackEdge - 4.23,
+  width: 6.38,
+  depth: 3.72,
+  poles: -0.97,
 }
 // A straight edge at the track and a curved edge at the street. The west
 // survey includes the deep open gallery outside the sixth teaching block.
@@ -840,7 +850,7 @@ const trees = source.trees
     )
       return false
     const [tx, tz] = vergePoint(x, z) ?? [x, z]
-    if (inSixthCourt(tx, tz)) return false
+    if (inSixthCourt(tx, tz) || atTurnPad(tx, tz)) return false
     if (inWestAccess(tx, tz) || inBays(tx, tz, 1.41) || inAisle(tx, tz)) return false
     if (onSideCrossing(x, z, 1.3)) return false
     if (z < -460 && (besideGate(x, z, 1) || (x > -96 && x < -38 && z > -491.5 && z < -463.94))) return false
@@ -1120,6 +1130,7 @@ for (const [u, v, h] of courtEight.pits) trees.push([...courtEight.point(u, v), 
 // Bring the east pavement between the boom post and the folded steel
 // rail, then around the row of cones outside the main gate.
 function alignDrive(id, line) {
+  if (id === 1317049176) return [...line.slice(0, 13), ...bendDrive]
   if (id === 1317049177) return [line[0], atSixth(0.3, 22.72), atSixth(-23.21, 22.73)]
   if (id === 1370600649) {
     const [x, z, yaw] = theatreLot
@@ -1406,7 +1417,6 @@ surfaces.plaza.push(
   [shape(197.2, -459.9, 18.2, 73.9, (-2.65 * PI) / 180)],
   [shape(...sitePoint(civicCourt, 26.74, -31.66), 51.35, 32.9, civicCourt.yaw)],
   [shape(-144.5, -239.64, 32.97, 26.84, (25 * PI) / 180)],
-  [shape(411.35, 109.42, 29.4, 7.8, PI / 4)],
   [shape(-8.86, -347.93, 30.78, 16.3, (35 * PI) / 180)],
   [shape(145.6, -415, 62, 15.61)],
   [shape(-308.4, -335.14, 28.9, 16.92)],
@@ -1479,6 +1489,7 @@ const forecourts = [
   // separated from the sixth teaching block by a strip of grass.
   sixthApron,
   sixthParking,
+  ...bendPads,
   [atSixth(-52.1, -2.21), atSixth(-44.66, -1.73), atSixth(-44.66, 7.48), atSixth(-52.1, 7.48)],
   // The dark service path beside the tent meets the light paving
   // along one oblique edge. Close the two old rectangular notches.
@@ -1620,6 +1631,7 @@ export const atlas = {
     ...clearTrunks(lifeTrees(trees), roads, bounds),
     ...libraryTrees,
     ...sixthTrees,
+    [...atBend(23.23, -28.42), 0, 7.45],
   ]),
   roads,
   surfaces,

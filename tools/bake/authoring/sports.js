@@ -1,6 +1,7 @@
 import { PI, TAU, arc, loop } from './geometry.js'
 import { Kit, shape } from './fabric.js'
-import { athletics, trackEdge, poolHouse, stands, westFlag, westPool, trackAnnex } from './layout.js'
+import { athletics, trackEdge, poolHouse, stands, eastFlag, westFlag, westPool, trackAnnex } from './layout.js'
+import { signMaterial } from './materials.js'
 import { gymnasium } from './gym.js'
 import { hip, nationalFlag } from './details.js'
 import { grandstands } from './stands.js'
@@ -28,6 +29,84 @@ function flood(g, x, z, a, h = 22) {
         g.unit('illuminated', i * 0.73, h + 0.09 + j * 0.6, 0.23, 0.58, 0.46, 0.29, 0xe7e0c9)
   })
 }
+// The sprint starts on the north extension. Eight lanes follow the
+// curve. Two more stay straight alongside the west stand (DJI_0180).
+function sprintMarkings(g) {
+  const { radius: r, straightHalf: finish, lane: w, lanes, eastSprint } = athletics
+  const count = eastSprint.lanes,
+    start = finish - 110,
+    width = w * count,
+    centre = -r - width / 2
+  for (const z of [start, finish - 100, finish]) rect(g, centre, z, width, 0.075, 0.109, ivory)
+  for (let i = 0; i <= count; i++) {
+    const x = -r - w * i
+    if (i < lanes) {
+      rect(g, x, start + 4.96, 0.052, 9.92, 0.102, 0xe8cec3)
+      for (let j = 0; j < 20; j++) rect(g, x, finish - 99.79 + j * 0.778, 0.049, 0.398, 0.103, 0xe8cec3)
+    } else {
+      const end = i === lanes ? -finish : finish
+      rect(g, x, (start + end) / 2, 0.058, end - start, 0.102, 0xe8cec3)
+    }
+  }
+  // Keep the numeral for lane one outside the last painted arc.
+  // The two copies share one small strip of glyphs, including the
+  // separate 1 and 0 in the narrower lettering on the outermost lane.
+  const digits = '1234567890',
+    size = 72,
+    atlasWidth = digits.length * size + 16
+  signMaterial(g.mats, 'sprintDigits', digits, '#ecdcd2', 'Arial, sans-serif', 0, 'bold', size)
+  function digit(i, x, z, half) {
+    const left = (8 + (i - 1) * size) / atlasWidth,
+      right = left + size / atlasWidth
+    g.face(
+      'sprintDigits',
+      [
+        [x + half, 0.113, z - 0.562],
+        [x - half, 0.113, z - 0.562],
+        [x - half, 0.113, z + 0.562],
+        [x + half, 0.113, z + 0.562],
+      ],
+      0xffffff,
+      [left, 0, right, 0, right, 1, left, 1]
+    )
+  }
+  for (let i = 1; i <= count; i++) {
+    const x = -r - w * (i - 0.5)
+    rect(g, x, finish - 1.13, 0.947, 0.056, 0.109, ivory)
+    for (const z of [start - 3.29, finish - 0.564]) {
+      if (i === 10) {
+        digit(1, x + 0.209, z, 0.328)
+        digit(10, x - 0.197, z, 0.328)
+      } else digit(i, x, z, 0.54)
+    }
+  }
+}
+
+// Taper the four corners of the grass. The margin around the pitch
+// narrows where the arcs begin and a rectangular patch hides lane one.
+function pitchTurf(g, r, L) {
+  const width = (z) => Math.min(35.25, Math.sqrt((r - 0.12) ** 2 - Math.max(0, z - L) ** 2))
+  const right = [50.5, 51.5, 52.5, 53, 53.5, 54].map((z) => [width(z), z])
+  const end = [...right, ...right.toReversed().map(([x, z]) => [-x, z])]
+  g.surface('turf', [...end, ...end.map(([x, z]) => [-x, -z])], 0.099, 0x788a45)
+  for (let j = -9; j <= 9; j++) rect(g, 0, j * 5.54, 68.6, 5.54, 0.109, j % 2 ? 0x758e43 : 0x8ea54d, 'turf')
+}
+
+// The two white fittings have short arms facing the field, one at
+// either end of the sprint. There are no high light arrays in the views.
+function trackPosts(g) {
+  for (const [x, z, s] of [
+    [-49.35, -73.09, 1],
+    [-47.72, 74.61, -1],
+  ]) {
+    g.cyl('metal', x, 0, z, 0.12, 5.27, 0xd9ddd5, 8, 0.059)
+    g.trim(x, 0.01, z, 0.36, 0.19, 0.36, 0x94958c)
+    g.trim(x, 3.27, z + 0.067 * s, 0.162, 0.431, 0.17, 0x757a78)
+    g.trim(x, 5.15, z + 0.369 * s, 0.071, 0.074, 0.79, ivory)
+    for (const i of sides) g.trim(x + 0.119 * i, 5.08, z + 0.761 * s, 0.105, 0.135, 0.36, ivory, i * 0.3)
+  }
+}
+
 function track(g, east) {
   const { radius: r, straightHalf: L, lane: w, lanes } = athletics
   const oval = (r) => [...arc(0, L, r, -PI / 2, PI / 2, 52), ...arc(0, -L, r, PI / 2, PI * 1.5, 52)]
@@ -53,16 +132,19 @@ function track(g, east) {
         0.085,
         0xab483b
       )
-    } else rect(g, x, (start + end) / 2, lanes * w + 2 * athletics.runoff, end - start, 0.085, 0xab483b)
-    for (let i = 0; i <= lanes; i++) {
-      for (const [a, b] of [
-        [start + 1, -L],
-        [L, end - 1],
-      ]) {
-        rect(g, -r - i * w, (a + b) / 2, 0.075, b - a, 0.104, 0xf2dcc9)
+      sprintMarkings(g)
+    } else {
+      rect(g, x, (start + end) / 2, lanes * w + 2 * athletics.runoff, end - start, 0.085, 0xab483b)
+      for (let i = 0; i <= lanes; i++) {
+        for (const [a, b] of [
+          [start + 1, -L],
+          [L, end - 1],
+        ]) {
+          rect(g, -r - i * w, (a + b) / 2, 0.075, b - a, 0.104, 0xf2dcc9)
+        }
       }
+      for (const z of [-55, 45]) rect(g, x, z, w * lanes, 0.136, 0.107, ivory)
     }
-    for (const z of [-55, 45]) rect(g, x, z, w * lanes, 0.136, 0.107, ivory)
   }
   if (east) {
     const { half, front } = stands[1]
@@ -76,12 +158,17 @@ function track(g, east) {
   }
   for (let i = 0; i <= lanes; i++) g.strip('paint', oval(r + w * i), 0.085, 0.097, 0xf1d9c4, true)
   for (let s of sides) {
-    for (let z of [-41, 41]) rect(g, (r + 4 * w) * s, z, 8 * w, 0.096, 0.102, ivory)
-    for (let k = 0; k < lanes; k++) {
-      const a = s * PI * 0.5 - k * 0.123
-      const p = arc(0, L, r + w * k, a, a + 0.002, 1)[0],
-        q = arc(0, L, r + w * (k + 1), a, a + 0.002, 1)[0]
-      stripe(g, [p, q], 0.12)
+    if (!east || s > 0) for (let z of [-41, 41]) rect(g, (r + 4 * w) * s, z, 8 * w, 0.096, 0.102, ivory)
+    // At the west straight the lanes turn south, at the east straight
+    // north. Each stagger starts at its own tangent point. Rotating the
+    // marks about a shared centre sends half of them into the football field.
+    for (let k = 1; k < lanes; k++) {
+      const inner = r + w * k
+      const excess = (PI * (k * w - 0.1)) / (inner + 0.2)
+      for (const a of s > 0 ? [excess, 2 * excess] : [excess]) {
+        const radial = (d) => [-s * d * Math.cos(a), s * (L + d * Math.sin(a))]
+        stripe(g, [radial(inner), radial(inner + w)], 0.068, 0.115)
+      }
     }
     if (east) {
       g.surface(
@@ -98,11 +185,6 @@ function track(g, east) {
         0.095,
         0xc4977a
       )
-      if (s < 0) {
-        rect(g, 0, -67, 7.26, 3.81, 0.095, 0xa85949)
-        g.trim(0, 0.1, -60.6, 6.47, 0.67, 3.88, 0x846861)
-        g.trim(0, 0.77, -60.6, 6.57, 0.21, 3.96, 0xb66053)
-      }
     } else if (s < 0) {
       for (const x of [-21, 21]) rect(g, x, -60, 8, 3.1, 0.095, 0xd5b894)
     } else {
@@ -119,15 +201,14 @@ function track(g, east) {
       )
     }
   }
-  rect(g, 0, 0, 70.5, 108, 0.099, 0x709445, 'turf')
-  for (let j = -9; j <= 9; j++) rect(g, 0, j * 5.54, 68.6, 5.54, 0.109, j % 2 ? 0x64873f : 0x91af53, 'turf')
+  pitchTurf(g, r, L)
   perimeter(g, 0, 0, 68, 105, 0.15, 0.122)
   rect(g, 0, 0, 68, 0.15, 0.122, ivory)
   stripe(g, arc(0, 0, 9.15, 0, TAU, 52), 0.15, 0.123)
   for (let s of sides) {
     perimeter(g, 0, s * 44.25, 40.3, 16.5)
     perimeter(g, 0, s * 49.75, 18.3, 5.5)
-    stripe(g, arc(0, s * 41.5, 9.15, s > 0 ? 2.2 : -0.94, s > 0 ? 4.08 : 0.94, 22))
+    stripe(g, arc(0, s * 41.5, 9.15, s > 0 ? 2.2 : -0.94, s > 0 ? 4.08 : 0.94, 22), 0.15, 0.122)
     g.cyl('paint', 0, 0.12, s * 41.5, 0.17, 0.02, ivory, 10)
     for (let t of sides) {
       g.trim(t * 3.66, 0.12, s * 52.5, 0.108, 2.44, 0.109, ivory)
@@ -137,17 +218,67 @@ function track(g, east) {
     for (let i = -9; i <= 9; i++)
       g.beam('solid', [i * 0.4, 2.53, 52.5 * s], [i * 0.4, 0.12, 54.63 * s], 0.018, 0.018, ivory)
     g.trim(0, 2.51, s * 52.5, 7.45, 0.12, 0.117, ivory)
-    for (const j of sides) {
-      if (!east && s < 0) flood(g, -50.16, j * 63.5, PI / 2, 21)
-      else flood(g, s * 38, 75 * j, (-s * PI) / 2, 24)
-    }
+    if (!east)
+      for (const j of sides) {
+        if (s < 0) flood(g, -50.16, j * 63.5, PI / 2, 21)
+        else flood(g, s * 38, 75 * j, (-s * PI) / 2, 24)
+      }
   }
   if (east) {
-    // At the north end of the teaching stand the rubber runs out
-    // past the end stair, all the way to the gate below the lamps.
-    rect(g, -48.14, -68.14, 22.14, 6.34, 0.081, 0xa9473b)
+    trackPosts(g)
+    flagPlatform(g)
+    // Both end stairs meet a single, straight edge of red rubber.
+    // Carry it past the numerals and all the way to the gate post.
+    for (const s of sides) rect(g, -47.28, s * 68.76, 23.86, 7.65, 0.083, 0xa9473b)
   } else westPerimeter(g)
 }
+// The elevated red plinth has a short central stair on its south face.
+// The handrails wrap behind the poles, leaving the front unobstructed.
+function flagPlatform(g) {
+  const { z, width, depth, poles } = eastFlag
+  const top = 1.27,
+    side = width / 2,
+    front = depth / 2,
+    edge = 1.09,
+    rise = 0.149,
+    going = 0.343
+  const rose = 0xad6255,
+    steel = 0xb7bbbc
+  g.group('东体育场 · 升旗台', () =>
+    g.frame(0, z - athletics.east[1], 0, () => {
+      g.tread(0, 0, 0, width, top, depth, rose, 'stone')
+      g.trim(0, top - 0.106, 0, width + 0.084, 0.103, depth + 0.084, 0xcf8a79)
+      g.trim(0, 0.08, 0, width + 0.112, 0.113, depth + 0.112, 0x844940)
+      for (let i = 1; i <= 7; i++) {
+        const h = top - rise * i,
+          v = front + (i - 0.5) * going
+        g.tread(0, 0, v, 2 * edge, h, going, rose, 'stone')
+        g.trim(0, h - 0.044, v + going / 2, 2 * edge, 0.043, 0.024, 0xd6927a)
+      }
+      g.guard([edge, front], [side, front], [side, -front], [-side, -front], [-side, front], [-edge, front])
+      g.guard([-side, poles], [side, poles])
+      for (const s of sides) {
+        g.guard([s * edge, front], [s * edge, front + going * 5.8])
+        for (let i = 0; i < 4; i++)
+          g.trim(s * (side - 0.095), top, (i / 1.5 - 1) * (front - 0.095), 0.055, 0.946, 0.055, steel)
+        for (let i = 0; i < 2; i++) g.trim(s * (i + 0.5) * 1.24, top, -front + 0.095, 0.055, 0.946, 0.055, steel)
+      }
+      for (const y of [0.32, 0.65, 0.93]) {
+        for (const s of sides) g.trim(s * (side - 0.095), top + y, 0, 0.057, 0.048, depth - 0.13, steel)
+        g.trim(0, top + y, 0.095 - front, width - 0.14, 0.048, 0.057, steel)
+      }
+      for (const i of [-1, 0, 1]) {
+        const x = 2.04 * i,
+          high = i ? 16.43 : 17.62
+        g.cyl('metal', x, top, poles, 0.24, 0.148, 0x797d7e, 10)
+        g.cyl('metal', x, top + 0.145, poles, 0.133, high - top - 0.145, 0xd2d6d4, 10, 0.056)
+        g.cyl('metal', x, high, poles, 0.098, 0.177, 0xdbbc80, 10)
+      }
+      nationalFlag(g, 17.39, poles, 1.01)
+    })
+  )
+}
+
 function westPerimeter(g) {
   const { straightHalf: L } = athletics
   const opening = Math.asin(westFlag.width / 2 / (trackEdge + 1.25))

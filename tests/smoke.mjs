@@ -155,8 +155,17 @@ async function desktop(browser, url) {
   ok((await p.locator('.place-item').count()) === 2, 'Both collection points are searchable')
   await field.fill('七道门')
   ok((await p.locator('.place-item').count()) === 7, 'historic gates are searchable')
+  await field.fill('升旗台')
+  const flags = await p
+    .locator('.place-item [data-place]')
+    .evaluateAll((items) => items.map((el) => el.dataset.place))
+  ok(
+    flags.length === 2 && flags.includes('flag') && flags.includes('eastFlag'),
+    'Both tracks have a flag platform'
+  )
   for (const [query, place] of [
-    ['升旗台', 'flag'],
+    ['西操场升旗台', 'flag'],
+    ['东体旗台', 'eastFlag'],
     ['国旗广场', 'plazaFlag'],
     ['下沉步道', 'plazaSteps'],
     ['斑马线', 'crosswalk'],
