@@ -13,7 +13,7 @@ import {
   theatreDoors,
 } from '../tools/bake/authoring/layout.js'
 import { sitePoint, atOcean, atCivic, atInformation, atBiology } from '../tools/bake/authoring/research-plan.js'
-import { treeWells } from '../tools/bake/authoring/verges.js'
+import { tennisWells, treeWells } from '../tools/bake/authoring/verges.js'
 import { siteTrees } from '../tools/bake/authoring/enclosure-plan.js'
 import { bridgeProfiles } from '../src/engine/navigation/bridges.js'
 import { campusOutline } from '../tools/bake/authoring/campus-limit.js'
@@ -539,7 +539,7 @@ function checkJoints(floor) {
       assert.match(floor(x, z).surface, /^(?:paving|stone)$/, 'Stone aisle at ' + [x, z])
   }
   for (const centre of [-130.18, -95.11]) {
-    for (const dx of [-9, 0, 9]) for (let z = -425.47; z <= -415; z += 0.11) cover(centre + dx, z)
+    for (const dx of [-9, 0, 9]) for (let z = -427; z <= -415; z += 0.11) cover(centre + dx, z)
   }
   for (let x = -145; x <= -75; x += 0.24) {
     cover(x, -427.7)
@@ -547,8 +547,15 @@ function checkJoints(floor) {
   }
   for (const x of [-146, -113.26, -79.71])
     assert.match(floor(x, -420.5).surface, softGround, 'B014 parking has overrun the verge ' + x)
+  // Check the entire strip between the court and the road. Only the
+  // interior of each square tree well may interrupt the paving.
+  for (const z of [306.95, 307.44, 307.96, 308.27])
+    for (let x = -31.36; x < 37.92; x += 0.09) {
+      if (!tennisWells.some(([u, v]) => Math.abs(x - u) < 0.615 && Math.abs(z - v) < 0.615)) cover(x, z)
+    }
   for (const [x0, x1, rows] of [
-    // The long north/south runs between the playing court and street.
+    [-64.81, -44.42, [593.99, 594.41, 594.92]],
+    [-269.8, -259.62, [-244.08, -243.5, -242.9]],
     [-32.32, 49.27, [310.56, 310.76, 310.97]],
     [-32.32, 53.92, [393.02, 393.11, 393.24]],
     [242.66, 264.22, [425.81, 425.92, 426.13]],
@@ -563,12 +570,64 @@ function checkJoints(floor) {
   ])
     for (const z of rows) for (let x = x0; x <= x1; x += 0.1) cover(x, z)
   for (const [z0, z1, xs] of [
+    [501.43, 518.24, [-32.09, -31.65, -31.28]],
+    [425.56, 442.56, [-31.86, -31.31, -30.82]],
     [350.92, 387.52, [266.4, 266.71, 266.94]],
     [406.71, 423.25, [-125.69, -125.61]],
     [557.26, 574.41, [-126.22, -125.88, -125.63]],
     [-142.83, -116.78, [-49.97, -49.61, -49.37]],
   ])
     for (const x of xs) for (let z = z0; z <= z1; z += 0.1) cover(x, z)
+  for (const path of [
+    [
+      [-218.27, 255.98],
+      [-201.56, 270.57],
+      [-184.29, 282.04],
+      [-168.03, 290.19],
+      [-154.13, 295.14],
+    ],
+    [
+      [-208.79, -231.72],
+      [-194.46, -245.76],
+      [-178.57, -258.43],
+      [-158.8, -270.64],
+      [-144.29, -277.06],
+    ],
+    [
+      [528.31, 153.12],
+      [532.9, 166.1],
+    ],
+    [
+      [536.74, 183.14],
+      [537.77, 194.76],
+      [537.58, 202.16],
+      [536.67, 206.68],
+      [534.56, 217.46],
+      [533.14, 223.62],
+      [531.28, 227.58],
+      [525, 240.11],
+    ],
+    [
+      [188.91, -494.8],
+      [188.49, -485.98],
+      [186.49, -425.17],
+    ],
+    [
+      [140.54, 300.81],
+      [147.07, 299.17],
+      [156.34, 295.27],
+    ],
+    [
+      [394.96, -32.75],
+      [393.97, -27.44],
+      [393.61, -24.46],
+    ],
+    [
+      [170.59, 31.65],
+      [181.02, 42.27],
+    ],
+  ])
+    spaced(path, 0.088, ([x, z]) => cover(x, z))
   for (const [from, to] of [
     [
       [-407.91, 219.36],

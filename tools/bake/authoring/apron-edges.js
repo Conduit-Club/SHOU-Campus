@@ -26,6 +26,58 @@ const corners = new Map(
       [-32.5, 393.27],
     ],
 
+    // The outside arc of the east stand meets the footway at its back.
+    // Carry the turn up to the north end of the stand, just beyond the gate.
+    [
+      [531.35, 161.43],
+      [528.94, 153],
+      [533, 166.12],
+    ],
+    [
+      [536.53, 182.9],
+      [536.92, 182.9],
+    ],
+    [
+      [537.35, 194.76],
+      [538.13, 194.76],
+      [538, 202.16],
+    ],
+    [
+      [536.25, 206.68],
+      [537.16, 206.68],
+    ],
+    [
+      [534.1, 217.46],
+      [535.04, 217.46],
+      [533.79, 223.84],
+    ],
+    [
+      [530.8, 227.58],
+      [531.87, 227.58],
+    ],
+    [
+      [524.26, 240.52],
+      [525, 240.52],
+    ],
+
+    // West edges of the two small lodges outside Courts 7 and 8.
+    [
+      [-31.15, 518.65],
+      [-32.27, 518.65],
+    ],
+    [
+      [-31.35, 501.13],
+      [-32.29, 501.13],
+    ],
+    [
+      [-30.7, 442.73],
+      [-32.08, 442.73],
+    ],
+    [
+      [-30.9, 425.21],
+      [-32.02, 425.21],
+    ],
+
     // The two diagonal service streets by the western field labs.
     [
       [-408.04, 219.71],
@@ -91,6 +143,18 @@ export function joinApron([outer, ...holes]) {
 // removes any overlap with existing paving at the same elevation.
 const join = (width, ...points) => ribbon(points, width)
 export const pavementReturns = [
+  // Inside the ninth court, the fence turns twice before it reaches
+  // the east curb. The paving continues all the way to the passage.
+  join(1.56, [-65.01, 594.31], [-44.28, 594.49]),
+  // The west edge of the parking bays at the humanities building and
+  // the access drive have slightly different bearings.
+  [
+    [188.07, -495.08],
+    [189.9, -495.08],
+    [186.54, -423.4],
+    [186.33, -423.4],
+    [187.61, -485.98],
+  ],
   // Court 3: through the two wings to the east curb.
   join(1, [266.62, 350.71], [266.68, 387.77]),
   join(0.86, [251.36, 366.46], [266.48, 366.46]),
@@ -115,4 +179,72 @@ export const pavementReturns = [
   join(1.04, [140.68, 66.59], [142.81, 68.78]),
   join(1.33, [123.51, 141.74], [154.64, 142.01]),
   join(1.25, [182.74, 181.18], [186.94, 176.9]),
+]
+
+// Continue the same stone right up to the kerb. These do not alter the
+// carriageway or the centre lines used by the pedestrian routes.
+export const walkReturns = [
+  // The two long bends by the labs and outside Court 17.
+  [
+    [-218.61, 255.89],
+    [-218.41, 255.78],
+    [-201.63, 270.31],
+    [-184.52, 281.55],
+    [-165.83, 290.38],
+    [-153.66, 294.65],
+    [-154, 295.74],
+    [-168.13, 290.67],
+    [-189, 279.71],
+    [-206.32, 267.26],
+  ],
+  [
+    [-209.15, -231.32],
+    [-200.49, -240.96],
+    [-194.54, -245.85],
+    [-178.62, -259.03],
+    [-158.89, -271.02],
+    [-144.32, -278.08],
+    [-143.65, -276.49],
+    [-153.06, -272.89],
+    [-173.46, -261.57],
+    [-194.36, -245.66],
+    [-208.87, -231.17],
+  ],
+  // At the sports courts. Leave the planted tip at the road bend.
+  join(0.48, [-294.16, -320.39], [-292.83, -309.13]),
+  [
+    [-270.35, -242.72],
+    [-259.34, -242.62],
+    [-259.46, -254.4],
+    [-260, -268.43],
+    [-259.5, -270.6],
+    [-260.46, -269.7],
+    [-260.46, -244.35],
+    [-270.08, -244.35],
+  ],
+  // North of the tennis fence. Leave room beyond the two ends for
+  // crossing pedestrians. The new tree wells sit over this taper.
+  [
+    [-31.56, 306.48],
+    [38.14, 307.29],
+    [38.14, 308.12],
+    [-31.56, 308.12],
+  ],
+  // Inside the crossing east of the first dining hall.
+  [
+    [156.92, 295.01],
+    [146.91, 298.67],
+    [140.22, 300.14],
+    [140.64, 301.71],
+    [153.76, 296.9],
+  ],
+  // Side of the conference hall and the return at Teaching 2.
+  [
+    [394.42, -28.5],
+    [395.29, -34.11],
+    [393.39, -27.38],
+    [393.09, -24.27],
+    [394.65, -24.24],
+  ],
+  join(1.47, [170.35, 31.39], [181.31, 42.64]),
 ]

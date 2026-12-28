@@ -16,7 +16,7 @@ import { joinApron, pavementReturns } from './apron-edges.js'
 import { paving, clearTrunks, extendPlazas } from './paving.js'
 import { mingPaths, inBank } from './ming-plan.js'
 import { streetPlan } from './street-plan.js'
-import { vergePoint, clearedVerge, westWells } from './verges.js'
+import { vergePoint, clearedVerge, westWells, tennisWells } from './verges.js'
 import {
   lakeLink,
   archiveWalk,
@@ -910,6 +910,9 @@ const trees = source.trees
       if (tree[2] === 6) return [x, 387.61, tree[2], tree[3]]
       return [x, 386.93, tree[2], tree[3], Math.min(0.79, 4.92 / tree[3])]
     }
+    // Keep the trunk at the centre of the existing well, with space
+    // for the windows directly above the entry to the ninth court.
+    if (x === -125.8 && z === 608.7) return [x, z, tree[2], tree[3], 0.8]
     // The row below the IT windows stands on a narrow diagonal verge.
     // Keep the tree height but fit the crowns between the road and wall.
     if (x > -324 && x < -258 && Math.abs(x + z + 42) < 1.24)
@@ -1150,7 +1153,7 @@ export const squareTrees = [
   ...[74, 82, 90, 98, 106, 114, 122, 137, 145, 153, 161].map((x) => [x, 406.86, 0, 7.3 + Math.sin(x), 0.88]),
   ...[77, 85, 93, 101, 109, 118, 138, 146, 154, 162, 170].map((x) => [x, 429.24, 0, 5.6 + Math.cos(x), 0.79]),
 ]
-trees.push(...squareTrees, ...parkTrees, ...westWells.map(([x, z, h]) => [x, z, 0, h]))
+trees.push(...squareTrees, ...parkTrees, ...[...westWells, ...tennisWells].map(([x, z, h]) => [x, z, 0, h]))
 trees.push([75.38, 350.73, 6, 2.74], [74.15, 349.77, 6, 1.59])
 // The curved dining room opens onto a low lawn, kept below its windows.
 for (const [x, z, h] of [
@@ -1550,7 +1553,7 @@ const forecourts = [
   // B014 has a single gate on the north. Car access is on the other
   // side, outside the fence, with a lawn separating the two bays.
   shape(-100.825, -456.27, 9.16, 7.26),
-  ...[-130.18, -95.11].map((x) => shape(x, -421.24, 19.6, 9.92)),
+  ...[-130.18, -95.11].map((x) => shape(x, -421.49, 19.6, 10.42)),
   // Short connections between the graduate entrance, its curved drive
   // and the forecourt on the north-east corner of the training centre.
   shape(-164.13, -415.6, 7.12, 14.21),

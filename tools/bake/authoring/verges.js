@@ -71,6 +71,18 @@ export const westWells = [
   [-232.75, 466.72, 4.84],
   [-227.64, 466.69, 5.16],
 ]
+// A line of crowns follows the kerb, between the two openings in
+// front of the courts. The kerb approaches the footway towards the east.
+export const tennisWells = [
+  [-26.79, 307.23, 7.53],
+  [-18.44, 307.25, 7.09],
+  [-9.87, 307.32, 6.27],
+  [-1.19, 307.31, 7.62],
+  [7.25, 307.34, 6.87],
+  [15.75, 307.39, 7.45],
+  [24.47, 307.43, 6.59],
+  [33.12, 307.47, 7.14],
+]
 export const courtNineWells = [
   [-125.8, 608.7],
   [-125.9, 650.7],
@@ -80,6 +92,7 @@ export const courtNineWells = [
 // interrupt the paving in front of the first dining hall.
 export const treeWells = [
   ...westWells,
+  ...tennisWells,
   ...courtNineWells,
   [68.3, 328.2],
   [68.1, 344.4],

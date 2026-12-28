@@ -1,6 +1,7 @@
 import clipping from 'polygon-clipping'
 import { ShapeUtils, Vector2 } from 'three'
 import { offset, arc, TAU, len, inside } from './geometry.js'
+import { walkReturns } from './apron-edges.js'
 import { streetCorners } from './street-plan.js'
 import { oceanJunction } from './research-plan.js'
 import { ribbon } from './faculty-plan.js'
@@ -102,6 +103,7 @@ export function paving(source, roads, buildings, water) {
       ground
     )
   }
+  layers.walk.push(...extendPlazas(layers.walk, walkReturns))
   for (const [key, margin] of [
     ['asphalt', 0],
     ['edges', 1.85],

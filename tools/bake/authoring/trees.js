@@ -379,8 +379,7 @@ export function makeGrove(records) {
     [0x7f9a40, 0x75933e, 0x689042, 0x805931, 0x576d2f],
     [0x6f843d, 0x718949, 0x728345],
   ]
-  const rand = rng(72178),
-    types = ['oak', 'tower', 'willow', 'bush', 'oak', 'oak', 'bush', 'palm']
+  const types = ['oak', 'tower', 'willow', 'bush', 'oak', 'oak', 'bush', 'palm']
   const templates = new Map(),
     cells = new Map()
   const p = new T.Vector3(),
@@ -431,6 +430,10 @@ export function makeGrove(records) {
   // specimens. Apply the same multiplier at each viewing distance.
   // Raised planters supply their soil elevation at all three distances.
   for (const [x, z, ty, h, width = 1, colour, y = 0] of records) {
+    // A well added along one street must not change the shape or colour
+    // of trees lining a different entrance. Use the surveyed position in
+    // centimetres so the three viewing distances also agree.
+    const rand = rng(Math.imul(Math.round(x * 100), 73856093) ^ Math.imul(Math.round(z * 100), 19349663) ^ 72178)
     const palette = colors[ty],
       kind = types[ty]
     const key =
