@@ -1,6 +1,7 @@
 import { MeshStandardMaterial } from 'three'
 import { PI, cos, sin, len, offset } from './geometry.js'
 import { shape, atlas, polyHit } from './fabric.js'
+import { westForecourt } from './library-west.js'
 import { siteTrees } from './enclosure-plan.js'
 import { canvas, texture, sign } from './materials.js'
 import { archiveStair } from './archive-stair.js'
@@ -14,6 +15,7 @@ import {
   southBeds,
   portalBeds,
   arcLawn,
+  xuehaiBeds,
   archiveWalk,
   archiveWidth,
   lowerStair,
@@ -300,6 +302,31 @@ function wingGardens(g) {
   }
   g.surface('garden', arcLawn, 0.073, 0x8d9c50)
   g.strip('stone', arcLawn, 0.14, 0.091, 0xb6ae9f, true)
+  for (const [x, z, w, d] of xuehaiBeds) {
+    const bed = shape(x, z, w, d)
+    g.prism('stone', bed, 0.025, 0.154, 0xb6b2a5, 'garden', 0x76824a)
+    g.strip('stone', bed, 0.144, 0.217, 0xcbc3ae, true)
+    g.gateBlock(x, z, w, d)
+  }
+  const crescent = [
+    [-33.76, 53.29],
+    [-32.69, 56.75],
+    [-31.77, 60.04],
+    [-29.42, 62.42],
+  ]
+  for (let j = 1; j < crescent.length; j++) {
+    const p = crescent[j - 1],
+      q = crescent[j]
+    lowHedge(
+      g,
+      (p[0] + q[0]) / 2,
+      (p[1] + q[1]) / 2,
+      len(p, q) + 0.11,
+      0.076,
+      false,
+      Math.atan2(p[1] - q[1], q[0] - p[0])
+    )
+  }
   for (const [x, z, w, d] of gardenBeds) {
     const bed = shape(x, z, w, d)
     g.prism('stone', bed, 0.013, 0.118, 0xb8b3a6, 'garden', 0x859750)
@@ -437,6 +464,7 @@ function xuehai(g) {
 }
 export function libraryPlaza(g) {
   g.group('图文信息中心 · 学海路地坪', () => xuehai(g))
+  westForecourt(g)
   g.group('校史馆 · 露台外楼梯', () => archiveStair(g))
   g.group('图文信息中心 · 下沉楼梯', () => lowerEntrance(g))
   g.group('图文信息中心 · 北门侧坡', () => readingRamp(g))

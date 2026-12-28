@@ -69,7 +69,9 @@ export const parkingRows = [
   paved(-51.06, -48.37, 14, 90, 0.35),
   paved(-52.21, -10.39, 2, 90, 0.51),
   paved(-53.07, 24.57, 3, 90, 0.35),
-  paved(-53.07, 51.34, 15, 90, 0.32),
+  // Break the rows around the six shrub beds by the reading room.
+  ...[37.98, 48.46, 58.94].map((z) => paved(-53.07, z, 3, 90, 0.32)),
+  paved(-53.07, 68.11, 2, 90, 0.32),
   // The west stand and the north turn of the east track.
   row(332.76, 189.33, 13, 45),
   row(337.12, 198.07, 10, 45),
@@ -111,7 +113,8 @@ export const parkingRows = [
   row(-12.39, -68.12, 10, 0, 0.21, -34),
   // Keep the slots in front of the screens, clear of the projecting corner.
   paved(-36.98, -34.8, 14, 90, 0.19),
-  paved(-38.07, 56.43, 5, 90, 0.35),
+  paved(-38.07, 53.79, 3, 90, 0.35),
+  paved(-38.07, 62.96, 2, 90, 0.35),
 ]
 
 // Access aisles on the paved side of each row. OSM marks the arc along

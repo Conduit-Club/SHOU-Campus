@@ -1,11 +1,11 @@
 {
-  "places": 126,
+  "places": 127,
   "frames": 11,
   "rooms": 91,
   "sites": 31,
   "cameras": 204,
   "bytes": {
-    "campus": 45198024,
+    "campus": 45357936,
     "rooms": 44270612
   },
   "files": [
@@ -133,13 +133,13 @@
     {
       "group": "campus",
       "id": "canopy",
-      "bytes": 2331896,
-      "triangles": 16698868,
-      "instances": 73572,
+      "bytes": 2430208,
+      "triangles": 16710502,
+      "instances": 73640,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "bc4cc9541fe8f6f258193b81669c26739bd2217c4127b25e35c4066a282d0ecb"
+      "sha256": "5ee4c480ba30316c6e8958e847ca95ea7fa74174fc4e403394a1d779ef6a2918"
     },
     {
       "group": "rooms",
@@ -199,13 +199,13 @@
     {
       "group": "campus",
       "id": "collision",
-      "bytes": 1617444,
+      "bytes": 1619400,
       "triangles": 0,
       "instances": 0,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "81f0abc320106c136c8e981b021e18a017b5829a6f97ec79fb4334996cdb94fa"
+      "sha256": "24015a7480e1b8e2e063360da28153bdecfc3d3af5181ea15326de95da90c23b"
     },
     {
       "group": "rooms",
@@ -463,13 +463,13 @@
     {
       "group": "campus",
       "id": "foliage",
-      "bytes": 1184532,
-      "triangles": 298304,
-      "instances": 37288,
+      "bytes": 1196500,
+      "triangles": 298730,
+      "instances": 37322,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "6fa0a4cfe585e13dc8f740d54967352921723213670d14067c858e4099dc2e17"
+      "sha256": "e627d7638777830a2b9454b5c2f44518c796f93f2c05f9a77ce783f8f68453a4"
     },
     {
       "group": "rooms",
@@ -694,24 +694,24 @@
     {
       "group": "campus",
       "id": "land",
-      "bytes": 2473604,
-      "triangles": 183796,
+      "bytes": 2473744,
+      "triangles": 183814,
       "instances": 10459,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "158c41d577072361d132ccde349ad1cb9f5b6ffa2d22a810125204eaebe9fd6d"
+      "sha256": "cad7175edd7df10bf0c0f56a6b243b66ff31c68137f70799955ec41192cc1f67"
     },
     {
       "group": "campus",
       "id": "landmark",
-      "bytes": 3989776,
-      "triangles": 129668,
+      "bytes": 3999512,
+      "triangles": 129584,
       "instances": 0,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "fc42e3adf06fe565d4dc880f135c4b8f1fa85232f74d5330c80baf5a363edb62"
+      "sha256": "974f69fc24c93d8d9ff7989a3c381fc5ae87a9ebbe707cdf5245024545b5559f"
     },
     {
       "group": "rooms",
@@ -804,13 +804,13 @@
     {
       "group": "campus",
       "id": "overview",
-      "bytes": 3618632,
-      "triangles": 166602,
+      "bytes": 3622400,
+      "triangles": 166830,
       "instances": 0,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "38c76bb7b19cacbca0c69f37c860195f508045ca63a1483d1bcd81f1fe23c08d"
+      "sha256": "99dd67112faa080e5e90b4543a358649bd1b7823bc70d11e33ecf3b4e569da17"
     },
     {
       "group": "rooms",
@@ -826,13 +826,13 @@
     {
       "group": "campus",
       "id": "plaza",
-      "bytes": 5659804,
-      "triangles": 155965,
-      "instances": 3656,
+      "bytes": 5693616,
+      "triangles": 157132,
+      "instances": 3691,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "1bb46a39a0dc675498d7116947a87eafd0b0a7dfd3c977632f2712cda33a2828"
+      "sha256": "b1b6baad1715064fe43a20951abde3e35dd94c677b3c187367c2d901e2f8395f"
     },
     {
       "group": "rooms",
@@ -1002,13 +1002,13 @@
     {
       "group": "campus",
       "id": "street",
-      "bytes": 573040,
-      "triangles": 957808,
-      "instances": 9872,
+      "bytes": 573260,
+      "triangles": 956560,
+      "instances": 9866,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "18c16b7ca77736d6d12344f968e6e63af845a8ef26010e6bc21982ce94dfcf7f"
+      "sha256": "b5bf48a9a5882545e61ef37875de33640d7bfaf8796c8ba92fb3a728905b432f"
     },
     {
       "group": "rooms",

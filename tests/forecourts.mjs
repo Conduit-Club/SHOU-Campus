@@ -44,7 +44,7 @@ function floorProbe(nodes, paintOnly = false) {
         ? -0.52
         : 0.02
     const graded =
-      /图文信息中心广场 · 铺地|图文信息中心 · 北门侧坡|图文广场 · (湖岸木栈道|错层花坛)|桥 · (asphalt|paving)$|半月桥 · 南岸小广场|明湖 · 圆台|海洋生物资源与管理学院 · 镜湖北岸/.test(
+      /图文信息中心广场 · 铺地|图文信息中心 · 北门侧坡|图文西平台 · 上行台阶和侧坡|图文广场 · (湖岸木栈道|错层花坛)|桥 · (asphalt|paving)$|半月桥 · 南岸小广场|明湖 · 圆台|海洋生物资源与管理学院 · 镜湖北岸/.test(
         node.getName()
       )
     const matrix = new Matrix4().fromArray(node.getWorldMatrix())
@@ -329,6 +329,38 @@ function checkGalleryMeshes(nodes, layout) {
 }
 
 function checkLibrary(walker, floor) {
+  // Slice both flights across their actual exported treads. Look below
+  // the cover of the lower landing, but above the plaza and grass.
+  for (const [n, run, z0, z1, start, rise] of [
+    [5, 0.34, 21.18, 27.35, 0.083, 0.15],
+    [15, 0.329, 32.23, 33.04, 0.083, -0.16],
+  ]) {
+    for (let i = 0; i < n; i++) {
+      const x = -38.21 + (i + 0.5) * run
+      const y = start + (i + 1) * rise
+      for (const z of [z0, (z0 + z1) / 2, z1]) {
+        const h = floor(x, z, rise < 0 ? 0.213 : 1.3).height
+        assert(Math.abs(h - y) < 0.002, 'West tread mesh ' + [x, z, h, y])
+        assert(Math.abs(walker.at(x, z) - y) < 0.002, 'West tread height ' + [x, z])
+      }
+    }
+  }
+  for (const z of [19.03, 19.59, 20.1])
+    for (let i = 0; i < 50; i++) {
+      const t = (i + 0.5) / 50,
+        x = -38.21 + t * 5.89,
+        y = 0.083 + t * 0.75
+      assert(Math.abs(floor(x, z).height - y) < 0.002, 'Library west slope mesh ' + [x, z])
+      assert(Math.abs(walker.at(x, z) - y) < 0.002, 'Library west slope height ' + [x, z])
+    }
+  for (const p of [
+    [-34.32, 31.64],
+    [-35.02, 33.58],
+    [-31.15, 32.64],
+    [-34.61, 23.97],
+  ])
+    assert.equal(walker.at(...p), null, 'West court retaining wall or tree ' + p)
+
   for (const z of [-61.81, -61.97]) {
     for (let i = 0; i <= 50; i++) {
       const x = -8.03 + (5.63 * i) / 50
@@ -485,6 +517,16 @@ function checkJoints(floor) {
     const point = sitePoint(end, -0.095, r)
     const { height, surface } = floor(...point)
     assert(surface === 'stone' && Math.abs(height - 0.48) < 0.01, 'Library fan edging at ' + point)
+  }
+  for (const [x, z] of [
+    [-37.69, 42.16],
+    [-37.08, 44.76],
+    [-34.65, 23.83],
+    [-32.61, 32.59],
+    [-53.85, 43.22],
+    [-36.74, 48.55],
+  ]) {
+    assert.equal(floor(x, z).surface, 'garden', 'Planting on the west side of the library at ' + [x, z])
   }
   // Check the parking breaks at the two ends of the archive walk
   // and both sides of the junction with Jimei Road.
@@ -695,6 +737,9 @@ export function checkForecourts(walker, nodes, places, layout, street, markings)
     ['Library south east return', [42, 74.91], [42, 53.47], [31.09, 52.5]],
     ['Library south west return', [6.09, 74.68], [6.09, 53.87], [25.37, 53.87]],
     ['Reading side return', [-9.1, -63.51], [-9.1, -61.91], [2.2, -61.91], [2.2, -55.88], [8.66, -51.4]],
+    ['Archive path to west landing', [-56.13, 29.49], [-45.47, 29.49], [-41.56, 26.69], [-24.39, 26.69]],
+    ['West side slope', [-46.04, 18.29], [-42.61, 19.65], [-24.31, 19.65]],
+    ['West platform behind the tree', [-27.32, 16.97], [-27.32, 32.51], [-29.53, 32.51]],
     ['Library north walk', [-38.85, -63.64], [5.04, -63.64], [18.71, -61.64]],
     [
       'Library north to main portal',
@@ -1008,6 +1053,7 @@ export function checkForecourts(walker, nodes, places, layout, street, markings)
     'librarySouth',
     'readingGallery',
     'readingReturn',
+    'libraryWest',
     'libraryNorth',
     'archive',
     'living',

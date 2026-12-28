@@ -274,6 +274,24 @@ export function checkEntrances(walker, layout) {
   for (const z of [42.83, 48.501, 48.502, 49.91, 51.318, 51.319, 57.53])
     close(walker.at(1.31, z), 1.063, 'South gallery floor ' + z)
   walk(walker, [1.31, 42.83], [1.31, 57.53], 1.063, 'Along the full colonnade')
+  // One continuous trip around the tree island. The second flight
+  // descends from street level and has its own return to the street.
+  for (const reverse of [false, true]) {
+    const points = [
+      [[-41.06, 26.69], 0.083],
+      [[-25.34, 26.69], 0.833],
+      [[-26.02, 19.65], 0.833],
+      [[-41.06, 19.65], 0.083],
+    ]
+    if (reverse) points.reverse()
+    assert(walker.teleport(...points[0][0], -22.5, 23.97))
+    walker.north()
+    for (const [p, h] of points.slice(1)) advance(walker, p, h, 'West library landing')
+  }
+  for (const z of [32.24, 32.64, 33.06]) {
+    walk(walker, [-40.1, z], [-31.87, z], -2.317, 'Down the west flight')
+    walk(walker, [-31.87, z], [-40.1, z], 0.083, 'West flight to Xuehai Road')
+  }
   for (const x of [36.11, 38.17]) walk(walker, [x, 36.43], [x, 28.35], 0.083, 'East return')
   for (const [x, z] of [
     [37.14, 29.71],
@@ -390,7 +408,8 @@ export function checkEntrances(walker, layout) {
   // Check both slopes and the intermediate landing, including the turn
   // onto the door platform. Verify that all new inclined surfaces belong
   // to a route, leaving the separate dormitory count intact.
-  let sections = 0
+  // The west library approach above includes one continuous side slope.
+  let sections = 1
   for (const [name, at, side, start, front, run, count, top, base = 0.083] of [
     ['Life sciences', life, -1, 6.09, 6.57, 4.5, 1, 0.443],
     ['Nutrition', nutrition, -1, 2.79, 3.37, 4.5, 1, 0.443],
@@ -536,6 +555,7 @@ export function checkEntranceMeshes(walker, layout, nodes) {
     (n) =>
       parts.test(n.getName()) ||
       n.getName() === '图文信息中心 · 北门侧坡 · paving' ||
+      n.getName() === '图文西平台 · 上行台阶和侧坡 · pave' ||
       n.getName() === '图文广场 · 错层花坛 · garden' ||
       n.getName() === '图文广场 · 湖岸木栈道 · pavers'
   )) {

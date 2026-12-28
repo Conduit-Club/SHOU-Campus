@@ -23,7 +23,7 @@ import {
   archiveWidth,
   libraryApron,
   libraryTrees,
-  stairOpening,
+  stairOpenings,
   flagPaths,
 } from './plaza-plan.js'
 import { pierApproach, gardenWalks, shoreline } from './jing-plan.js'
@@ -1226,8 +1226,9 @@ surfaces.grass = surfaces.grass.map(([outer, ...holes]) => {
   const keep = holes.filter((ring) => !oldBasin(ring) && !oldParkWater(ring))
   if (holes.some(oldParkWater)) keep.push(parkWater)
   const parts = [outer, ...keep].map((ring) => shoreline(ring, true))
-  if (inside(stairOpening[0], outer) && !keep.some((ring) => inside(stairOpening[0], ring)))
-    parts.push(stairOpening)
+  for (const opening of stairOpenings) {
+    if (inside(opening[0], outer) && !keep.some((ring) => inside(opening[0], ring))) parts.push(opening)
+  }
   return parts
 })
 // Replace the aprons of the temporary site offices with the occupied parcels.
@@ -1250,7 +1251,7 @@ surfaces.plaza = surfaces.plaza
   .map((polygon) => {
     const p = polygon[0],
       b = bounds(p)
-    if (p[0][0] === 45.52 && p[0][1] === 30.55) return [libraryApron(p), stairOpening]
+    if (p[0][0] === 45.52 && p[0][1] === 30.55) return [libraryApron(p), ...stairOpenings]
     // The old north apron included two speculative rectangular wells
     // and ran diagonally over the front road. Keep the library portion.
     if (p[0][0] === 111.45 && p[0][1] === -430.08) return [[[109.58, -430.13], ...p.slice(18)]]

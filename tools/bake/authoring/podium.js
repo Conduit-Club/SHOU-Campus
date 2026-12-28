@@ -3,6 +3,7 @@ import { C, signMaterial, sign } from './materials.js'
 import { windows, sides, plantPot, skylight } from './details.js'
 import { mainVestibule } from './library-doors.js'
 import { stairLantern } from './library-lantern.js'
+import { westWindows } from './library-west.js'
 import { southEntrance } from './library-south.js'
 import { fanLights, podiumLights } from './library-roof.js'
 import { entry, mainStairs } from './library-plan.js'
@@ -128,12 +129,21 @@ function lakeArc(g) {
       band('stone', 0, 30.05, 0.08, 0.88, C.base)
       band('glass', 0, 29.32, 0.92, 4.42, 0x729099)
       band('stone', 29.18, 29.61, 0.91, 0.29, C.stone)
-      for (let j = 0; j < 33; j++)
-        g.frame(0, 0, (j * k) / 32, () => {
-          g.box('metal', 0, 1.05, 29.4, 0.094, 4.38, 0.21, C.alu)
-          if (j % 4 === 0) g.box('metal', 0, 1.05, 29.5, 0.162, 4.37, 0.29, C.trim)
+      // The external screens are tall individual panels. The short
+      // dark sections on their vertical frames share one level.
+      const count = 36
+      const width = 2 * 29.53 * Math.tan(k / (2 * count))
+      for (let j = 0; j < count; j++) {
+        g.frame(0, 0, ((j + 0.5) * k) / count, () => {
+          g.box('metal', 0, 1.16, 29.511, width - 0.054, 3.893, 0.116, 0xaab1b0)
+          g.box('metal', -width / 2, 1.115, 29.562, 0.098, 4.036, 0.16, C.trim)
+          g.box('metal', -width / 2, 3.673, 29.639, 0.11, 0.597, 0.057, 0x636b69)
+          for (let i = 1; i <= 8; i++)
+            g.box('metal', 0, 1.15 + i * 0.44, 29.563, width - 0.111, 0.019, 0.022, 0x898c86)
         })
-      for (let j = 0; j < 14; j++) band('metal', 29.27, 29.44, 1.22 + j * 0.273, 0.037, 0xa2a393)
+      }
+      band('stone', 29.313, 29.68, 1.043, 0.166, C.sand)
+      band('stone', 29.317, 29.646, 5.021, 0.13, C.trim)
       band('metal', 28, 30.68, 5.13, 0.38, C.bronze)
       band('stone', 0, 30.81, 5.49, 1.06, C.sand)
       band('stone', 29, 30.87, 6.48, 0.16, C.trim)
@@ -142,13 +152,26 @@ function lakeArc(g) {
       slopingArc(g, 'skylight', 21.93, 24.38, 10.38, 9.51, 0, k, 26, 0x7a8d93, C.alu, 1)
       band('metal', 24.22, 24.49, 9.48, 0.13, C.alu)
       band('stone', 21.89, 22.16, 10.32, 0.22, C.sand)
-      band('tile', 0, 22, 10.02, 0.42, C.zinc)
+      band('pave', 0, 22, 10.02, 0.42, 0xbab4a9)
       for (let a of [0, k])
         g.frame(0, 0, a, () => {
           g.box('brick', 0, 0.1, 25.21, 5.57, 10.64, 15.53, C.brick)
           g.box('stone', 0, 10.72, 25.19, 5.67, 0.31, 15.68, C.sand)
-          g.box('tile', 0, 11, 25.19, 5.64, 0.13, 15.67, C.zinc)
-          windows(g, 0, 5.57, 33.03, 4.91, 4.49, 3, { tone: 0x455f6d, transom: 0.72 })
+          g.box('pave', 0, 11, 25.19, 5.64, 0.13, 15.67, 0xb5ada0)
+          for (const s of [-1, 1]) g.box('stone', 2.746 * s, 11.125, 25.17, 0.205, 0.294, 15.79, C.sand)
+          g.box('stone', 0, 11.125, 32.96, 5.675, 0.294, 0.24, C.sand)
+          if (a === 0) {
+            g.box('solid', 0, 0.691, 33.041, 2.89, 0.436, 0.13, 0x45423d)
+            g.box('stone', 0, 1.101, 33.07, 3.106, 0.145, 0.567, C.sand)
+            for (let row = 1; row < 3; row++)
+              g.box('metal', 0, 5.61 + row * 1.448, 33.186, 4.93, 0.095, 0.121, 0x555f62)
+          } else {
+            g.frame(-2.82, 29.9, -PI / 2, () => {
+              windows(g, 0, 7.04, 0.01, 3.411, 2.52, 3, { tone: C.teal, transom: 0.51, sill: true })
+            })
+          }
+
+          windows(g, 0, 5.57, 33.03, 4.91, 4.49, 3, { tone: 0x455f6d, transom: a === 0 ? 0 : 0.72 })
           g.box('stone', 0, 5.28, 33.13, 5.43, 0.35, 0.43, C.sand)
           g.box('stone', 0, 10.01, 33.13, 5.43, 0.28, 0.43, C.sand)
           g.box('stone', 0, 0.15, 32.99, 5.57, 0.72, 0.17, C.stone)
@@ -169,12 +192,7 @@ export function podium(g) {
       g.line('metal', p, q, 10.53, 0.08, 0.45, C.alu)
     }
     southEntrance(g)
-    g.frame(-0.29, 28.17, 0, () => {
-      for (let i = -3; i < 4; i++) {
-        windows(g, i * 2.27, 1.26, 0.025, 1.57, 3.08, 1, { transom: 0.77, sill: true })
-        windows(g, i * 2.27, 5.73, 0.025, 1.57, 3.15, 1, { transom: 0.77, sill: true })
-      }
-    })
+    westWindows(g)
     // Turn the raised deck around the archive link, clear of its
     // long glazed roof. This also supports both outboard air ducts.
     g.prism(

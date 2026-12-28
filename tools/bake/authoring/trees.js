@@ -146,6 +146,62 @@ function crown(g, center, wide, tall, axis, normal, color, style = 'leaf', angle
     [norm(-1, -1), norm(1, -1), norm(1, 1), norm(-1, 1)]
   )
 }
+// Fan palms by the curved reading room. Each blade shares its inner
+// crease with its neighbour and splits towards its tip. Retain the
+// drooping outline at the two reduced levels without a round tree card.
+function fanPalm(mats, level) {
+  const g = new Build(mats),
+    r = rng(9411)
+  const top = vec(0.019, 0.716, 0)
+  const n = [4, 7, 9][level]
+  branch(g, vec(0, -0.016, 0), top, 0.027, 0.021, n, 4, 0x886e56)
+  if (level === 2)
+    for (let j = 0; j < 19; j++) {
+      const y = 0.069 + j * 0.033
+      g.cyl('bark', 0.026 * y, y, 0, 0.028 - 0.006 * y, 0.013, 0x715a46, 8, 0.025 - 0.006 * y)
+    }
+  branch(g, vec(0.017, 0.62, 0), top, 0.031, 0.046, n, 7, 0x67563b)
+  const count = [11, 18, 31][level]
+  for (let i = 0; i < count; i++) {
+    const k = (i + 0.38) / count
+    const a = i * 2.4 + r() * 0.24
+    const ray = dir(a),
+      side = dir(a + PI / 2)
+    const slope = -0.98 + 2.31 * k
+    const length = (0.118 + 0.061 * r()) * (1.07 - 0.35 * k)
+    const base = top
+      .clone()
+      .addScaledVector(ray, 0.11 * cos(slope))
+      .addScaledVector(vup, 0.104 * sin(slope) + 0.047 * k)
+    const axis = ray.clone().multiplyScalar(cos(slope)).addScaledVector(vup, sin(slope))
+    const normal = vec(0, cos(slope), 0).addScaledVector(ray, -sin(slope))
+    const leaf = (f, t, d = 0) =>
+      base
+        .clone()
+        .addScaledVector(axis, length * t * cos(f))
+        .addScaledVector(side, length * t * sin(f))
+        .addScaledVector(normal, d)
+        .addScaledVector(vup, -0.034 * t * t * (1 - k))
+        .toArray()
+    const color = tint(k < 0.13 ? 0xbcb17f : 0xf9ffdf, 0.57 + 0.41 * r())
+    const strips = [3, 6, 13][level]
+    const left = top.clone().addScaledVector(side, -0.006),
+      right = top.clone().addScaledVector(side, 0.006)
+    g.face('frond', [left.toArray(), right.toArray(), leaf(0, 0.17)], color)
+    for (let j = 0; j < strips; j++) {
+      const lo = ((2 * j) / strips - 1) * 1.19,
+        hi = lo + 2.38 / strips
+      const tip = leaf((lo + hi) / 2, 0.91 + 0.12 * r(), 0.012)
+      const l = leaf(lo, 0.67),
+        h = leaf(hi, 0.67)
+      const joint = base.toArray()
+      g.face('frond', [joint, l, tip], color)
+      g.face('frond', [joint, tip, h], tint(color, 0.88))
+    }
+  }
+  return g.finish('棕榈').children[0].children
+}
+
 function template(mats, kind, seed) {
   const g = new Build(mats),
     r = rng(seed)
@@ -309,6 +365,7 @@ export function makeGrove(records) {
   const mats = {
     bark: new T.MeshLambertMaterial({ name: '枝干', vertexColors: true }),
     leaf: leafMaterial('阔叶树冠', leafSpray(false)),
+    frond: new T.MeshLambertMaterial({ name: '掌状叶', vertexColors: true, side: T.DoubleSide }),
     strand: leafMaterial('柳条', leafSpray(true)),
     spray: leafMaterial('远景树冠', sprayAtlas()),
   }
@@ -320,9 +377,10 @@ export function makeGrove(records) {
     [0xb68f39, 0xad9a3a, 0x995027, 0xa58331, 0x9b612c],
     [0x687c3a, 0x678541, 0x63813e, 0x799245, 0x4c7536, 0x738640],
     [0x7f9a40, 0x75933e, 0x689042, 0x805931, 0x576d2f],
+    [0x6f843d, 0x718949, 0x728345],
   ]
   const rand = rng(72178),
-    types = ['oak', 'tower', 'willow', 'bush', 'oak', 'oak', 'bush']
+    types = ['oak', 'tower', 'willow', 'bush', 'oak', 'oak', 'bush', 'palm']
   const templates = new Map(),
     cells = new Map()
   const p = new T.Vector3(),
@@ -335,9 +393,11 @@ export function makeGrove(records) {
     if (!templates.has(key))
       templates.set(
         key,
-        L === 0
-          ? silhouette(mats, kind === 'tower', kind === 'bush')
-          : template(mats, L === 1 ? 'far' : kind, 803 + kind.length)
+        kind === 'palm'
+          ? fanPalm(mats, L)
+          : L === 0
+            ? silhouette(mats, kind === 'tower', kind === 'bush')
+            : template(mats, L === 1 ? 'far' : kind, 803 + kind.length)
       )
     for (const src of templates.get(key)) {
       const mesh = new T.InstancedMesh(src.geometry, src.material, records.length)
@@ -346,8 +406,8 @@ export function makeGrove(records) {
       if (tint) colors = new Float32Array(records.length * 3)
       let storage = new Float32Array(records.length * 16)
       for (let i = 0; i < records.length; i++) {
-        const { x, z, h, a, aspect, c } = records[i]
-        p.set(x, 0, z)
+        const { x, y, z, h, a, aspect, c } = records[i]
+        p.set(x, y, z)
         s.set(h * aspect, h, h * aspect)
         q.setFromAxisAngle(vup, a)
         matrix.compose(p, q, s).toArray(storage, 16 * i)
@@ -369,24 +429,28 @@ export function makeGrove(records) {
   }
   // The two pruned trees outside A067 are narrower than open-grown
   // specimens. Apply the same multiplier at each viewing distance.
-  for (const [x, z, ty, h, width = 1, colour] of records) {
+  // Raised planters supply their soil elevation at all three distances.
+  for (const [x, z, ty, h, width = 1, colour, y = 0] of records) {
     const palette = colors[ty],
       kind = types[ty]
     const key =
-      ty === 5
-        ? '市区'
-        : ty === 6
-          ? '灌木'
-          : ty === 3
-            ? '果园'
-            : ty === 1
-              ? '杉林'
-              : ty === 2
-                ? '垂柳'
-                : '落叶乔木'
+      ty === 7
+        ? '棕榈'
+        : ty === 5
+          ? '市区'
+          : ty === 6
+            ? '灌木'
+            : ty === 3
+              ? '果园'
+              : ty === 1
+                ? '杉林'
+                : ty === 2
+                  ? '垂柳'
+                  : '落叶乔木'
     if (!cells.has(key)) cells.set(key, { kind, records: [] })
     cells.get(key).records.push({
       x,
+      y,
       z,
       ty,
       h,

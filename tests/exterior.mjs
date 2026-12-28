@@ -934,6 +934,9 @@ for (let j = 0; j < lakeIndices.length; j += 3) {
   for (const x of [21.55, 22.53, 23.51])
     for (const z of [-31.28, -27.3, -21.18])
       assert(!polyHit([x, z], pg), 'Water across the library stair at ' + [x, z])
+  for (const x of [-38.17, -35.64, -32.83, -31.11])
+    for (const z of [31.76, 32.63, 33.49])
+      assert(!polyHit([x, z], pg), 'Water over the west stairwell at ' + [x, z])
 }
 for (const ring of raisedBasins)
   for (const [x, z] of ring) {

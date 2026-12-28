@@ -29,6 +29,7 @@
     "图书馆南门 resolves to librarySouth",
     "图文南翼柱廊 resolves to readingGallery",
     "图文东翼门廊 resolves to readingReturn",
+    "图文西平台 resolves to libraryWest",
     "图文北门 resolves to libraryNorth",
     "校史馆外楼梯 resolves to archiveStair",
     "C楼月洞门 resolves to cMoon",
@@ -398,11 +399,12 @@
         "/models/campus/sports.glb",
         "/models/campus/landmark.glb",
         "/models/campus/housing.glb",
-        "/models/campus/district.glb",
-        "/models/campus/blocks.glb",
-        "/models/campus/housing.glb",
-        "/models/campus/landmark.glb",
         "/models/campus/sports.glb",
+        "/models/campus/district.glb",
+        "/models/campus/sports.glb",
+        "/models/campus/landmark.glb",
+        "/models/campus/housing.glb",
+        "/models/campus/housing.glb",
         "/models/campus/bridges.glb",
         "/models/campus/housing.glb",
         "/models/campus/landmark.glb",
@@ -416,18 +418,17 @@
         "/models/campus/sports.glb",
         "/models/campus/landmark.glb",
         "/models/campus/housing.glb",
-        "/models/campus/landmark.glb",
-        "/models/campus/landmark.glb",
-        "/models/campus/sports.glb",
         "/models/campus/district.glb",
         "/models/campus/landmark.glb",
+        "/models/campus/housing.glb",
+        "/models/campus/landmark.glb",
         "/models/campus/sports.glb",
+        "/models/campus/housing.glb",
         "/models/campus/landmark.glb",
         "/models/campus/housing.glb",
         "/models/campus/district.glb",
         "/models/campus/landmark.glb",
-        "/models/campus/bridges.glb",
-        "/models/campus/plaza.glb"
+        "/models/campus/bridges.glb"
       ]
     }
   ],
@@ -491,7 +492,7 @@
       "id": "eastLobby",
       "valid": true,
       "cameras": 3,
-      "moved": 2,
+      "moved": 3,
       "errors": 0,
       "geometries": 22,
       "textures": 7
@@ -689,7 +690,7 @@
       "id": "third106",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 21,
       "textures": 9
@@ -761,7 +762,7 @@
       "id": "studyRoom",
       "valid": true,
       "cameras": 2,
-      "moved": 2,
+      "moved": 1,
       "errors": 0,
       "geometries": 14,
       "textures": 8
@@ -815,7 +816,7 @@
       "id": "publicHall",
       "valid": true,
       "cameras": 2,
-      "moved": 2,
+      "moved": 1,
       "errors": 0,
       "geometries": 11,
       "textures": 6
@@ -986,7 +987,7 @@
       "id": "food210",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 25,
       "textures": 8
@@ -995,7 +996,7 @@
       "id": "original",
       "valid": true,
       "cameras": 2,
-      "moved": 2,
+      "moved": 1,
       "errors": 0,
       "geometries": 20,
       "textures": 8
@@ -1031,7 +1032,7 @@
       "id": "second",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 15,
       "textures": 6
@@ -1398,6 +1399,13 @@
       "readingReturn",
       "readingReturn",
       null,
+      true,
+      0
+    ],
+    [
+      "libraryWest",
+      "libraryWest",
+      "heart",
       true,
       0
     ],

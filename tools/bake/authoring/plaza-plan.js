@@ -1,4 +1,5 @@
 import { PI, arc, inside, offset } from './geometry.js'
+import { courtBeds, courtPlanting, westOpening } from './library-west-plan.js'
 import { entry, librarySite, mainStairs } from './library-plan.js'
 import { atSouth, southStairs } from './library-south-plan.js'
 import { square } from '../../../src/engine/navigation/plaza.js'
@@ -221,7 +222,7 @@ export function libraryApron(p) {
 // same opening out of the plaza, its substrate and the water sheet.
 export const lowerStair = { x: 22.53, width: 2.08, head: -31.31, end: -21.13 }
 const { x, width, head, end } = lowerStair
-export const stairOpening = rectangle([x, (head + end) / 2, width + 0.12, end - head + 0.12])
+export const stairOpenings = [rectangle([x, (head + end) / 2, width + 0.12, end - head + 0.12]), westOpening]
 // Close the end of the fan with the same radial edge as the actual
 // treads. Include half the stone border in the planter setback.
 export const mainReturn = (r) =>
@@ -299,10 +300,19 @@ export const portalBeds = [
   ],
 ]
 export const arcLawn = [
-  ...arc(-6.34, 37.45, 30.37, -1.157, -0.105, 26),
-  [-9.53, 69.21],
-  [-34.16, 69.21],
-  [-34.16, 49.67],
+  // Bury the inner edge under the footing, and turn along the
+  // projecting end of the wing before the two palms.
+  ...arc(-6.34, 37.45, 29.89, -1.486, -0.104, 34),
+  [-9.44, 69.21],
+  [-35.28, 69.21],
+  [-35.28, 47.365],
+  [-36.64, 47.365],
+  [-38.81, 45.66],
+  [-38.81, 39.95],
+]
+export const xuehaiBeds = [
+  ...[32.74, 43.22, 53.7, 64.18].map((z) => [-54.27, z, 2.92, 2.36]),
+  ...[48.55, 59.03].map((z) => [-36.735, z, 2.91, 2.37]),
 ]
 export const libraryTrees = [
   [-31.67, -57.48, 0, 4.33, 0.82],
@@ -369,15 +379,37 @@ export const libraryTrees = [
   [-66.48, 33.85, 6, 1.53],
   [-69.55, 33.14, 6, 1.44],
   [-64.28, 35.19, 0, 5.46, 0.86],
+  ...courtPlanting,
+  [-37.69, 42.16, 7, 4.47, 1.12],
+  [-37.08, 44.76, 7, 4.83, 1.13],
+  [-36.14, 46.14, 6, 1.32, 1.05],
+  [-35.78, 47.63, 6, 1.51, 1.09],
+  [-33.86, 52.11, 6, 1.23, 1.07],
+  [-33.56, 53.78, 6, 1.82, 1.11],
+  [-32.66, 55.28, 6, 2.18, 0.91],
+  [-31.22, 56.88, 6, 2.47, 1.03],
+  [-28.15, 59.73, 6, 1.92, 0.94],
+  [-25.23, 62.39, 6, 2.38, 1.05],
+  ...xuehaiBeds.map(([x, z], i) => [
+    x,
+    z,
+    6,
+    i === 1 ? 1.57 : 1.22 + (i % 3) * 0.115,
+    1.12,
+    i === 4 ? 0x72813e : 0x834448,
+    0.167,
+  ]),
 ]
 const terraces = [terraceOpening, longBed]
 const gardens = [
   ...portalBeds,
   arcLawn,
   eastBed,
-  stairOpening,
+  ...stairOpenings,
+  ...courtBeds.map(([a, b, c, d]) => rectangle([(a + c) / 2, (b + d) / 2, c - a, d - b])),
   rectangle([24.26, -23.54, 1.39, 16]),
   ...gardenBeds.map(rectangle),
+  ...xuehaiBeds.map(rectangle),
 ]
 export function onLibraryBed(x, z) {
   if (x > -2 && x < 65 && z < -53 && z > -79 && terraces.some((ring) => inside([x, z], ring))) return true

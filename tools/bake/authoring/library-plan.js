@@ -168,7 +168,7 @@ export const libraryPlan = {
     ...rectangularSteps({ x: -20.62, z: 0, yaw: 0 }, archiveStairs),
   ],
   geo: polygons([towerPlan, history, ...wings, entrance(entry.radius), rectangle(lantern)]),
-  heights: [HEIGHT, 14.97, 11.95, 11.66, 10.54, 11.13, 11.13, 11.25, 15.62],
+  heights: [HEIGHT, 14.97, 11.95, 11.66, 10.54, 11.42, 11.42, 11.25, 15.62],
   h: HEIGHT,
   groundGeo: polygons([
     towerFoot,
