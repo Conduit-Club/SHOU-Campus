@@ -42,7 +42,7 @@
 | 27 | [海洋科技楼](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89269%2C30.88977%2C19&mode=explore&active=12718) | 56.2 | -440.3 | 69.7 × 63.2 | 1.10 | 72.0° | 43.0 | 100.00% | 100.00% |
 | 28 | [行政楼](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89543%2C30.88931%2C19&mode=explore&active=12718) | 318.6 | -389.7 | 67.9 × 62.2 | 1.09 | 45.0° | 35.8 | 100.00% | 99.98% |
 | 29 | [爱恩学院 · 第五教学楼 · 信息学院](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89373%2C30.88850%2C19&mode=explore&active=12718) | 155.5 | -299.2 | 163.4 × 77.7 | 2.10 | 94.0° | 29.5 | 100.00% | 99.96% |
-| 30 | [游泳馆](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89784%2C30.88567%2C19&mode=explore&active=12718) | 549.1 | 14.4 | 70.4 × 34.7 | 2.03 | 45.0° | 18.7 | 100.00% | 100.00% |
+| 30 | [游泳馆](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89785%2C30.88571%2C19&mode=explore&active=12718) | 550.0 | 9.9 | 72.5 × 35.9 | 2.02 | 45.0° | 16.1 | 100.00% | 100.00% |
 | 31 | [学术文化中心](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89564%2C30.88698%2C19&mode=explore&active=12718) | 338.5 | -130.4 | 66.2 × 65.9 | 1.00 | 135.4° | 22.2 | 100.00% | 99.95% |
 | 32 | [食品学院](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89118%2C30.88770%2C19&mode=explore&active=12718) | -87.9 | -210.4 | 52.6 × 28.0 | 1.88 | 90.0° | 22.8 | 100.00% | 99.99% |
 | 33 | [水产与生命学院 A 楼](https://livingatlas.arcgis.com/wayback/#mapCenter=121.89041%2C30.88765%2C19&mode=explore&active=12718) | -161.5 | -205.4 | 69.2 × 19.1 | 3.63 | 90.0° | 22.8 | 100.00% | 100.00% |

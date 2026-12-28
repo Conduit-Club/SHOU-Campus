@@ -154,7 +154,7 @@ export function campus() {
     boundary: campusOutline,
     barriers: barriers.map((b) => b.points),
     guards: approaches.flatMap((m) => m.guards ?? []),
-    gateBlocks: [...institutes.gateBlocks, ...enclosures.gateBlocks, ...living.gateBlocks, ...plaza.gateBlocks],
+    gateBlocks: approaches.flatMap((m) => m.gateBlocks ?? []),
     landings: approaches.flatMap((m) => m.landings ?? []),
     // The boarding platform is above the narrow waterside walk.
     deck: [

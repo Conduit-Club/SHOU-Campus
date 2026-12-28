@@ -3,31 +3,14 @@ import { entrySteps } from './entry-steps.js'
 import { shape, subdivision } from './fabric.js'
 import { sign, signMaterial } from './materials.js'
 import { parapet, shopfront, condensers } from './architecture.js'
-import { sportsSite, halls, annex, spine, natatorium, lobby } from './gym-plan.js'
+import { sportsSite, halls, annex, spine, lobby } from './gym-plan.js'
+import { rib } from './zinc.js'
+import { natatoriumExterior } from './natatorium.js'
 
 const sides = [-1, 1],
   zinc = 0xc7cbcb,
   seam = 0x8a9498,
   graphite = 0x3c4145
-
-// Ribs follow the cross-section in local XY. Use the same unit box as
-// straight mullions, tilted before applying the building's yaw.
-function rib(g, [x, y, z], [u, v], width, thickness, color) {
-  const dx = u - x,
-    dy = v - y
-  g.unit(
-    'zincRib',
-    (x + u) / 2,
-    (y + v - thickness) / 2,
-    z,
-    Math.hypot(dx, dy),
-    thickness,
-    width,
-    color,
-    0,
-    Math.atan2(dy, dx)
-  )
-}
 
 // The gallery, the recessed long stand and the pool each have a
 // different apron. The glass starts on the top step, under the canopy.
@@ -207,116 +190,6 @@ function gallery(g) {
   })
 }
 
-// The light pool apron projects further under the gallery axis. Its
-// short sides turn back to the wall, leaving the darker drive below.
-const apronLevel = 0.219
-function poolApron(g) {
-  const wall = natatorium[1] + natatorium[3] / 2
-  for (const [a, b, edge] of [
-    [-34.74, -27.64, -43.83],
-    [-27.64, -8.65, -38.18],
-    [-8.65, 4.22, -36.82],
-    [4.22, 35.7, -43.83],
-  ]) {
-    g.tread((a + b) / 2, 0.016, (edge + wall) / 2, b - a, apronLevel - 0.016, edge - wall, 0xbcb8af, 'pavers')
-    g.trim((a + b) / 2, apronLevel, edge - 0.113, b - a, 0.006, 0.226, 0x928b80)
-  }
-  // Two lowered sections connect the pool-side walk to the drive. The
-  // left one aligns with the ramp foot when looking towards the pool.
-  for (const [u, v] of [
-    [-25.44, -38.18],
-    [12.25, -43.83],
-  ]) {
-    g.frame(u, v, -PI / 2, () => {
-      g.ramp(0, 1.72, 0, 2.64, apronLevel, 0.083, 0xbdb9ae)
-      for (const s of sides) {
-        g.beam('stone', [0, apronLevel, s * 1.31], [1.72, 0.083, s * 1.31], 0.087, 0.023, 0x928b80)
-        for (let k = 0; k < 3; k++) g.trim(-0.33, apronLevel, s * (0.79 + k * 0.15), 0.29, 0.01, 0.057, 0xb39b66)
-      }
-    })
-  }
-}
-
-function pool(g) {
-  poolApron(g)
-  // The seven ribbed bays turn over the short end by the field.
-  // The long side faces across the paved court towards the gym.
-  const [x, z, w, d, h] = natatorium
-  const a = w / 2,
-    b = d / 2
-  const silver = 0xc4cbce,
-    blue = 0x546c7e
-  const bend = arc(-a + 3.36, h - 3.36, 3.36, -PI / 2, 0, 10)
-  g.frame(x, z, 0, () => {
-    const shell = [[-a, 0.07], [a, 0.07], [a, h], ...bend.slice().reverse()]
-    g.wall('metal', shell, [], 0, d, silver)
-    g.box('roof', 1.66, h, 0, w - 3.34, 0.088, d + 0.025, 0xa8bfcd)
-    for (let i = -9; i <= 9; i++) g.trim(2.07 + i * 3.33, h + 0.088, 0, 0.065, 0.052, d, 0xd3dbdc)
-    g.trim(1.65, h + 0.08, 0, w - 3.31, 0.15, 0.32, 0xd3d7d5)
-    // The darker service strip is at the far end of the roof.
-    g.trim(a - 4.11, h + 0.1, 0, 6.91, 0.1, d - 1.64, 0x464e58)
-    for (let i = -5; i <= 5; i++) {
-      g.trim(a - 4.11, h + 0.2, i * 2.86, 6.86, 0.06, 0.091, seam)
-      for (let j = -1; j <= 1; j++) g.pane(a - 4.11, h + 0.21, i * 2.86 + j * 0.7, 5.86, 0.025, 0.59, 0x354250)
-    }
-    const pitch = d / 7
-    for (let i = 0; i <= 7; i++) {
-      const v = -b + i * pitch
-      g.trim(-a - 0.065, 0.09, v, 0.37, h - 3.39, 0.42, zinc)
-      for (let j = 1; j < bend.length; j++) rib(g, [...bend[j - 1], v], bend[j], 0.42, 0.35, 0xe0e3e4)
-      if (i === 7) continue
-      const bay = v + pitch / 2
-      g.pane(-a - 0.05, 0.43, bay, 0.11, h - 3.81, pitch - 0.2, 0x778e9f)
-      for (const y of [1.1, 6.14, 10.82]) {
-        const sill = y + (i % 2) * 0.46
-        const wh = y < 2 ? 2.91 : 1.19
-        g.pane(-a - 0.13, sill, bay, 0.14, wh, pitch - 0.46, 0x3a556a)
-        g.trim(-a - 0.21, sill, bay, 0.075, wh, 0.086, zinc)
-        g.trim(-a - 0.19, sill - 0.08, bay, 0.13, 0.13, pitch - 0.36, 0xaeb9be)
-      }
-      for (const y of [4.88, 9.23, 13.37]) g.trim(-a - 0.14, y, bay, 0.09, 0.07, pitch - 0.39, 0x344d5b)
-    }
-    for (const s of sides)
-      g.frame(0, s * b, s < 0 ? PI : 0, () => {
-        for (let i = -8; i <= 8; i++) {
-          const u = i * 3.89
-          g.trim(u - 1.91, 0.17, 0.023, 0.063, 17.8, 0.068, 0x9ba7aa)
-          // Window sizes decrease above the pool deck, and the upper
-          // openings are staggered rather than continuous ribbon glazing.
-          for (let j = 0; j < 5; j++) {
-            if (j === 0 && s === 1 && Math.abs(u + 4.68) < 6.3) continue
-            if (j > 0 && (i + 2 * j + 10) % 5 < 2) continue
-            const y = [1.06, 5.05, 8.87, 12.16, 15.23][j]
-            const wh = j === 0 ? 2.91 : j === 1 ? 1.34 : 0.94
-            const width = j === 0 ? 3.31 : j === 1 ? 2.69 : 1.87
-            const l = u + (j > 1 ? ((j + i) % 2) * 0.39 : 0)
-            g.pane(l, y, 0.08, width, wh, 0.15, blue)
-            g.trim(l, y - 0.09, 0.11, width + 0.1, 0.11, 0.25, 0x97a4ab)
-            if (j < 2) g.trim(l, y, 0.16, 0.09, wh, 0.07, zinc)
-          }
-        }
-        if (s === 1)
-          g.frame(-4.68, 0.07, 0, () =>
-            doors(g, 'poolName', 8.63, {
-              width: 10.88,
-              front: 3.6,
-              count: 7,
-              run: 0.41,
-              base: apronLevel,
-              top: 1.227,
-              ramps: [-1],
-            })
-          )
-      })
-    g.frame(a, 0, PI / 2, () => {
-      for (let k = -3; k <= 3; k++) {
-        g.trim(k * pitch, 0.14, 0.14, 0.21, h - 0.23, 0.3, 0x989fa0)
-        for (const y of [1.84, 7.61, 13.23]) g.pane(k * pitch + 1.09, y, 0.09, 1.43, 1.84, 0.15, blue)
-      }
-    })
-    for (const u of [-11.41, 2.07]) g.trim(u, apronLevel, b + 6.67, 0.18, 0.009, 5.49, 0x807e79)
-  })
-}
 export function gymnasium(g) {
   g.mats.zincRib = g.mats.metal.clone()
   g.mats.zincRib.name = '体育馆 · 金属肋条'
@@ -362,6 +235,6 @@ export function gymnasium(g) {
         g.guard(...rim, rim[0])
       }
     })
-    g.group('游泳馆 · 蓝顶与外廊', () => pool(g))
+    g.group('游泳馆 · 蓝顶与外廊', () => natatoriumExterior(g))
   })
 }

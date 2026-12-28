@@ -17,7 +17,6 @@ const moon = facing(-278.89, 14.1, (3 * Math.PI) / 4)
 const nutrition = facing(-354.68, 91.36, Math.PI)
 const north = facing(104.24, 159.69, Math.PI)
 const gym = (u, v) => inGym(-43.57 - v, 24.39 + u)
-const swim = (u, v) => inGym(-4.2 + u, -47.965 + v)
 const suyou = facing(-1.299, 177.243, -0.02245)
 const gardenNorth = facing(95.45, 124.7226, Math.PI)
 
@@ -35,7 +34,6 @@ const routes = [
   ['Quadrant end door', (u, v) => atCivic(-11.47 + v, -16.82 - u), 13.89, 1.4, 2, 0.363, 1.24, 3.23],
   ['Ocean science tower', (x, z) => atOcean(0.635 + x, 21.78 + z), 14.72, 1.68, 3, 0.503, 7.76, 4.88],
   ['Gym', gym, 12.3, 1.26, 4, 0.643, 7.23, 4.13],
-  ['Pool', swim, 12.63, 1.24, 7, 1.227, 5.44, 3.6, 0.219],
   ['Gallery facing pool', (u, v) => inGym(-1.64 - u, -27.51 - v), 8.1, 1.27, 4, 0.643, 4.765, 2.44],
   ['Gallery back', (u, v) => inGym(-1.64 + u, 50.33 + v), 7.7, 1.26, 4, 0.643, 4.765, 3.27],
   ['First teaching north', north, 10.93, 2.16, 6, 0.923, 5.31, 3.84],
@@ -435,6 +433,64 @@ function checkSpectators(walker, { west, half, front, world, seating }) {
   }
 }
 
+// The same two flights turn through a right angle. Sample both arms
+// independently, including the level space between the flights.
+function poolProfiles(probe) {
+  const heights = [0.219, 0.363, 0.507, 0.651, 0.651, 0.795, 0.939, 1.083, 1.227, 1.227]
+  const front = [-36.68, -37.32, -37.72, -38.12, -39.62, -41.62, -42.02, -42.42, -42.82, -48.68]
+  const side = [-8.16, -7.06, -6.66, -6.26, -5.7, -4.84, -4.44, -4.04, -3.64, 1.78]
+  for (const [i, y] of heights.entries()) {
+    for (const x of [-0.65, 1.78, 4.21]) probe(inGym(x, front[i]), y, 'Pool front ' + i)
+    for (const z of [-44.03, -45.4, -46.84]) probe(inGym(side[i], z), y, 'Pool return ' + i)
+  }
+  for (let i = 0; i < 8; i++) {
+    const d = (i - 0.5) * 0.395,
+      h = 1.227 - i * 0.143
+    probe(inGym(29.02, -46.08 + d), h, 'Pool side steps ' + i)
+    probe(inGym(39.765, -82.31 - d), h, 'Pool service steps ' + i)
+  }
+  probe(inGym(-14.55, -86.84), 0.202, 'Pool back door')
+}
+
+function checkPool(walker) {
+  poolProfiles(([x, z], y, name) => close(walker.at(x, z), y, name))
+  for (const [a, b, y] of [
+    ...[-0.65, 1.78, 4.21].map((x) => [inGym(x, -34), inGym(x, -48.68), 0.083]),
+    ...[-44.03, -45.4, -46.84].map((z) => [inGym(-16, z), inGym(1.78, z), 0.219]),
+    [inGym(29.02, -39.73), inGym(29.02, -48.71), 0.083],
+  ]) {
+    walk(walker, a, b, 1.227, 'Up pool steps')
+    walk(walker, b, a, y, 'Down pool steps')
+  }
+  for (const s of [-0.366, 0, 0.366]) {
+    const x = -21.34 + s,
+      z = -48.71 + s
+    for (let i = 0; i <= 32; i++)
+      close(walker.at(...inGym(x, -37.95 + (1.72 * i) / 32)), 0.219 - (0.136 * i) / 32, 'Lowered pool kerb')
+    for (let u = -20.81; u < -3.38; u += 0.083) {
+      const run = Math.max(0, Math.min(7.45, u + 20.43)) + Math.max(0, Math.min(7.45, u + 11.29))
+      close(walker.at(...inGym(u, z)), 0.219 + (run * 0.504) / 7.45, 'Pool ramp ' + u)
+    }
+    // A single walk over the dropped kerb and both slopes, past
+    // the doors and down the rear flight. Check the reverse turns.
+    const path = [
+      [x, -32.78, 0.083],
+      [x, z, 0.219],
+      [1.78, z, 1.227],
+      [29.02 + s, z, 1.227],
+      [39.765 + s, z, 1.227],
+      [39.765 + s, -87.8, 0.083],
+    ]
+    assert(walker.teleport(...inGym(x, -32.78), ...inGym(x, z)))
+    walker.north()
+    for (const [u, v, y] of [...path.slice(1), ...path.slice(0, -1).reverse()])
+      advance(walker, inGym(u, v), y, 'Around the pool ' + [u, v])
+  }
+  for (const v of [-49.662, -47.761])
+    for (let u = -20.25; u < -3.88; u += 0.13)
+      assert.equal(walker.at(...inGym(u, v)), null, 'Pool handrail ' + [u, v])
+}
+
 // On the activity centre steps each mitred landing meets a different
 // point of the oblique wall. Sample the full length, then walk all three
 // portals and the two runs of the ramp without teleporting at the turn.
@@ -646,7 +702,6 @@ export function checkEntrances(walker, layout) {
     ['Nutrition', nutrition, -1, 2.79, 3.37, 4.5, 1, 0.443],
     ['Gym south', gym, 1, 7.23, 4.13, 7, 1, 0.643],
     ['Gym north', gym, -1, 7.23, 4.13, 7, 1, 0.643],
-    ['Pool', swim, -1, 5.44, 3.6, 6.3, 2, 1.227, 0.219],
     ['First', north, 1, 5.31, 3.84, 5.3, 2, 0.923],
     ['Suyou', suyou, -1, 3.25, 3.02, 7.5, 1, 0.683],
     ['Marine west', facing(-14.28, -140.28, -Math.PI / 2), -1, 5.31, 9.92, 4.5, 1, 0.443],
@@ -667,22 +722,8 @@ export function checkEntrances(walker, layout) {
     walk(walker, p(length + 0.44), p(-0.65), top, name + ' ramp uphill')
     walk(walker, p(-0.65), p(length + 0.44), base, name + ' ramp downhill')
   }
-  for (const [u, v] of [
-    [-25.44, -38.18],
-    [12.25, -43.83],
-  ]) {
-    sections++
-    for (let i = 0; i <= 32; i++)
-      close(walker.at(...inGym(u, v + (1.72 * i) / 32)), 0.219 - (0.136 * i) / 32, 'Lowered pool kerb')
-    walk(walker, inGym(u, v + 2.53), inGym(u, v - 1.1), 0.219, 'Pool kerb')
-  }
-  // From the court, turn left towards the rounded end of the pool.
-  // Approach the foot from the drive, then climb back towards the door.
-  walk(walker, inGym(-25.44, -35.65), inGym(-25.44, -45.3), 0.219, 'Pool approach on the left')
-  walk(walker, inGym(-25.44, -45.3), inGym(-4.2, -45.3), 1.227, 'Pool ramp to upper landing')
-  walk(walker, inGym(-4.2, -45.3), inGym(-25.44, -45.3), 0.219, 'Pool ramp return')
-  for (let u = 2.18; u <= 17.04; u += 0.09)
-    close(walker.at(...inGym(u, -45.3)), 0.219, 'Right side of the pool stays clear')
+  checkPool(walker)
+  sections += 3
   const ramp = padApproach(8.47)
   sections++
   for (const [r, top] of [
@@ -825,6 +866,7 @@ export function checkEntranceMeshes(walker, layout, nodes) {
     if (!slope || d === 1.085) continue
     for (const t of [-0.46, 0, 0.46]) check([x + w * t * Math.cos(yaw), z - w * t * Math.sin(yaw)], 'Ramp')
   }
+  poolProfiles((p, _, name) => check(p, name))
   for (const r of [5.01, 4.7, 4.33]) check(padApproach(r), 'Curved tread')
   for (let i = 0; i < 9; i++) check([377.3 - (i + 0.5) * 0.57, -130.6], 'Theatre fan')
   for (const x of [16.74, 24.22, 34.12]) {

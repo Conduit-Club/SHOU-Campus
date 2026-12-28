@@ -5,7 +5,7 @@
   "sites": 31,
   "cameras": 204,
   "bytes": {
-    "campus": 46117628,
+    "campus": 46258792,
     "rooms": 44270612
   },
   "files": [
@@ -199,13 +199,13 @@
     {
       "group": "campus",
       "id": "collision",
-      "bytes": 1631816,
+      "bytes": 1639116,
       "triangles": 0,
       "instances": 0,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "a7a7eb337025ca512b85594f6a5031221040664283a5f8080d2d015df630d9ae"
+      "sha256": "a4a09e7ea5290eb906d5eabe88a00dde31423d68b8eefc82f563f525862d1cd5"
     },
     {
       "group": "rooms",
@@ -694,13 +694,13 @@
     {
       "group": "campus",
       "id": "land",
-      "bytes": 2475220,
-      "triangles": 185223,
+      "bytes": 2475456,
+      "triangles": 185239,
       "instances": 10532,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "877e7afefeefa3cd28137ca7026613f752347798af932da7e2dfa179f5fa8446"
+      "sha256": "3ee4b2826b62f84c43e897a0cafd694eeaf8ccfaa9b4faa709f9d7afa7d786c1"
     },
     {
       "group": "campus",
@@ -804,13 +804,13 @@
     {
       "group": "campus",
       "id": "overview",
-      "bytes": 3617780,
-      "triangles": 166709,
+      "bytes": 3629124,
+      "triangles": 167085,
       "instances": 0,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "8d024daa154c921aba4d5792ac2a25e7ee4735e7d15ba55a61c522d768779afc"
+      "sha256": "060cee653a04fd2e5bb081d56dd8045a6012f47f2dbc1f9e757a12eb01759428"
     },
     {
       "group": "rooms",
@@ -980,13 +980,13 @@
     {
       "group": "campus",
       "id": "sports",
-      "bytes": 2705968,
-      "triangles": 299896,
-      "instances": 15647,
+      "bytes": 2828252,
+      "triangles": 315100,
+      "instances": 16632,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "80395b64297f6cfb56c5863b91d90e87648eedb8b33d3d5ca2f1442bd6f871ba"
+      "sha256": "4a835174e0a0ea3ab836c073c1ed4a070732d962392bb8f533437021555f3c98"
     },
     {
       "group": "rooms",

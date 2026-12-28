@@ -8,7 +8,7 @@ import { thirdGate } from './north-courts.js'
 import { facultyEntries } from './faculty-plan.js'
 import { galleryFive, lakeEntries } from './lakefront-plan.js'
 import { inCourt } from './classroom-plan.js'
-import { inGym } from './gym-plan.js'
+import { inGym, poolDoor, poolWall } from './gym-plan.js'
 import { atSixth } from './sixth-court-plan.js'
 import { atPond, monument } from './first-plan.js'
 import { eastEntries, fieldPaths } from './enclosure-plan.js'
@@ -650,7 +650,7 @@ const groundViews = {
   b184: [-195.65, -405.49, -202.08, -405.03, 1.96],
   b25: [-164.12, -421.04, -164.12, -405.67, 3.76],
   b26: [-68.38, -402.87, -81.92, -400.05, 5.12],
-  b30: [...inGym(-13.68, -31.48), ...inGym(-4.2, -48.04), 4.7],
+  b30: [...inGym(-11.42, -28.65), ...inGym(poolDoor, poolWall), 4.09],
   b41: [148, -399, 145.6, -424.4, 7.74],
   b160: [...sitePoint(hall4, 0, 13.93), hall4.x, hall4.z, 3.91],
   b161: [-60.56, -461.29, -61.5, -467.55, 2.5],
@@ -677,6 +677,10 @@ for (let p of places) {
   if (p.id === 'b32') {
     p.pose = [-161, 36, -167, -91, 5, -208, 42]
     p.words += ' 食品学院A楼 食品A'
+  }
+  if (p.id === 'b30') {
+    p.pose = [...inGym(-56.14, -17.67), 35, ...inGym(1.07, -63.45), 6, 48]
+    p.words += ' 室内恒温游泳馆 室内泳池 泳馆'
   }
   if (p.id === 'b169') p.words += ' 泵站 示范园'
   if (p.id === 'b6') {

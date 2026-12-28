@@ -624,9 +624,18 @@ function passages() {
   // Enter from the stadium and cross the open space between the halls.
   for (let u = -56; u <= -12; u += 0.21) pass(...inGym(u, -10.41), 'Gym forecourt')
   for (let v = -39; v <= -2; v += 0.22) pass(...inGym(-17.8, v), 'West of the glass gallery')
-  for (let u = -24; u <= 31; u += 0.17) pass(...inGym(u, -37.7), 'Pool forecourt')
+  for (let u = -21.74; u <= 43.5; u += 0.17) pass(...inGym(u, -32.36), 'Pool forecourt')
   for (let v = -47.18; v <= -28.32; v += 0.22) pass(...inGym(-3.8, v), 'Between gym and pool')
   pass(...inGym(-46.15, 8), 'Under gym cladding')
+  for (const [u, v] of [
+    [5.96, -43.76],
+    [11.2, -47.59],
+    [40.99, -50.21],
+    [29.13, -49.93],
+    [38.37, -78.15],
+    [42.99, -80],
+  ])
+    assert.equal(walker.at(...inGym(u, v)), null, 'Pool railing, wall or cabinet ' + [u, v])
   for (const s of [-1, 1]) {
     for (let v = -57.8; v <= 66; v += 0.19) pass(...inCourt(s * 4.84, v), 'Teaching arch')
     for (let u = 4.88; u <= 59; u += 0.25) pass(...inCourt(u * s, 8.25), 'Teaching garden')

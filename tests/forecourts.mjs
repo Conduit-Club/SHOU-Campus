@@ -14,6 +14,7 @@ import {
   southAt,
   southBays,
 } from '../tools/bake/authoring/track-bend-plan.js'
+import { inGym } from '../tools/bake/authoring/gym-plan.js'
 import { atCentre, grovePath } from '../tools/bake/authoring/activity-plan.js'
 import { atSixth, canalHedge, standHedge } from '../tools/bake/authoring/sixth-court-plan.js'
 import { onStair } from '../tools/bake/authoring/stand-east-plan.js'
@@ -1194,6 +1195,18 @@ export function checkForecourts(walker, nodes, places, layout, street, markings)
     ['West wing side entrance', [85, 355.73], [85, 364.6]],
     ['Courtside porch', [65.82, 330.61], [74.12, 330.61]],
     ['West landing return', [100.15, 360.57], [100.15, 354.32]],
+    [
+      'Pool approach along the ramp',
+      inGym(-53, -10.41),
+      inGym(-21.34, -10.41),
+      inGym(-21.34, -48.71),
+      inGym(1.78, -48.71),
+    ],
+    ['Pool steps facing the gym', inGym(1.78, -29.19), inGym(1.78, -48.71)],
+    ['Pool steps from the side', inGym(-15.85, -30.33), inGym(-15.85, -44.06), inGym(1.78, -44.06)],
+    ['Pool doors along the gallery', inGym(1.78, -48.71), inGym(39.765, -48.71), inGym(39.765, -92.49)],
+    ['Pool end door', inGym(29.02, -41.18), inGym(29.02, -48.71), inGym(34.32, -48.71)],
+    ['Pool rear walk', inGym(-18.39, -92.87), inGym(-18.39, -86.84), inGym(-14.55, -86.84)],
     ...[-0.63, 0, 0.63].map((d) => [
       'Activity east path ' + d,
       ...offset(grovePath, d).map(([u, v]) => atCentre(u, v)),
