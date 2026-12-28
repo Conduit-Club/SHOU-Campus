@@ -55,12 +55,9 @@ function lowerBay(g, i, p, q) {
       g.face('concrete', [xyz(l, y), xyz(r, y), xyz(r, 7.5), xyz(l, 7.5)], white)
     g.face('solid', [xyz(a, 7.5), xyz(b, 7.5), xyz(q, 7.5), xyz(p, 7.5)], edge)
   }
-  g.face('concrete', [xyz(a, y), xyz(b, y), xyz(b, 7.5), xyz(a, 7.5)], entry ? 0xc3bfb5 : white)
+  if (entry) return
+  g.face('concrete', [xyz(a, y), xyz(b, y), xyz(b, 7.5), xyz(a, 7.5)], white)
   span(g, a, b, (w) => {
-    if (entry) {
-      shopfront(g, w - 0.48, y + 0.006, 0.031, 2.765, i)
-      return
-    }
     const side = i < 16 ? -1 : 1
     const panel = [5, 9, 14, 17, 22, 26].includes(i)
     // The blue plates are fixed to the returns, beside the door leaves.

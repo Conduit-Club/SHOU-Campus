@@ -192,7 +192,11 @@ export function checkAccess(walker, layout) {
   assert.equal(eastEntries.length, 3)
   const [ex, ez] = athletics.east
   const [wx, wz] = athletics.west
-  assert.equal(walker.at(ex + stands[1].front + 4.18, ez + stands[1].half + 1.6), null, 'SE stand return')
+  // The south fence now meets the outside of the end stair.
+  const corner = ex + stands[1].front + 4.18
+  assert(walker.at(corner, ez + stands[1].half + 1.1) > 1.8, 'SE end stair')
+  for (const v of [2.16, 2.48, 3.76, 5.09])
+    assert.equal(walker.at(corner, ez + stands[1].half + v), null, 'SE stand return')
   assert.equal(walker.at(wx + 48.66, wz), null, 'Midpoint of west stadium straight')
   assert.equal(walker.at(wx, wz + 90.86), null, 'West stadium south bend')
   assert.equal(fieldPaths.length, 8)

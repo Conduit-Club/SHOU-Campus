@@ -30,6 +30,7 @@ const corners = new Map(
     // Carry the turn up to the north end of the stand, just beyond the gate.
     [
       [531.35, 161.43],
+      [527.96, 149.54],
       [528.94, 153],
       [533, 166.12],
     ],
@@ -58,6 +59,31 @@ const corners = new Map(
     [
       [524.26, 240.52],
       [525, 240.52],
+    ],
+
+    // Meet the red run-off at both ends of the short stand.
+    [
+      [508.2, 148.16],
+      [506.67, 148.16],
+    ],
+    [
+      [508.68, 240.52],
+      [506.66, 240.52],
+    ],
+    // In the aerial the parking bays terminate at the wire fence.
+    // Leave the triangle inside the bend and the tip outside the
+    // gate planted. The small paved throat continues to the stair.
+    [
+      [459.04, 116.5],
+      [391.9, 116.46],
+      [393.17, 119.35],
+      [393.55, 120.25],
+      [394.44, 121.05],
+      [399.64, 123.35],
+      [401.14, 123.46],
+      [421.96, 123.46],
+      [429.78, 116.49],
+      [459.04, 116.5],
     ],
 
     // West edges of the two small lodges outside Courts 7 and 8.

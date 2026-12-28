@@ -1,6 +1,7 @@
 import { padApproach } from '../tools/bake/authoring/ming-plan.js'
 import assert from 'node:assert/strict'
 import { Ray, Vector3 } from 'three'
+import { stands } from '../tools/bake/authoring/layout.js'
 import { atPond } from '../tools/bake/authoring/first-plan.js'
 import { inlet, plazaArc } from '../tools/bake/authoring/plaza-plan.js'
 import { inGym } from '../tools/bake/authoring/gym-plan.js'
@@ -224,7 +225,8 @@ function checkTeachingBridge(walker) {
 // Both projecting balconies on the west stand have a flight at each
 // end. Cross both intermediate landings, turn onto the long gallery,
 // then descend using the opposite stair. The arcade below stays open.
-function checkStand(walker) {
+export function checkStand(walker) {
+  for (const stand of stands) checkSpectators(walker, stand)
   const stair = (side) => facing(370.048, 194.5 + side * 32.5, Math.atan((side * 29.45) / 65) - Math.PI / 2)
   const level = 4.45,
     rise = (level - 0.083) / 3
@@ -256,15 +258,21 @@ function checkStand(walker) {
     walker.north()
     cross(a(0, 1.18))
     cross(a(0, -2.89))
-    // Approach the recessed doors from the long arcade, on both sides
-    // of the landing. Stop inside each recess and verify the back wall.
-    for (const u of [30.47, 46.72]) {
+    // The four outer vomitories lead directly to the transverse aisle.
+    // The centre pair has a partition between the stairs and the gallery.
+    for (const [u, tunnel] of [
+      [30.47, 27.86],
+      [46.72, 46.43],
+    ]) {
       const x = 459.6 - 88.01 + 23.99 * (u / 65) ** 2
       const z = 194.5 + side * u
+      const centre = 194.5 + side * tunnel
       cross([x - 2.24, z])
-      cross([x + 1.51, z])
-      walker.move(1, 0, 3)
-      assert(walker.pos.x < x + 2.01, 'Through the classroom door')
+      cross([x + 2.14, z])
+      cross([388.77, centre])
+      cross([394.43, centre], 7.23)
+      cross([388.77, centre])
+      cross([x + 2.14, z])
       cross([x - 2.24, z])
       cross(a(0, -2.89))
     }
@@ -272,6 +280,59 @@ function checkStand(walker) {
     walker.move(side, 0, 8)
     assert(Math.abs(walker.pos.x - 367) < 4.3, 'Over the parapet or through the upper wall')
     close(walker.pos.y, 6.13, 'Stayed upstairs')
+  }
+}
+
+// Climb from ground level rather than spawning above the classrooms.
+// Check both sides of the centre rail, all nine portal mouths and the
+// return to the opposite end of the track.
+function checkSpectators(walker, { west, half, front, world, seating }) {
+  const { aisles, portals, crossHeight } = seating
+  const middle = west ? 65.25 : 61.22
+  const bottom = front + 0.554
+  const move = (u, v, h) => advance(walker, world([u, v]), h, 'Stand ' + [u, v])
+  const sides = [-1, 1]
+  assert.equal(portals.length, west ? 6 : 3)
+  for (const side of sides) {
+    const post = side * (half + 1.08)
+    const approach = front + 9.52
+    assert(walker.teleport(...world([post, approach]), ...world([post, bottom])))
+    walker.north()
+    move(post, front + 4.46, 1.8565)
+    move(post, bottom, 3.63)
+    for (const { u, first, last } of aisles.filter((r) => r.first.j === 0)) {
+      const line = u + side * 0.421
+      move(line, bottom, 3.63)
+      move(line, first.v + 0.12, first.y)
+      move(line, last.v + 0.12, last.y)
+      move(line, middle, crossHeight)
+      move(line, bottom, 3.63)
+    }
+    const spine = side * 0.427
+    move(spine, bottom, 3.63)
+    move(spine, middle, crossHeight)
+    for (const { u, first, last } of aisles.filter((r) => r.first.j > 0)) {
+      const line = u + side * 0.437
+      move(line, middle, crossHeight)
+      move(line, first.v + 0.16, first.y)
+      move(line, last.v + 0.18, last.y)
+      move(line, middle, crossHeight)
+    }
+    for (const { u, finish, bay } of portals) {
+      move(u, middle, crossHeight)
+      move(u, finish - 0.049, 4.45)
+      if (bay === undefined) {
+        move(u, finish + 0.63, 4.45)
+        const [x, z] = world([u, finish + 0.63])
+        walker.move(west ? -1 : 1, 0, 3)
+        assert(Math.hypot(walker.pos.x - x, walker.pos.z - z) < 0.42, 'Through stand partition')
+      }
+      move(u, middle, crossHeight)
+    }
+    move(spine, middle, crossHeight)
+    move(spine, bottom, 3.63)
+    move(-post, bottom, 3.63)
+    move(-post, approach, 0.083)
   }
 }
 

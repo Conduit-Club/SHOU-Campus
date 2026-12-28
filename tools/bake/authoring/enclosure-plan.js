@@ -3,6 +3,7 @@ import { yardFences } from './workyards.js'
 import { inWeather } from './west-plan.js'
 import { arc, PI, clamp } from './geometry.js'
 import { sitePoint } from './research-plan.js'
+import { sideSteps } from './stand-rows.js'
 import { athletics, atlas, bounds, shape, stands, trackEdge, westFlag, westPool } from './layout.js'
 
 // Plans are open polylines. Do not close the last segment across a doorway.
@@ -199,10 +200,10 @@ housing(166, [
 const [eastX, eastZ] = athletics.east
 const eastEnd = (sign) => {
   const [west, east] = stands
-  const a = [eastX - west.front - 4.21, eastZ + sign * (west.half + 4.15)]
+  const a = [eastX - west.front - 4.21, eastZ + sign * (west.half + sideSteps.width + 4.15)]
   // The SE run returns straight into the short stand. Its footpath
   // follows the outside of the fence, with no visible crossing.
-  const b = [eastX + east.front + 4.18, eastZ + sign * (east.half + (sign < 0 ? 4.15 : -0.06))]
+  const b = [eastX + east.front + 4.18, eastZ + sign * (east.half + sideSteps.width + (sign < 0 ? 4.15 : -0.06))]
   const bend =
     sign < 0
       ? [
@@ -232,7 +233,7 @@ export const eastEnds = [eastEnd(-1), eastEnd(1)]
 export const eastEntries = eastEnds.flatMap((points, i) =>
   (i === 0 ? [-1, 1] : [-1]).map((side, j) => {
     const [x, z] = side === -1 ? points[0] : points.at(-1)
-    const jamb = eastZ + (i === 0 ? -1 : 1) * stands[j].half
+    const jamb = eastZ + (i === 0 ? -1 : 1) * (stands[j].half + sideSteps.width)
     const middle = (z + jamb) / 2
     const outer = side < 0 ? (i === 0 ? 385.5 : 384.71) : 529.84
     const inner = side < 0 ? 419.38 : 505.77

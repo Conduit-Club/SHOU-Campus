@@ -1,6 +1,7 @@
 import source from '../assets/atlas.json' with { type: 'json' }
 import { PI, arc, cos, sin, smooth, inside } from './geometry.js'
 import { teachingGallery } from './stand-plan.js'
+import { seatPlan } from './stand-rows.js'
 import { firstPlan, secondPlan, bridgeOutline, teachingWalks, atWaterCourt } from './first-plan.js'
 import { libraryPlan } from './library-plan.js'
 import { gymPlan, swimPlan, sportsApron } from './gym-plan.js'
@@ -147,8 +148,8 @@ export const stands = [-1, 1].map((side) => {
   const west = side < 0,
     half = west ? 65 : 41
   const front = west ? 55 : 53.84,
-    pitch = west ? 0.94 : 0.86,
-    rise = west ? 0.391 : 0.418
+    pitch = west ? 0.9025 : 0.763,
+    rise = west ? 0.4 : 0.402
   const rear = (u) => (west ? 97.03 : 72.46) - (west ? 29.45 : 10.76) * (u / half) ** 2
   const wall = (u) => (west ? rear(u) - 9.02 + 5.46 * (u / half) ** 2 : rear(u))
   const samples = west ? 32 : 20
@@ -159,10 +160,10 @@ export const stands = [-1, 1].map((side) => {
     })
   const world = ([u, v]) => [athletics.east[0] + side * v, athletics.east[1] - side * u]
   const outline = [[-half, front], ...curve(rear), [half, front]].map(world)
-  return { west, half, front, pitch, rise, rear, wall, curve, outline, world, yaw: (side * PI) / 2 }
+  const plan = { west, half, front, pitch, rise, rear, wall, curve, outline, world, yaw: (side * PI) / 2 }
+  return { ...plan, seating: seatPlan(plan) }
 })
 export const sixthGallery = teachingGallery(stands[0])
-const teachingGround = { groundGeo: sixthGallery.groundGeo, walkways: sixthGallery.walkways }
 const standWalk = stands[0].curve((u) => stands[0].wall(u) - 0.26).map(stands[0].world)
 const sixthApron = [
   ...standWalk,
@@ -541,7 +542,8 @@ const buildings = source.buildings.map((b) => {
       ...b,
       geo: [[stands[b.id].outline]],
       h: b.id === 0 ? 20.96 : 13.25,
-      ...(b.id === 0 ? teachingGround : {}),
+      ...(b.id === 0 ? { groundGeo: sixthGallery.groundGeo } : {}),
+      walkways: [...stands[b.id].seating.walkways, ...(b.id === 0 ? sixthGallery.walkways : [])],
     }
   if (b.id === 3) {
     const { u, width, depth, h } = fourthBooth

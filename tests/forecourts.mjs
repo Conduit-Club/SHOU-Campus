@@ -307,6 +307,14 @@ function checkGalleryMeshes(nodes, layout) {
     // Four approaches, each with 3 x 8 risers and two intermediate
     // landings. Each top landing is part of the curved gallery slab.
     ['场馆及运动设施', 104, (x, z) => x > 357 && x < 378 && z > 143 && z < 246],
+    // A landing and 20 steps at each of the four ends.
+    [
+      '场馆及运动设施',
+      84,
+      (x, z) =>
+        (x > 395 && x < 406 && Math.abs(Math.abs(z - 194.5) - 66.08) < 0.5) ||
+        (x > 513 && x < 523 && Math.abs(Math.abs(z - 194.5) - 42.08) < 0.5),
+    ],
   ]) {
     const rendered = []
     for (const node of nodes.filter((n) => n.getName() === batchName + ' · 线脚与柱梁')) {
@@ -549,6 +557,12 @@ function checkJoints(floor) {
   }
   for (const x of [-146, -113.26, -79.71])
     assert.match(floor(x, -420.5).surface, softGround, 'B014 parking has overrun the verge ' + x)
+  for (const p of [
+    [406.41, 122.87],
+    [414.22, 119.45],
+    [417.13, 122.64],
+  ])
+    assert.match(floor(...p).surface, softGround, 'Lawn inside the north bend ' + p)
   // Check the entire strip between the court and the road. Only the
   // interior of each square tree well may interrupt the paving.
   for (const z of [306.95, 307.44, 307.96, 308.27])
@@ -556,6 +570,11 @@ function checkJoints(floor) {
       if (!tennisWells.some(([u, v]) => Math.abs(x - u) < 0.615 && Math.abs(z - v) < 0.615)) cover(x, z)
     }
   for (const [x0, x1, rows] of [
+    [527.4, 528.84, [150.88, 151.2, 152.23]],
+    [506.84, 515.38, [151.2, 152.53, 236.94, 239.6]],
+    [393, 396.78, [127.83, 128.42, 129.03, 259.97, 260.58, 261.19]],
+    [521.7, 524.7, [151.81, 152.42, 153.03, 235.97, 236.58, 237.19]],
+    [387, 413.4, [123.94, 125.26, 126.65]],
     [-64.81, -44.42, [593.99, 594.41, 594.92]],
     [-269.8, -259.62, [-244.08, -243.5, -242.9]],
     [-32.32, 49.27, [310.56, 310.76, 310.97]],
@@ -1124,6 +1143,7 @@ export function checkForecourts(walker, nodes, places, layout, street, markings)
     'c5',
     'c6',
     'sixthGallery',
+    'standEast',
     'class',
     'hall',
     'north',

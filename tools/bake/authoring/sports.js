@@ -4,6 +4,7 @@ import { athletics, trackEdge, poolHouse, stands, westFlag, westPool, trackAnnex
 import { gymnasium } from './gym.js'
 import { hip, nationalFlag } from './details.js'
 import { grandstands } from './stands.js'
+import { installSeats } from './stand-seating.js'
 
 const sides = [-1, 1],
   ivory = 0xf0eee0,
@@ -132,7 +133,11 @@ function track(g, east) {
       else flood(g, s * 38, 75 * j, (-s * PI) / 2, 24)
     }
   }
-  if (!east) westPerimeter(g)
+  if (east) {
+    // At the north end of the teaching stand the rubber runs out
+    // past the end stair, all the way to the gate below the lamps.
+    rect(g, -48.14, -68.14, 22.14, 6.34, 0.081, 0xa9473b)
+  } else westPerimeter(g)
 }
 function westPerimeter(g) {
   const { straightHalf: L } = athletics
@@ -330,10 +335,11 @@ function court(g, Tennis) {
 }
 export function makeSports(mats) {
   const g = new Kit(mats, 286)
+  let seats
   g.group('东体育场 · 看台与跑道', () =>
     g.frame(...athletics.east, 0, () => {
       track(g, true)
-      grandstands(g)
+      seats = grandstands(g)
     })
   )
   g.group('西体育场 · 田径场', () => g.frame(...athletics.west, 0, () => track(g, false)))
@@ -363,5 +369,7 @@ export function makeSports(mats) {
     })
   })
   gymnasium(g)
-  return g.finish('场馆及运动设施')
+  const root = g.finish('场馆及运动设施')
+  installSeats(root, seats)
+  return root
 }

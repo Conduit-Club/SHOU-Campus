@@ -1,6 +1,8 @@
 import { span } from './fabric.js'
 import { PI } from './geometry.js'
 import { stands, sixthGallery } from './layout.js'
+import { standDeck as deck } from './stand-rows.js'
+import { standEnds, entrySigns, grandstandTiers } from './stand-seating.js'
 import { galleryLevel, standFlight } from './stand-plan.js'
 import { classroomBay } from './stand-classrooms.js'
 import { signMaterial, sign } from './materials.js'
@@ -13,8 +15,7 @@ const white = 0xeeeae1,
   fascia = 0xd1cec6,
   frame = 0x465256,
   glass = 0x374e56
-const sides = [-1, 1],
-  deck = 3.63
+const sides = [-1, 1]
 
 function windowBay(g, w, y, z, h, lit = false) {
   g.pane(0, y, z, w, h, 0.16, frame)
@@ -37,10 +38,10 @@ function windowBay(g, w, y, z, h, lit = false) {
 }
 
 function envelope(g, plan) {
-  const { half, front, wall, curve, west, rise, pitch } = plan
+  const { half, front, wall, curve, west, seating } = plan
   const shell = curve(wall),
-    edge = front + 1,
-    grade = rise / pitch
+    edge = seating.edge,
+    grade = (seating.highest - deck) / (wall(0) - edge)
   const base = [[-half, front], ...shell, [half, front]]
   g.prism('concrete', base, 0.066, deck - 0.066, white, 'stone', 0xb0a598)
   const pt = ([u, v], h) => [u, h, v]
@@ -52,7 +53,6 @@ function envelope(g, plan) {
       r = lip(q)
     if (west) classroomBay(g, i, p, q, l, r, deck)
     else g.face('concrete', [pt(p, deck), pt(q, deck), r, l], white)
-    g.face('solid', [[p[0], deck, edge], pt(p, l[1] - 1.23), pt(q, r[1] - 1.23), [q[0], deck, edge]], 0xa79e93)
     g.beam('metal', l, r, 0.46, 0.18, white)
     g.beam('solid', pt(p, l[1] - 0.56), pt(q, r[1] - 0.56), 0.27, 0.99, 0xe7e4dd)
     span(g, p, q, (w) => {
@@ -83,7 +83,6 @@ function envelope(g, plan) {
     g.face('concrete', face, white)
     g.beam('solid', [s * half, deck + 0.85, edge], t, 0.39, 0.27, white)
     g.trim(s * half, 0.08, p[1], 0.33, t[1] - 0.19, 0.49, white)
-    g.frame(s * half, (p[1] + front) / 2, (s * PI) / 2, () => windowBay(g, p[1] - front - 2.09, 1.21, 0.03, 1.51))
   }
   const n = west ? 26 : 16,
     panel = (half * 2) / n
@@ -207,97 +206,17 @@ function gallery(g) {
   for (const s of sides) g.unit('illuminated', s * 2.8, 3.98, 93.3, 1.37, 0.1, 0.35, 0xf7eac7)
 }
 
-// The risers run level across each row. Their ends shorten as the rear wall
-// curves in. Keep the aisles, intermediate walk and tunnel mouths free of seats.
-function seating(g, plan) {
-  const { half, front, pitch, rise, wall, west } = plan
-  const panels = west ? 14 : 8,
-    step = (half * 2) / panels,
-    edge = front + 1
-  const tunnels = west ? [-5, -3, -1, 1, 3, 5] : [-2, 0, 2]
-  const walk = west ? 9 : 7
-  const end = (v) => half * Math.sqrt(Math.max(0, Math.min(1, (wall(0) - v) / (wall(0) - wall(half)))))
-  const color = (u) => {
-    const ns = west ? u : -u
-    return ns < -half * 0.29 ? 0xd46153 : ns < half * 0.29 ? 0xd8b5bf : 0xe2c0a3
+function platform(g, plan) {
+  const { crossHeight: h, upper: v, highest } = plan.seating
+  const y = h + 1.036
+  g.trim(0, h - 0.18, v + 2.08, 14.86, y - h + 0.18, 4.16, 0xcec6b8)
+  g.trim(0, y, v + 2.08, 14.88, 0.144, 4.16, white)
+  for (const side of sides) {
+    g.trim(side * 4.2, y + 0.14, v + 1.94, 5.78, 0.55, 1.066, 0xae3631)
+    g.trim(side * 7.29, y + 0.14, v + 2.08, 0.16, 0.72, 4.16, white)
   }
-  const rows = Math.floor((wall(0) - edge - 0.38) / pitch)
-  for (let j = 0; j < rows; j++) {
-    const v = edge + j * pitch,
-      h = deck + (j + 1) * rise
-    const a = end(v),
-      b = end(v + pitch)
-    g.face(
-      'concrete',
-      [
-        [-a, h - rise, v],
-        [-a, h, v],
-        [a, h, v],
-        [a, h - rise, v],
-      ],
-      0xbcb8ab
-    )
-    g.face(
-      'concrete',
-      [
-        [-a, h, v],
-        [-b, h, v + pitch],
-        [b, h, v + pitch],
-        [a, h, v],
-      ],
-      0xc9c3b5
-    )
-    const gap = j === walk || j === walk + 1
-    for (let i = -panels / 2; i <= panels / 2; i++) {
-      const x = i * step,
-        opening = tunnels.includes(i) && j > walk && j <= walk + 5
-      if (Math.abs(x) < b - 0.95 && !opening && !gap)
-        g.trim(x, h - rise * 0.5, v - 0.2, 1.16, rise * 0.5, 0.41, 0xaba69d)
-      if (i === panels / 2 || gap) continue
-      const adj = tunnels.includes(i + 1) && j > walk && j <= walk + 5
-      let left = Math.max(x + (opening ? 1.87 : 0.67), -b + 0.29),
-        right = Math.min(x + step - (adj ? 1.87 : 0.67), b - 0.29)
-      if (west && j >= walk - 1 && j <= walk + 4 && (i === -1 || i === 0)) continue
-      if (west && Math.abs(i + 0.5) < 1 && j >= rows - 4) {
-        if (i === -1) right = -4.59
-        else left = 4.59
-      }
-      const width = right - left
-      if (width < 0.68) continue
-      const c = color((left + right) / 2),
-        n = Math.floor(width / 0.55)
-      g.trim((left + right) / 2, h + 0.06, v + pitch * 0.58, width - 0.04, 0.2, 0.4, c)
-      for (let k = 0; k < n; k++) {
-        const u = left + ((k + 0.5) * width) / n
-        g.trim(u, h + 0.21, v + pitch * 0.79, width / n - 0.056, 0.36, 0.11, c)
-      }
-    }
-  }
-  for (const i of tunnels) {
-    const v = edge + (walk + 1) * pitch
-    g.frame(step * i, v, 0, () => {
-      const d = 5 * pitch,
-        h = deck + rise * (walk + 2)
-      g.trim(0, h + rise * 4 - 0.065, d, 3.26, 0.17, 0.35, 0x4b798b)
-      for (let j = 0; j < 5; j++) g.trim(0, h - 0.11 + j * rise, (j + 0.5) * pitch, 2.73, 0.14, pitch, 0x423e3c)
-      for (const s of sides) {
-        g.trim(s * 1.53, h - 0.24, d / 2, 0.27, 2.51, d + 0.19, white)
-        g.trim(s * 1.53, h + 2.27, d / 2, 0.32, 0.1, d + 0.22, fascia)
-      }
-      g.trim(0, h + 2.12, d, 3.15, 0.23, 0.29, white)
-    })
-  }
-  if (!west) return
-  const y = deck + rise * (walk + 4),
-    v = edge + walk * pitch
-  g.trim(0, y - 2.28, v + pitch * 2, 14.86, 2.28, 5 * pitch, 0xcec6b8)
-  g.trim(0, y, v + pitch * 1.6, 14.88, 0.144, 4.66, white)
-  for (const s of sides) {
-    g.trim(s * 4.2, y + 0.14, v + pitch * 2.68, 5.76, 0.56, 1.14, 0xb73632)
-    g.trim(s * 7.29, y + 0.14, v + pitch * 1.6, 0.16, 0.72, 4.66, white)
-  }
-  g.trim(0, y + 0.14, v - 0.81, 14.92, 0.73, 0.21, white)
-  timingBooth(g, wall(0) - 2.46, deck + rise * rows)
+  g.trim(0, y + 0.14, v + 0.078, 14.92, 0.73, 0.21, white)
+  timingBooth(g, plan.wall(0) - 2.46, highest)
 }
 
 // Track-facing windows below a screened service roof. The open top,
@@ -340,13 +259,20 @@ function timingBooth(g, z, h) {
 }
 
 export function grandstands(g) {
+  const batches = []
+  entrySigns(g.mats)
   for (const plan of stands) {
     g.group(plan.west ? '东体育场 · 西看台与第六教学楼' : '东体育场 · 东看台', () =>
       g.frame(0, 0, plan.yaw, () => {
         envelope(g, plan)
-        if (plan.west) gallery(g)
-        seating(g, plan)
+        standEnds(g, plan)
+        if (plan.west) {
+          gallery(g)
+          platform(g, plan)
+        }
+        batches.push([plan.west ? '西看台' : '东看台', grandstandTiers(g, plan)])
       })
     )
   }
+  return batches
 }

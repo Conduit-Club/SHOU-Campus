@@ -5,8 +5,8 @@ import { rectangle, sitePoint } from './research-plan.js'
 // has a stair at BOTH ends. MC has four distinct flights touching the
 // ground, with two breaks in each flight before the gallery level.
 export const galleryLevel = 4.45
-// The dark passages behind the rain canopy are visible from the west.
-// Close them at a recessed door where the survey no longer shows a floor.
+// Four breaks in the classroom wall. In the MC sections these run
+// directly between the outer gallery and the stairs through the seats.
 export const classroomEntries = new Set([4, 8, 23, 27])
 export const recessDepth = 2.6
 export const standFlight = {

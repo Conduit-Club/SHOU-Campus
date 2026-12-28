@@ -77,6 +77,23 @@ export function createWalker(world) {
   const walkways = [...(atlas.walkways ?? []), ...atlas.buildings.flatMap((b) => b.walkways ?? [])].map(
     ([top, outline, ...holes]) => ({ top, pg: [outline, ...holes], ...bounds(outline) })
   )
+  // A step through the seats only needs surfaces within reach of the
+  // previous foot height. Preselect nearby levels so an ordinary walk
+  // down a street does not iterate through every stair in both stands.
+  const levels = new Map()
+  const reach = 0.22
+  for (const way of walkways) {
+    const first = Math.floor(way.top - reach),
+      last = Math.floor(way.top + reach)
+    for (let level = first; level <= last; level++) {
+      if (!levels.has(level)) levels.set(level, [])
+      levels.get(level).push(way)
+    }
+  }
+  function elevated(x, z, previous) {
+    const near = levels.get(Math.floor(previous))
+    if (near) for (const way of near) if (Math.abs(previous - way.top) < reach && inPoly(x, z, way)) return way.top
+  }
   let feet = 0.083
   const approximate = new Set(atlas.assumed.map((b) => b[0]))
   const fringe = atlas.town
@@ -139,7 +156,8 @@ export function createWalker(world) {
     return undefined
   }
   function at(x, z, entry = false, previous = 0) {
-    for (const way of walkways) if (Math.abs(previous - way.top) < 0.22 && inPoly(x, z, way)) return way.top
+    const level = elevated(x, z, previous)
+    if (level !== undefined) return level
     if (x < -1550 || x > 1700 || z < -1400 || z > 1710) return null
     if (fences.clash(x, z, 0.42) || gates.some((b) => inPoly(x, z, b))) return null
     const floor = deck(x, z)
@@ -221,11 +239,7 @@ export function createWalker(world) {
     if (
       h !== null &&
       Math.abs(h - feet) > 0.35 &&
-      walkways.some(
-        (way) =>
-          (Math.abs(way.top - feet) < 0.22 && inPoly(pos.x, pos.z, way)) ||
-          (Math.abs(way.top - h) < 0.22 && inPoly(x, z, way))
-      )
+      (elevated(pos.x, pos.z, feet) !== undefined || elevated(x, z, h) !== undefined)
     )
       return null
     return h
