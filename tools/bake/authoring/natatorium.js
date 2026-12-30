@@ -240,7 +240,7 @@ function longWalls(g) {
       if (!near) {
         g.frame(14.55, 0, 0, () => {
           glassDoors(g, 3.92, 0.202, 0.119, 3.14, 2)
-          g.tread(0, 0.048, 0.724, 4.23, 0.154, 1.449, 0xaaa9a1, 'stone')
+          g.tread(0, 0, 0.724, 4.23, 0.202, 1.449, 0xaaa9a1, 'stone')
           g.trim(0, 3.37, 0.923, 4.49, 0.191, 1.89, silver)
         })
       }

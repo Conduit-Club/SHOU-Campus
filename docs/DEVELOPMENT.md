@@ -50,9 +50,11 @@ SHOU-Campus/
 
 网页仅请求 GLB 模型。输入的校园平面数据、生成脚本和运行时场景隔离。React 管理离散交互状态，Three.js 的相机和动画在引擎内部更新。导航数据按米制近似，X 向东，Y 向上，Z 向南。室内使用各自的局部坐标。
 
-**首屏**先显示地表、校园远景和远景植被。三者共约 7.32 MB，不含 JS、天空、导航图层等。图文信息中心、学院楼、运动场、桥梁和街区按相机位置渐进加载。细节层解码完毕后才隐藏同名远景，加载失败时保留原有轮廓。俯视缩远后重新使用远景层，手机会回收不在使用的细节区。
+**首屏**先显示地表、校园远景和远景植被。三者共约 8.15 MB，不含 JS、天空、导航图层等。图文信息中心、学院楼、运动场、桥梁和街区按相机位置渐进加载。细节层解码完毕后才隐藏同名远景，加载失败时保留原有轮廓。俯视缩远后重新使用远景层，手机会回收不在使用的细节区。
 
 **植被和生活设施**以 GPU 实例存储。树冠、树干和车辆由距离筛选器切换细节。渲染与墙体截线分离，切换 LOD 不会改变门廊和步行通道的位置。移动时降低部分后处理开销，停稳后恢复。自动画质按空闲时的刷新间隔校准。不同设备的表现以实际帧时间为准。
+
+**室外漫游**默认采用 67° 垂直视角。窄屏下按 41° 水平视角换算，垂直视角最多放宽至 83°。旋转屏幕后重新计算。可用手机竖屏打开 `?view=motto&mode=walk` 检查校训墙两端的字，再转为横屏。室内、环绕和航拍各自使用独立相机。
 
 **进入室内**只加载对应房间。切换时取消未完成的旧请求，释放已退出场景的几何、贴图、阴影和镜面缓冲。直接打开房间链接可跳过室外场景，返回时再加载校园。
 
@@ -62,14 +64,42 @@ SHOU-Campus/
 
 | 区域 | 主要文件 |
 | --- | --- |
-| 教学科研与海剧场 | `blocks.js`、`first-plan.js`、`first.js`、`water-court.js`、`classroom-plan.js`、`theatre-grounds.js` |
-| 学院、科研楼与行政楼 | `faculty-plan.js`、`lakefront-plan.js`、`research-plan.js`、`west-plan.js`、`north-courts.js`、`faculty-courts.js`、`marine-court.js` |
+| 第一教学楼 | `lecture-range.js`、`lecture-terrace.js`、`lecture-hall.js`、`lecture-garden.js`、`lecture-paths.js`。与二教共用 `first-plan.js` 的桥面及转角，地面入口和上层门廊分别在 `tests/lectures.mjs`、`tests/entrances.mjs` 双向检查。 |
+| 教学科研与海剧场 | `blocks.js`、`first-plan.js`、`first.js`、`water-court.js`、`classroom-plan.js`、`classroom-entries.js`、`classroom-gardens.js`、`classrooms.js`、`theatre-grounds.js` |
+| 学院、科研楼与行政楼 | `faculty-plan.js`、`research-plan.js`、`west-plan.js`、`north-courts.js`、`faculty-courts.js` |
+| 水产与生命学院 A 楼、转角外梯与连廊 | `aquaculture-a-plan.js`、`aquaculture-a-levels.js`、`aquaculture-a.js`、`aquaculture-a-roof.js`、`aquaculture-a-entries.js`、`aquaculture-yard.js`、`aquaculture-bridge.js` |
+| 苏友楼月洞、临湖凹窗、两处入口与南侧停车带 | `suyou-plan.js`、`suyou-yard.js`、`suyou-north.js`、`laboratories.js`、`tests/suyou.mjs` |
+| 公共实验楼门厅、北侧宣传栏、内院、跨路部分和屋顶 | `public-lab-margin.js`、`public-lab-plan.js`、`public-lab-front.js`、`public-lab-details.js`、`public-lab-yard.js`、`public-lab-link.js`、`laboratories.js`、`tests/public-lab.mjs` |
+| 朝海桥、桥头和校训墙 | `bridge-plan.js`、`bridges.js`、`avenue-bridge.js`、`sedges.js`、`src/engine/navigation/bridges.js` |
+| 朝海路七道门、转弯花园、侧梯和横道 | `avenue-plan.js`、`avenue-gardens.js`、`avenue-furniture.js`、`heritage-gates.js`、`heritage-inscriptions.js`、`tests/avenue.mjs` |
+| 校史雕塑和点选轮廓 | `heritage.js`、`avenue-art-plan.js`、`avenue-bronze.js`、`avenue-instruments.js`、`avenue-statues.js`、`avenue-stones.js`、`avenue-youth.js`、`avenue-seventh.js` |
+| 科教实训基地、连跨楼、沿河平房与门前通道 | `west-plan.js`、`west-labs.js`、`practice-plan.js`、`practice-court.js`、`practice-entries.js`、`practice-roofs.js`、`practice-ranges.js`、`practice-halls.js`、`practice-yard.js`、`tests/practice.mjs` |
+| 明湖西岸与南岸的坡面、栈台、浅池和木道 | `ming-plan.js`、`ming-levels.js`、`ming-walk.js`、`ming-pier.js`、`ming-landing.js`、`ming-pool.js`、`ming-timber.js`、`ming-margin.js`、`ming-garden.js`、`ming-seats.js`、`site-grades.js`、`src/engine/rendering/water.js`、`tests/ming.mjs` |
+| 气象观测场、气象观测用房与石板路 | `weather-plan.js`、`weather-field.js`、`weather-station.js`、`enclosure-plan.js`、`barriers.js`、`tests/weather.mjs` |
+| 水产与生命学院 B 楼、院落与临湖坡道 | `aquaculture-plan.js`、`aquaculture-levels.js`、`aquaculture-wings.js`、`aquaculture-terraces.js`、`aquaculture-grounds.js`、`aquaculture-park.js`、`faculty-courts.js`、`faculty-memorial.js` |
+| 食品学院 B 楼、门廊和内院 | `food-b-plan.js`、`food-b-wings.js`、`food-b-roof.js`、`food-b-entries.js`、`food-b-garden.js` |
+| 食品学院 A、C 楼、车院和纪念像 | `food-plan.js`、`food-levels.js`、`food-grounds.js`、`food-wings.js`、`food-curve.js`、`food-roof.js`、`faculty-memorial.js`、`faculty-entries.js` |
+| 工程学院、两座连廊与停车院 | `engineering-plan.js`、`engineering-wings.js`、`engineering-bays.js`、`engineering-entries.js`、`engineering-tower.js`、`engineering-links.js`、`engineering-grounds.js` |
+| 海资学院与临湖转角 | `marine-plan.js`、`marine-glass.js`、`marine-landscape.js`、`marine-court.js`、`marine-roof.js`、`faculty-entries.js` |
+| 五教、爱恩学院与信息学院 | `lakefront-plan.js`、`lakefront.js`、`lake-wings.js`、`lake-entries.js`、`lake-courts.js`、`lake-tower.js` |
 | 图文信息中心 | `library.js`、`tower.js`、`podium.js` |
-| 公寓、食堂、活动中心与风雨操场 | `residence.js`、`dormitory.js`、`graduate.js`、`graduate-twins.js`、`graduate-fourteen.js`、`graduate-parcels.js`、`north-housing.js`、`campus-life.js`、`service-plan.js`、`workyards.js` |
-| 上元路共享区 | `shangyuan-plan.js`、`shared.js`、`shop-windows.js` |
+| 餐厅及外梯 | `first-dining-plan.js`、`first-dining.js`、`first-dining-windows.js`、`first-dining-roof.js`、`second-dining-plan.js`、`second-dining.js`、`second-entries.js`、`second-roof.js`、`third-dining-plan.js`、`third-dining.js`、`third-entries.js`、`dining-stairs.js`、`dining-windows.js`、`dining-roofs.js`、`dining-entries.js`、`dining-courts.js` |
+| 公寓、活动中心与风雨操场 | `residence.js`、`dormitory-plan.js`、`dormitory.js`、`dormitory-roof.js`、`graduate.js`、`graduate-twins.js`、`graduate-fourteen.js`、`graduate-parcels.js`、`north-housing.js`、`campus-life.js`、`service-plan.js`、`workyards.js` |
+| 上元路共享区 | `shangyuan-plan.js`、`shared.js`、`shared-hotel.js`、`shared-market.js`、`shared-round.js`、`shop-windows.js` |
+| 前街铺地、车位与背街树带 | `shangyuan-walk.js`、`shared-paving.js`、`parking.js`、`paths.js`。`tests/shopfronts.mjs` 提供正面和侧向台阶、圆厅、穿巷、过街路线。 |
 | 体育场、看台和体育馆 | `sports.js`、`stands.js`、`gym.js`、`gym-*.js`、`natatorium.js`、`pool-steps.js` |
 | 校界、院落与场地围栏 | `campus-limit.js`、`enclosure-plan.js`、`barriers.js` |
-| 校门、过街与停车 | `gate-one.js`、`gate-six.js`、`parking.js`、`street.js` |
+| 校门、过街与停车 | `gate-one.js`、`side-gates.js`、`gate-six.js`、`gatehouse.js`、`gate-aprons.js`、`ganlan-road.js`、`gate-frontage.js`、`parking.js`、`street.js` |
+| 校训墙与镜湖观景台 | `motto-plan.js`、`motto-wall.js`、`jing-terrace.js` |
+| 镜湖北岸与半月桥 | `jing-lawn-plan.js`、`jing-lawn.js`、`jing-margin.js`、`jing-plan.js`、`jing-walk.js`、`granite.js` |
+| 图文南翼、停车带与明湖东岸 | `library-south-plan.js`、`library-court.js`、`ming-bay-plan.js`、`ming-bay-walk.js`、`ming-bay-wall.js`、`cycles.js` |
+| 元月桥及南北岸 | `yuan-plan.js`、`yuan-approach.js`、`bridges.js` |
+| 水上活动中心、渔政船与南岸木桥 | `landmarks.js`、`vessel-plan.js`、`patrol-vessel.js`、`quay-plan.js`、`quay-walk.js` |
+| 西体育场外步道与第 16 小区 | `west-track-plan.js`、`west-track.js`、`residence.js` |
+| 海绵城市示范园 | `park-plan.js`、`sponge-park.js` |
+| 学生宿舍区投放点 | `collection-points.js`、`dining-courts.js` |
+| 水华路站与周边步道 | `north-courts.js`、`shuihua-station.js` |
+| 树池与街边设施高度 | `street-level.js`、`hedges.js`、`trees.js`、`street.js` |
 | 桥梁、地面与步道 | `bridges.js`、`terrain.js`、`landmarks.js`、`paths.js`、`paving.js`、`apron-edges.js` |
 
 ```sh
@@ -90,21 +120,51 @@ pixi run pnpm exec node tests/exterior.mjs
 
 `Kit.guard` 把扶手、矮墙和台阶侧挡的折线写入导航数据，解决水平碰撞切面低于或高于局部栏杆时的漏挡。步行时在相邻踏面的边缘保留微小重叠，落脚点取较高的一面。[入口测试](../tests/entrances.mjs)通过导出后的顶面三角形复核落脚高度。
 
+### 科研楼周边的路面与下沉坡道
+
+[场地高差](../tools/bake/authoring/site-grades.js)按对应的内外轮廓拆分坡面。`strip` 在每对边之间生成两片三角形，`level` 定义平台。同一坡面同时用于道路裁切、静态物件定高和 `supports` 步行支撑。低于基准的地面也要参与查找。嵌套平台要从上一级范围中扣除，避免重叠的支撑盖住低处。
+
+车库坡道用 `dryOpenings` 一并裁去路面、草地和水面。[海洋科技楼弯坡](../tools/bake/authoring/ocean-descent.js)沿中心线逐段给出法向截面。坡脚、挡墙、护栏和行走三角形共用同一组折点。[科研楼检查](../tests/laboratories.mjs)、[弯坡检查](../tests/ocean.mjs)与[文科大楼检查](../tests/humanities.mjs)从导出的模型复核三处下沉坡道、门前高差、车道和阻挡。[文科大楼西北角](../tools/bake/authoring/humanities-plan.js)以 `westDescent` 同时限定开口、挡墙与雨棚。北侧两个门前的坡面和车位分别由 `humanitiesDoors` 与 `rearBays` 排布，步行调试要从车道跨到两侧平台并原路返回。调整标高后运行 `pixi run bake campus` 与 `pixi run test`。
+
+### 水岸与多层步道
+
+- 平面平台用 `Kit.landing`，曲岸和斜坡用 `Kit.grade`。坡面按导出的三角形分片，在世界坐标下计算梯度。导航里的 `landings` 和 `walkways` 共用 `[标高, 外轮廓, ...孔洞]`。平面标高是数字，斜面标高是 `[第一个顶点的高度, 沿 X 的坡度, 沿 Z 的坡度]`。改动斜面轮廓的起点时也要更新对应的顶点高度。
+- `landings` 用于单层落脚面。可以从下面穿过的连廊、登船平台和两舷甲板用 `walkways`。[步行逻辑](../src/engine/navigation/walk.js)按上一步的脚底高度选层，和上层目标面相差小于 0.22 米才会接入。单次移动遇到超过 0.30 米的高差会停在边缘。按键松开后相机会继续平滑到离地 1.68 米。
+- 一餐西院用 `atFirst` 统一台阶、门洞、坡道和步行落点。外梯上层只对接续而来的脚底高度开放，`walkways` 的边界退在栏杆内侧。连廊下有可通行的地面路，不能把楼板用实体踏步填至地面。
+- [朝海路](../tools/bake/authoring/avenue-plan.js)用两段坐标表示。北段按对角线上的距离布置桥头、四座门与花坛，南段沿 Z 方向延伸，转弯处内外侧各自按曲线偏移。台阶前沿、花坛挡墙、碰撞线和树池需同步改动。[步行检查](../tests/avenue.mjs)从桥头走到元鼎路，对各段及展品落脚点双向采样，另查两座侧梯、四个窄门洞、桥栏外植槽。另见[跨路连楼检查](../tests/public-lab.mjs)。入口雨棚仅在实物高度内响应点选，屋檐下方仍可点到门厅。
+- 二餐和三餐的外梯由 `diningStair` 共用同一套踏步和护墙几何。二餐的基座在侧面接入，顶层直通端门。三餐则从坡道后方接入，顶层从侧面离开。[三餐的场地](../tools/bake/authoring/third-levels.js)与楼体统一降低 10 厘米，西面坡线在第 15 小区下沉梯的平台边收住。[餐厅检查](../tests/dining.mjs)沿停车区轮廓查铺面，分别验证西门条石与石缝中的草，沿北侧坡道检查卸货口、挡边和卷帘门。外梯在 1.37 米碰撞截面以上仍有可走区域，须一并核对阶面、护线和平台开口。
+- 用 `Kit.blockArea` 排除种植池、桥墩等实体内部的落点。部分边缘紧靠窄梯时可传 `false` 关闭整圈护线，再用 `Kit.guard` 仅标出露在外面的挡墙。上下两层重叠的地方要分别试走，不能用地面禁入区挡住桥下通路。
+- [设施落地采样](../tools/bake/authoring/street-level.js)仅在烘焙时执行。按鞋底、轮胎、灯座和椅脚逐点投射，树根取草坡或种植池的土面。负标高岸线及高台的树木可用植被记录的第七项指定高度。修剪灌木用 `hedge` 材质，花池土面用 `garden`，防止把叶面当作树根的落点。
+- [入口测试](../tests/entrances.mjs)双向走测登船梯、两舷、木桥、汀步、贝壳广场等路线。[地面检查](../tests/forecourts.mjs)解码室外 GLB，比对可见踏面与脚底，并复查街边物件。[植被检查](../tests/planting.mjs)核对各级细节的树根高度、种植面和靠近建筑的树冠。
+
 ### 学生小区
 
 先对照[逐院门向表](SURVEY.md#学生小区与楼门朝向)。`layout.js` 中的 `id` 对应测绘轮廓，`number` 是 A 区楼号，`northUnits` 按从西到东记录同一轮廓上的 B 区楼号。门向、门位和院门朝向分别控制。
 
-- `entryNorth` 仅决定单元门朝哪面。A 区屋面、北侧楼梯窗、南侧阳台各自建模。带 `passage` 的单元在首层拆成两片 `groundGeo`，楼上仍用完整轮廓。与之不同，A025、A035 的整段连廊由 `base` 架空。
+- [单元平面](../tools/bake/authoring/dormitory-plan.js)先按两个重合端点拼出 28 排楼，再对每排投影出共用轴线、进深和 46 处墙缝。请让墙身、阳台、[坡屋面](../tools/bake/authoring/dormitory-roof.js)、门牌、台阶、草带用同一组 `dormPlans` 局部坐标。整排端部才有水箱井。楼梯间两侧的坡面在井边收头，毗邻单元之间的后退平台只留低栏。
+- `entryNorth` 仅决定单元门朝哪面。楼梯窗固定在北立面，阳台向南。带 `passage` 的单元在首层拆成两片 `groundGeo`，楼上仍用完整轮廓。与之不同，A025、A035 的整段连廊由 `base` 架空。
 - `entryOffset` 是主门中心相对单元中心的东西向偏移，向西取负值。四期楼在 [north-courts.js](../tools/bake/authoring/north-courts.js) 另用 `rearOffset` 标出南侧次门。主门和次门之间保留实体首层。改门位时同步检查门牌、铺装、立面开口和步行进路。
+- [四期公寓场地](../tools/bake/authoring/north-levels.js)沿坡折线切分路面和草坪，用同一批平面生成步行支撑。`courtRise` 是院内相对校内道路的抬高量，`floorRise` 是楼门相对院内的抬高量。修改院界或排水绿地时同步检查围栏脚、四处登高场地和 B018 院外车架。[进路测试](../tests/phase-four.mjs)从两座宿管楼外面起步，往返各单元主次门及生活配套房。
 - 宿管楼的 `plan.yaw` 从门内朝街确定。[小区围栏](../tools/bake/authoring/enclosure-plan.js)从宿管楼两翼接到山墙或配套房。钢制侧门按关闭建模。第 12、15 小区的 `towerEntries` 从楼房北墙算出前室、横廊与院门的位置，`wings` 提供围栏接点和地图轮廓。
 
-[小区测试](../tests/housing.mjs)按楼号独立核对门向，解码门牌纹理坐标并检查牌面朝向。暂时封住每院唯一入口，从内侧搜索 93 个住宿单元的 103 处门前落脚点，包括 6 处反向通道口、4 处独立次门。初始轮廓和精细碰撞两种状态下都应能走到每一处，同时不能绕到街上。[室外测试](../tests/exterior.mjs)另查 26 道侧坡、穿楼门洞的双向移动、固定车架、车辆和行人双脚的落地高度。位置可用 `?view=b82&mode=walk`、`?view=b25&mode=walk` 和 `?view=b166&mode=walk` 复查。
+[小区测试](../tests/housing.mjs)按楼号独立核对门向，核对共用墙接缝、端部水箱井、楼梯间和集热板，解码门牌纹理坐标并检查牌面朝向。暂时封住每院唯一入口，从内侧搜索 93 个住宿单元的 103 处门前落脚点，包括 6 处反向通道口、4 处独立次门。初始轮廓和精细碰撞两种状态下都应能走到每一处，同时不能绕到街上。[室外测试](../tests/exterior.mjs)另查 A032 的四级直梯、25 道侧坡、穿楼门洞的双向移动、固定车架、车辆和行人双脚的落地高度。位置可用 `?view=b82&mode=walk`、`?view=b25&mode=walk` 和 `?view=b166&mode=walk` 复查。
+
+[第 6 至 11 小区检查](../tests/south-yards.mjs)沿院内主路、门前转角和楼后两条步道双向行走，横向检查两处路口的沥青路面。[低房检查](../tests/service-rooms.mjs)对照 14 处入口的台阶与门扇。[车棚检查](../tests/residence-bays.mjs)从导出的模型逐一核对充电盒、棚顶和绿篱间的路面。[第 10 小区检查](../tests/tenth.mjs)独立核对两处下沉口的 18 块坡面和坡底平台。
+
+[四五小区检查](../tests/living-courts.mjs)从北入口走到架空层，再向东西两院分流。可从 `?view=a32&mode=walk` 上直梯，或从 `?view=a35&mode=walk` 穿过架空层。另按铺板、车位和石沿采样，用于发现窄于单条步行路线的缺口。[边缘接缝检查](../tests/paving-joints.mjs)逐段检查西体育场弯道、临水附楼、林间步道和学生活动中心的铺地交界。
+
+[B001 平面](../tools/bake/authoring/training-plan.js)用 `atTraining` 将门、台阶、柱列、车位和树列一起转到场地坐标。`groundGeo` 只含首层墙身和柱脚。[转角台阶](../tools/bake/authoring/training-entry.js)两面同高，最上一级兼作折返坡的出口。折返平台沿中栏杆拆分，保持坡面和平台在 GLB 中共用边的两端。测试沿三条线双向走到顶，再核对两面和对角线的六级台阶以及 16 处柱间铺地。
+
+[第 12 小区](../tools/bake/authoring/twelve-plan.js)的横廊延至两个楼门外侧，在两端各留下降的台阶。两端雨棚沿围栏转入院里。第 15 小区的[北门与横廊](../tools/bake/authoring/fourteen-court.js)和[东端下沉楼梯](../tools/bake/authoring/fourteen-stair.js)分列院墙内外。`fourteenOpening` 按挡墙中心线同时裁去草地和水面。回归测试走过全部折返坡道和两段下行台阶，对照导出的踏面、侧墙和水面三角形，再检查三处坡屋面和培训中心前坡上的 54 块板。
+
+[第 13、14 小区布置](../tools/bake/authoring/graduate-plan.js)同时给出楼排轮廓、宿管楼轴线、院路和草坪。宿管楼比院路高，穿堂两端分别升降。`graduateRoutes` 在门厅中心及两侧偏 0.56 米处，从路对面走到两院的 8 处单元门，再原路退回。测试同时校对步行高度与导出踏面，检查拱形铁门阻挡、三块草坪和四排楼的端部屋顶是否敞开。
 
 [地点与室内搜索](../src/content/catalog.ts)接受带前导零的楼号。室内样本有共用的房间和适用范围，按完整小区编号匹配。[浏览器测试](../tests/smoke.mjs)逐一检查 119 个带前导零或满三位的楼号与 18 个小区名。点击楼栋时，建筑信息从同一份轮廓数据读取楼门朝向。
 
 ### 围墙和入口
 
 - [校界](../tools/bake/authoring/campus-limit.js)按校门和河岸分段。[院落与场地](../tools/bake/authoring/enclosure-plan.js)的 `barriers` 只包含实际阻挡行人的开放折线。改门位时移动两端，避免跨过门洞自动闭合。地图填色和可选的范围线使用闭合的 `campusOutline`。
+- 五号门在 `layout.js` 的 `sideGates.five` 标为常闭。`campus-limit.js` 中的 `closed` 线段同时生成门扇和步行阻挡。进校车道止于门内回车区，门外人行道与过街线保持连通。校门坐标以朝校外为局部正 Z，六号门外的路口和站房另以 `fromJunction` 定位。
 - [围栏生成器](../tools/bake/authoring/barriers.js)将围墙、网片和门柱放入常驻的 `land.glb`。同一组折线随 `footprints.json` 加入步行碰撞网格。道闸、短护栏等可能低于 1.37 米的碰撞切面，用 `Kit.gateBlock` 在组件的局部坐标系登记占地。加载 `collision.glb` 后，两类阻挡仍然有效。
 - 改动后运行上方室外检查。[出入口测试](../tests/enclosures.mjs)读取导出的双面网片，逐段与平面比对，并在建筑碰撞加载前后模拟双向进出、沿围栏取样和跨栏移动。可用 `?view=east&mode=walk` 复查东操场西北口，用 `?view=b114&mode=walk` 复查第 6 小区。
 

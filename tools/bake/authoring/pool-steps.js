@@ -20,7 +20,7 @@ const sides = [-1, 1]
 // Keep each rectangle in the pool frame. Explicit edges let the steps
 // return along the adjacent side without crossing a riser or a stringer.
 function slab(g, a, b, c, d, y, colour = granite) {
-  g.tread((a + b) / 2, 0.028, (c + d) / 2, b - a, y - 0.028, d - c, colour, 'pavers')
+  g.tread((a + b) / 2, 0, (c + d) / 2, b - a, y, d - c, colour, 'pavers')
 }
 function parapet(g, a, b, y, count) {
   g.line('stone', a, b, y, 0.104, 0.148, facing)
@@ -52,7 +52,8 @@ function ramp(g) {
   g.frame(-21.34, -37.95, -PI / 2, () => {
     g.ramp(0, 1.72, 0, 2.56, first, 0.083, 0xbdb9ae)
     for (const s of sides) {
-      g.beam('stone', [0, first, s * 1.27], [1.72, 0.083, s * 1.27], 0.077, 0.029, 0x938e84)
+      // Keep the narrow edging on the tapered surface, including its outer face.
+      g.beam('stone', [0, first, s * 1.24], [1.72, 0.083, s * 1.24], 0.077, 0.029, 0x938e84)
       for (let j = 0; j < 3; j++) g.trim(-0.34, first, s * (0.83 + j * 0.15), 0.321, 0.011, 0.058, 0xb9a070)
     }
   })

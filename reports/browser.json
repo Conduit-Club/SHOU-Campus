@@ -9,24 +9,126 @@
     "building picker works from the aerial camera",
     "building lists only its own rooms",
     "move down an indoor aisle",
+    "pause clears the held indoor key",
     "drag to turn indoors",
     "number keys select saved GLB cameras",
     "source page and individual reference images",
     "HD frame in gallery",
     "keyboard gallery paging",
     "return to the original campus location",
+    "Waterside highlights have rendered thumbnails",
     "Both collection points are searchable",
     "historic gates are searchable",
+    "Numbered entrance 1",
+    "Numbered entrance 2",
+    "Numbered entrance 3",
+    "Numbered entrance 4",
+    "Numbered entrance 5",
+    "Gate 5 indicates closure before selection",
+    "Numbered entrance 6",
     "Both tracks have a flag platform",
     "西操场升旗台 resolves to flag",
     "东体旗台 resolves to eastFlag",
     "国旗广场 resolves to plazaFlag",
     "下沉步道 resolves to plazaSteps",
+    "百年校训 resolves to motto",
+    "镜湖观景台 resolves to mottoDeck",
+    "常年关闭 resolves to five",
+    "环形广场 resolves to jingCourt",
+    "海资学院东门 resolves to marineEast",
+    "共享区中巷 resolves to sharedLane",
+    "共享区圆厅 resolves to sharedRound",
+    "南端骑楼 resolves to sharedSouth",
+    "22号楼侧坡 resolves to a22",
+    "第15小区东侧下沉楼梯 resolves to fourteenSteps",
+    "文科大楼西侧入口 resolves to humanitiesWest",
+    "文科大楼北门 resolves to humanitiesRear",
+    "信息工程大楼背院 resolves to infoYard",
+    "水生科研楼临河入口 resolves to aquaticNorth",
+    "元鼎楼 resolves to marine",
+    "水生生物博物馆 resolves to marine",
+    "鱼类标本馆 resolves to marine",
+    "行政楼后院入口 resolves to adminCourt",
+    "行政楼地下车库入口 resolves to adminRamp",
+    "海洋科技大楼南侧弯坡 resolves to oceanRamp",
+    "第三餐厅西侧石径 resolves to thirdWest",
+    "第三餐厅北侧送货坡道 resolves to thirdRamp",
+    "培训中心北侧坡道 resolves to trainingSlope",
+    "B001 resolves to b26",
+    "32号楼台阶 resolves to a32",
+    "35号楼架空层 resolves to a35",
+    "生活区物业管理办公室 resolves to a68",
+    "能源管理部 resolves to a76",
+    "充电车棚 resolves to aCharge",
+    "79号楼门洞 resolves to a79",
+    "一教桥下门 resolves to firstCourt",
+    "一教转角门 resolves to firstTurn",
+    "二教临水门 resolves to secondShore",
+    "二教折廊楼梯 resolves to secondStair",
+    "二教连廊下门 resolves to secondLink",
+    "二教蓝色广场 resolves to secondBlue",
+    "三教玻璃门厅 resolves to b23",
+    "四教玻璃门厅 resolves to b19",
+    "三教北翼入口 resolves to thirdArch",
+    "四教北翼入口 resolves to fourthArch",
+    "三教圆洞门 resolves to thirdMoon",
+    "三教连廊旁侧门 resolves to thirdSide",
+    "四教东侧坡道 resolves to fourthSide",
+    "一餐外梯 resolves to firstSteps",
+    "一餐东门 resolves to firstEast",
+    "临湖转角外梯 resolves to marineSteps",
+    "苏友楼西门 resolves to suyouWest",
+    "苏友楼南门 resolves to b5",
+    "苏友楼月洞 resolves to suyouMoon",
+    "苏友楼临湖窗 resolves to suyouNorth",
+    "北楼西端外梯 resolves to north16",
+    "渔政206登船梯 resolves to boarding",
+    "木弯桥 resolves to timber",
+    "西岸水湾栈道 resolves to westPond",
+    "亲水汀步 resolves to ford",
+    "贝壳广场 resolves to shell",
+    "水华路站 resolves to shuihua",
     "斑马线 resolves to crosswalk",
-    "气象观测场 resolves to b163",
+    "上海市立吴淞水产专科学校 resolves to heritage3",
+    "厦门水产学院 resolves to heritage5",
+    "饮水思源 resolves to founders",
+    "元鼎骨 resolves to fishBone",
+    "复校纪念石 resolves to reopening",
+    "渔歌 resolves to fishers",
+    "绞钢机 resolves to winch",
+    "六分仪 resolves to sextant",
+    "渔权即海权 resolves to seaRights",
+    "风华正茂 resolves to youth",
+    "走向世界 resolves to globe",
+    "雏鸟振翅 resolves to fledgling",
+    "公共实验楼A楼 resolves to b15",
+    "公共实验室东门 resolves to b15",
+    "公共实验楼西门 resolves to publicWest",
+    "公共实验楼南门 resolves to publicSouth",
+    "学海路廊下 resolves to publicPass",
+    "公共实验室东院 resolves to publicEastCourt",
+    "公共实验室西院 resolves to publicWestCourt",
+    "科教实训基地正门 resolves to b37",
+    "科研与实训 resolves to b38",
+    "实训内院 resolves to practiceCourt",
+    "实训拱门楼 resolves to b39",
+    "实训南楼 resolves to b40",
+    "实训东侧小楼 resolves to b55",
+    "河边红顶房 resolves to b186",
+    "实训北侧用房 resolves to b187",
+    "气象观测场 resolves to weatherField",
+    "百叶箱 resolves to weatherField",
+    "明湖东湾 resolves to mingBay",
+    "白栏杆 resolves to mingRail",
+    "图书馆南侧 resolves to mingRail",
+    "明湖圆台 resolves to mingPad",
+    "明湖汀步 resolves to mingPool",
+    "临水木道 resolves to mingPool",
+    "气象观测用房 resolves to b163",
     "邮局 resolves to b44",
     "水产与生命学院C楼 resolves to b56",
     "生命学院D楼 resolves to b56",
+    "国家水生动物病原库 resolves to b56",
     "水产与生命学院E楼 resolves to b21",
     "图书馆南门 resolves to librarySouth",
     "图文南翼柱廊 resolves to readingGallery",
@@ -42,6 +144,23 @@
     "图文北门 resolves to libraryNorth",
     "校史馆外楼梯 resolves to archiveStair",
     "C楼月洞门 resolves to cMoon",
+    "骆肇荛 resolves to luo",
+    "水产与生命学院 A 楼 resolves to b33",
+    "水产学院北门 resolves to waterNorth",
+    "水产与生命学院Ａ楼北门 resolves to waterNorth",
+    "水产楼外梯 resolves to waterNorth",
+    "水产学院连廊 resolves to waterLink",
+    "水产与生命学院 B 楼内院 resolves to waterGarden",
+    "朱元鼎铜像 resolves to zhu",
+    "水产与生命学院 B 楼 resolves to b34",
+    "食品学院北楼 resolves to b20",
+    "食品学院A楼 resolves to b32",
+    "食品学院B楼 resolves to b35",
+    "食品学院 Ｂ 楼内院 resolves to foodGarden",
+    "食品学院 B 楼东门 resolves to foodEast",
+    "食院花架 resolves to foodGarden",
+    "食品学院东门 resolves to foodEast",
+    "食品学院C楼 resolves to b20",
     "本科生近邻宝 resolves to b2",
     "研究生近邻宝 resolves to b184",
     "B区快递 resolves to b184",
@@ -59,6 +178,9 @@
     "B18 resolves to b46",
     "B区19号楼 resolves to b46",
     "B20 resolves to b166",
+    "公共实验室 finds both courts, the three entrances and gallery",
+    "公共实验楼 finds both courts, the three entrances and gallery",
+    "科教实训基地 lists all seven buildings and the rear courtyard",
     "all 119 padded dormitory numbers and 18 court names resolve uniquely",
     "unverified building has no interior action",
     "choose searched location",
@@ -104,8 +226,11 @@
     "phone loads sports for west in economy mode",
     "phone loads sports for flag in economy mode",
     "phone loads plaza for crosswalk in economy mode",
+    "all four motto characters fit in portrait",
+    "phone loads plaza for motto in economy mode",
     "toolbar clearance at 320x609",
     "toolbar clearance at 768x1024",
+    "landscape restores the outdoor walk lens",
     "toolbar clearance at 844x390",
     "toolbar clearance at 912x650",
     "toolbar clearance at 1024x768",
@@ -275,9 +400,7 @@
         "/models/campus/plaza.glb",
         "/models/campus/sports.glb",
         "/models/campus/bridges.glb",
-        "/models/campus/academics.glb",
-        "/models/campus/district.glb",
-        "/models/campus/blocks.glb"
+        "/models/campus/academics.glb"
       ]
     },
     {
@@ -403,36 +526,41 @@
         "/models/campus/sports.glb",
         "/models/campus/housing.glb",
         "/models/campus/landmark.glb",
-        "/models/campus/plaza.glb",
         "/models/campus/landmark.glb",
         "/models/campus/housing.glb",
         "/models/campus/sports.glb",
-        "/models/campus/landmark.glb",
         "/models/campus/housing.glb",
         "/models/campus/sports.glb",
-        "/models/campus/district.glb",
-        "/models/campus/sports.glb",
-        "/models/campus/landmark.glb",
         "/models/campus/bridges.glb",
+        "/models/campus/landmark.glb",
+        "/models/campus/housing.glb",
         "/models/campus/sports.glb",
         "/models/campus/housing.glb",
-        "/models/campus/housing.glb",
-        "/models/campus/landmark.glb",
-        "/models/campus/housing.glb",
         "/models/campus/landmark.glb",
         "/models/campus/landmark.glb",
         "/models/campus/sports.glb",
+        "/models/campus/sports.glb",
+        "/models/campus/landmark.glb",
         "/models/campus/district.glb",
         "/models/campus/sports.glb",
+        "/models/campus/district.glb",
+        "/models/campus/housing.glb",
         "/models/campus/landmark.glb",
         "/models/campus/sports.glb",
         "/models/campus/landmark.glb",
-        "/models/campus/housing.glb",
-        "/models/campus/landmark.glb",
+        "/models/campus/sports.glb",
         "/models/campus/landmark.glb",
         "/models/campus/sports.glb",
         "/models/campus/housing.glb",
+        "/models/campus/district.glb",
         "/models/campus/landmark.glb",
+        "/models/campus/housing.glb",
+        "/models/campus/sports.glb",
+        "/models/campus/landmark.glb",
+        "/models/campus/housing.glb",
+        "/models/campus/sports.glb",
+        "/models/campus/landmark.glb",
+        "/models/campus/housing.glb",
         "/models/campus/sports.glb",
         "/models/campus/landmark.glb",
         "/models/campus/housing.glb",
@@ -457,7 +585,7 @@
       "id": "pool",
       "valid": true,
       "cameras": 3,
-      "moved": 2,
+      "moved": 3,
       "errors": 0,
       "geometries": 33,
       "textures": 15
@@ -466,7 +594,7 @@
       "id": "reading",
       "valid": true,
       "cameras": 3,
-      "moved": 2,
+      "moved": 3,
       "errors": 0,
       "geometries": 23,
       "textures": 13
@@ -484,7 +612,7 @@
       "id": "banyanCourt",
       "valid": true,
       "cameras": 4,
-      "moved": 3,
+      "moved": 4,
       "errors": 0,
       "geometries": 28,
       "textures": 7
@@ -493,7 +621,7 @@
       "id": "blueDiner",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 22,
       "textures": 8
@@ -511,7 +639,7 @@
       "id": "atrium",
       "valid": true,
       "cameras": 3,
-      "moved": 2,
+      "moved": 3,
       "errors": 0,
       "geometries": 32,
       "textures": 9
@@ -529,7 +657,7 @@
       "id": "bunk",
       "valid": true,
       "cameras": 3,
-      "moved": 2,
+      "moved": 3,
       "errors": 0,
       "geometries": 14,
       "textures": 7
@@ -547,7 +675,7 @@
       "id": "third304",
       "valid": true,
       "cameras": 3,
-      "moved": 2,
+      "moved": 3,
       "errors": 0,
       "geometries": 23,
       "textures": 9
@@ -556,7 +684,7 @@
       "id": "student",
       "valid": true,
       "cameras": 3,
-      "moved": 2,
+      "moved": 3,
       "errors": 0,
       "geometries": 29,
       "textures": 7
@@ -565,7 +693,7 @@
       "id": "centreWalk",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 22,
       "textures": 14
@@ -574,7 +702,7 @@
       "id": "service",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 28,
       "textures": 7
@@ -583,7 +711,7 @@
       "id": "lounge",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 18,
       "textures": 13
@@ -826,7 +954,7 @@
       "id": "publicHall",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 11,
       "textures": 6
@@ -1069,7 +1197,7 @@
       "id": "washCorner",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 15,
       "textures": 5
@@ -1258,7 +1386,7 @@
       "id": "sdju",
       "valid": true,
       "cameras": 2,
-      "moved": 1,
+      "moved": 2,
       "errors": 0,
       "geometries": 14,
       "textures": 7
@@ -1427,6 +1555,13 @@
       0
     ],
     [
+      "mottoDeck",
+      "mottoDeck",
+      null,
+      true,
+      0
+    ],
+    [
       "entrance",
       "entrance",
       "heart",
@@ -1479,6 +1614,20 @@
       "archiveStair",
       "archiveStair",
       "archive",
+      true,
+      0
+    ],
+    [
+      "zhu",
+      "zhu",
+      null,
+      true,
+      0
+    ],
+    [
+      "luo",
+      "luo",
+      null,
       true,
       0
     ],
@@ -1812,6 +1961,20 @@
       0
     ],
     [
+      "b39",
+      "b39",
+      null,
+      true,
+      0
+    ],
+    [
+      "b40",
+      "b40",
+      null,
+      true,
+      0
+    ],
+    [
       "b41",
       "b41",
       "b41",
@@ -1842,6 +2005,13 @@
     [
       "b46",
       "b46",
+      null,
+      true,
+      0
+    ],
+    [
+      "b55",
+      "b55",
       null,
       true,
       0
@@ -2001,6 +2171,20 @@
       0
     ],
     [
+      "b186",
+      "b186",
+      null,
+      true,
+      0
+    ],
+    [
+      "b187",
+      "b187",
+      null,
+      true,
+      0
+    ],
+    [
       "bridge-xuan",
       "bridge-xuan",
       null,
@@ -2155,6 +2339,447 @@
       0
     ],
     [
+      "sharedSouth",
+      "sharedSouth",
+      null,
+      true,
+      0
+    ],
+    [
+      "sharedLane",
+      "sharedLane",
+      null,
+      true,
+      0
+    ],
+    [
+      "sharedRound",
+      "sharedRound",
+      null,
+      true,
+      0
+    ],
+    [
+      "fourteenSteps",
+      "fourteenSteps",
+      null,
+      true,
+      0
+    ],
+    [
+      "humanitiesWest",
+      "humanitiesWest",
+      null,
+      true,
+      0
+    ],
+    [
+      "humanitiesRear",
+      "humanitiesRear",
+      null,
+      true,
+      0
+    ],
+    [
+      "infoYard",
+      "infoYard",
+      null,
+      true,
+      0
+    ],
+    [
+      "firstCourt",
+      "firstCourt",
+      null,
+      true,
+      0
+    ],
+    [
+      "firstTurn",
+      "firstTurn",
+      "b14",
+      true,
+      0
+    ],
+    [
+      "secondShore",
+      "secondShore",
+      null,
+      true,
+      0
+    ],
+    [
+      "secondStair",
+      "secondStair",
+      "b13",
+      true,
+      0
+    ],
+    [
+      "secondLink",
+      "secondLink",
+      "b13",
+      true,
+      0
+    ],
+    [
+      "secondBlue",
+      "secondBlue",
+      null,
+      true,
+      0
+    ],
+    [
+      "thirdArch",
+      "thirdArch",
+      null,
+      true,
+      0
+    ],
+    [
+      "fourthArch",
+      "fourthArch",
+      null,
+      true,
+      0
+    ],
+    [
+      "thirdMoon",
+      "thirdMoon",
+      null,
+      true,
+      0
+    ],
+    [
+      "thirdSide",
+      "thirdSide",
+      "b13",
+      true,
+      0
+    ],
+    [
+      "fourthSide",
+      "fourthSide",
+      null,
+      true,
+      0
+    ],
+    [
+      "adminCourt",
+      "adminCourt",
+      null,
+      true,
+      0
+    ],
+    [
+      "adminRamp",
+      "adminRamp",
+      null,
+      true,
+      0
+    ],
+    [
+      "oceanRamp",
+      "oceanRamp",
+      null,
+      true,
+      0
+    ],
+    [
+      "aquaticNorth",
+      "aquaticNorth",
+      "marine",
+      true,
+      0
+    ],
+    [
+      "thirdWest",
+      "thirdWest",
+      null,
+      true,
+      0
+    ],
+    [
+      "thirdRamp",
+      "thirdRamp",
+      null,
+      true,
+      0
+    ],
+    [
+      "trainingSlope",
+      "trainingSlope",
+      null,
+      true,
+      0
+    ],
+    [
+      "a22",
+      "a22",
+      null,
+      true,
+      0
+    ],
+    [
+      "a32",
+      "a32",
+      null,
+      true,
+      0
+    ],
+    [
+      "a35",
+      "a35",
+      null,
+      true,
+      0
+    ],
+    [
+      "a68",
+      "a68",
+      null,
+      true,
+      0
+    ],
+    [
+      "a76",
+      "a76",
+      null,
+      true,
+      0
+    ],
+    [
+      "aCharge",
+      "aCharge",
+      null,
+      true,
+      0
+    ],
+    [
+      "a79",
+      "a79",
+      null,
+      true,
+      0
+    ],
+    [
+      "north16",
+      "north16",
+      null,
+      true,
+      0
+    ],
+    [
+      "firstSteps",
+      "firstSteps",
+      "b17",
+      true,
+      0
+    ],
+    [
+      "firstEast",
+      "firstEast",
+      "b17",
+      true,
+      0
+    ],
+    [
+      "mingPad",
+      "mingPad",
+      null,
+      true,
+      0
+    ],
+    [
+      "mingBay",
+      "mingBay",
+      null,
+      true,
+      0
+    ],
+    [
+      "mingRail",
+      "mingRail",
+      null,
+      true,
+      0
+    ],
+    [
+      "mingPool",
+      "mingPool",
+      null,
+      true,
+      0
+    ],
+    [
+      "weatherField",
+      "weatherField",
+      null,
+      true,
+      0
+    ],
+    [
+      "waterNorth",
+      "waterNorth",
+      null,
+      true,
+      0
+    ],
+    [
+      "waterLink",
+      "waterLink",
+      null,
+      true,
+      0
+    ],
+    [
+      "waterGarden",
+      "waterGarden",
+      null,
+      true,
+      0
+    ],
+    [
+      "publicWest",
+      "publicWest",
+      null,
+      true,
+      0
+    ],
+    [
+      "publicSouth",
+      "publicSouth",
+      null,
+      true,
+      0
+    ],
+    [
+      "publicPass",
+      "publicPass",
+      null,
+      true,
+      0
+    ],
+    [
+      "publicEastCourt",
+      "publicEastCourt",
+      null,
+      true,
+      0
+    ],
+    [
+      "publicWestCourt",
+      "publicWestCourt",
+      null,
+      true,
+      0
+    ],
+    [
+      "practiceCourt",
+      "practiceCourt",
+      null,
+      true,
+      0
+    ],
+    [
+      "foodGarden",
+      "foodGarden",
+      null,
+      true,
+      0
+    ],
+    [
+      "foodEast",
+      "foodEast",
+      null,
+      true,
+      0
+    ],
+    [
+      "marineSteps",
+      "marineSteps",
+      "b36",
+      true,
+      0
+    ],
+    [
+      "marineEast",
+      "marineEast",
+      null,
+      true,
+      0
+    ],
+    [
+      "suyouMoon",
+      "suyouMoon",
+      null,
+      true,
+      0
+    ],
+    [
+      "suyouNorth",
+      "suyouNorth",
+      null,
+      true,
+      0
+    ],
+    [
+      "suyouWest",
+      "suyouWest",
+      null,
+      true,
+      0
+    ],
+    [
+      "jingCourt",
+      "jingCourt",
+      null,
+      true,
+      0
+    ],
+    [
+      "boarding",
+      "boarding",
+      null,
+      true,
+      0
+    ],
+    [
+      "timber",
+      "timber",
+      null,
+      true,
+      0
+    ],
+    [
+      "westPond",
+      "westPond",
+      null,
+      true,
+      0
+    ],
+    [
+      "ford",
+      "ford",
+      null,
+      true,
+      0
+    ],
+    [
+      "shell",
+      "shell",
+      null,
+      true,
+      0
+    ],
+    [
+      "shuihua",
+      "shuihua",
+      null,
+      true,
+      0
+    ],
+    [
       "heritage1",
       "heritage1",
       null,
@@ -2199,6 +2824,90 @@
     [
       "heritage7",
       "heritage7",
+      null,
+      true,
+      0
+    ],
+    [
+      "haidaFu",
+      "haidaFu",
+      null,
+      true,
+      0
+    ],
+    [
+      "founders",
+      "founders",
+      null,
+      true,
+      0
+    ],
+    [
+      "fishBone",
+      "fishBone",
+      null,
+      true,
+      0
+    ],
+    [
+      "reopening",
+      "reopening",
+      null,
+      true,
+      0
+    ],
+    [
+      "fishers",
+      "fishers",
+      null,
+      true,
+      0
+    ],
+    [
+      "winch",
+      "winch",
+      null,
+      true,
+      0
+    ],
+    [
+      "sextant",
+      "sextant",
+      null,
+      true,
+      0
+    ],
+    [
+      "seaRights",
+      "seaRights",
+      null,
+      true,
+      0
+    ],
+    [
+      "delicacy",
+      "delicacy",
+      null,
+      true,
+      0
+    ],
+    [
+      "youth",
+      "youth",
+      null,
+      true,
+      0
+    ],
+    [
+      "globe",
+      "globe",
+      null,
+      true,
+      0
+    ],
+    [
+      "fledgling",
+      "fledgling",
       null,
       true,
       0

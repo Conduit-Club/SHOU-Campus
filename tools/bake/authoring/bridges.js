@@ -1,6 +1,8 @@
-import { PI, TAU, abs, cos, sin, lerp, rng, Build } from './geometry.js'
+import { PI, TAU, abs, cos, sin, lerp, rng, arc } from './geometry.js'
+import { Kit } from './fabric.js'
 import { C } from './materials.js'
 import { sides } from './details.js'
+import { plantedTrays } from './sedges.js'
 import { planterFoliage } from './trees.js'
 
 import { bridgeProfiles } from '../../../src/engine/navigation/bridges.js'
@@ -18,7 +20,24 @@ function archDeck(g, b, h) {
     W = b.width / 2
   const { outer, inner, count, halfWidth: w, low } = stair
   const slab = (a, c, z, width, depth, offset, col, mat = 'pave') => {
-    g.beam(mat, [a, h(a) + offset, z], [c, h(c) + offset, z], width, depth, col)
+    // A rotated box cuts its end perpendicular to the slope. Use
+    // vertical joints so both slabs share the exact vertex at the
+    // changes of grade, particularly above the last step.
+    const y = h(a) + offset,
+      top = h(c) + offset
+    g.wall(
+      mat,
+      [
+        [a, y],
+        [c, top],
+        [c, top - depth],
+        [a, y - depth],
+      ],
+      [],
+      z,
+      width,
+      col
+    )
   }
   // Side ramps cover the full span. Pale granite on the landings and treads.
   const intervals = [
@@ -34,21 +53,24 @@ function archDeck(g, b, h) {
     const a = intervals[i - 1],
       c = intervals[i],
       mid = abs((a + c) * 0.5)
-    slab(a, c, 0, W * 2, 0.385, -0.374, 0x92928e, 'concrete')
-    if (mid < inner || mid > outer) slab(a, c, 0, w * 2, 0.228, -0.111, 0xd8d6cb)
-    for (const s of sides) slab(a, c, s * (W + w) * 0.5, W - w, 0.222, -0.11, 0x92928f, 'concrete')
+    slab(a, c, 0, W * 2, 0.385, -0.182, 0x92928e, 'concrete')
+    if (mid < inner || mid > outer) slab(a, c, 0, w * 2, 0.228, 0, 0xd8d6cb)
+    for (const s of sides) slab(a, c, s * (W + w) * 0.5, W - w, 0.222, 0, 0x92928f, 'concrete')
   }
   for (const s of sides) {
     for (let i = 0; i < count; i++) {
       const x = s * (outer - (i + 0.5) * run),
         y = low + rise * (i + 0.5)
-      g.box('stone', x, y - 0.271, 0, run + 0.003, 0.271, w * 2, 0xc8c6be)
-      g.box('solid', x + s * (run / 2 - 0.039), y - 0.019, 0, 0.085, 0.026, w * 2, 0xe1e0d6)
-      g.box('solid', x + s * (run / 2 + 0.006), y - 0.114, 0, 0.013, 0.077, w * 2, 0x81817b)
+      g.box('stone', x, y - 0.271, 0, run, 0.271, w * 2, 0xc8c6be)
+      const lip = x + (s * run) / 2
+      g.box('solid', lip - s * 0.044, y - 0.019, 0, 0.084, 0.023, w * 2, 0xe1e0d6)
+      const point = (dy, side) => [lip + s * 0.001, y - dy, side * s * w]
+      g.face('solid', [point(0.114, -1), point(0.037, -1), point(0.037, 1), point(0.114, 1)], 0x81817b)
     }
-    slab(s * 1.22, s * 1.52, 0, w * 2, 0.051, -0.012, 0x959490, 'stone')
+    slab(s * 1.22, s * 1.52, 0, w * 2, 0.051, 0.006, 0x959490, 'stone')
     for (const side of sides) {
       const z = side * (W - 0.26)
+      g.guard([s * L, z], [s * (L + 2.82), z])
       for (let j = 0; j < 4; j++) g.box('metal', s * (L + j * 0.94), 0.07, z, 0.084, 1.06, 0.084, C.alu)
       for (let y of [0.44, 0.71, 1.1]) g.box('metal', s * (L + 1.41), y, z, 2.88, 0.056, 0.067, C.alu)
     }
@@ -63,6 +85,7 @@ function planters(g, b, h) {
       const x = i * 8.48,
         z = s * (b.width / 2 - 0.887),
         base = h(x)
+      g.blockArea(arc(x, z, 0.72, 0, TAU, 14).slice(0, -1))
       g.cyl('stone', x, base, z, 0.47, 0.68, 0xcc9970, 14, 0.674)
       g.cyl('stone', x, base + 0.67, z, 0.72, 0.124, C.sand, 14, 0.68)
       g.cyl('solid', x, base + 0.793, z, 0.643, 0.04, 0x604438, 14)
@@ -117,13 +140,20 @@ function woodenBridge(g, b, h) {
     for (let i = 0; i < n; i++) {
       const a = lerp(l, r, i / n),
         t = lerp(l, r, (i + 1) / n)
-      g.box(
+      // Share the sloping support with the walker. Bevel both board
+      // edges so the seams read as joints even with the lake behind.
+      g.wall(
         'solid',
-        (a + t) * 0.5,
-        h((a + t) * 0.5) - 0.128,
+        [
+          [a, h(a) - 0.128],
+          [a, h(a) - 0.006],
+          [a + 0.007, h(a + 0.007)],
+          [t - 0.007, h(t - 0.007)],
+          [t, h(t) - 0.006],
+          [t, h(t) - 0.128],
+        ],
+        [],
         center,
-        t - a - 0.009,
-        0.129,
         w * 2,
         i % 3 ? 0x816354 : 0x765b4c
       )
@@ -142,6 +172,8 @@ function woodenBridge(g, b, h) {
   }
   const posts = new Set()
   const rail = (a, z, d, v) => {
+    // The two transverse returns at the dogleg also close the deck.
+    if (a === d) g.guard([a, z], [d, v])
     const n = Math.ceil(Math.hypot(a - d, z - v) / 2.07)
     for (let i = 0; i <= n; i++) {
       const x = lerp(a, d, i / n),
@@ -214,7 +246,39 @@ function roadDeck(g, b, p, q, h, span) {
   }
 }
 
-function bridge(g, b) {
+// Narrow trays sit outside the stone balustrades. The light paving
+// stripe on each deck runs inside the railing facing the centre channel.
+function twinSpan(g, b, h, shoots) {
+  const rand = rng(b.id === 'chao-a' ? 823 : 648)
+  const half = b.width / 2,
+    inner = b.id === 'chao-a' ? 1 : -1
+  const L = b.length / 2,
+    n = 54
+  for (let i = 0; i < n; i++) {
+    const a = lerp(-L, L, i / n),
+      z = lerp(-L, L, (i + 1) / n)
+    const p = (x, u, d) => [x, h(x) + d, u]
+    const c = inner * (half - 1.349)
+    const quad = (u, v, d) => [p(a, u, d), p(a, v, d), p(z, v, d), p(z, u, d)]
+    g.face('paint', quad(c - 0.215, c + 0.215, 0.003), 0xe3ded1)
+    for (const s of sides) {
+      const t = s * (half + 0.458)
+      const pitch = Math.atan2(h(z) - h(a), z - a)
+      const step = Math.hypot(z - a, h(z) - h(a))
+      const beam = (u, d, w, depth, col) =>
+        g.trim((a + z) / 2, (h(a) + h(z) - depth) / 2 + d, u, step + 0.001, depth, w, col, 0, pitch)
+      beam(t, -0.226, 0.959, 0.392, 0x676158)
+      beam(t + s * 0.449, -0.015, 0.123, 0.14, 0x938877)
+      g.face('garden', quad(t - 0.405, t + 0.405, -0.026), 0x665b3c)
+      for (let j = 0; j < 4; j++) {
+        const x = lerp(a, z, 0.116 + 0.249 * j)
+        shoots.push([...g.world(x, h(x) - 0.026, t + 0.255 * sin(i * 4 + j * 5.41)), 0.353 + rand() * 0.357])
+      }
+    }
+  }
+}
+
+function bridge(g, b, shoots) {
   const L = b.length / 2,
     W = b.width / 2
   const h = (x) => deck(b, x)
@@ -224,6 +288,8 @@ function bridge(g, b) {
   if (b.id === 'ban') return woodenBridge(g, b, h)
   if (b.id === 'yuan') archDeck(g, b, h)
   if (b.id === 'xuan') planters(g, b, h)
+  const twin = b.id === 'chao-a' || b.id === 'chao-b'
+  if (twin) twinSpan(g, b, h, shoots)
   // The intrados and the voussoirs follow true elliptical arches, leaving the openings empty.
   if (arches) {
     const trim = b.spans ? 0.33 : b.id === 'ting' ? 0.087 : 0.16
@@ -274,7 +340,29 @@ function bridge(g, b) {
     const p = lerp(-L, L, j / n),
       q = lerp(-L, L, (j + 1) / n)
     if (road) roadDeck(g, b, p, q, h, road)
-    else if (!b.spans) edge(p, q, 0, W * 2, 0.48, -0.246, 0xbcb3a1, 'pave')
+    else if (twin) {
+      // Use vertical end joints. A tilted beam used to undershoot the
+      // walking profile and end a few centimetres short of the approach.
+      for (let k = 0; k < 5; k++) {
+        const a = lerp(p, q, k / 5),
+          c = lerp(p, q, (k + 1) / 5)
+        const left = h(a),
+          right = h(c)
+        g.wall(
+          'paving',
+          [
+            [a, left],
+            [c, right],
+            [c, right - 0.48],
+            [a, left - 0.48],
+          ],
+          [],
+          0,
+          2 * W,
+          0xbcb3a1
+        )
+      }
+    } else if (!b.spans) edge(p, q, 0, W * 2, 0.48, -0.246, 0xbcb3a1, 'pave')
     for (let s of sides) {
       const z = s * (W - 0.14)
       edge(p, q, z, 0.48, 0.33, -0.27, cap)
@@ -324,6 +412,7 @@ function bridge(g, b) {
       const z = s * (W - 0.14),
         terminal = j === 0 || j === n
       if (b.spans || terminal) {
+        if (terminal) g.gateBlock(x, z, 0.68, 0.68)
         let w = terminal ? 0.68 : 0.34,
           hh = terminal ? 1.36 : 1.13
         g.box('stone', x, y - 0.046, z, w, hh, w, cap)
@@ -338,7 +427,11 @@ function bridge(g, b) {
   }
 }
 export function makeBridges(mats) {
-  const b = new Build(mats)
-  for (const item of bridges) b.group(item.name, () => b.frame(item.x, item.z, item.yaw, () => bridge(b, item)))
-  return b.finish('桥梁')
+  const b = new Kit(mats),
+    shoots = []
+  for (const item of bridges)
+    b.group(item.name, () => b.frame(item.x, item.z, item.yaw, () => bridge(b, item, shoots)))
+  const root = b.finish('桥梁')
+  root.add(plantedTrays(mats, shoots))
+  return root
 }

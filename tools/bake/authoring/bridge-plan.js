@@ -1,4 +1,5 @@
 import data from '../assets/atlas.json' with { type: 'json' }
+import { northAt, chaohai } from './avenue-plan.js'
 import { D, len } from './geometry.js'
 import { sitePoint } from './research-plan.js'
 
@@ -20,6 +21,18 @@ export const bridgeLandings = []
 const approaches = new Map()
 export const bridgeTable = data.bridges.map((row) => {
   const [id, name, x, z, angle, length, , lift] = row
+  if (id === 'chao-a' || id === 'chao-b') {
+    const { north, south, span, width } = chaohai
+    return [
+      id,
+      name,
+      ...northAt(id === 'chao-a' ? -span : span, (north + south) / 2),
+      angle,
+      south - north,
+      width,
+      lift,
+    ]
+  }
   const entry = entries.find(([key]) => key === id)
   if (!entry) return row
   const [, width, left, right] = entry

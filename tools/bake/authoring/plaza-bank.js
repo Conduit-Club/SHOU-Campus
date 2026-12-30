@@ -20,6 +20,7 @@ import {
   longBed,
   longHedge,
   terraceSlope,
+  terraceReturn,
 } from './plaza-plan.js'
 
 const gold = 0xc19b42
@@ -31,7 +32,7 @@ function flagPlatform(g) {
   g.frame(x, z, yaw, () => {
     // The single mast on the axis of the library is independent of
     // the three west track masts. Leave the flanks open to the lake.
-    g.tread(0, 0.08, 0, 6.73, 0.136, 3.55, 0x9d9689, 'stone')
+    g.tread(0, 0, 0, 6.73, 0.216, 3.55, 0x9d9689, 'stone')
     g.tread(0, 0.216, 0, 5.88, 0.133, 2.82, 0xbab4aa, 'stone')
     g.cyl('stone', 0, 0.349, 0, 0.496, 0.136, 0x8c887f, 24)
     g.cyl('metal', 0, 0.48, 0, 0.267, 0.28, 0x939393, 22)
@@ -136,7 +137,7 @@ function lakeStair(g) {
     // A pair of low beds backs onto the inner wall, not the deck.
     const bed = promenade(inner, inner + 1.78, 225 + a, 225 + b, 9)
     g.prism('stone', bed, low - 0.03, 0.47, granite, 'garden', 0x7d8a42)
-    g.guard(...bed, bed[0])
+    g.blockArea(bed)
   }
   g.frame(x, z, yaw, () => {
     for (const u of pierAxes) {
@@ -248,7 +249,7 @@ function clippedBed(g, ring, bottom, rim, red, random) {
   const inner = offset(ring, 0.68, true)
   g.prism('stone', ring, bottom, rim - bottom, granite, 'stone', coping)
   g.prism('garden', soil, rim, 0.185, red ? 0x67523b : 0x738639)
-  g.guard(...ring, ring[0])
+  g.blockArea(ring)
   const { xmin, xmax, zmin, zmax } = bounds(inner)
   const tones = red ? [0x784a3a, 0x734537, 0x714d36] : [0x748944, 0x85934e, 0x839542]
   for (let z = zmin + 0.02; z < zmax; z += 0.493)
@@ -294,7 +295,17 @@ function terrace(g) {
   const [west, east, z, back] = terraceSlope
   // The embankment runs to the edge of the boards. Its ends are
   // retained against the stairs on the west and the ring on the east.
-  const far = 60.82
+  const far = terraceReturn[0].p[0]
+  for (let i = 1; i < terraceReturn.length; i++) {
+    const a = terraceReturn[i - 1],
+      b = terraceReturn[i]
+    const point = ({ p: [x, v], low }) => [x, low, v]
+    const back = ({ back: [x, v] }) => [x, 0, v]
+    const patch = [point(a), point(b)]
+    if (b.low) patch.push(back(b))
+    if (a.low) patch.push(back(a))
+    g.grade('garden', patch, 0x85934d)
+  }
   g.frame(0, 0, PI / 2, () =>
     g.ramp(-z, -back, (west + far) / 2, far - west, level, 0, 0x85934d, {
       material: 'garden',

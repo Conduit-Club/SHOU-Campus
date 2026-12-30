@@ -28,6 +28,9 @@ export const loop = (a) => [...a, a[0]]
 export const add2 = ([x, z], [u, v]) => [x + u, z + v]
 export const diff = ([x, z], [u, v]) => [x - u, z - v]
 export const len = (a, b) => hypot(...diff(a, b))
+// Match the vertices in the exported float32 mesh. Adjacent cuts and
+// walking polygons must own the same edge even below ground level.
+export const meshPoint = ([x, z]) => [Math.fround(x), Math.fround(z)]
 export const mix2 = ([x, z], [u, v], t) => [lerp(x, u, t), lerp(z, v, t)]
 export const norm = ([x, z]) => {
   const f = hypot(x, z) || 1
@@ -403,4 +406,21 @@ export class Build {
     this.batches.clear()
     return root
   }
+}
+
+// Interpolate on the actual triangle beneath the trunk, including
+// trees close to a ridge or to the edge of a planting group.
+export function plantOnGrade(tree, triangles) {
+  const [x, z] = tree
+  for (const [[u, y, v], [a, h, b], [c, k, d]] of triangles) {
+    const det = (a - u) * (d - v) - (b - v) * (c - u)
+    const s = ((x - u) * (d - v) - (z - v) * (c - u)) / det
+    const t = ((a - u) * (z - v) - (b - v) * (x - u)) / det
+    if (s >= 0 && t >= 0 && s + t <= 1) {
+      const record = [...tree]
+      record[6] = y + s * (h - y) + t * (k - y)
+      return record
+    }
+  }
+  return tree
 }

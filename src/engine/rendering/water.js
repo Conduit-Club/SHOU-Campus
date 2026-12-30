@@ -48,7 +48,7 @@ export function makeWater(world, geometry, normal, high = true, basins) {
     float spec=max(0.,dot(reflect(-sunDirection,N),V));
     float sparkle=pow(spec,430.)*1.8+pow(spec,40.)*.115;
     float sheen=.16+.54*pow(grazing,2.12);
-    bool shallow = worldPosition.y > 0.;
+    bool shallow = worldPosition.y > ${(waterY + 0.1).toFixed(2)};
     vec3 tint=mix(shallow?vec3(.121,.16,.082):vec3(.032,.109,.105),vec3(.006,.025,.054),dusk);
     vec3 depth=tint*(.62+.4*light)*(.47+.53*shadow);
     vec3 sky=vec3(.071,.208,.254)*(1.-.78*dusk);
@@ -88,14 +88,14 @@ export function makeWater(world, geometry, normal, high = true, basins) {
     const y = matrix[13]
     if (basins) {
       const { x, z } = cam.position
-      let distance = Infinity
-      for (const [l, t, h, b] of basins.regions) {
-        distance = Math.min(
-          distance,
-          Math.hypot(Math.max(l - x, 0, x - h), Math.max(t - z, 0, z - b), cam.position.y)
-        )
+      let influence = 0
+      for (const [l, t, h, b, level = basins.level, near = 18, far = 49] of basins.regions) {
+        const distance = Math.hypot(Math.max(l - x, 0, x - h), Math.max(t - z, 0, z - b), cam.position.y - level)
+        const weight = 1 - T.MathUtils.smoothstep(distance, near, far)
+        if (weight <= influence) continue
+        influence = weight
+        matrix[13] = T.MathUtils.lerp(y, level, weight)
       }
-      matrix[13] = T.MathUtils.lerp(basins.level, y, T.MathUtils.smoothstep(distance, 18, 49))
     }
     try {
       reflect.call(this, r, scene, cam, ...rest)

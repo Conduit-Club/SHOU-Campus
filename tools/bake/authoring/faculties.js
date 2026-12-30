@@ -4,42 +4,62 @@ import { sides } from './details.js'
 import { sign } from './materials.js'
 import { faculties, facultyLinks, ribbon, porches, avenueGroves, courtBeds } from './faculty-plan.js'
 
+import { foodPiers } from './food-b-plan.js'
+import { foodBWings } from './food-b-wings.js'
+import { foodBEntries } from './food-b-entries.js'
+import { foodBGarden } from './food-b-garden.js'
+import { foodWing } from './food-wings.js'
+import { foodGrounds } from './food-grounds.js'
+import { engineeringWing } from './engineering-wings.js'
+import { engineeringDoors } from './engineering-entries.js'
+import { engineeringStair } from './engineering-tower.js'
+import { engineeringBridge, openLakeBridge } from './engineering-links.js'
+import { engineeringGarden } from './engineering-grounds.js'
 import { facultyPortal } from './faculty-entries.js'
-import { marineCourt, marineRoof } from './marine-court.js'
-import { enclosedCourt, lifeHedges } from './faculty-courts.js'
+import { atticBay } from './lake-wings.js'
+import { marineGrounds } from './marine-landscape.js'
+import { marineGlass } from './marine-glass.js'
+import { marineCourt } from './marine-court.js'
+import { marineRoof, marineDeck } from './marine-roof.js'
+import { waterAWings } from './aquaculture-a.js'
+import { waterGrounds } from './aquaculture-yard.js'
+import { waterBridge } from './aquaculture-bridge.js'
+import { waterPark } from './aquaculture-park.js'
+import { waterForecourt } from './aquaculture-grounds.js'
+import { waterBWings } from './aquaculture-wings.js'
+import { waterGarden } from './faculty-courts.js'
 
 const cornice = 0xe9e5da,
   lintel = 0xc6bdb0,
   brick = 0x8c8886,
   slate = 0x404448,
   glass = 0x344956
-const floor = 3.89,
-  terrace = 15.68,
-  eaves = 19.82
+const top = 14.45,
+  overhang = 18.89
 
 // On the brick wings pale sills line up in short paired groups. The
 // attic bays have a continuous stone frame under the dark sloping roof.
-function bays(g, length, id, attic, yard, opening, rows = 4) {
+function bays(g, length, id, yard, opening) {
   if (length < 1.94) return
-  const n = Math.max(1, Math.round((length - 0.24) / (yard ? 4.28 : attic ? 3.34 : 3.76)))
+  const n = Math.max(1, Math.round((length - 0.24) / (yard ? 4.28 : 3.76)))
   const pitch = (length - 0.14) / n
-  const w = Math.min(pitch - 0.6, pitch * (attic ? 0.7 : 0.56))
+  const w = Math.min(pitch - 0.6, pitch * 0.56)
   for (let j = 0; j < n; j++) {
     const x = pitch * (j - (n - 1) / 2)
     const cut = (u, r) => (opening && Math.abs(u - opening.center) < opening.half + r ? opening.height : 0)
-    if (!attic && !yard && length > 14) {
+    if (!yard && length > 14) {
       const pier = x - pitch * 0.48,
         start = Math.max(0.44, cut(pier, 0.24))
-      g.trim(pier, start, 0.04, 0.35, terrace - start - 0.03, 0.45, j % 3 === 0 ? 0x77726e : 0x8d8782)
+      if (start < top) g.trim(pier, start, 0.04, 0.35, top - start - 0.03, 0.45, j % 3 === 0 ? 0x77726e : 0x8d8782)
     }
-    for (let f = 0; f < (attic ? 1 : rows); f++) {
-      const y = attic ? terrace + 0.53 : 0.98 + ((floor * 4) / rows) * f
+    for (let f = 0; f < 3; f++) {
+      const y = 1.42 + ((top - 0.12) / 3) * f
       if (y - 0.2 < cut(x, w / 2 + 0.24)) continue
-      const h = attic ? 2.97 : rows === 3 ? 2.92 : 2.18
+      const h = 2.49
       const k = j * 5 + id + f * 7
-      g.trim(x, y - 0.12, 0.058, w + 0.24, h + 0.22, 0.14, attic ? cornice : 0xb8b2a8)
+      g.trim(x, y - 0.12, 0.058, w + 0.24, h + 0.22, 0.14, 0xb8b2a8)
       g.unit(k % 17 === 0 ? 'hot' : 'pane', x, y, 0.14, w, h, 0.085, k % 3 === 0 ? glass : 0x283a45)
-      g.trim(x, y - 0.18, 0.138, w + 0.43, 0.19, 0.47, attic ? cornice : lintel)
+      g.trim(x, y - 0.18, 0.138, w + 0.43, 0.19, 0.47, lintel)
       g.trim(x, y + h * 0.71, 0.193, w, 0.064, 0.091, slate)
       g.trim(x, y, 0.194, 0.066, h, 0.083, slate)
     }
@@ -87,13 +107,12 @@ function footways(g) {
     0.073,
     0xadbfc7
   )
-  g.surface('paving', shape(-56.87, -149.17, 15.44, 12.02), 0.073, 0xadbfc7)
   for (const [x, z, w, d] of [...courtBeds, ...avenueGroves]) {
     g.box('stone', x, 0.013, z, w, 0.11, d, lintel)
     g.box('garden', x, 0.11, z, w - 0.33, 0.117, d - 0.33, 0x81964e)
     g.gateBlock(x, z, w, d)
   }
-  lifeHedges(g)
+  waterForecourt(g)
   for (const s of sides) {
     const x = -43.56 + 4.15 * s
     const path = [
@@ -107,137 +126,87 @@ function footways(g) {
   g.surface('paving', shape(-43.56, -124.82, 8.46, 2.53), 0.081, 0x7dabbc)
 }
 
-// Flat service roofs seen on the outer bends and the ends of the
-// shorter tiled ranges. Group the plant on a low screened plinth.
-const serviceRoofs = {
-  20: [-44.4, -241.43, 0, 2],
-  32: [-97.01, -219.08, 0, 2],
-  33: [-135.24, -205.8, 0, 3],
-  34: [-219.13, -141.92, Math.PI / 2, 5],
-  35: [-66.75, -137.17, 0, 2],
-}
-export function terracePlant(g, x, z, yaw, n) {
-  g.frame(x, z, yaw, () => {
-    g.trim(0, terrace, 0, n * 3.24 + 0.94, 0.21, 3.36, 0x908579)
-    for (let i = 0; i < n; i++) {
-      const u = (i - (n - 1) / 2) * 3.24
-      g.trim(u, terrace + 0.21, 0, 2.78, 1.16, 2.18, 0xb5b1ab)
-      for (const s of sides) {
-        g.cyl('metal', u + s * 0.66, terrace + 1.37, 0, 0.52, 0.14, slate, 12)
-        g.trim(u + s * 0.66, terrace + 1.51, 0, 1.01, 0.052, 0.09, lintel)
-      }
-    }
-    for (const s of sides) {
-      g.trim(0, terrace + 0.14, s * 1.61, n * 3.24 + 0.45, 0.94, 0.18, lintel)
-      g.trim(s * (n * 1.62 + 0.11), terrace + 0.14, 0, 0.18, 0.94, 3.32, lintel)
-    }
-  })
-}
 // Leave the lower bays out of the actual porch opening. Keep the high
 // windows over a lintel, except where a full-height curtain wall replaces them.
-function opening(id, ring, i) {
-  if ((id === 36 && (i === 0 || i === 4)) || (id === 35 && i === 10) || (id === 34 && (i === 3 || i === 7)))
-    return { center: 0, half: 20, height: terrace }
-  if (id === 36 && i === 5) return { center: 22, half: 3.41, height: terrace }
-  if ((id === 36 && (i === 6 || i === 7)) || (id === 42 && i === 1))
-    return { center: 0, half: 40, height: terrace }
-  if ((id === 34 && i === 5) || (id === 32 && i >= 12 && i <= 15) || (id === 20 && i >= 19 && i <= 21))
-    return { center: 0, half: 15, height: terrace }
-  const door = porches.get(id)?.find((e) => e.edge === i)
+function opening(ring, i) {
+  if (i === 0 || i === 4) return { center: 0, half: 20, height: top }
+  const door = porches.get(36).find((e) => e.edge === i)
   if (!door) return
   const p = ring[i],
     q = ring[(i + 1) % ring.length]
   const x = door.x - (p[0] + q[0]) / 2,
     z = door.z - (p[1] + q[1]) / 2
-  const wide = (id === 36 && i === 2) || (id === 35 && i === 2)
   return {
     center: x * Math.cos(door.yaw) - z * Math.sin(door.yaw),
-    half: wide ? 11 : door.w / 2 + 0.48,
-    height: wide || id === 20 || (id === 42 && i === 0) ? terrace : 8.49,
+    half: i === 2 ? 11 : door.w / 2 + 0.48,
+    height: i === 2 ? top : 8.49,
   }
 }
-export function facultyWing(g, id, [ring, hole], ranges, lakeCut) {
-  const holes = hole ? [hole] : []
-  const lower = faculties.get(id)?.plan.groundGeo?.[0][0]
-  const start = lower ? 7.74 : 0.08
-  if (lower) g.prism('brick', lower, 0.08, start - 0.08, brick, 'roof', 0xb4ada1, holes)
-  g.prism('brick', ring, start, terrace - start, brick, 'roof', 0xb4ada1, holes)
-  for (const face of hole ? [ring, hole] : [ring]) {
+function marineWing(g, [ring, hole], ranges) {
+  const lower = faculties.get(36).plan.groundGeo[0][0]
+  const start = 7.74
+  g.prism('brick', lower, 0.08, start - 0.08, brick, 'roof', 0xb4ada1, [hole])
+  const edge = marineDeck(g, ring, [hole], start, top, brick)
+  for (const face of [ring, hole]) {
     const yard = face === hole
-    const rows = (faculties.get(id)?.plan.f ?? 4) - 1
     edges(g, face, (l, i) => {
-      if (yard && id === 36 && (i === 1 || i === 3)) return
-      // The one-storey range on the west of Food B has its own windows.
-      const gap = yard
-        ? id === 35 && i === 3
-          ? { center: 0, half: 6.46, height: 5.11 }
-          : undefined
-        : lakeCut
-          ? lakeCut(i)
-          : opening(id, face, i)
-      bays(g, l, id + i, false, yard, gap, rows)
+      if (yard ? i === 1 || i === 3 : i >= 5 && i <= 9) return
+      bays(g, l, 36 + i, yard, yard ? undefined : opening(face, i))
     })
-    const foot = yard ? face : (lower ?? face)
-    course(g, foot, 0.08, 0.52, 0.32, 0x8f8780)
-    course(g, foot, (floor * 4) / rows + 0.02, 0.15, 0.32, lintel)
-    course(g, face, terrace - 0.41, 0.39, 0.43, cornice)
-    parapet(g, face, terrace, lintel, 0.21, 0.36)
+    course(g, yard ? face : lower, 0.08, 0.52, 0.32, 0x8f8780)
+    const rim = yard ? face : edge
+    course(g, rim, top - 0.41, 0.39, 0.43, cornice)
+    parapet(g, rim, top, lintel, 0.21, 0.36)
   }
-  if (id === 36) {
-    g.surface('paving', hole, 0.083, 0xb2a48c)
-    marineCourt(g)
-    marineRoof(g)
-  } else if (hole) enclosedCourt(g, id, hole)
-  if (serviceRoofs[id]) terracePlant(g, ...serviceRoofs[id])
+  g.surface('paving', hole, 0.083, 0xb2a48c)
+  marineGlass(g)
+  marineGrounds(g)
+  marineCourt(g)
+  marineRoof(g)
   for (const { axis, d } of ranges) {
     const range = ribbon(axis, d).reverse()
-    g.prism('stone', range, terrace, eaves - terrace, cornice, 'roof', 0x9c978d)
+    g.prism('stone', range, top, overhang - top, cornice, 'roof', 0x9c978d)
     edges(g, range, (length, i) => {
-      if (id === 34 && i === 1) return
-      bays(g, length, id + i, true, false)
+      const n = Math.round(length / 3.55)
+      for (let j = 0; j < n; j++)
+        g.frame(((j + 0.5) / n - 0.5) * length, 0, 0, () => atticBay(g, length / n, overhang, j + i))
     })
-    course(g, range, eaves - 0.29, 0.29, 0.79, cornice)
-    splitRoof(g, axis, eaves, d / 2 + 0.57, 2.05, 2.84, 0x42454c, true)
+    course(g, range, overhang - 0.29, 0.29, 0.79, cornice)
+    splitRoof(g, axis, overhang, d / 2 + 0.57, 2.05, 3.89, 0x42454c, true)
   }
 }
 
-// Multi-floor galleries cross the drives with a clear span at street
-// level. The centre panel of the wider engineering gallery is glazed.
+// The two thin links on the western courts are open on both levels.
 function gallery(g, { axis: [a, b], d, base, floors, h, id }) {
+  if (id === 176) return waterBridge(g)
+  if (id === 178) return engineeringBridge(g)
+  if (id === 179) return openLakeBridge(g)
   span(g, a, b, (l) => {
+    // The supports straddle both the drive and the parallel parking.
+    const posts = foodPiers.map((z) => z - (a[1] + b[1]) / 2)
+    for (const u of posts) {
+      g.trim(u, base - 0.291, 0, 0.81, 0.319, d + 0.41, lintel)
+      for (const s of sides) {
+        const v = (s * d) / 2
+        g.trim(u, -0.018, v, 0.719, base + 0.103, 0.615, 0x88817a)
+        g.trim(u, -0.021, v, 0.797, 0.738, 0.714, lintel)
+        g.gateBlock(u, v, 0.797, 0.714)
+      }
+    }
     for (let k = 0; k <= floors; k++) {
       const y = base + 3.93 * k
       g.trim(0, y, 0, l, 0.36, d + 0.14, k === floors ? 0xb2afa6 : cornice)
       if (k === floors) break
-      const n = Math.ceil(l / 4.18)
       for (const s of sides) {
         const v = (s * d) / 2
         g.trim(0, y + 0.31, v, l, 0.71, 0.29, lintel)
-        // Looking between the three narrow links one can see through
-        // both storeys, even at a distance across the lake.
-        if (id !== 178) {
-          g.trim(0, y + 1.01, v, l, 0.12, 0.41, slate)
-          for (let i = 0; i <= 3; i++) {
-            const x = l * (i / 3 - 0.5)
-            g.trim(x, y + 0.31, v, 0.63, 3.66, 0.49, 0x776e65)
-          }
-          continue
-        }
-        g.pane(0, y + 1.02, v, l, 2.6, 0.13, glass)
-        g.trim(0, y + 3.6, v, l, 0.37, 0.33, cornice)
-        g.trim(0, y + 2.97, v, l, 0.08, 0.24, slate)
-        for (let j = 0; j < n; j++) {
-          const x = (j / n - 0.5) * l
-          g.trim(x, y + 0.18, v, 0.26, 3.78, 0.46, 0xdad5c5)
-          g.trim(x + l / n / 2, y + 1.02, v, 0.078, 2.65, 0.21, slate)
-        }
+        g.trim(0, y + 1.01, v, l, 0.12, 0.41, slate)
+        for (const x of [-l / 2, ...posts, l / 2]) g.trim(x, y + 0.31, v, 0.63, 3.66, 0.49, 0x776e65)
+        g.trim(0, y - 0.148, v, l, 0.473, 0.381, 0xbcb4a7)
+        g.trim(0, y + 1.098, v, l, 0.074, 0.189, 0xcfcabe)
       }
     }
     for (const s of sides) g.trim(0, h - 0.08, (d / 2) * s, l, 0.15, 0.22, cornice)
-    if (id === 178) {
-      g.pane(0, h, 0, l - 4, 0.12, d * 0.44, 0x778688)
-      for (let j = -4; j <= 4; j++) g.trim((j * (l - 4)) / 8, h + 0.12, 0, 0.09, 0.08, d * 0.45, cornice)
-    }
   })
 }
 
@@ -246,7 +215,38 @@ export function lakeFaculties(g) {
   for (const [id, { ranges }] of faculties) {
     const b = atlas.buildings.find((b) => b.id === id)
     g.group(b.name + ' · 镜湖北岸', () => {
-      facultyWing(g, id, b.geo[0], ranges)
+      if (id === 42 || id === 43) {
+        engineeringWing(g, id)
+        engineeringDoors(g, id)
+        if (id === 42) engineeringStair(g)
+        else engineeringGarden(g)
+        return
+      }
+      if (id === 33) {
+        waterAWings(g)
+        waterGrounds(g)
+        return
+      }
+      if (id === 34) {
+        waterBWings(g)
+        facultyPortal(g, id, b.name)
+        waterGarden(g)
+        waterPark(g)
+        return
+      }
+      if (id === 35) {
+        foodBWings(g)
+        foodBEntries(g)
+        foodBGarden(g)
+        return
+      }
+      if (id === 20 || id === 32) {
+        foodWing(g, id)
+        facultyPortal(g, id, b.name)
+        foodGrounds(g, id)
+        return
+      }
+      marineWing(g, b.geo[0], ranges)
       facultyPortal(g, id, b.name)
     })
   }

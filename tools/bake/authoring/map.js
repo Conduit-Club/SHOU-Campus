@@ -1,5 +1,6 @@
+import { atMotto, lookout, lookoutStairs, stairLength, stairPoint, flight, returns } from './motto-plan.js'
 import { atlas } from './fabric.js'
-import { thirdBooths, thirdGate } from './north-courts.js'
+import { secondBooths, thirdBooths, thirdGate } from './north-courts.js'
 import { campusOutline, perimeter } from './campus-limit.js'
 import {
   ballCourts,
@@ -20,6 +21,7 @@ import {
   terraceBeds,
   longBed,
   libraryBeds,
+  galleryBeds,
   gardenBeds,
   arcLawn,
   eastBed,
@@ -34,6 +36,8 @@ import {
   eastFlag,
   gateSix,
   gateOne,
+  sideGates,
+  ganlanOpening,
   driveOutline,
   junctionRoad,
   fromJunction,
@@ -83,6 +87,15 @@ export function baseMap(size, span, x, z, withCity) {
   for (const s of [-1, 1]) g.fillRect(s * gateOne.pavilion - gateOne.w / 2, -gateOne.d / 2, gateOne.w, gateOne.d)
   g.restore()
   g.save()
+  g.translate(sideGates.two.x, sideGates.two.z)
+  g.rotate(-sideGates.two.yaw)
+  poly([[ganlanOpening]], '#ffffff')
+  g.fillStyle = '#8e9e9b'
+  for (const [u, w] of secondBooths) g.fillRect(u - w / 2, -2.86, w, 5.72)
+  g.fillStyle = '#a1b4be'
+  g.fillRect(-5.37, -6.47, 10.74, 12.94)
+  g.restore()
+  g.save()
   g.translate(thirdGate.x, thirdGate.z)
   g.rotate(-thirdGate.yaw)
   g.fillStyle = '#8e9e9b'
@@ -92,9 +105,9 @@ export function baseMap(size, span, x, z, withCity) {
   g.translate(...fromJunction(0, gateSix.gate))
   g.rotate(-gateSix.yaw)
   g.fillStyle = '#8e9e9b'
-  for (const s of [-1, 1]) g.fillRect(s * 12.65 - 2.93, -2.46, 5.86, 4.92)
+  for (const s of [-1, 1]) g.fillRect(s * 10.4 - 5.18, -2.46, 10.36, 4.92)
   g.fillStyle = '#a1b4be'
-  g.fillRect(-9.72, -2.3, 19.44, 4.6)
+  g.fillRect(-5.24, -2.3, 10.48, 4.6)
   g.restore()
   g.save()
   g.translate(theatreSite.x, theatreSite.z)
@@ -116,10 +129,37 @@ export function baseMap(size, span, x, z, withCity) {
   path(lakeLink)
   g.stroke()
   poly(
-    [...libraryBeds, ...terraceBeds, longBed, ...gardenBeds.map(rectangle), arcLawn, eastBed].map((p) => [p]),
+    [
+      ...libraryBeds,
+      ...terraceBeds,
+      longBed,
+      ...galleryBeds.map(rectangle),
+      ...gardenBeds.map(rectangle),
+      arcLawn,
+      eastBed,
+    ].map((p) => [p]),
     '#a1bf85'
   )
   poly([[stoneBed]], '#aa8d73')
+  const aboveLake = (points) => points.map(([u, v]) => atMotto(u, v))
+  poly([[aboveLake(lookout)]], '#b6b6a7')
+  for (const stair of lookoutStairs) {
+    const half = flight.width / 2
+    const steps = [
+      [-half, 0],
+      [half, 0],
+      [half, stairLength],
+      [-half, stairLength],
+    ].map(([x, z]) => stairPoint(stair, x, z))
+    poly([[aboveLake(steps)]], '#c7c4b6')
+  }
+  g.lineWidth = 1.25
+  g.strokeStyle = '#807769'
+  for (const wing of returns) {
+    g.beginPath()
+    path(aboveLake(wing))
+    g.stroke()
+  }
   g.strokeStyle = '#f9f8e7'
   for (const [, , x, z, a, L, w] of atlas.bridges) {
     g.lineWidth = w
@@ -177,6 +217,11 @@ export function baseMap(size, span, x, z, withCity) {
     g.stroke()
   }
   outlines(perimeter, '#548675', 2.08)
+  outlines(
+    perimeter.filter((edge) => edge.kind === 'closed'),
+    '#9f4a38',
+    3.2
+  )
   if (!withCity) {
     outlines(courts, '#748d82', 1.19)
     outlines(sportsFences, '#477c73', 1.35)

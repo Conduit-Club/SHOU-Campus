@@ -1,23 +1,72 @@
 import { Build, PI, TAU, cos, sin, spaced, offset, tint } from './geometry.js'
-import { Kit, flat, atlas, polyHit, shape, bounds } from './fabric.js'
+import { Kit, flat as levelGround, atlas, polyHit, shape, bounds } from './fabric.js'
 import { campusOutline } from './campus-limit.js'
-import { riversideLawn, paveLayer, pavingJoints } from './paving.js'
+import { riversideLawn, paveLayer as levelRoad, pavingJoints } from './paving.js'
+import { courtLevel, overCourts } from './north-levels.js'
+import { westCycleCourts } from './ocean-court-plan.js'
+import { driveLines } from './aquatic-plan.js'
 import { eastPlots, flowerPlot } from './research-plan.js'
 import { entrySteps } from './entry-steps.js'
-import { squareTrees, onSideCrossing, crossings, onCrossing, inTraffic } from './layout.js'
+import {
+  jingMeadow,
+  squareTrees,
+  onSideCrossing,
+  alongGate,
+  sideGates,
+  crossings,
+  onCrossing,
+  inTraffic,
+} from './layout.js'
 import { treeWells as apronWells } from './verges.js'
 import { sixthForecourt } from './sixth-court.js'
+import { powerRail, residenceBays } from './residence-bays.js'
 import { cycleRows } from './parking.js'
 import { canvas } from './materials.js'
 import { patrolVessel } from './patrol-vessel.js'
 import { tingPavilions } from './bridge-details.js'
+import { mingTop } from './ming-levels.js'
+import { mingDecks } from './ming-plan.js'
 import { mingWalk } from './ming-walk.js'
+import { yuanTop } from './yuan-plan.js'
+import { bayWalk } from './ming-bay-walk.js'
+import { bayWall } from './ming-bay-wall.js'
+import { yuanApproach } from './yuan-approach.js'
+import { northLevels } from './jing-lawn-plan.js'
 import { jingWalk } from './jing-walk.js'
-import { upperBank } from './plaza-plan.js'
+import { ganlanRoad } from './ganlan-road.js'
+import { shuihuaStation } from './shuihua-station.js'
+import { mottoWall } from './motto-wall.js'
+import { upperBank, terraceReturn } from './plaza-plan.js'
+import { northAt, chaohai } from './avenue-plan.js'
 import { avenueWells, libraryPlaza } from './library-plaza.js'
+import { heritage } from './heritage.js'
+import { quayDecks, basinTop, onSill } from './quay-plan.js'
+import { quayWalk } from './quay-walk.js'
 import { spongePark } from './sponge-park.js'
+import { collectionPoints } from './collection-points.js'
+import { westTrackWalk } from './west-track.js'
+import {
+  parkWater,
+  channel,
+  fanEdge,
+  westDeck,
+  westFront,
+  steppingDeck,
+  stream as streamProfile,
+  bankHeight,
+  pondDistance,
+} from './park-plan.js'
 import { sculptures } from './art.js'
 import { barriers, siteTrees, towerEntries } from './enclosure-plan.js'
+const flat = overCourts(levelGround)
+const paveLayer = overCourts(levelRoad)
+const slopeTops = new Map([
+  ...basinTop,
+  ...yuanTop,
+  ...mingTop,
+  ...northLevels,
+  ...terraceReturn.map(({ p, low }) => [p, low]),
+])
 const regions = atlas.water.map((p) => ({ p, ...bounds(p[0]) }))
 export function wet(x, z) {
   return regions.some((r) => x >= r.xmin && x <= r.xmax && z >= r.zmin && z <= r.zmax && polyHit([x, z], r.p))
@@ -109,7 +158,11 @@ export function shadeGround(lights) {
       ctx.globalAlpha = 1
     }
     if (o.time !== 'day' && o.props) {
-      for (const [x, z] of lights) ctx.drawImage(lamp.canvas, x - 9, z - 9, 18, 18)
+      for (const [x, z, r = 9, strength = 1] of lights) {
+        ctx.globalAlpha = strength
+        ctx.drawImage(lamp.canvas, x - r, z - r, 2 * r, 2 * r)
+      }
+      ctx.globalAlpha = 1
     }
   }
   return (flags) => {
@@ -198,17 +251,50 @@ export function makeTerrain(mats) {
         // Keep the old vertical mud face out of the two-level junction.
         const start = path.indexOf(upperBank[0])
         const end = path.indexOf(upperBank.at(-1))
-        const bank =
-          start < 0 ? path : [...path.slice(Math.max(start, end)), ...path.slice(0, Math.min(start, end) + 1)]
-        for (let i = 0; i < bank.length - (start < 0 ? 0 : 1); i++) {
+        // The round pond has a sloping shore. Keep the separate
+        // channel walls, meeting the slope on both sides of the inlet.
+        const stream = path === parkWater
+        const bank = stream
+          ? channel
+          : start < 0
+            ? path
+            : [...path.slice(Math.max(start, end)), ...path.slice(0, Math.min(start, end) + 1)]
+        const closed = !stream && start < 0
+        const elevation = (p, i) =>
+          stream ? Math.min(streamProfile[i].low, bankHeight(pondDistance(p))) : (slopeTops.get(p) ?? 0)
+        for (let i = 0; i < bank.length - (closed ? 0 : 1); i++) {
           const p = bank[i],
             q = bank[(i + 1) % bank.length]
-          const points = [[...q], [...p], [...p], [...q]].map(([x, z], k) => [x, k < 2 ? -1.48 : 0, z])
+          if (stream && westFront.includes(p) && westFront.includes(q)) continue
+          if (onSill(p) && onSill(q)) continue
+          const points = [
+            [q[0], -1.48, q[1]],
+            [p[0], -1.48, p[1]],
+            [p[0], elevation(p, i), p[1]],
+            [q[0], elevation(q, i + 1), q[1]],
+          ]
           const color = [tint(0x524f43, 0.63), tint(0x524f43, 0.63), tint(0x979073, 1), tint(0x979073, 1)]
           a.face('bank', points, color)
         }
-        if (Math.abs(path[0][0]) < 950 && Math.abs(path[0][1]) < 1020)
-          a.strip('soil', bank, 0.53, 0.017, 0x827858, start < 0)
+        if (!stream && Math.abs(path[0][0]) < 950 && Math.abs(path[0][1]) < 1020) {
+          // A lake can have several stretches of exposed slope. Keep
+          // the horizontal soil lip on the intervening level sections.
+          const graded = (p) => slopeTops.has(p)
+          const first = bank.findIndex(graded)
+          if (first < 0) a.strip('soil', bank, 0.53, 0.017, 0x827858, closed)
+          else {
+            const points = closed ? [...bank.slice(first), ...bank.slice(0, first + 1)] : bank
+            let line = [points[0]]
+            for (const p of points.slice(1)) {
+              if (graded(line.at(-1)) && graded(p)) {
+                if (line.length > 1) a.strip('soil', line, 0.53, 0.017, 0x827858)
+                line = []
+              }
+              line.push(p)
+            }
+            if (line.length > 1) a.strip('soil', line, 0.53, 0.017, 0x827858)
+          }
+        }
       }
     }
   })
@@ -217,19 +303,47 @@ export function makeTerrain(mats) {
     flat(a, 'paving', S.plaza, 0.022, 0xcac5bc)
     flat(a, 'paving', pavingJoints(atlas, siteTrees, campusOutline), 0.022, 0xc6bfb2)
     a.surface('lawn', riversideLawn, 0.026, 0x829652)
-    paveLayer(a, 'paving', S.walk, 0.031, 0xd1c6b5)
+    paveLayer(a, 'paving', jingMeadow.level, 0.031, 0xd1c6b5)
     paveLayer(a, 'paving', S.lip, 0.038, 0xc3b8a6)
     // The verge of a main road stops at the mouth of each side road.
     // Draw the side road above it, including the lab's two returns.
     paveLayer(a, 'paving', S.edges, 0.044, 0xbeb9aa)
     paveLayer(a, 'asphalt', S.minor, 0.05, 0x918d87)
+    flat(
+      a,
+      'asphalt',
+      westCycleCourts.map((r) => [r]),
+      0.052,
+      0x777879
+    )
     flat(a, 'paving', S.axis, 0.057, 0xe6d5bd)
     paveLayer(a, 'asphalt', S.asphalt, 0.064, 0x666769)
-    flat(a, 'asphalt', S.deck, 0.073, 0x858481)
+    flat(
+      a,
+      'asphalt',
+      S.deck.filter(
+        ([ring]) =>
+          ring !== fanEdge &&
+          ring !== westDeck &&
+          ring !== steppingDeck &&
+          !quayDecks.includes(ring) &&
+          !mingDecks.some(([outline]) => ring === outline)
+      ),
+      0.073,
+      0x858481
+    )
   })
+  ganlanRoad(a)
   const land = a.finish('临港 · 地表')
   const r = new Build(mats)
   r.group('路面标线', () => {
+    flat(
+      r,
+      'paint',
+      driveLines.map((ring) => [ring]),
+      0.064,
+      0xdaaf58
+    )
     for (const [id, , type, w, path, local, bridge] of atlas.roads) {
       if (!['city', 'highway', 'ring', 'road'].includes(type) || w < 6.7 || path.length < 2) continue
       const far = type === 'highway' || type === 'city'
@@ -259,7 +373,11 @@ export function makeTerrain(mats) {
           7.9,
           ([x, z], a) => {
             if (
-              (id === -2049 && z > -69.08 && z < 74.7) ||
+              // The final Fuxing Road dash would extend past the apron
+              // and into the perpendicular public street.
+              (id === 376577461 && alongGate(sideGates.three, x, z) > 14.7) ||
+              (id === 376530524 && alongGate(sideGates.five, x, z) > -11) ||
+              (id === -2049 && z > -69.08) ||
               (local && (wet(x, z) || inTraffic(x, z, 1.81, id) || onCrossing(x, z, 1.91))) ||
               onSideCrossing(x, z, 1.7)
             )
@@ -296,31 +414,39 @@ function cycleStands(g) {
   // The trees stand between the low return fence and the first roof,
   // separate from the clear aisle between the two lines of shelters.
   g.surface('garden', shape(227.43, 386.99, 73.39, 2.8), 0.061, 0x829151)
-  for (const { x, z, yaw, n, cover, width, depth } of cycleRows) {
+  for (const { x, z, yaw, n, cover, width, depth, lift, outlets } of cycleRows) {
     const pale = cover === 'white'
-    g.frame(x, z, yaw, () => {
-      const half = width / 2
-      if (cover !== 'white') g.surface('paving', shape(0, 0, width + 0.34, depth + 0.18), 0.074, 0xb2ada0)
-      if (cover) {
-        const steel = pale ? 0x989e9a : 0x586a68
-        const top = pale ? 0xe4e1d4 : 0x49796f
-        // Shallow transverse fall, one pair of eaves and open ends.
-        g.trim(0, 2.26, 0, depth, 0.117, width, top, PI / 2, 0.076)
-        for (const s of [-1, 1])
-          g.trim(0, 2.24 - s * depth * 0.038, s * (depth / 2 - 0.04), width, 0.15, 0.084, steel)
-        for (let i = 0; i <= n; i++) {
-          const u = (i - n / 2) * 2.8
-          g.trim(u, 0.073, -depth * 0.425, 0.083, 2.27, 0.083, steel)
-          g.trim(u, 2.192, 0, depth - 0.11, 0.098, 0.081, steel, PI / 2, 0.076)
-          g.trim(u, 0.074, -depth * 0.425, 0.148, 0.24, 0.151, 0x918e86)
+    g.frame(
+      x,
+      z,
+      yaw,
+      () => {
+        const half = width / 2
+        if (cover !== 'white' && !lift)
+          g.surface('paving', shape(0, 0, width + 0.34, depth + 0.18), 0.074, 0xb2ada0)
+        if (cover) {
+          const steel = pale ? 0x989e9a : 0x586a68
+          const top = pale ? 0xe4e1d4 : cover === 'blue' ? 0x476984 : 0x49796f
+          // Shallow transverse fall, one pair of eaves and open ends.
+          g.trim(0, 2.26, 0, depth, 0.117, width, top, PI / 2, 0.076)
+          for (const s of [-1, 1])
+            g.trim(0, 2.24 - s * depth * 0.038, s * (depth / 2 - 0.04), width, 0.15, 0.084, steel)
+          for (let i = 0; i <= n; i++) {
+            const u = (i - n / 2) * 2.8
+            g.trim(u, 0.073, -depth * 0.425, 0.083, 2.27, 0.083, steel)
+            g.trim(u, 2.192, 0, depth - 0.11, 0.098, 0.081, steel, PI / 2, 0.076)
+            g.trim(u, 0.074, -depth * 0.425, 0.148, 0.24, 0.151, 0x918e86)
+          }
         }
-      }
-      // Leave the non-roofed rows open to the sky. The two rails and
-      // a narrow strip of paving stay put even at low occupancy.
-      for (const h of [0.24, 0.52]) g.trim(0, h, -0.931, width, 0.039, 0.047, 0x808785)
-      for (let i = 0; i <= n; i++) g.trim(i * 2.8 - half, 0.072, -0.931, 0.053, 0.501, 0.056, 0x686e6f)
-      g.gateBlock(0, -0.931, width + 0.1, 0.22)
-    })
+        // Leave the non-roofed rows open to the sky. The two rails and
+        // a narrow strip of paving stay put even at low occupancy.
+        for (const h of [0.24, 0.52]) g.trim(0, h, -0.931, width, 0.039, 0.047, 0x808785)
+        for (let i = 0; i <= n; i++) g.trim(i * 2.8 - half, 0.072, -0.931, 0.053, 0.501, 0.056, 0x686e6f)
+        if (outlets) powerRail(g, width, outlets)
+        g.gateBlock(0, -0.931, width + 0.1, 0.22)
+      },
+      courtLevel(x, z) + lift
+    )
   }
 }
 
@@ -384,32 +510,38 @@ export function makeCommons(mats) {
   }
   const signs = [1, -1]
   sixthForecourt(g)
+  westTrackWalk(g)
+  collectionPoints(g)
+  shuihuaStation(g)
   libraryPlaza(g)
+  mottoWall(g)
   jingWalk(g)
   mingWalk(g)
+  yuanApproach(g)
+  bayWall(g)
+  bayWalk(g)
   tingPavilions(g)
   g.group('图文广场与花坛', () => {
     avenueWells(g)
     for (const s of signs) {
-      line(offset(atlas.axis, s * 14), 0.64, 0x7a7167)
-      line(offset(atlas.axis, s * 9.7), 0.21, 0x9d8574)
-      line(offset(atlas.axis, s * 9.2), 0.095, 0x9f8a75)
-      line(offset(atlas.axis, s * 5.5), 0.34, 0x8c8275)
+      line(offset([northAt(0, chaohai.south), ...atlas.axis.filter(([x, z]) => x < 315)], s * 14), 0.64, 0x7a7167)
     }
     spaced(
       atlas.axis,
       8.7,
       ([x, z], a) => {
-        if (wet(x, z)) return
+        if (x > 315 || wet(x, z)) return
         g.frame(x, z, a, () => {
-          g.surface('paint', shape(0, 0, 28, 0.27), 0.086, 0xac9a87)
+          for (const s of signs) g.surface('paint', shape(s * 11.26, 0, 5.96, 0.234), 0.086, 0xb6afa0)
         })
       },
       3
     )
     g.frame(5, 26, -PI / 2, () => sculptures(g))
   })
+  heritage(g)
   spongePark(g)
+  quayWalk(g)
   patrolVessel(g)
   g.group('明湖 · 试验水面', () => {
     // One four-cell frame on the main lake, west of the library.
@@ -421,6 +553,7 @@ export function makeCommons(mats) {
     })
   })
   g.group('海星广场 · 拼花与舞台', () => haixingSquare(g))
+  g.group('学生公寓 · 两排停车带', () => residenceBays(g))
   g.group('自行车棚与停车架', () => cycleStands(g))
   g.group('生活区 · 路树方池', () => treeWells(g))
   return g.finish('公共空间')

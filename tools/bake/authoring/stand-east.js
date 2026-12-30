@@ -21,7 +21,9 @@ function flights(g) {
     leg = going * steps
   const rise = (level - 0.083) / (steps * 2)
   const lip = (s, u, h) => vertex(onStair(s, u), h)
-  const platform = [[-half, 71.98], [half, 71.98], ...arc(half, -half, d)]
+  // Join the platform along the first tread's radial edge. A chord
+  // from the gallery wall to the outer rail covers the inside corner.
+  const platform = [[-half, 71.98], [half, 71.98], onStair(half, -d), ...arc(half, -half, d), onStair(-half, -d)]
   g.prism('concrete', platform, level - 0.382, 0.39, concrete, 'paving', floor)
   // The platform outline already stops visitors at the parapet.
   // A ground-level guard across the span would also block both doors

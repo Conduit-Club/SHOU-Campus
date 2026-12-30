@@ -39,6 +39,9 @@ export function bridgeProfiles(data) {
       const t = Math.min(1, (x - end) / (14.75 - end))
       return 0.11 - rise * count * (1 - t * t * (3 - 2 * t))
     }
+    // The two halves of Chaohai Bridge finish at the same level as
+    // the continuous cross walk. Retain the crown at its former height.
+    if (b.id === 'chao-a' || b.id === 'chao-b') return 0.083 + flatArch(x, L, b.lift + 0.027)
     if (b.id !== 'yuan') return 0.11 + flatArch(x, L, b.lift)
     const { outer, inner, low, high, halfWidth } = stair
     if (a >= outer) return lerp(low, 0.11, (a - outer) / (L - outer))

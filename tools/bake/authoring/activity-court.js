@@ -1,65 +1,12 @@
 import { activitySite, grovePath, centreEdge } from './activity-plan.js'
-import { offset, len, mix2, rng, tint } from './geometry.js'
+import { offset } from './geometry.js'
+import { clippedHedge } from './hedges.js'
 import { shape } from './fabric.js'
 import { course } from './architecture.js'
 
 const rim = 0xccc5b8,
   red = 0x68473b,
   green = 0x748140
-
-// Loft one continuous clipped crown through the mitres of the bed.
-// Every rib uses the same guard outline as its neighbour, with a slight
-// variation on top to break up the long hedges beside the footpath.
-function border(g, axis, w, h, color) {
-  const a = offset(axis, w / 2),
-    b = offset(axis, -w / 2)
-  const outline = [...a, ...b.toReversed()]
-  g.guard(...outline, outline[0])
-  const random = rng(Math.round(a[0][0] * 701 + a[0][1] * 919))
-  const cuts = Math.ceil(w / 0.74)
-  let prev
-  for (let i = 1; i < axis.length; i++) {
-    const n = Math.ceil(len(axis[i - 1], axis[i]) / 0.73)
-    for (let k = i === 1 ? 0 : 1; k <= n; k++) {
-      const p = mix2(a[i - 1], a[i], k / n),
-        q = mix2(b[i - 1], b[i], k / n)
-      const edge = !prev || (i === axis.length - 1 && k === n)
-      const rib = [[p[0], 0.041, p[1]]]
-      for (let j = 0; j <= cuts; j++) {
-        const end = j === 0 || j === cuts
-        const [x, z] = mix2(p, q, (j + (random() - 0.5) * (end ? 0 : 0.48)) / cuts)
-        const y = h + (end || edge ? -0.079 : 0.043) + (random() - 0.5) * 0.122
-        rib.push([x, y, z])
-      }
-      rib.push([q[0], 0.041, q[1]])
-      const tones = rib.map((_, j) => tint(color, j && j < rib.length - 1 ? 0.77 + random() * 0.54 : 0.48))
-      // Share normals across successive cuts so that the crown shades
-      // continuously and the baked mesh can reuse its vertices.
-      const normals = rib.map((_, j) => {
-        const s = j === 0 ? 1 : j === rib.length - 1 ? -1 : j === 1 ? 0.42 : j === rib.length - 2 ? -0.42 : 0
-        const t = s / len(p, q)
-        return [(p[0] - q[0]) * t, Math.sqrt(1 - s * s), (p[1] - q[1]) * t]
-      })
-      for (let j = 1; j < rib.length; j++) {
-        if (prev)
-          g.face(
-            'garden',
-            [prev.rib[j - 1], rib[j - 1], rib[j], prev.rib[j]],
-            [prev.tones[j - 1], tones[j - 1], tones[j], prev.tones[j]],
-            null,
-            [prev.normals[j - 1], normals[j - 1], normals[j], prev.normals[j]]
-          )
-        if (edge && j > 1 && j < rib.length - 1) {
-          const first = rib[j - 1],
-            last = rib[j]
-          const cap = [first, last, [last[0], 0.041, last[2]], [first[0], 0.041, first[2]]]
-          g.face('garden', prev ? cap.reverse() : cap, tint(color, 0.83))
-        }
-      }
-      prev = { rib, tones, normals }
-    }
-  }
-}
 
 function wedge(g) {
   const edge = centreEdge.slice(7)
@@ -74,9 +21,9 @@ function wedge(g) {
     g.strip('stone', line, 0.148, 0.044, rim)
   }
   // A short break in each bank leaves a full-width crossing of the path.
-  border(g, offset(grovePath.slice(2, -2), -2.31), 1.66, 0.585, red)
-  border(g, offset(grovePath.slice(2, -2), 2.25), 1.576, 0.522, green)
-  border(
+  clippedHedge(g, offset(grovePath.slice(2, -2), -2.31), 1.66, 0.585, red)
+  clippedHedge(g, offset(grovePath.slice(2, -2), 2.25), 1.576, 0.522, green)
+  clippedHedge(
     g,
     [
       [-66, 14.12],
@@ -90,7 +37,7 @@ function wedge(g) {
     0.631,
     red
   )
-  border(
+  clippedHedge(
     g,
     [
       [-33.26, 28.68],
@@ -104,7 +51,7 @@ function wedge(g) {
     0.626,
     red
   )
-  border(
+  clippedHedge(
     g,
     [
       [-29.17, 27.52],
@@ -119,11 +66,13 @@ function wedge(g) {
 
 function westPlanting(g) {
   const edge = centreEdge.slice(0, 5)
-  const lawn = [...edge, [20.79, 42.3], [54.6, 42.3], [54.6, 35.1], [51.31, 27.06]]
+  // The road verge is slightly skew to the building. Return the
+  // short end along the diagonal footpath up to the last tree.
+  const lawn = [...edge, [20.79, 42.401], [54.6, 42.406], [54.6, 34.303], [55.395, 34.303], [52.362, 27.06]]
   g.prism('stone', lawn, 0.013, 0.128, rim)
   g.surface('garden', offset(lawn, -0.129, true), 0.146, 0x84904f)
   // Keep the far corner off the diagonal walk to Muhai Bridge.
-  border(
+  clippedHedge(
     g,
     [
       [22.82, 27.34],
@@ -136,7 +85,7 @@ function westPlanting(g) {
     0.645,
     red
   )
-  border(
+  clippedHedge(
     g,
     [
       [25.51, 29.56],
@@ -148,7 +97,7 @@ function westPlanting(g) {
     0.467,
     green
   )
-  border(
+  clippedHedge(
     g,
     [
       [38.47, 40.14],
@@ -159,7 +108,7 @@ function westPlanting(g) {
     0.583,
     green
   )
-  border(
+  clippedHedge(
     g,
     [
       [42.13, 28.83],

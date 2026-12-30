@@ -1,10 +1,16 @@
+import { graduateGate, graduateFence, graduateYards } from './graduate-yard.js'
+import { courtLevel } from './north-levels.js'
+import { fourteenGate } from './fourteen-court.js'
 import * as T from 'three'
 import { Kit, shape, span } from './fabric.js'
 import { PI } from './geometry.js'
 import { canvas, texture, sign, signMaterial } from './materials.js'
 import { barriers, eastEntries, fieldPaths, towerEntries } from './enclosure-plan.js'
 import { turnGate, atBend } from './track-bend-plan.js'
-import { entrySteps } from './entry-steps.js'
+import { twelveCourt } from './twelve-court.js'
+import { twelveSlope } from './twelve-plan.js'
+import { entrySteps, switchback } from './entry-steps.js'
+import { clippedHedge } from './hedges.js'
 import { dutyFittings } from './residence.js'
 
 const sides = [-1, 1]
@@ -139,10 +145,16 @@ function hoarding(g, w, first, last) {
   if (first) gatePost(g, -w / 2, 2.21)
   if (last) gatePost(g, w / 2, 2.21)
 }
-function observationHedge(g, w, first, last) {
-  g.box('garden', 0, 0.065, 0, w, 1.36, 0.75, 0x527132)
-  if (first) g.trim(-w / 2, 0.07, 0, 0.174, 1.44, 0.8, cap)
-  if (last) g.trim(w / 2, 0.07, 0, 0.174, 1.44, 0.8, cap)
+function observationRail(g, w, last) {
+  const n = Math.ceil(w / 2.43),
+    pale = 0xf2f1e8
+  infill(g, w, 0.117, 0.91, pale)
+  for (const y of [0.182, 0.731]) g.trim(0, y, 0, w, 0.08, 0.067, pale)
+  for (let j = 0; j < n + Number(last); j++) {
+    const x = (j / n - 0.5) * w
+    g.trim(x, 0.026, 0, 0.112, 1.05, 0.112, pale)
+    g.trim(x, 1.06, 0, 0.143, 0.051, 0.143, pale)
+  }
 }
 
 const heights = { track: 2.25, basket: 4.3, tennis: 4.5, mini: 3.4, pool: 2.16 }
@@ -171,6 +183,23 @@ function gatePost(g, x, h) {
   for (const y of [0.85, 1.07]) g.trim(x, y, 0, 0.193, 0.104, 0.193, 0xe0daaa)
 }
 
+// The twin leaves meet on the boundary plane, even before the nearby
+// architecture streams in. The sill and the two hinges face both walks.
+function closedGate(g, w) {
+  const ironwork = 0x324042
+  infill(g, w, 0.18, 2.05, ironwork)
+  g.trim(0, 0.077, 0, w, 0.045, 0.42, slate)
+  for (const s of sides) {
+    const x = (s * w) / 4
+    for (const u of [0.066, w / 4, w / 2 - 0.112]) g.trim(s * u, 0.17, 0, 0.114, 1.94, 0.14, ironwork)
+    for (const h of [0.17, 0.46, 1.47, 1.81, 2.04]) g.trim(x, h, 0, w / 2 - 0.03, 0.074, 0.119, ironwork)
+    for (const y of [0.36, 1.67]) g.trim(s * (w / 2 - 0.15), y, 0, 0.25, 0.14, 0.19, slate)
+    g.trim(s * 0.2, 0.89, 0, 0.29, 0.36, 0.11, ironwork)
+    g.trim(0, 1.04, s * 0.087, 0.71, 0.056, 0.057, 0x9b9178)
+    for (const t of sides) g.trim(s * 0.22, 0.93, t * 0.073, 0.045, 0.24, 0.066, 0xb6a886)
+  }
+}
+
 function serviceGate(g, w) {
   const n = 14,
     pitch = w / n,
@@ -197,41 +226,55 @@ function serviceGate(g, w) {
   for (const s of sides) g.trim(s * 0.67, 0.72, 0, 1.31, 0.105, 0.27, 0xb34539)
 }
 
-// North-facing entrance wings. A single open throat leads to a transverse
-// corridor beneath the roof, connecting both B2/B3 plaques. Its internal
-// partition is inferred from the ground section and the space to the wall.
-function towerGate(g, { x, z, id, pavement, landing, width, gap, depth, rise }) {
-  const key = 'court' + id
-  signMaterial(g.mats, key, id === 25 ? '第12小区' : '第15小区', '#f7f3dc', 'Microsoft YaHei,sans-serif', 12)
-  const wall = id === 25 ? 0x726e6b : 0xb6afa1
+// The entrance shared by B2 and B3 opens into a transverse passage.
+// Partition positions are inferred from the ground section.
+function twelveGate(g, { x, z, landing, width, gap, depth, aisle, rise }) {
+  const key = 'court25'
+  signMaterial(g.mats, key, '第12小区', '#f7f3dc', 'Microsoft YaHei,sans-serif', 12)
+  const wall = 0x726e6b
   const run = landing - z
   const w = (width - gap) / 2
-  const n = id === 25 ? 4 : 3
+  const n = 4
   g.frame(x, z, PI, () => {
-    g.surface('paving', shape(0, z - (pavement + landing) / 2, 4.64, landing - pavement), 0.096, 0xc1bdb1)
-    if (!rise) {
-      g.surface('paving', shape(0, -run / 2, width + 0.24, run + 0.45), 0.105, 0xbbb5ae)
-      return
-    }
     // The north approach has three rises. The rear aisle ends with
     // short flights to the fenced yard (DJI_0049, 00:24 and 00:32).
     const top = 0.083 + rise
-    entrySteps(g, { width: gap + 0.13, count: 3, front: 0.51, run: 0.32, top, rails: false })
-    g.tread(0, 0.062, -run / 2, width, top - 0.062, run, 0xbbb5ae, 'paving')
+    entrySteps(g, {
+      width: -2 * twelveSlope.landing,
+      count: 3,
+      front: twelveSlope.depth,
+      run: 0.32,
+      top,
+      rails: false,
+      openSide: -1,
+    })
+    switchback(g, twelveSlope)
+    const edge = aisle / 2
+    const platform = [
+      [-width / 2, 0],
+      [width / 2, 0],
+      [width / 2, -depth],
+      [edge, -depth],
+      [edge, -run - 1.98],
+      // Fill both recessed window bays right up to the back wall.
+      // The two stair towers project 1.88 m beyond the windows.
+      [2.88, -run - 1.98],
+      [2.88, -run - 5.09],
+      [-2.88, -run - 5.09],
+      [-2.88, -run - 1.98],
+      [-edge, -run - 1.98],
+      [-edge, -depth],
+      [-width / 2, -depth],
+    ]
+    g.landing('paving', platform, 0, top, 0xbbb5ae)
     for (const s of sides) {
       for (let i = 0; i < 2; i++) {
         const h = 0.083 + (rise * (2 - i)) / 3
-        g.tread(
-          s * (width / 2 + 0.36 * (i + 0.5)),
-          0.062,
-          -(run + depth) / 2,
-          0.36,
-          h - 0.062,
-          run - depth,
-          0xc5c1b8,
-          'stone'
-        )
+        g.tread(s * (edge + 0.36 * (i + 0.5)), 0, -(run + depth) / 2, 0.36, h, run - depth, 0xc5c1b8, 'stone')
       }
+      // Return the two risers against the recessed end wall.
+      g.trim(s * (edge + 0.376), 0, -run - 0.941, 0.762, top + 0.117, 1.934, stone)
+      g.guard([s * edge, -run], [s * edge, -run - 1.98])
       g.trim((s * (width + gap)) / 4, 0.071, 0.021, w + 0.08, top - 0.052, 0.123, slate)
     }
   })
@@ -281,15 +324,17 @@ function towerGate(g, { x, z, id, pavement, landing, width, gap, depth, rise }) 
         g.unit('illuminated', u, 3.4, -run + 2.26, 1.84, 0.08, 0.28, 0xffedcd)
         g.frame(u, -depth, PI, () => dutyFittings(g, s, s * (w / 2 - 1.27), 0))
       }
-      if (id === 25) {
-        // Facing south from the street, B002 is on the left.
-        signMaterial(g.mats, 'towerDirections', '← B002   B003 →', '#f2f6ec', 'Arial,sans-serif')
-        g.trim(0, 0.09, -run - 0.36, 3.84, 3.41, 1.62, 0xb0a99f)
-        g.gateBlock(0, -run + 0.274, 3.84, 0.45)
-        g.trim(0, 1.52, -run + 0.5, 3.35, 0.57, 0.14, blue)
-        sign(g, 'towerDirections', 0, 1.63, -run + 0.576, 3.07, 0.36)
-        g.trim(0, 0.07, -run + 0.476, 3.89, 0.36, 0.14, slate)
-      }
+
+      // Facing south from the street, B002 is on the left.
+      signMaterial(g.mats, 'towerDirections', '← B002   B003 →', '#f2f6ec', 'Arial,sans-serif')
+      g.trim(0, 0.09, -run - 0.36, 3.84, 3.41, 1.62, 0xb0a99f)
+      g.trim(0, 0.064, -run - 2.581, 5.711, 3.364, 5.26, 0xc1b9b1)
+      g.trim(0, 3.419, -run - 2.581, 5.78, 0.097, 5.35, 0x737274)
+      g.gateBlock(0, -run - 2.581, 5.711, 5.26)
+      g.gateBlock(0, -run + 0.274, 3.84, 0.45)
+      g.trim(0, 1.52, -run + 0.5, 3.35, 0.57, 0.14, blue)
+      sign(g, 'towerDirections', 0, 1.63, -run + 0.576, 3.07, 0.36)
+      g.trim(0, 0.07, -run + 0.476, 3.89, 0.36, 0.14, slate)
       g.trim(0, 3.27, 0.38, gap + 1.64, 0.22, 1.76, slate)
       g.trim(0, 3.49, 0.83, gap + 1.7, 0.086, 0.92, cap)
       g.trim(0, 2.64, 0.186, gap + 0.17, 0.63, 0.26, blue)
@@ -331,31 +376,48 @@ export function makeBarriers(mats) {
   screen(mats, 'pickets', false)
   screen(mats, 'wireMesh', true)
   const g = new Kit(mats, 420)
-  for (const { kind, points, leaf } of barriers) {
+  for (const { kind, points, leaf, graduate } of barriers) {
     const sports = Object.hasOwn(heights, kind)
     const label = sports
       ? '运动场围网'
       : kind === 'court'
         ? '学生小区围栏'
-        : kind === 'campus' || kind === 'bank'
+        : kind === 'campus' || kind === 'bank' || kind === 'closed'
           ? '校界围墙'
           : '设施边界'
-    g.group(label, () => {
-      for (let i = 1; i < points.length; i++)
-        span(g, points[i - 1], points[i], (w) => {
-          const first = i === 1,
-            last = i === points.length - 1
-          if (leaf) courtyardGate(g, w)
-          else if (kind === 'service') serviceGate(g, w)
-          else if (kind === 'panel') hoarding(g, w, first, last)
-          else if (kind === 'hedge') observationHedge(g, w, first, last)
-          else if (sports) net(g, w, kind, first, last)
-          else wall(g, w, kind, first, last)
-        })
-    })
+    g.group(label, () =>
+      g.frame(
+        0,
+        0,
+        0,
+        () => {
+          if (kind === 'hedge') return clippedHedge(g, points, 1.37, 1.08, 0x688238, 0.039, 0x3a5528)
+          for (let i = 1; i < points.length; i++)
+            span(g, points[i - 1], points[i], (w) => {
+              const first = i === 1,
+                last = i === points.length - 1
+              if (graduate && leaf && i === 2) graduateGate(g, w, infill)
+              else if (graduate) graduateFence(g, w, infill)
+              else if (leaf && first) courtyardGate(g, w)
+              else if (kind === 'closed') closedGate(g, w)
+              else if (kind === 'service') serviceGate(g, w)
+              else if (kind === 'panel') hoarding(g, w, first, last)
+              else if (kind === 'fieldRail') observationRail(g, w, last)
+              else if (sports) net(g, w, kind, first, last)
+              else wall(g, w, kind, first, last)
+            })
+        },
+        courtLevel(...points[0])
+      )
+    )
   }
+  g.group('第13、14小区庭院', () => graduateYards(g))
+  g.group('第12小区', () => twelveCourt(g))
   g.group('出入口', () => {
-    for (const entry of towerEntries) towerGate(g, entry)
+    for (const entry of towerEntries)
+      g.group(entry.id === 25 ? '第12小区' : '第15小区', () =>
+        entry.id === 25 ? twelveGate(g, entry) : fourteenGate(g, entry)
+      )
     for (const { from, to, width } of [...eastEntries, ...fieldPaths]) {
       span(g, from, to, (w) => {
         // Above the paths, below the rubber running surface and turf.

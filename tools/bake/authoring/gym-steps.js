@@ -23,7 +23,7 @@ function landing(g) {
     const w = right - x,
       d = end - z,
       y = centreLevel - 0.14 * j
-    const slab = (u, v, w, d) => g.tread(u, 0.031, v, w, y - 0.031, d, stone, 'pavers')
+    const slab = (u, v, w, d) => g.tread(u, 0, v, w, y, d, stone, 'pavers')
     if (!j) slab(x + w / 2, z + d / 2, w, d)
     else {
       slab(x + 0.19, z + d / 2, 0.38, d)

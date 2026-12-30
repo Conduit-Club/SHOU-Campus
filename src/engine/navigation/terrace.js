@@ -10,6 +10,7 @@ export const terrace = {
   high: 1.235,
   garden: 6.42,
   split: 8.68,
+  rimSegments: 64,
   outer: 16.66,
   half: 3.05,
   mouth: 2.26,
@@ -17,11 +18,17 @@ export const terrace = {
   end: 34.03,
   side: 6.9,
   bed: 2.64,
+  stepRadius: 16.54,
+  stepWidth: 0.418,
+  stepCount: 3,
 }
 
 // Keep the two flights distinct. The landing is wide enough to pause
 // between them. The heights are relative to the model's level terrain.
 const { water, inner, high, outer, edge, split, half, mouth, landing, end, side, bed } = terrace
+// The inside face of the stone edging is an inscribed polygon. Stay
+// inside its closest chords, including the short edge by the stairs.
+const clearance = split * Math.cos((mouth - Math.asin(half / split)) / (2 * terrace.rimSegments)) - 0.0001
 export const flights = []
 let v = split - 0.58
 for (let i = 0; i < 13; i++) {
@@ -34,7 +41,12 @@ export const rimLevel = (a) => {
   return lerp(water, high, t * t * (3 - 2 * t))
 }
 export const accessLevel = (v) => lerp(high, 0.083, clamp((v - landing) / (end - landing), 0, 1))
-export const arcLevel = (r) => lerp(water, inner, clamp(Math.ceil((16.54 - r) / 0.418), 0, 3))
+// These three low risers share the total rise to the circular walk.
+export const arcLevel = (r) => {
+  const { stepRadius, stepWidth, stepCount } = terrace
+  const step = clamp(Math.ceil((stepRadius - r) / stepWidth), 0, stepCount)
+  return lerp(water, inner, step / stepCount)
+}
 
 // Undefined leaves the normal ground test in charge. Null marks the
 // planting or a retaining wall, which cannot be entered from the walk.
@@ -49,15 +61,8 @@ export function terraceHeight(x, z) {
     return accessLevel(v)
   }
   const r = Math.hypot(u, v)
-  if (r > edge) {
-    if (r > edge + 3.05 && (u >= side + 3.05 || v < 19 || v > end)) return
-    const onBank = rimLevel(Math.atan2(u, v)) * 0.88 - 0.039
-    const grade = lerp(onBank, 0, clamp((r - edge) / 3.05, 0, 1))
-    const flank =
-      v >= 19 && v < end ? Math.min(1, (end - v) / (end - 19.68)) * 1.045 * clamp(1 - (u - side) / 3.05, 0, 1) : 0
-    if (Math.max(grade, flank) > 0.083) return Math.max(grade, flank)
-    return
-  }
+  // The lawn outside the rim follows the exported bank triangles.
+  if (r > edge) return
   if (r < terrace.garden + 0.17) return null
   const a = Math.atan2(u, v)
   if (r >= outer) return rimLevel(a)
@@ -66,5 +71,5 @@ export function terraceHeight(x, z) {
     for (const [, next, y] of flights) if (v < next) return y
     return high
   }
-  return r <= split ? inner : null
+  return r < clearance ? inner : null
 }

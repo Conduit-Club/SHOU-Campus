@@ -41,9 +41,15 @@
 | 明湖核心区 | [图文广场](https://campus.shoumc.com/?view=plaza&mode=walk) · [元月桥](https://campus.shoumc.com/?view=arch&mode=walk) · [图书馆入口](https://campus.shoumc.com/?room=atrium) |
 | 上课的路 | [二教中庭](https://campus.shoumc.com/?room=banyanCourt) · [三教走廊](https://campus.shoumc.com/?room=thirdPass) · [四教东厅](https://campus.shoumc.com/?room=eastLobby) |
 | 下课以后 | [一餐](https://campus.shoumc.com/?room=blueDiner) · [游泳馆](https://campus.shoumc.com/?room=pool) · [海剧场楼座](https://campus.shoumc.com/?room=theatre&angle=2) |
+| 西体育场一带 | [第 16 小区北楼西端外梯](https://campus.shoumc.com/?view=north16&mode=walk) · [第 16 小区院门](https://campus.shoumc.com/?view=b57&mode=walk) · [水上活动中心](https://campus.shoumc.com/?view=wharf&mode=walk) |
+| [沿水边走](docs/SURVEY.md#滨水步道与场地高差) | [渔政船登船梯](https://campus.shoumc.com/?view=boarding&mode=walk) · [水上活动中心南侧木弯桥](https://campus.shoumc.com/?view=timber&mode=walk) · [亲水汀步](https://campus.shoumc.com/?view=ford&mode=walk) · [贝壳广场](https://campus.shoumc.com/?view=shell&mode=walk) |
+| 镜湖沿岸 | [五教门洞](https://campus.shoumc.com/?view=c5&mode=walk) · [信息学院折返坡道](https://campus.shoumc.com/?view=it&mode=walk) · [海资学院东门](https://campus.shoumc.com/?view=marineEast&mode=walk) · [临湖转角外梯](https://campus.shoumc.com/?view=marineSteps&mode=walk) |
+| 餐厅与公寓 | [一餐西院外梯](https://campus.shoumc.com/?view=firstSteps&mode=walk) · [二餐架空通道](https://campus.shoumc.com/?view=b16&mode=walk) · [三餐南门](https://campus.shoumc.com/?view=b4&mode=walk) · [第 14 小区门厅](https://campus.shoumc.com/?view=b8&mode=walk) · [第 15 小区东侧下沉楼梯](https://campus.shoumc.com/?view=fourteenSteps&mode=walk) · [第 17 小区北门](https://campus.shoumc.com/?view=b46&mode=walk) · [第 18 小区东南门](https://campus.shoumc.com/?view=b166&mode=walk) |
+| 生活区小路 | [四小区 32 号楼直梯](https://campus.shoumc.com/?view=a32&mode=walk) · [八小区物业办公室](https://campus.shoumc.com/?view=a68&mode=walk) · [九小区能源管理部](https://campus.shoumc.com/?view=a76&mode=walk) · [九、十小区充电车棚](https://campus.shoumc.com/?view=aCharge&mode=walk) |
+| 上元路 | [共享区南端骑楼](https://campus.shoumc.com/?view=sharedSouth&mode=walk) · [中巷](https://campus.shoumc.com/?view=sharedLane&mode=walk) · [北端圆厅](https://campus.shoumc.com/?view=sharedRound&mode=walk) |
 | 换个角度 | [全校俯视](https://campus.shoumc.com/?view=all&mode=plan&boundary=1) · [明湖黄昏](https://campus.shoumc.com/?view=ming&time=dusk) · [飞行导览](https://campus.shoumc.com/?tour=1) |
 
-目前收录 **133 个室外地点、11 组历史航拍对照、91 个室内场景、204 个室内机位**。69 个室内场景能关联到 31 个室外地点，其中包括三所邻校的图书馆。另有 22 个场景尚未准确定位，单列为独立样本。
+目前收录 **217 个室外地点、11 组历史航拍对照、91 个室内场景、204 个室内机位**。69 个室内场景能关联到 31 个室外地点，其中包括三所邻校的图书馆。另有 22 个场景尚未准确定位，单列为独立样本。
 
 ![二教双榕树中庭](docs/previews/banyan.jpg)
 
@@ -56,9 +62,11 @@
 ### 怎么看
 
 - 在电脑上拖动环顾，滚轮缩放。按 `1` 至 `4` 切换鸟瞰、俯视、漫游和实景对照。按 `/` 搜索地点，按 `I` 打开室内目录。
+- 搜索 `1号门` 至 `6号门` 可查看[各门口的场景和通路](docs/SURVEY.md#六座校门)。模型中五号门常闭，仍可沿上元路前往共享区圆楼。搜索 `校训墙` 可从广场走到题字前，沿两侧台阶登上 `镜湖观景台`。
 - 搜索 `升旗台` 可选择东西两处操场。选 `西操场升旗台` 可从中轴看北弯道，选 `东操场升旗台` 可查看三根旗杆和面向跑道的台阶。搜索 `斑马线` 后切换到漫游，沿六号门外的人行道直行可到上元路口。搜索 `气象观测场` 可查看西岸的百叶箱和观测小径。
 - 搜索 `A025`、`二十五号楼`、`B017` 或 `B区17号楼` 可定位到所在小区。不带分区的楼号默认查 A 区。点选楼栋可看入口方向。[18 个小区](docs/SURVEY.md#学生小区与楼门朝向)各留一处院门。第 6、9 小区的中排可南北穿楼，进出小区仍须穿过宿管楼。第 12、15 小区从北侧单层门厅进入，其余小区从单层宿管楼的中央通道入院。第 18 小区可查看 B16 的乒乓球俱乐部和 B17 的瑜伽室。
 - 搜索 `东操场入口` 后切换到漫游，从西看台北端沿铺装走进跑道。搜索 `东看台` 可从北端楼梯走到座席，搜索 `东体弧形楼梯` 可沿另一侧外廊进入三个编号口，搜索 `六教外廊` 可从外廊穿过门洞到西看台。搜索 `西看台下沉通道` 可从跑道下楼，穿过看台走到第六教学楼西面。搜索 `校门诊部` 可到南侧外廊，门位待核。搜索 `六教停车场` 可查看牧海桥边的充电车棚。校墙、院栏和球场围网会挡住行人，关闭「校区范围线」只会隐藏辅助线。[围栏与出入口图示](docs/SURVEY.md#校界与出入口)列出了模型中保留的通道和推定部分。
+- 在「精选」末尾可进入渔政船、木弯桥和示范园。搜索 `登船梯` 进入地面漫游，上梯后向左转可沿两舷绕行。搜索 `亲水汀步`、`水湾栈道` 或 `贝壳广场`，可查看水边的不同标高。
 - 搜索 `体育馆`，从玻璃廊下的转角台阶进入柱廊，沿墙上楼。搜索 `游泳馆`，面向正门从左侧缓坡上到门厅，沿墙绕过转角可从侧梯下到后场。也可沿一教圆厅、苏友楼南门和水院西岸查看[入口高差与水院台地](docs/SURVEY.md#入口高差与水院台地)。
 - 在手机上单指环顾，双指缩放。地面漫游和室内模式提供摇杆。画面不流畅时，可在「更多 → 渲染质量」中选择「流畅」。
 - 点选楼体查看建筑信息。在地面看到入内提示时可按 `E`，进入后按 `M` 俯看房间并选择落脚点。`Esc` 逐层返回，`P` 保存纯模型截图。

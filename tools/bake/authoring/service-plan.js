@@ -147,20 +147,18 @@ export const storageYard = [
   [-194.21, -420.14],
   [-194.21, -415.65],
 ]
-// The ship is moored nearly north-south with the bow to the south.
-// Local +X faces the curved promenade. The boarding platform joins
-// the starboard rail to the west quay beside the dragon boat shed.
-export const vessel = { x: -269.61, z: 505.33, deck: 1.909, length: 41, beam: 7.2 }
-export const launchCourt = { x: -245.01, z: 533.54, r: 9.06 }
-export const boarding = [-5.13, 0.21, 3.26, 2]
-export const deckAccess = rectangle(boarding).map(([u, v]) => [vessel.x + u, vessel.z + v])
 export const quay = { x: -295.93, z: 478.66, yaw: (62 * PI) / 180, w: 32.31, d: 24.91 }
 export const inQuay = (u, v) => sitePoint(quay, u, v)
+// Pairs of hulls share trestles. The open lane through the centre
+// and the gaps between bays remain open at both collision resolutions.
+export const boatRacks = [-1, 0, 1].flatMap((bay) =>
+  [-1, 1].map((side) => [(bay * quay.w) / 3 + side * 2.44, 0, 2.84, bay === 1 ? 13.62 : 15.91])
+)
 const quayside = (x, z, w, d) => [rectangle([x, z, w, d]).map(([u, v]) => inQuay(u, v))]
 export const quayPlan = {
   geo: [quayside(0, 0, quay.w, quay.d)],
-  h: 8.96,
-  groundGeo: [-1, 0, 1].map((i) => quayside((i * quay.w) / 3, 0, 8.57, 16.6)),
+  h: 9.79,
+  groundGeo: boatRacks.map((rack) => quayside(...rack)),
 }
 // The small red roof sits inside the west loop, beside a row of open
 // rectangular bays (DJI_0865). The footage does not establish its use.

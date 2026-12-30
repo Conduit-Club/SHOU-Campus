@@ -1,37 +1,93 @@
-import { padApproach } from '../tools/bake/authoring/ming-plan.js'
+import { descentPanels, checkTenth } from './tenth.mjs'
+import {
+  graduateRoutes,
+  residenceCircuit,
+  residenceRamps,
+  trainingCircuit,
+  twelveCircuit,
+  fourteenCircuit,
+  fourteenDescent,
+} from './housing.mjs'
+import { atStation, station } from '../tools/bake/authoring/weather-plan.js'
+import { padApproach, southBank, pierAt } from '../tools/bake/authoring/ming-plan.js'
 import assert from 'node:assert/strict'
+import { kitchenRoutes } from './dining.mjs'
+import { librarySlopes } from './humanities.mjs'
+import { bendRoutes } from './ocean.mjs'
+import { informationStairs, informationRoutes, aquaticStairs, aquaticRoutes } from './laboratories.mjs'
+import { newCourtRoutes } from './phase-four.mjs'
+import { shopEntrances } from './shopfronts.mjs'
 import { Ray, Vector3 } from 'three'
 import { onStair } from '../tools/bake/authoring/stand-east-plan.js'
-import { stands } from '../tools/bake/authoring/layout.js'
-import { atPond } from '../tools/bake/authoring/first-plan.js'
+import { collectionSites } from '../tools/bake/authoring/collection-points.js'
+import { boatPath, trackTurn } from '../tools/bake/authoring/west-track-plan.js'
+import { mix2 } from '../tools/bake/authoring/geometry.js'
+import { timberRun, atBridge, weir, jettyLevel } from '../tools/bake/authoring/quay-plan.js'
+import { atShuihua, officeWalk, thirdGate } from '../tools/bake/authoring/north-courts.js'
+import { stands, westFlag } from '../tools/bake/authoring/layout.js'
+import { atEngineering } from '../tools/bake/authoring/engineering-plan.js'
+import { atJing } from '../tools/bake/authoring/jing-plan.js'
+import { atPond, atFirstWing, turnLevels } from '../tools/bake/authoring/first-plan.js'
 import { inlet, plazaArc } from '../tools/bake/authoring/plaza-plan.js'
+import { inCourt } from '../tools/bake/authoring/classroom-plan.js'
 import { inGym } from '../tools/bake/authoring/gym-plan.js'
-import { sitePoint, atOcean, atCivic, atInformation } from '../tools/bake/authoring/research-plan.js'
+import { fan, ford, roundWalk, neckPath } from '../tools/bake/authoring/park-plan.js'
+import { sitePoint, atOcean, atCivic } from '../tools/bake/authoring/research-plan.js'
 
 const facing =
   (x, z, yaw = 0) =>
   (u, v) =>
     sitePoint({ x, z, yaw }, u, v)
 const life = facing(-306.55, 52.54, Math.PI / 2)
-const moon = facing(-278.89, 14.1, (3 * Math.PI) / 4)
+const moon = facing(-280.56, 14.64, (3 * Math.PI) / 4)
 const nutrition = facing(-354.68, 91.36, Math.PI)
-const north = facing(104.24, 159.69, Math.PI)
 const suyou = facing(-1.299, 177.243, -0.02245)
+const itDoor = facing(211.76982168, -266.26313791, -0.33231818)
+const westFive = facing(109.43133948, -268.07926521, 0.30555)
 const gardenNorth = facing(95.45, 124.7226, Math.PI)
 
 // Sample from outside the lowest riser up to the doors on both sides
 // of the centreline. These positions are independent of exported treads.
 const routes = [
   // Name, frame, start, end, risers, landing, half width, stair front.
-  ['Life sciences portico', life, 23.7, 1.14, 3, 0.443, 6.09, 6.57],
-  ['C moon gate', moon, 26.71, 1.14, 2, 0.363, 1.73, 3.3],
-  ['E lobby', nutrition, 15.91, 1.12, 3, 0.443, 2.79, 3.37],
-  ['Information lobby', (u, v) => atInformation(50.47 + v, -20.305 - u), 20.4, 1.67, 3, 0.503, 6.655, 5.42],
+  ['Weather building south', facing(...atStation(-0.84, 10.12), station.yaw), 19.52, 1.09, 3, 0.503, 2.255, 1.34],
+  [
+    'Weather building north',
+    facing(...atStation(4.24, -10.12), station.yaw + Math.PI),
+    3.11,
+    1.03,
+    3,
+    0.503,
+    1.235,
+    1.28,
+  ],
+  [
+    'Weather building east',
+    facing(...atStation(6.57, -1.17), station.yaw + Math.PI / 2),
+    2.73,
+    1.01,
+    3,
+    0.503,
+    1.08,
+    1.19,
+  ],
+  ['Life sciences portico', life, 9.8, 1.14, 3, 0.623, 7.52, 6.82, 0.203, 0.203],
+  ['C moon gate', moon, 26.71, 1.14, 2, 0.363, 1.69, 2.478],
+  ['E lobby', nutrition, 15.91, 1.12, 3, 0.503, 2.71, 2.84],
+  ...informationStairs,
+  ...aquaticStairs,
+  ['Humanities east wing', facing(176.5, -455.86, Math.PI / 2), 7.11, 1.73, 3, 0.503, 4.07, 2.59],
+  ['Humanities west wing', facing(114.7, -455.86, -Math.PI / 2), 14.24, 1.73, 3, 0.503, 3.725, 2.59],
   ['Humanities arch', facing(145.6, -425), 17.8, 1.71, 3, 0.503, 6.57, 4.14],
-  ['Office portico', (u, v) => atCivic(6.88 - u, 8.42 - v), 14.86, -13.06, 2, 0.363, 2.92, 6.1],
-  ['Office wing', (u, v) => atCivic(17.73 - u, 8.42 - v), 14.86, -3.15, 2, 0.363, 1.835, 6.1],
-  ['Quadrant end door', (u, v) => atCivic(-11.47 + v, -16.82 - u), 13.89, 1.4, 2, 0.363, 1.24, 3.23],
-  ['Ocean science tower', (x, z) => atOcean(0.635 + x, 21.78 + z), 14.72, 1.68, 3, 0.503, 7.76, 4.88],
+  ['Office portico', (u, v) => atCivic(-25.92 - v, 16.15 + u), 19.62, 1.45, 6, 0.923, 7.44, 4.17],
+  ['Office tower', (u, v) => atCivic(-33.03 - u, 32.54 - v), 7.81, 1.23, 3, 0.503, 1.18, 1.48],
+  ['Office wing', (u, v) => atCivic(13.58 - v, 17.63 + u), 3.61, 1.26, 3, 0.923, 1.725, 1.69, 0.503, 0.503],
+  ['Office east', (u, v) => atCivic(30.5 + u, 32.92 + v), 11.15, 1.58, 6, 0.923, 1.22, 5.39],
+  ['Quadrant end door', (u, v) => atCivic(-8.98 + v, -16.52 - u), 8.68, 1.29, 6, 0.923, 1.57, 1.92],
+  ['Ocean science tower', (x, z) => atOcean(0.4 + x, 27.25 + z), 17.17, 1.68, 3, 0.503, 7.605, 4.28, 0.023, 0.023],
+  ['Ocean west door', (x, z) => atOcean(-32.1 - z, 0.265 + x), 19.07, 1.66, 3, 0.503, 2.484, 4.62],
+  ['Ocean east door', (x, z) => atOcean(34.58 + z, 1.72 - x), 9.88, 1.52, 3, 0.503, 2.685, 1.95],
+  ['Ocean rear door', (x, z) => atOcean(-26.95 - x, -32.01 - z), 3.93, 1.64, 3, 0.503, 5.08, 2.69],
   ...[14.08, 22.1, 30.12, 38.14].map((z, i) => [
     'Gym west ' + i,
     (u, v) => inGym(-40.96 - v, z + u),
@@ -50,44 +106,115 @@ const routes = [
   ].map(([z, w], i) => ['Gym east ' + i, (u, v) => inGym(45.58 + v, z - u), 4.15, 1.23, 3, 0.503, w / 2, 1.985]),
   ['Gallery back', (u, v) => inGym(1.24 + u, 55.59 + v), 6.51, 1.26, 4, 0.643, 3.985, 2.51],
   ['Gym annex', (u, v) => inGym(16.16 + u, 50.2 + v), 4.18, 1.11, 3, 0.503, 1.537, 1.38],
-  ['First teaching north', north, 10.93, 2.16, 6, 0.923, 5.31, 3.84],
-  ['Round hall south', facing(110.14, 178.46), 11.67, 1.5, 6, 0.923, 3.04, 2.73],
-  ['South west', facing(137.5, 182.18), 8.11, 1.36, 6, 0.923, 3.11, 2.06],
-  ['South east', facing(159.83, 182.18), 8.11, 1.36, 6, 0.923, 2.44, 2.06],
-  ['South bend', facing(178.57, 172.75, Math.PI / 4), 8.11, 1.36, 6, 0.923, 2.635, 2.06],
-  ['Return wing', facing(208.77, 146.4, -Math.PI / 4), 7.63, 1.35, 6, 0.923, 2.105, 1.72],
+  ['Second hall shore', (u, v) => atPond(-8.075 + u, 22.13 + v), 12.75, 1.124, 7, 1.063, 3.66, 1.943],
+  ['Second hall link', (u, v) => atPond(37.35 + v, 2.13 - u), 18.62, 1.12, 7, 1.063, 2.722, 1.995],
+  ['Round hall south', facing(113.27, 177.02), 12.38, 1.18, 7, 1.063, 3.485, 1.96],
+  ['Return wing', (u, v) => atFirstWing(3.47 - v, 13.14 + u), 13.31, 1.16, 7, 1.063, 2.08, 1.733],
+  ['Public lab east', facing(28.62, 237.45, Math.PI / 2), 18.93, 1.134, 4, 0.643, 5.56, 4.31],
+  ['Public lab west', facing(-124.58, 237.18, -Math.PI / 2), 18.7, 1.134, 4, 0.643, 5.56, 4.31],
+  ['Public lab east court', facing(7, 241.25, -Math.PI / 2), 15.41, 1.163, 2, 0.363, 3.545, 2.05],
+  ['Public lab west court', facing(-99.5, 240.25, Math.PI / 2), 15.41, 1.163, 2, 0.363, 3.545, 2.05],
   ['Suyou west', facing(-27.91, 166.175, -1.59373), 14.93, 1.48, 4, 0.683, 2.215, 3.78],
   ['Suyou south', suyou, 12.17, 1.69, 4, 0.683, 3.25, 3.02],
   ['West garden south', facing(99.75, 137.1826), 6.97, -1.5, 5, 0.793, 2.76, 2.27],
   ['West garden north', gardenNorth, 10.1, -1.5, 5, 0.793, 1.905, 2.27],
-  ['IT', facing(205.639237, -268.454269, -0.293), 14.41, 1.44, 5, 0.783, 3.21, 3.86],
-  ['Fifth west', facing(111.204532, -268.407051, 0.294), 14.61, 1.44, 2, 0.363, 3.185, 3.5],
-  ['AIEN', facing(95.568394, -310.021185, 0.308), 14.41, 1.42, 4, 0.643, 3.27, 3.72],
-  ['Rear hall', facing(132.78448, -304.725546, -1.47279633), 10.87, 1.46, 4, 0.643, 4.125, 2.85],
-  ['Food A', facing(-110.06, -204.1, -Math.PI / 2), 13.21, 1.38, 2, 0.363, 3, 5.97],
-  ['Food B', facing(-105.62, -141.96, -Math.PI / 2), 19.21, 1.43, 3, 0.503, 4.43, 5.84],
-  ['Food B east', facing(-68.55, -149.2, Math.PI / 2), 19.61, 1.51, 4, 0.643, 3.46, 7.44],
-  ['Life Sciences A', facing(-167.12, -198.53), 14.62, 1.44, 2, 0.363, 2.86, 4.28],
-  ['Food C', facing(-49.52, -253.12, Math.PI), 20.05, 1.44, 3, 0.503, 4.13, 6.29],
-  ['Life Sciences B', facing(-169.62, -142.42, Math.PI / 2), 13.11, 1.52, 3, 0.503, 10.62, 8.14],
+  ['IT', itDoor, 14.41, 1.44, 5, 0.783, 3.615, 3.81],
+  ['Fifth west', westFive, 14.61, 1.44, 2, 0.363, 3.45, 3.41],
+  ['AIEN', facing(92.80154767, -311.72035428, 0.318552), 14.41, 1.42, 4, 0.643, 2.905, 3.62],
+  ['Rear hall', facing(132.99933177, -302.78960885, -1.46379633), 10.87, 1.46, 4, 0.643, 5.065, 2.85],
+  ['Rear east stairs', facing(141.78561, -325.97922, 1.68179633), 10.61, 1.39, 7, 1.063, 2.71, 3.21],
+  ['Food A', facing(-66.7, -205.26, Math.PI / 2), 16.29, 1.38, 2, 0.923, 3, 5.53, 0.643, 0.643],
+  ['Food B', facing(-105.42, -142.19, -Math.PI / 2), 17.75, 1.43, 3, 0.503, 8.73, 10.06],
+  ['Food B east', facing(-71.23, -150.06, Math.PI / 2), 23.61, 1.51, 4, 0.643, 4.4, 11.88],
+  ['Life Sciences A', facing(-166.514, -198.62), 10.74, 1.18, 2, 0.643, 2.34, 2.87, 0.363, 0.363],
+  ['Life Sciences A east wing', facing(-142.938, -198.38), 9.6, 1, 2, 0.643, 1.231, 2.38, 0.363, 0.363],
+  [
+    'Life Sciences A upper flight',
+    facing(-144.565, -212.12, Math.PI),
+    5.09,
+    1.106,
+    7,
+    0.643,
+    1.193,
+    1.574,
+    -0.337,
+    -0.337,
+  ],
+  [
+    'Life Sciences A lower flight',
+    facing(-145.831, -217.273, -Math.PI / 2),
+    4.46,
+    0.11,
+    7,
+    -0.337,
+    1.4095,
+    0.568,
+    -1.317,
+    -1.317,
+  ],
+  ['Food C', facing(-48.28, -251.74, Math.PI), 21.05, 1.44, 5, 0.783, 3.76, 11.81],
+  ['Life Sciences B', facing(-169.62, -142.42, Math.PI / 2), 13.89, 1.52, 3, 0.503, 11.72, 11.52],
   ['Marine west', facing(-14.28, -140.28, -Math.PI / 2), 13.32, 1.45, 3, 0.443, 5.31, 9.92],
   ['Marine north wing', facing(-25.94, -160.82, -Math.PI / 2), 13.57, 1.14, 3, 0.503, 1.735, 3.57],
   ['Marine south wing', facing(-25.94, -121.11, -Math.PI / 2), 13.57, 1.14, 3, 0.503, 1.735, 3.57],
   ['Marine east, terrace', facing(29.37, -161.95, Math.PI / 2), 14.07, 4.88, 6, 0.923, 6.71, 9.6],
   ['Marine east, arch', facing(21.53, -161.95, Math.PI / 2), 12.72, 1.45, 3, 1.343, 4.84, 9.28, 0.923, 0.923],
-  ['Engineering B south', facing(16.49, -200.255), 15.08, 1.48, 3, 0.503, 3.69, 5.57],
-  ['Engineering B diagonal', facing(39.42629, -225.13789, 0.79360725), 17, 1.4, 3, 0.503, 4.53, 5.38],
-  ['Engineering A', facing(-8.53987, -244.50574, 0.79327946), 16, 1.41, 3, 0.503, 3.16, 4.84],
+  ['Engineering A court', facing(18.483548, -269.481185, Math.PI / 4), 16.64, 1.13, 2, 0.363, 1.16, 2.48],
+  ['Engineering B court', facing(42.412042, -245.552692, (-3 * Math.PI) / 4), 16.64, 1.13, 2, 0.363, 1.16, 2.48],
+  ['Engineering B south', facing(15.79, -200.61), 15.08, 1.48, 3, 0.503, 4.415, 5.23],
+  ['Engineering B diagonal', facing(36.168289, -225.506215, Math.PI / 4), 22.9, 1.4, 4, 0.643, 3.14, 5.37],
+  ['Engineering B garden', facing(-15.9, -204.36, -Math.PI / 2), 4.76, 1.12, 2, 0.363, 1.22, 2.66],
+  ['Engineering A', facing(-14.870679, -245.573905, -Math.PI / 4), 10.71, 1.41, 3, 0.503, 1.69, 3.54],
   ['Activity south west', facing(326.76, 305.35), 11.12, 1.29, 6, 0.953, 4.54, 3.782],
   ['Activity south east', facing(349.73, 305.35), 14.33, 1.29, 6, 0.953, 5.98, 3.782],
   ['Haixing stage', facing(176.29, 417.92, -Math.PI / 2), 18, 1.41, 5, 0.783, 5.94, 5.67],
-  ['First canteen, south', facing(129.65, 379.35, -0.005698), 26, 1.5, 5, 0.783, 3.155, 6.24],
-  ['First canteen, west wing', facing(85, 365.90348, Math.PI - 0.007), 10.17, 1.3, 3, 0.503, 2.36, 3.92],
-  ['First canteen, courts', facing(75.625, 330.62, -1.5782), 11, 1.39, 4, 0.643, 3.405, 3.04],
-  ['Second canteen, east', facing(-38.715, 351.61, 1.563385), 8.36, 1.49, 2, 0.363, 5.975, 2.19],
-  ['Second canteen, south', facing(-62.53, 368.495, 1.56355), 8.36, 1.49, 2, 0.363, 5.975, 2.19],
-  ['Third canteen, east', facing(-6.34, -374.13, -0.00982), 9.97, 1.38, 2, 0.363, 5.975, 2.19],
-  ['Third canteen, west', facing(-40.415, -361.33, -0.0104), 10.24, 1.38, 2, 0.363, 5.975, 2.19],
+  ['First canteen, south', facing(129.65404, 379.34981, -0.007), 26, 1.5, 5, 0.783, 3.155, 6.24],
+  ['First canteen, west wing', facing(84.99712, 365.89688, Math.PI - 0.007), 10.17, 1.3, 3, 0.503, 2.36, 3.92],
+  ['First canteen, east', facing(164.85463, 352.24555, Math.PI / 2 - 0.007), 7.31, 1.36, 3, 0.503, 2.38, 2.91],
+  ['First canteen, courts', facing(75.62379, 330.62541, -Math.PI / 2 - 0.007), 11, 1.39, 4, 0.643, 3.405, 3.04],
+  ['Second canteen, east', facing(-37.66, 351.5, Math.PI / 2), 5.11, 1.03, 3, 0.503, 2.81, 1.48],
+  ['Second canteen, arcade', facing(-57.5, 349.4, Math.PI / 2), 8.21, 1.06, 3, 0.503, 4.82, 1.43],
+  ['Second canteen, inner east', facing(-42.22, 349.4, -Math.PI / 2), 7.04, 0.97, 3, 0.503, 2.71, 1.31],
+  ['Second canteen, north', facing(-67.1, 320.12, Math.PI), 6.1, 1.24, 3, 0.503, 1.88, 1.74],
+  ['Second canteen, lower flight', facing(-64.49, 327.69, Math.PI / 2), 12.17, 1.29, 3, 0.503, 2.59, 3.89],
+  ['Third canteen, south', facing(-18.72, -377.65), 14.07, 4.14, 4, 0.543, 10.19, 5.84, -0.017, -0.017],
+  [
+    'Third canteen, west',
+    facing(-35.25, -395.91, -Math.PI / 2),
+    22.77,
+    3.84,
+    4,
+    0.543,
+    10.06,
+    4.27,
+    -0.017,
+    -0.017,
+  ],
+  [
+    'Third canteen, east',
+    facing(9.831656, -385.493836, 2.06781983),
+    10.17,
+    1.24,
+    4,
+    0.543,
+    5.915,
+    1.98,
+    -0.017,
+    -0.017,
+  ],
+  ['Third canteen, shop', facing(-39.04, -362.07), 11.29, 1.64, 4, 0.543, 4.25, 3.625, -0.017, -0.017],
+  [
+    'Third canteen, west kitchen steps',
+    facing(-45.55, -412.316, -Math.PI / 2),
+    10.41,
+    0.898,
+    4,
+    0.543,
+    1.079,
+    1.053,
+    -0.017,
+    -0.017,
+  ],
 ]
 
 function close(a, b, label) {
@@ -115,6 +242,53 @@ function advance(walker, [x, z], top, label) {
   for (let j = 0; j < 14; j++) walker.move(0, 0, 0)
   close(walker.pos.y, 1.68 + top, label + ' height')
 }
+const aboard = facing(-269.61, 505.33)
+// Check both sides of the rising foredeck, including stations near an
+// integer change of height. Traverse the route without a second teleport.
+const deckCircuit = [
+  [-2.96, 0.21, 1.909],
+  [-2.96, 5, 2.049],
+  [-2.86, 8.55, 2.239],
+  [-2.86, 10.33, 2.361],
+  [0, 11.04, 2.409],
+  [0, 14, 3.109],
+  [0, 16.33, 3.329],
+  [0, 18.49, 3.519],
+  [0, 11.04, 2.409],
+  [2.86, 10.33, 2.361],
+  [2.86, 8.55, 2.239],
+  [2.96, 5, 2.049],
+  [2.96, -8, 1.909],
+  [2.91, -14, 1.939],
+  [2.73, -17.3, 1.969],
+  [2.53, -19.45, 2.069],
+  [-2.53, -19.45, 2.069],
+  [-2.93, -14, 1.939],
+  [-2.96, -8, 1.909],
+  [-2.96, 0.21, 1.909],
+]
+function checkPatrolDeck(walker) {
+  const quay = [-275.45, 500.27],
+    turn = [-275.45, 505.54]
+  for (const circuit of [deckCircuit, deckCircuit.toReversed()]) {
+    walk(walker, quay, turn, 1.909, '206 gangway up')
+    walker.north()
+    for (const [x, z, top] of circuit) advance(walker, aboard(x, z), top, '206 deck ' + [x, z])
+    advance(walker, turn, 1.909, 'From the deck to the boarding stair')
+    advance(walker, quay, 0.083, '206 gangway down')
+  }
+  for (const [x, z, top] of [
+    [0, 0, 1.909],
+    [3.56, 0, 1.909],
+    [-3.6, -4, 1.909],
+    [1.09, -11, 1.92],
+    [0, -17.32, 1.97],
+    [1.65, 14.61, 3.167],
+    [0, 20.44, 3.62],
+  ])
+    assert.equal(walker.at(...aboard(x, z), false, top), null, '206 closed space ' + [x, z])
+}
+
 // Descend from the circle, pass below the same path seen from
 // above, then follow either branch without resetting the walker.
 function checkLowerPromenade(walker) {
@@ -160,6 +334,115 @@ function checkArchive(walker) {
   walk(walker, [-83.4, 5.38], [-76.51, 5.38], 0.42, 'Below the gallery')
   assert.equal(walker.at(-65.1, 19.88), null, 'Archive planted wall')
 }
+function checkClassroomDoors(walker) {
+  for (const s of [-1, 1]) {
+    const p = (u, v, y) => [...inCourt(u * s, v), y]
+    for (const d of [-0.229, 0, 0.229]) {
+      const go = (name, ...points) => bothWays(walker, points, 'Classroom ' + s + ' ' + name + ' ' + d)
+      go(
+        'up the switchback and down the stair',
+        p(85.811, -3.366 + d),
+        p(72.484 + d, -3.366 + d),
+        p(72.484 + d, -7.849 + d, 0.296),
+        p(70.748 + d, -7.849 + d, 0.296),
+        p(70.748 + d, -0.094 + d, 0.643),
+        p(85.811, -0.094 + d)
+      )
+      go('fountain lobby', p(4.84, 30.54 + d), p(24.18 + d, 30.54 + d, 0.923), p(24.18 + d, 39.51, 0.923))
+      go('arch', p(16.46 + d, -5.327), p(16.46 + d, -13.812 + d, 0.783), p(16.46 + d, -16.424, 0.783))
+      go('flared stair', p(5.114, -13.808 + d), p(16.46, -13.808 + d, 0.783), p(24.813, -13.808 + d))
+      go(
+        'blue court',
+        p(4.84, 8.25 + d),
+        p(53.353 + d, 8.25 + d),
+        p(53.353 + d, -0.316 + d),
+        p(56.394, -0.316 + d, 0.643)
+      )
+      if (s < 0)
+        go(
+          'behind the stone screen',
+          p(89.218, 20.481 + d),
+          p(79.658 + d, 20.481 + d, 0.503),
+          p(79.658 + d, 25.28, 0.503),
+          p(79.658 + d, 30.079 + d, 0.503),
+          p(89.218, 30.079 + d)
+        )
+    }
+  }
+}
+
+function checkLectureDoors(walker) {
+  // Remain in walking mode for the turn, then come down the flared
+  // north stair. Test the opposite sequence without using map spawns
+  // at either point in the recess.
+  for (const d of [-0.35, 0, 0.35]) {
+    const north = [
+      [97.74 + d, 150.79, 0.083],
+      [97.74 + d, 158.624 + d, 0.513],
+      [108.31 + d, 158.624 + d, 1.063],
+      [108.31 + d, 150.79, 0.083],
+    ]
+    for (const [first, ...rest] of [north, north.toReversed()]) {
+      assert(walker.teleport(first[0], first[1], rest[0][0], rest[0][1]))
+      walker.north()
+      for (const [x, z, y] of rest) advance(walker, [x, z], y, 'Round hall return ' + [x, z])
+    }
+    for (const u of [5.164, 8.36, 10.98, 13.68]) {
+      const a = atFirstWing(u + d, -21.09),
+        b = atFirstWing(u + d, -11.566)
+      walk(walker, a, b, 1.623, 'Flight below the gallery')
+      walk(walker, b, a, 0.083, 'Descend below the gallery')
+    }
+  }
+}
+
+function checkSeminarDoors(walker) {
+  for (const t of [-0.337, 0, 0.337]) {
+    const p = (x, z, y) => [...atPond(x, z), y]
+    bothWays(
+      walker,
+      [
+        p(-3.416 + t, 34.371),
+        p(-3.416 + t, 24.937 + t),
+        p(4.485 + t, 24.937 + t, 0.573),
+        p(4.485 + t, 23.209 + t, 0.573),
+        p(-8.075, 23.209 + t, 1.063),
+      ],
+      'Switchback beside the water'
+    )
+    bothWays(
+      walker,
+      [
+        p(55.962, 22.938 + t),
+        p(49.279, 22.938 + t),
+        p(35.001, 22.938 + t),
+        p(35.001, 25.814 + t),
+        p(31.61, 25.814 + t),
+      ],
+      'Open arch below the classroom'
+    )
+    bothWays(
+      walker,
+      [
+        p(26.146 + t, -49.477),
+        p(26.146 + t, -36.126 + t),
+        p(55.943 + t, -36.126 + t),
+        p(55.943 + t, 2.13 + t),
+        p(38.443, 2.13 + t, 1.063),
+      ],
+      'From the blue court under the gallery'
+    )
+  }
+  for (const [x, z] of [
+    [46.856, -24.457],
+    [29.953, -40.127],
+    [40.357, 29.629],
+    [48.437, 26.117],
+  ]) {
+    assert.equal(walker.at(...atPond(x, z), true), null, 'Second teaching planter or wall ' + [x, z])
+  }
+}
+
 function checkTeachingBridge(walker) {
   for (const side of [-0.42, 0, 0.42]) {
     const west = 16.32 + side,
@@ -170,9 +453,9 @@ function checkTeachingBridge(walker) {
       u = 3.75 + side,
       v = 49.1 + side
     const balcony = 28.69 + side,
-      long = 28.18 + side
+      long = 25.16 + side
     // Up the return stair, across to Building 1, back to Building 2,
-    // then down the straight double flight to the quayside.
+    // then down the two aligned flights and the short turn to the quay.
     const route = [
       [west, 71, 0.083],
       [west, 52.38 + side, 0.66],
@@ -181,18 +464,18 @@ function checkTeachingBridge(walker) {
       [corner, v],
       [corner, south],
       [u, south],
-      [u, 84.23],
+      [u, 85.018],
       [u, south],
       [corner, south],
       [corner, v],
       [east, v],
       [east, balcony],
       [31.63, balcony],
-      [34.26, balcony],
-      [34.26, long],
-      [39.49, long, 2.7165],
-      [48.46, long, 0.083],
-      [48.46, 33.18, 0.083],
+      [34.43 + side, balcony],
+      [34.43 + side, long],
+      [40.93, long, turnLevels[2]],
+      [45.86 + side, long, turnLevels[1]],
+      [45.86 + side, 33.18, 0.083],
     ]
     for (const [a, ...steps] of [route, route.toReversed()]) {
       assert(walker.teleport(...atPond(...a), ...atPond(...steps[0])))
@@ -221,11 +504,15 @@ function checkTeachingBridge(walker) {
     walk(walker, to, from, 0.083, 'Return from the island')
   }
   walk(walker, atPond(29, 33.25), atPond(9, 33.25), 0.083, 'Under the gallery')
-  for (const x of [23.08, 31.61]) walk(walker, atPond(x, 35), atPond(x, 29.16), 0.083, 'Ground-floor glass door')
+  for (const x of [16.87, 23.08, 31.61])
+    walk(walker, atPond(x, 35), atPond(x, 25.327), 0.083, 'Ground-floor glass door')
   // The rail must also hold above dry ground, where dropping back to
   // ground level would otherwise look like an ordinary valid move.
-  assert(walker.teleport(...atPond(48, 28.54), ...atPond(20, 28.54)))
+  assert(walker.teleport(...atPond(45.86, 33.18), ...atPond(45.86, 25.16)))
   walker.north()
+  advance(walker, atPond(45.86, 25.16), turnLevels[1], 'Quayside turn')
+  advance(walker, atPond(34.43, 25.16), 5.35, 'Upper turn')
+  advance(walker, atPond(34.43, 28.54), 5.35, 'By the glass doors')
   advance(walker, atPond(20.2, 28.54), 5.35, 'Second floor')
   advance(walker, atPond(20.2, 33.25), 5.35, 'Above the quay')
   walker.move(1, 1, 5)
@@ -603,10 +890,682 @@ function checkCentre(walker) {
   for (const x of [334, 339.7, 357.43]) assert.equal(walker.at(x, 310.34), null, 'South planter ' + x)
 }
 
+function checkSouthPark(walker) {
+  const towardLake = facing(...fan.center, fan.yaw)
+  const crossing = (u, v) => sitePoint(ford, u, v)
+  // No teleport once the visitor leaves the dry end of a flight.
+  for (const u of [-1.06, -0.6, 0, 0.6, 1.06]) {
+    const a = crossing(u, -ford.apron - 0.24),
+      b = crossing(u, ford.apron + 0.24)
+    walk(walker, a, b, 0.083, 'Ford to west walk')
+    walk(walker, b, a, 0.083, 'Ford to rain garden')
+    for (const v of [-2.66, -1.56, 0, 1.56, 2.66]) close(walker.at(...crossing(u, v)), -0.751, 'Stone bearing')
+  }
+  for (const side of [-1, 1]) {
+    assert.equal(walker.at(...crossing(side * 1.84, 0)), null, 'Water beside the stones')
+    assert.equal(walker.at(...roundWalk(side < 0 ? 53.42 : 58.11, -2.51)), null, 'Rail on running loop bridge')
+  }
+  for (const u of [-6.4, 0, 6.4]) {
+    const a = towardLake(u, 9.12),
+      b = towardLake(u, 16.42)
+    walk(walker, a, b, -0.432, 'Four steps to the lake')
+    walk(walker, b, a, 0.084, 'Crescent back to plaza')
+  }
+  assert.equal(walker.at(...towardLake(0, 18.2)), null, 'Rail at the foot of the crescent')
+  for (const z of [637.68, 638.75, 639.92]) {
+    walk(walker, [-187.92, z], [-205.15, z], -0.211, 'West pond lower landing')
+    walk(walker, [-205.15, z], [-187.92, z], 0.083, 'West pond back to the upper walk')
+  }
+  walk(walker, neckPath[0], neckPath.at(-2), 0.124, 'Small inlet bridge')
+  for (const z of [690.1, 746.24]) {
+    walk(walker, [-43.54, z], [-43.54, 718.91], 0.708, 'Up to the lawn crest')
+    walk(walker, [-43.54, 718.91], [-43.54, z], 0.083, 'Down to the lawn edge')
+  }
+}
+
+// The divider starts just beyond the covered passage. Turn before its
+// end post, follow the two planted courts, step up and come back out.
+const trackCourt = [
+  [456.54, 454.14, [-201.17, -171.28]],
+  [475.32, 479.11, [-200.54, -173.22]],
+]
+function checkTrackCourt(walker) {
+  // Neither door on the four-rise exterior landing should give
+  // access to the inside of the residential compound.
+  for (const x of [-215.06, -210.52]) {
+    bothWays(
+      walker,
+      [
+        [x, 434.8, 0.643],
+        [x, 433.96, 0.643],
+        [x, 433.64, 0.503],
+        [x, 433.26, 0.363],
+        [x, 432.87, 0.223],
+        [x, 429.04],
+        ...trackTurn.slice(1),
+        ...boatPath.slice(1),
+      ],
+      'North block exterior to boathouse walk'
+    )
+    assert.equal(walker.at(x, 436.48), null, 'External doors are shut')
+  }
+  bothWays(
+    walker,
+    [
+      [-227.31, 415.75],
+      [-222.09, 415.75],
+      [-221.83, 417.91],
+      [-160.56, 417.91],
+      [-160.56, 429.09],
+      [-212.79, 429.15],
+      [-212.79, 434.8, 0.643],
+    ],
+    'West field to north block'
+  )
+  bothWays(
+    walker,
+    [
+      [-143.23, 441.61],
+      [-153.03, 441.61],
+      [-153.03, 437.93, -0.217],
+      [-153.03, 434.27, -0.517],
+      [-156.14, 434.27, -0.647],
+      [-157.29, 434.27, -0.517 - (0.26 * 3.03) / 3.76],
+    ],
+    'North block east return'
+  )
+  for (const [x, z] of [
+    [-158.02, 434.27],
+    [-153.03, 433.06],
+    [-154.26, 437.27],
+    [-151.8, 437.27],
+    [-150.32, 442.84],
+  ])
+    assert.equal(walker.at(x, z), null, 'North block return wall ' + [x, z])
+  const gate = [-143.15, 465.94],
+    junction = [-169.46, 465.94]
+  for (const [lane, door, units] of trackCourt) {
+    for (const x of units) {
+      const label = 'Compound 16 at ' + [x, door]
+      walk(walker, gate, junction, 0.083, label + ' passage')
+      walker.north()
+      const turns = [
+        [junction[0], lane],
+        [x, lane],
+      ]
+      for (const p of turns) advance(walker, p, 0.083, label)
+      advance(walker, [x, door], 0.188, label + ' stone sill')
+      for (const p of [...turns.toReversed(), junction, gate]) advance(walker, p, 0.083, label + ' return')
+    }
+  }
+}
+function bothWays(walker, route, label) {
+  for (const path of [route, route.toReversed()]) {
+    const [[a, b, initial = 0.083], ...steps] = path
+    assert(walker.teleport(a, b, a, b - 1), label + ' start')
+    close(walker.pos.y, initial + 1.68, label + ' start height')
+    walker.north()
+    for (const [i, [x, z, h = 0.083]] of steps.entries()) advance(walker, [x, z], h, label + ' at ' + i)
+  }
+}
+// Continue past the rail extensions to the short stone path and to
+// the west doors. A test starting at the foot of each stair by itself
+// would miss a blocked kerb or a gap at the head of the flight.
+function checkYuan(walker) {
+  const turn = [-46, 121.26]
+  bothWays(
+    walker,
+    [
+      [-46, 68.68],
+      [-46, 76.1, 0.082],
+      [-46, 98.45, 3.32],
+      turn,
+      [-46, 165.83],
+      [-42.56, 165.84],
+      [-34, 166.04],
+      [-30.14, 166.12, 0.683],
+    ],
+    'Yuanyue bridge to Suyou'
+  )
+  bothWays(
+    walker,
+    [
+      ...southBank.slice(-6, -1),
+      [-51.85625, 121.26, 0.071],
+      [-49.36875, 121.26, 0.086],
+      turn,
+      [-46, 181.65],
+      [-46, 189.57],
+    ],
+    'Ming Lake path to lab fork'
+  )
+  for (const x of [-48.53, -43.47])
+    bothWays(
+      walker,
+      [
+        [x, 76.1, 0.082],
+        [x, 98.45, 3.32],
+        [x, 119.23],
+      ],
+      'Yuanyue side ramp ' + x
+    )
+}
+function checkCanal(walker) {
+  // Continue from the round forecourt past the viewing bay, across
+  // the stone bridge and out to the west kerb of Lingyun Road.
+  for (const t of [0.25, 0.5, 0.75]) {
+    const run = timberRun.map(({ left, right, top }) => [...mix2(left, right, t), top])
+    if (t === 0.5)
+      run.splice(
+        19,
+        0,
+        [-233.3, 572.1, jettyLevel],
+        [-238.1, 572.1, jettyLevel],
+        [-233.3, 572.1, jettyLevel],
+        run[18]
+      )
+    bothWays(
+      walker,
+      [
+        [-245.01, 533.54],
+        ...run,
+        [-230.36, 589.66],
+        [-218.04, 594.64],
+        [-209.97, 591.82],
+        ...[-7, 0, 7].map((u) => [...atBridge(u, 2.9 * (t - 0.5)), 0.105]),
+        [-160.09, 585.45],
+        [-149.57, 581.88],
+        [-141.51, 581.94],
+      ],
+      'Canal walk ' + t
+    )
+  }
+  for (const p of [
+    [weir.x, weir.z],
+    [-235, 565],
+    [-225.8, 564],
+    [-211, 580],
+    [-190, 588],
+    [-183.3, 598.5],
+  ])
+    assert.equal(walker.at(...p), null, 'Walk into water ' + p)
+  for (const i of [6, 9, 12, 15, 22, 25])
+    for (const edge of ['left', 'right']) assert.equal(walker.at(...timberRun[i][edge]), null, 'Timber rail ' + i)
+}
+function checkFlagSteps(walker) {
+  const { x, z } = westFlag
+  const at = (dz) => [x, z + dz]
+  bothWays(
+    walker,
+    [
+      [...at(3.58), 0.083],
+      [...at(1.06), 0.675],
+    ],
+    'West flag front steps'
+  )
+  // Stop on a riser. Even with no subsequent movement the camera
+  // must approach, then stop at, the final standing eye level.
+  assert(walker.teleport(...at(2.8), ...at(2.7)))
+  walker.move(0, 1, 0.1)
+  const eye = 0.24 + 1.68
+  assert(walker.pos.y < eye)
+  for (let i = 0; i < 20; i++) walker.settle(1 / 60)
+  close(walker.pos.y, eye, 'Eye at rest on a single step')
+  assert.equal(walker.settle(1 / 60), false)
+  // The rear edge is a continuous 59 cm retaining face.
+  for (const [a, b] of [
+    [-2.41, -1.42],
+    [-1.45, -2.48],
+  ]) {
+    assert(walker.teleport(...at(a), ...at(b)))
+    const y = walker.pos.y
+    walker.move(0, 1, Math.abs(a - b))
+    close(walker.pos.y, y, 'Step through the rear of the platform')
+    assert((walker.pos.z - z + 1.75) * (a + 1.75) > 0)
+  }
+}
+function checkBanyueCourt(walker) {
+  // The central line and two outer passages all end on the same
+  // annulus. In particular there is no last drop at the flower bed.
+  for (const angle of [-0.627, 0, 0.627]) {
+    const road = [
+      [18.77, 0.101],
+      [16.34, 0.18],
+      [15.914, 0.259],
+      [15.42, 0.338],
+      [9.01, 0.338],
+      [7.67, 0.338],
+    ]
+    bothWays(
+      walker,
+      road.map(([r, h]) => [...atJing(r * Math.sin(angle), -r * Math.cos(angle)), h]),
+      'Banyue radial steps ' + angle
+    )
+  }
+  for (const side of [-1, 1]) {
+    const route = [
+      [33.91, 0.083 + (1.152 * 0.12) / 11.79],
+      [28.135, 0.659],
+      [22.17, 1.235],
+      [19.86, 1.235],
+    ]
+    bothWays(
+      walker,
+      route.map(([v, h]) => [...atJing(4.77 * side, v), h]),
+      'Banyue side ramp ' + side
+    )
+  }
+}
+function checkStation(walker) {
+  const gate = (u, v) => sitePoint(thirdGate, u, v)
+  const footway = [
+    gate(-4.61, 4.87),
+    gate(-4.71, 17.12),
+    gate(-6.63, 20.99),
+    gate(-10.63, 21.48),
+    ...officeWalk,
+    ...[
+      [-52.99, 59.5],
+      [-52.5, 51.46],
+      [-49.15, 46.23],
+      [-45.01, 43.08],
+      [-39.21, 41.05],
+      [-27.01, 40.24],
+      [-27.01, 18.07],
+    ].map((p) => atShuihua(...p)),
+  ]
+  for (const v of [5.85, 18.15])
+    bothWays(
+      walker,
+      [
+        ...footway,
+        atShuihua(-26.53, v),
+        atShuihua(-24.41, v),
+        [...atShuihua(-21.51, v), 0.213],
+        [...atShuihua(-18.74, v), 0.343],
+        [...atShuihua(19.88, v), 0.343],
+      ],
+      'Gate 3 to platform ' + v
+    )
+  assert.equal(walker.at(...atShuihua(4, 12)), null, 'Walk through station planting')
+}
+function checkMarineCorner(walker) {
+  const at = facing(24.135, -118.12, Math.atan2(10.48, 10.47))
+  for (const sign of [-1, 1]) {
+    for (const v of [-1.97, -1.53, -1.09]) {
+      const step = (u, v, y = 0.083) => [...at(u * sign, v), y]
+      const run = [step(5.29, 4.1), step(5.29, v)]
+      for (let i = 0; i < 8; i++) run.push(step(1.41 + (7.5 - i) * 0.333, v, 0.083 + (i + 1) * 0.14))
+      run.push(step(1.17, v, 1.343), step(0, v, 1.343))
+      bothWays(walker, run, 'Marine corner ' + [sign, v])
+    }
+    for (let u = 0; u < 4.11; u += 0.33) assert.equal(walker.at(...at(u * sign, -0.21)), null, 'Marine stair wall')
+  }
+}
+function checkInformationRamp(walker) {
+  const point = (u, v, y) => [...itDoor(u, v), y]
+  for (const s of [-0.315, 0, 0.315]) {
+    bothWays(
+      walker,
+      [
+        point(4.54 + s, 7.38),
+        point(4.54 + s, 3.13 + s),
+        point(7.615, 3.13 + s, 0.249),
+        point(10.77 + s, 3.13 + s, 0.415),
+        point(10.77 + s, 1.42 + s, 0.415),
+        point(6.7275, 1.42 + s, 0.599),
+        point(2.04, 1.42 + s, 0.783),
+        point(0, 1.42 + s, 0.783),
+      ],
+      'Tower ramp ' + s
+    )
+  }
+  for (let u = 3.91; u < 9.85; u += 0.134) {
+    assert.equal(walker.at(...itDoor(u, 2.275)), null, 'Walk through central ramp rail')
+    assert.equal(walker.at(...itDoor(u, 0.619)), null, 'Walk through upper ramp rail')
+    if (u > 5.39) assert.equal(walker.at(...itDoor(u, 3.931)), null, 'Walk through lower ramp rail')
+  }
+}
+function checkThirdHall(walker) {
+  bothWays(
+    walker,
+    [
+      [-0.23, -372.745, -0.017],
+      [-5.03, -372.745, 0.263],
+      [-10.14, -372.745, 0.543],
+      [-10.14, -375.65, 0.543],
+      [-0.62, -375.65, 2.943],
+      [7.24, -375.65, 5.343],
+      [7.24, -376.85, 5.343],
+    ],
+    'South side ramp to the upper door'
+  )
+  bothWays(
+    walker,
+    [
+      [-44.12, -356.14, -0.017],
+      [-44.12, -357.58, -0.017],
+      [-46.37, -357.58, 0.093],
+      [-48.67, -357.58, 0.203],
+      [-48.67, -359.31, 0.203],
+      [-45.55, -359.31, 0.373],
+      [-42.1, -359.31, 0.543],
+      [-39.04, -359.31, 0.543],
+      [-39.04, -360.54, 0.543],
+    ],
+    'Shop switchback'
+  )
+  bothWays(
+    walker,
+    [
+      [-32.123, -435.71, -0.017],
+      [-32.123, -429.91, 0.263],
+      [-32.123, -423.13, 0.543],
+    ],
+    'North delivery ramp'
+  )
+  for (const [x, z] of [
+    [-45.57, -358.445],
+    [0.1, -373.68],
+    [6.39, -373.68],
+    [-5, -371.88],
+  ])
+    assert.equal(walker.at(x, z), null, 'Third canteen rail ' + [x, z])
+}
+function checkFirstCourt(walker) {
+  const at = facing(109.07, 349.855, -0.007)
+  const route = (name, stops) =>
+    bothWays(
+      walker,
+      stops.map(([u, v, y]) => [...at(u, v), y]),
+      name
+    )
+  // Follow the back of the long lawn to both doors. At this point
+  // the north bed used to span the whole approach to the recessed bay.
+  close(walker.at(93.1, 343.5), 0.643, 'North aisle behind the long lawn')
+  for (const side of [-1, 0, 1]) {
+    const z = 9.66 + 0.397 * side
+    route('First hall ramp', [
+      [-22.75, z],
+      [-18.955, z],
+      [-15.455, z, 0.363],
+      [-11.955, z, 0.643],
+      [-11.14, z, 0.643],
+      [-11.14, 1.97, 0.643],
+      [-2.79, 1.97, 0.643],
+    ])
+    for (const end of [-17.56, -10.86]) {
+      const v = -7.38 + 0.72 * side
+      route('First hall north recess', [
+        [-24.71, v],
+        [end, v, 0.643],
+        [end, -9.17, 0.643],
+      ])
+    }
+    const lower = 10.96 + 0.34 * side
+    route('Through the first hall undercroft', [
+      [-9.56, lower],
+      [2.41, lower],
+      [2.41, 9.91],
+    ])
+    // Map entry defaults to the lower level, so take the stairs once
+    // and reverse on the upper landing without a second teleport.
+    const upper = 14.19 + 0.69 * side
+    const start = at(-23.96, upper)
+    const stops = [
+      [-7.97, upper, 4.643],
+      [-2.66, upper, 4.643],
+      [-2.66, lower, 4.643],
+      [2.41, lower, 4.643],
+      [2.41, 9.91, 4.643],
+    ]
+    assert(walker.teleport(...start, ...at(-6, upper)))
+    walker.north()
+    for (const [u, v, y] of [...stops, ...stops.slice(0, -1).reverse(), [-23.96, upper, 0.503]])
+      advance(walker, at(u, v), y, 'First hall upper return ' + [u, v])
+    for (const x of [-2.66, 0.85, 2.41]) {
+      close(walker.at(...at(x, lower)), 0.083, 'Walk under the balcony')
+      close(walker.at(...at(x, lower), false, 4.643), 4.643, 'Walk over the balcony')
+    }
+  }
+  for (const p of [
+    [-14.21, -9.42],
+    [-15.89, 11.52],
+    [-5.44, 11.93],
+    [-4.41, 15.68],
+    [-0.36, 9.21],
+  ])
+    assert.equal(walker.at(...at(...p)), null, 'West court pier or bed ' + p)
+}
+// Use independent stations along the graded apron. Keep the eastern
+// break in the profile as well as the bottom and top of both ramps.
+function lifeProfiles(probe) {
+  // From the bike stands past the foot of the steps to the ramp.
+  // Include the flat ends so a tiny gap at either return fails here.
+  // The rails sit 0.88 m from the axis. The walker reserves 0.42 m.
+  for (const d of [-0.45, 0, 0.45]) {
+    for (let j = 0; j < 48; j++) probe([-354.68 + d, 78.24 + 0.2 * j], 0.083, 'E walk')
+    for (let j = -8; j <= 61; j++) {
+      const x = -351.97 + 0.1 * j
+      probe([x, 89.455 + d], 0.503 - 0.42 * Math.min(1, Math.max(0, j / 53)), 'E return')
+    }
+  }
+  for (let j = 0; j <= 95; j++) {
+    const x = -275.13 - (21 * j) / 95
+    for (const z of [48.15, 52.54, 56.93]) probe([x, z], 0.083 + (0.12 * j) / 95, 'C/D forecourt')
+  }
+  for (const side of [-1, 1]) {
+    const z = 52.54 + side * 8.723
+    for (let j = -8; j <= 69; j++) {
+      const t = j / 60
+      for (const dz of [-0.416, 0, 0.416])
+        probe([-298.97 - 5.25 * t, z + dz], 0.203 + 0.42 * Math.max(0, Math.min(1, t)), 'C/D ramp')
+    }
+    const end = side < 0 ? 41.03 : 65.39
+    for (let j = 0; j <= 32; j++) probe([-305.38, 52.54 + ((end - 52.54) * j) / 32], 0.623, 'C/D return')
+  }
+}
+
+function checkLifePortico(walker) {
+  for (const d of [-0.47, 0.47])
+    for (const x of [-351.7, -349.32, -346.8]) assert.equal(walker.at(x, 89.455 + d), null, 'E ramp handrail')
+  bothWays(
+    walker,
+    [
+      [-354.68, 75.33],
+      [-354.68, 85.95],
+      [-350.09, 85.95],
+      [-350.09, 87.54],
+      [-345.87, 87.54],
+      [-345.87, 89.455],
+      [-349.32, 89.455, 0.293],
+      [-354.68, 89.455, 0.503],
+      [-354.68, 90.29, 0.503],
+    ],
+    'E from street to door via ramp'
+  )
+  lifeProfiles(([x, z], h, name) => close(walker.at(x, z), h, name + ' at ' + [x, z]))
+  for (const side of [-1, 1]) {
+    const z = 52.54 + side * 8.723
+    for (const k of [7.643, 9.618])
+      for (const x of [-303.421, -301.582, -299.722])
+        assert.equal(walker.at(x, 52.54 + side * k), null, 'C/D ramp rail')
+    const path = [
+      [-275.13, 52.54, 0.083],
+      [-297.86, 52.54, 0.203],
+      [-297.86, z, 0.203],
+      [-301.595, z, 0.413],
+      [-305.38, z, 0.623],
+      [-305.38, side < 0 ? 41.03 : 65.39, 0.623],
+      [-305.38, 52.54, 0.623],
+    ]
+    assert(walker.teleport(...path[0].slice(0, 2), ...path[1].slice(0, 2)))
+    walker.north()
+    for (const p of [...path.slice(1), ...path.slice(0, -1).reverse()])
+      advance(walker, p, p[2], 'C/D entry circuit')
+  }
+}
+function checkFoodYard(walker) {
+  // Travel out of the low vehicle yard on either side of the same
+  // planter. End at the glass doors inside the east arch.
+  for (const x of [-59.24, -50.67])
+    for (const side of [-0.73, 0, 0.73]) {
+      const u = x + side
+      const steps = Array.from({ length: 7 }, (_, i) => [u, -213.86 + 0.44 * i, -0.337 + 0.14 * i])
+      bothWays(
+        walker,
+        [
+          [u, -217.37, -0.477],
+          [u, -214.19, -0.477],
+          ...steps,
+          [u, -210.89, 0.643],
+          [u, -205.26, 0.643],
+          [-60.45, -205.26, 0.643],
+          [-61.29, -205.26, 0.923],
+          [-65.27, -205.26, 0.923],
+        ],
+        'Food yard ' + [x, side]
+      )
+    }
+  // The two long returns reach ordinary street level independently.
+  bothWays(
+    walker,
+    [
+      [-50.34, -187.77],
+      [-50.34, -192.69],
+      [-50.34, -196.405, 0.363],
+      [-50.34, -200.12, 0.643],
+      [-50.34, -205.26, 0.643],
+      [-49.08, -205.26, 0.643],
+      [-45.26, -205.26, 0.363],
+      [-41.44, -205.45],
+      [-40.15, -205.92],
+      [-36.27, -208.95],
+    ],
+    'Food A to the garden'
+  )
+  for (const p of [
+    [-43.23, -209.03],
+    [-54.79, -211.96],
+    [-78.38, -225.63],
+    [-43.56, -194.64],
+  ])
+    assert.equal(walker.at(...p), null, 'Walked through a Food Science planter ' + p)
+}
+
 export function checkEntrances(walker, layout) {
+  checkFoodYard(walker)
+  checkLifePortico(walker)
+  for (const [label, ...samples] of shopEntrances(layout)) {
+    for (const [x, z, h] of samples) close(walker.at(x, z), h, label)
+    const a = samples[0],
+      b = samples.at(-1)
+    walk(walker, a.slice(0, 2), b.slice(0, 2), b[2], label)
+    walk(walker, b.slice(0, 2), a.slice(0, 2), a[2], label)
+  }
+  for (const side of [-0.211, 0, 0.211]) {
+    bothWays(walker, trainingCircuit(side), 'Training ramp ' + side)
+    bothWays(walker, fourteenCircuit(side), 'Court 15 ramp ' + side)
+    bothWays(walker, twelveCircuit(side), 'Court 12 ramp ' + side)
+  }
+  for (const side of [-0.42, 0, 0.42]) {
+    const a = -449.66 + side,
+      b = -451.36 + side
+    bothWays(
+      walker,
+      [
+        [-143.46, b],
+        [-125.06, b],
+        [-120.69, a],
+        [-116.18, a],
+        [-114.01, a, 0.803],
+        [-101.85, a, 0.803],
+        [-99.83, a],
+        [-96.91, a],
+        [-93.59, b],
+        [-77.12, b],
+      ],
+      'B014 cross aisle ' + side
+    )
+    for (const x of [-130.415, -90.235]) {
+      const u = x + side
+      bothWays(
+        walker,
+        [
+          [u, b],
+          [u, -448.51, 0.803],
+          [u, -448.24, 0.904],
+        ],
+        'B014 outer door ' + u
+      )
+    }
+  }
+  for (const [label, ...path] of graduateRoutes()) bothWays(walker, path, label)
+  for (const [label, ...path] of aquaticRoutes()) bothWays(walker, path, label)
+  for (const [label, ...path] of kitchenRoutes()) bothWays(walker, path, label)
+  for (const [label, ...path] of librarySlopes()) bothWays(walker, path, label)
+  for (const [label, ...path] of bendRoutes()) bothWays(walker, path, label)
+  for (const [label, ...path] of informationRoutes()) bothWays(walker, path, label)
+  for (const [label, ...path] of newCourtRoutes(layout)) bothWays(walker, path, label)
+  for (const side of [-0.58, 0, 0.58]) bothWays(walker, fourteenDescent(side), 'B014 east stair ' + side)
+  checkFirstCourt(walker)
+  for (const ramp of residenceRamps(layout))
+    for (const side of [-0.25, 0, 0.25])
+      bothWays(walker, residenceCircuit(ramp, side), 'Dorm ramp ' + ramp.slice(0, 2) + ' ' + side)
+  for (const x of [-54.03, -45.56])
+    for (const z of [343.46, 351.5, 359.54]) assert.equal(walker.at(x, z), null, 'Arcade pier ' + [x, z])
+  bothWays(
+    walker,
+    [
+      [-49.8, 327.69],
+      [-62.545, 327.69, 0.503],
+      [-62.545, 335.32, 2.933],
+      [-62.545, 341.66, 5.363],
+    ],
+    'Second canteen upper door'
+  )
+  bothWays(
+    walker,
+    [
+      [-56.45, 349.4, 0.503],
+      [-49.8, 349.4],
+      [-43.24, 349.4, 0.503],
+    ],
+    'Between the arcade doors'
+  )
+
+  checkCanal(walker)
+  checkYuan(walker)
+  checkFlagSteps(walker)
+  checkBanyueCourt(walker)
+  checkStation(walker)
+  checkThirdHall(walker)
+  checkInformationRamp(walker)
+  checkMarineCorner(walker)
+  checkTrackCourt(walker)
+  for (const site of collectionSites) {
+    const at = (u, v, y) => [...sitePoint(site, u, v), y]
+    const d = site.depth / 2
+    bothWays(
+      walker,
+      [
+        at(0, d + 1.39, 0.083),
+        at(0, d + 0.405, 0.113),
+        at(0, 0.27, 0.143),
+        at(5.43, 0.27, 0.143),
+        at(-5.43, 0.27, 0.143),
+      ],
+      site.name + ' collection point'
+    )
+  }
   checkStand(walker)
   checkTeachingBridge(walker)
+  checkLectureDoors(walker)
+  checkClassroomDoors(walker)
+  checkSeminarDoors(walker)
   checkLowerPromenade(walker)
+  checkPatrolDeck(walker)
+  checkSouthPark(walker)
   checkArchive(walker)
   // Distinguish the recesses from the outer wall, both before
   // and after loading the cut through the detailed mesh.
@@ -645,12 +1604,12 @@ export function checkEntrances(walker, layout) {
     [2.51, 41.61],
   ])
     assert.equal(walker.at(x, z), null, 'Portico column ' + [x, z])
-  for (const u of [1.5, 12.64]) assert.equal(walker.at(...atCivic(u, 5.3)), null, 'Office courtyard bed')
-  walk(walker, atCivic(17.73, 10.92), atCivic(6.88, 10.92), 0.363, 'Across the shared landing')
-  walk(walker, atCivic(6.88, 17.48), atCivic(13.91, 17.48), 0.363, 'Office side door')
+  for (const u of [6.42, 12.64, 27.21]) assert.equal(walker.at(...atCivic(u, 5.3)), null, 'Office courtyard bed')
+  walk(walker, atCivic(17.35, 11.24), atCivic(0.95, 11.24), 0.503, 'Across the shared landing')
+  walk(walker, atCivic(9.99, 17.63), atCivic(12.31, 17.63), 0.923, 'Office side door')
   // Enter from the avenue on either side of each courtyard planting.
   for (const [x, z, a, b, offset] of [
-    [-151.66, -144.61, -139.6, -157.12, 4.35],
+    [-150.32, -142.42, -139.6, -155.88, 4.873],
     [-31.54, -142.28, -39.56, -27.11, 4.15],
   ]) {
     assert.equal(walker.at(x, z), null, 'Planted island')
@@ -700,13 +1659,14 @@ export function checkEntrances(walker, layout) {
     walk(walker, at(0, outer), at(0, inner), top, name)
     walk(walker, at(0, inner), at(0, outer), approach, name)
   }
-  // The two exterior stairs turn onto a short gallery at the top.
+  // Check the exterior stairs all the way up to the gallery.
   // The first canteen's main landing also has a separate side return.
   for (const [name, from, to, n, top, base = 0.083, clearance = 0.71] of [
     ['West entrance', [84.5, 349.85], [107.27, 349.85], 4, 0.643],
     ['Side return', [100.15, 360.59], [100.15, 354.32], 4, 0.643],
     ['West gallery', [85, 364], [101.13, 364], 28, 4.643, 0.503],
-    ['North gallery', [-60.55, 340], [-60.55, 325.16], 28, 4.643],
+    ['North gallery', [-62.545, 327.69], [-62.545, 341.66], 30, 5.363, 0.503],
+    ['Third canteen upper floor', [-9.37, -375.65], [7.24, -375.65], 30, 5.343, 0.543],
     ['Boarding stair', [-275.45, 500.27], [-275.45, 505.54], 11, 1.909, 0.083, 0.36],
   ]) {
     const [dx, dz] = to.map((v, i) => v - from[i])
@@ -731,7 +1691,7 @@ export function checkEntrances(walker, layout) {
     const z = 505.54 + delta
     walk(walker, [-275.45, z], [-273.76, z], 1.909, 'Turn onto the boarding platform')
     walk(walker, [-273.76, z], [-275.45, z], 1.909, 'Return to the quay stairs')
-    assert.equal(walker.at(-273.05, z), null, 'Stop at the vessel')
+    assert.equal(walker.at(-273.05, z), null, 'Water level cannot reach the raised deck')
     const theta = delta * 0.23
     const aisle = (r) => [340.3 + r * Math.cos(theta), -130.6 + r * Math.sin(theta)]
     walk(walker, aisle(42), aisle(31.94), 1.323, 'Theatre fan up')
@@ -744,8 +1704,10 @@ export function checkEntrances(walker, layout) {
     [-276.32, 502.15],
     [-275.55, 506.54],
     [100, 362.18],
-    [-58.7, 326],
-    [93.1, 343.5],
+    [-60.6, 336],
+    [93.1, 344.83],
+    [90.79, 344.84],
+    [95.75, 344.84],
     [93.1, 356.13],
     [176.29, 417.92],
   ])
@@ -758,13 +1720,10 @@ export function checkEntrances(walker, layout) {
   checkCentre(walker)
   sections += 2
   for (const [name, at, side, start, front, run, count, top, base = 0.083] of [
-    ['Life sciences', life, -1, 6.09, 6.57, 4.5, 1, 0.443],
-    ['Nutrition', nutrition, -1, 2.79, 3.37, 4.5, 1, 0.443],
-    ['First', north, 1, 5.31, 3.84, 5.3, 2, 0.923],
+    ['Nutrition', nutrition, -1, 2.71, 2.84, 5.3, 1, 0.503],
     ['Suyou', suyou, -1, 3.25, 3.02, 7.5, 1, 0.683],
     ['Marine west', facing(-14.28, -140.28, -Math.PI / 2), -1, 5.31, 9.92, 4.5, 1, 0.443],
-    ['IT', facing(205.639237, -268.454269, -0.293), 1, 3.21, 3.86, 8.8, 1, 0.783],
-    ['Fifth west', facing(111.204532, -268.407051, 0.294), 1, 3.185, 3.5, 3.5, 1, 0.363],
+    ['Fifth west', westFive, 1, 3.45, 3.41, 3.5, 1, 0.363],
     ['Garden', gardenNorth, -1, 1.905, 2.27, 8.9, 1, 0.793],
   ]) {
     sections += count
@@ -780,19 +1739,34 @@ export function checkEntrances(walker, layout) {
     walk(walker, p(length + 0.44), p(-0.65), top, name + ' ramp uphill')
     walk(walker, p(-0.65), p(length + 0.44), base, name + ' ramp downhill')
   }
+  sections += 2 // Longitudinal ramps at the C/D portico.
   checkGym(walker)
   checkPool(walker)
   sections += 3
-  const ramp = padApproach(8.47)
+  const ramp = padApproach(6.32)
   sections++
   for (const [r, top] of [
-    [5.01, 0.358],
-    [4.7, 0.272],
-    [4.33, 0.186],
-    [3.9, 0.083],
+    [4.69, -0.534],
+    [4.311, -0.66],
+    [3.941, -0.786],
+    [3.47, -0.912],
   ]) {
     close(walker.at(...padApproach(r)), top, 'Ming landing')
     walk(walker, ramp, padApproach(r), top, 'Round stone steps')
+  }
+  for (const side of [-0.38, 0, 0.38]) {
+    bothWays(
+      walker,
+      [
+        [0, -0.247],
+        [2.646, -0.247],
+        [3.713, -0.392],
+        [4.34, -0.537],
+        [4.95, -0.682],
+        [9.62, -0.682],
+      ].map(([u, h]) => [...pierAt(u, side), h]),
+      'Weather pier'
+    )
   }
   // Start on the path by the parked cars. Turn in at the break in
   // the hedge, pass the side doors and circle onto the main landing.
@@ -832,8 +1806,56 @@ export function checkEntrances(walker, layout) {
   sections++
   walk(walker, [105.75, -88.93], [129.53, -111.62], 0.104, 'Banyue incline')
   walk(walker, [129.53, -111.62], [105.75, -88.93], -0.877, 'Lower boards')
-  // A48–50 and A77–79 are level undercrofts, not stepped rows.
-  assert.equal(layout.treads.filter((row) => row[6]).length, 26 + sections)
+  sections += 2 // Short transitions at the two ends of the ford in checkSouthPark.
+  sections++ // Shuihua Road station ramp, traversed in both directions above.
+  sections += 2 // Administration court, short bicycle ramp and eastern return.
+  sections++ // First dining hall, the ramp alongside the west lawn.
+  sections += 6 // Switchbacks on the north sides of B001 and courts 12 and 15.
+  sections += 2 // The switchback at the Information College entrance.
+  sections += 4 // Third dining hall, two side approaches and the two runs at the shop.
+  sections++ // Ramp in the recess between the two Aquatic Research ranges.
+  sections += 5 // Two library approaches and the three grades under the canopy.
+  sections += 2 // Two runs around the west jamb of the first lecture hall.
+  sections += 2 // Out and back below the second lecture hall.
+  sections += 4 // Two runs at each outer door of the third and fourth lecture halls.
+  sections += 3 // Two Information Engineering door ramps and the garage descent.
+  sections += 9 // Four apartment doors, the services entrance and both sides of the two lodges.
+  // Four rises on the lake side of Engineering B. Climb the side
+  // ramp, turn behind the pier, walk to the doors and use the stairs.
+  sections++
+  for (const u of [-2.27, -1.92, -1.57]) {
+    for (let i = 0; i <= 70; i++)
+      close(walker.at(...atEngineering(u, 62.82 - i / 10)), 0.083 + 0.008 * i, 'Engineering east grade')
+    const route = [
+      [u, 69.37, 0.083],
+      [u, 62.82, 0.083],
+      [u, 59.32, 0.363],
+      [u, 55.82, 0.643],
+      [u, 52.4, 0.643],
+      [2.92, 52.4, 0.643],
+      [2.92, 51.67, 0.643],
+      [2.92, 55.82, 0.643],
+      [2.92, 72.42, 0.083],
+    ]
+    assert(walker.teleport(...atEngineering(...route[0]), ...atEngineering(...route[1])))
+    walker.north()
+    for (const [x, z, y] of [...route.slice(1), ...route.slice(0, -1).reverse()])
+      advance(walker, atEngineering(x, z), y, 'Engineering east entrance')
+  }
+  for (const u of [-1.01, 7.99])
+    for (const v of [15.03, 20.87, 26.71, 32.55])
+      assert.equal(walker.at(...atEngineering(u, v)), null, 'Engineering bridge pier')
+  for (const v of [17.95, 23.79, 29.63]) {
+    const a = atEngineering(-3.61, v),
+      b = atEngineering(v === 23.79 ? 28 : 8.94, v)
+    walk(walker, a, b, 0.083, 'Engineering covered court')
+    walk(walker, b, a, 0.083, 'Engineering return from east drive')
+  }
+  sections += 8 // Four behind the public lab screens, four under the link.
+  sections += descentPanels(layout.treads)
+  checkTenth(walker)
+  // Two level undercroft rows and the short, walled stair at A032.
+  assert.equal(layout.treads.filter((row) => row[6]).length, 25 + sections)
   walk(walker, [107.18, 114.39], [107.18, 123.39], 0.083, 'North path to the garden ramp')
   walk(walker, [107.18, 123.39], [95.45, 123.39], 0.793, 'Turn up to the garden')
   walk(walker, [95.45, 123.39], [95.45, 130.3], 0.793, 'Across the garden landing')
@@ -877,14 +1899,47 @@ function checkArchiveMesh(walker, nodes) {
   }
   close(edge, -73.682, 'Archive landing')
 }
+function checkPatrolMesh(walker, nodes) {
+  const shell = nodes.find((node) => /^中国渔政206 .* · roof$/.test(node.getName())).getMesh()
+  const triangles = []
+  for (const prim of shell.listPrimitives()) {
+    const pos = prim.getAttribute('POSITION'),
+      ids = prim.getIndices()?.getArray()
+    const point = (i) => new Vector3(...pos.getElement(ids?.[i] ?? i, []))
+    for (let i = 0; i < (ids?.length ?? pos.getCount()); i += 3)
+      triangles.push([point(i), point(i + 1), point(i + 2)])
+  }
+  const ray = new Ray(new Vector3(), new Vector3(0, -1, 0)),
+    hit = new Vector3()
+  let previous = 1.909
+  for (let i = 1; i < deckCircuit.length; i++) {
+    const [a, b] = deckCircuit[i - 1],
+      [c, d] = deckCircuit[i]
+    const count = Math.ceil(Math.hypot(c - a, d - b) / 0.19)
+    for (let j = 1; j <= count; j++) {
+      const [x, z] = aboard(a + ((c - a) * j) / count, b + ((d - b) * j) / count)
+      ray.origin.set(x, 5, z)
+      let y = -Infinity
+      for (const [p, q, r] of triangles) if (ray.intersectTriangle(p, q, r, true, hit)) y = Math.max(y, hit.y)
+      previous = walker.at(x, z, false, previous)
+      close(y, previous, '206 exported deck ' + [x, z])
+    }
+  }
+}
 export function checkEntranceMeshes(walker, layout, nodes) {
+  checkPatrolMesh(walker, nodes)
   checkArchiveMesh(walker, nodes)
   const faces = []
   const parts =
-    /^(海洋信息工程大楼|文科大楼|行政楼|海洋科技大楼|综合体育馆|游泳馆|苏友楼|第一教学楼|一二教 · 水院|第[一二三]餐厅|海星广场|明湖 · 圆台|学生活动中心|学术文化中心|食品学院|海洋生物资源与管理学院|水产与生命学院|水产实验楼|水产动物营养与环境研究中心|工程学院|第五教学楼).* · (pavers|stone|paving)$/
+    /^(科教实训基地|气象观测用房|水华路站|第16小区|海洋信息工程大楼|水生生物科研楼|文科大楼|行政楼|海洋科技大楼|综合体育馆|游泳馆|苏友楼|第[一二三四]教学楼|一二教 · 水院|研究生交流与培训中心|第[一二三]餐厅|海星广场|明湖 · 圆台|明湖 · 气象观测场栈台|学生活动中心|学术文化中心|食品学院|海洋生物资源与管理学院|水产与生命学院|水产实验楼|水产动物营养与环境研究中心|工程学院|第五教学楼|公共实验室).* · (pavers|stone|paving)$/
   for (const node of nodes.filter(
     (n) =>
       parts.test(n.getName()) ||
+      n.getName() === '第10小区 · 北侧下沉口 · concrete' ||
+      n.getName() === '明湖 · 气象观测场栈台 · solid' ||
+      /^(?:海洋信息工程大楼|文科大楼) · 车库坡道 · concrete$/.test(n.getName()) ||
+      /^第\d+小区 · (?:(?:宿管楼|院内配套) · )?(pavers|stone|paving)$/.test(n.getName()) ||
+      n.getName() === '海绵城市示范园 · 水湾栈道 · paving' ||
       n.getName() === '图文信息中心 · 北门侧坡 · paving' ||
       n.getName() === '图文西平台 · 上行台阶和侧坡 · pave' ||
       n.getName() === '图文广场 · 错层花坛 · garden' ||
@@ -908,26 +1963,42 @@ export function checkEntranceMeshes(walker, layout, nodes) {
     for (const [a, b, c] of faces) if (ray.intersectTriangle(a, b, c, true, hit)) y = Math.max(y, hit.y)
     close(y, walker.at(x, z), label + ' GLB at ' + [x, z].map((v) => v.toFixed(2)))
   }
-  for (const [name, at, outer, inner] of routes) {
+  for (const x of [-59.24, -50.67]) {
+    for (let i = 0; i < 7; i++) check([x, -213.86 + i * 0.44], 'Food yard steps')
+    check([x, -210.91], 'Food A head of steps')
+  }
+  for (const [, z, units] of trackCourt) {
+    for (const x of units)
+      for (const offset of [-1.16, 0, 1.16]) {
+        close(walker.at(x + offset, z), 0.188, 'Compound 16 landing height')
+        check([x + offset, z], 'Compound 16 landing')
+      }
+  }
+  for (const [name, at, outer, inner, n, , , , base = 0.083] of routes) {
     // Take the midpoint of every level to avoid the crease between
     // risers, where quantised vertices can shift by a fraction of a mm.
     const groups = new Map()
     for (let v = inner; v < outer; v += 0.05) {
       const p = at(0, v),
         y = walker.at(...p)
-      if (y <= 0.083) continue
+      // Thin approach paving carries the usual clearance. Compare
+      // solid treads to their own datum, even below lake level.
+      if (y === null || y <= base + 0.0001) continue
       if (!groups.has(y)) groups.set(y, [])
       groups.get(y).push(p)
     }
+    assert(groups.size >= n, name + ' missing tread heights')
     for (const points of groups.values()) check(points[Math.floor(points.length / 2)], name)
   }
-  for (const [x, z, w, d, yaw, , slope] of layout.treads) {
-    if (!slope || d === 1.085) continue
+  for (const [x, z, w, , yaw, , slope] of layout.treads) {
+    if (!slope) continue
     for (const t of [-0.46, 0, 0.46]) check([x + w * t * Math.cos(yaw), z - w * t * Math.sin(yaw)], 'Ramp')
   }
+  lifeProfiles((p, _, name) => check(p, name))
   gymProfiles((p, _, name) => check(p, name))
   poolProfiles((p, _, name) => check(p, name))
-  for (const r of [5.01, 4.7, 4.33]) check(padApproach(r), 'Curved tread')
+  for (const r of [4.69, 4.311, 3.941]) check(padApproach(r), 'Curved tread')
+  for (const u of [2.646, 3.713, 4.34, 4.95, 9.62]) check(pierAt(u), 'Weather pier landing')
   for (let i = 0; i < 9; i++) check([377.3 - (i + 0.5) * 0.57, -130.6], 'Theatre fan')
   for (const x of [16.74, 24.22, 34.12]) {
     const start = x === 16.74 ? 58.06 : x === 24.22 ? 65.21 : 59.7

@@ -17,7 +17,7 @@ export function archiveStair(g) {
   let x = foot
   for (const [i, run] of runs.entries()) {
     const y = base + (i + 1) * rise
-    g.tread(x - run / 2, 0.031, centre, run, y - 0.031, width, run > 1 ? 0xafa398 : 0xbeb5a8)
+    g.tread(x - run / 2, 0, centre, run, y, width, run > 1 ? 0xafa398 : 0xbeb5a8)
     g.surface('stone', shape(x - 0.052, centre, 0.042, width - 0.04), y + 0.004, 0x91877d)
     x -= run
   }
@@ -26,6 +26,17 @@ export function archiveStair(g) {
   // Set the solid backing into the platform, clear of the uppermost
   // tread. A full-height end face at the last riser blocks the walker.
   const back = head - 0.61
+  // At street level the landing has a solid backing. The upper
+  // gallery is reachable only from the final tread of the stair.
+  g.blockArea(
+    [
+      [west + 0.49, 16],
+      [head, 16],
+      [head, side],
+      [west + 0.49, side],
+    ],
+    false
+  )
   g.box(
     'brick',
     (back + west + 0.52) / 2,

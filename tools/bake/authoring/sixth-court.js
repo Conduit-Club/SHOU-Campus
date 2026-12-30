@@ -11,7 +11,9 @@ import {
 import { D, PI, offset } from './geometry.js'
 import { shape } from './fabric.js'
 import { activityCourt } from './activity-court.js'
+import { clippedHedge } from './hedges.js'
 import { pitch } from './parking.js'
+import { charger } from './charger.js'
 import { sixthCourt, chargingRow, canalHedge, standHedge } from './sixth-court-plan.js'
 
 const steel = 0x818784,
@@ -49,50 +51,24 @@ function shelter(g) {
   }
 }
 
-function charger(g, fast) {
-  const w = fast ? 0.558 : 0.294
-  g.trim(0, 0.077, 0, 0.58, 0.126, 0.406, 0xaba99e)
-  g.trim(0, 0.188, 0, fast ? 0.42 : 0.14, 0.976, 0.162, white)
-  g.trim(0, fast ? 0.37 : 1.071, 0, w, fast ? 1.34 : 0.513, 0.219, white)
-  g.pane(0, 1.155, 0.112, w - 0.078, 0.324, 0.036, 0x324248)
-  g.unit('illuminated', 0, 1.236, 0.138, w - 0.144, 0.039, 0.022, fast ? 0x48bdaa : 0x46a9cc)
-  const cable = [
-    [-w * 0.44, 1.27],
-    [-w * 0.67, 1.13],
-    [-w * 0.75, 0.57],
-    [-w * 0.57, 0.42],
-    [0, 0.367],
-    [w * 0.69, 0.432],
-    [w * 0.87, 0.73],
-    [w * 0.74, 1.06],
-    [w * 0.46, 1.13],
-  ]
-  for (let i = 1; i < cable.length; i++) {
-    const [x, y] = cable[i - 1],
-      [u, v] = cable[i]
-    g.trim(
-      (x + u) / 2,
-      (y + v - 0.031) / 2,
-      0.134,
-      Math.hypot(u - x, v - y) + 0.012,
-      0.031,
-      0.031,
-      rubber,
-      0,
-      Math.atan2(v - y, u - x)
-    )
-  }
-  g.trim(w * 0.66, 0.996, 0.133, 0.078, 0.183, 0.076, 0x373f42)
-}
 function chargingBays(g) {
   const { count } = chargingRow
   shelter(g)
   const width = count * pitch
-  g.trim(0, 0.048, -3.411, width + 0.069, 0.39, 0.19, 0xbcb6a6)
-  g.trim(0, 0.436, -3.66, width + 0.109, 1.074, 0.758, 0x547433)
+  g.prism('stone', shape(0, -3.66, width + 0.13, 0.83), 0.012, 0.426, 0xbcb6a6, 'garden', 0x6f704a)
+  clippedHedge(
+    g,
+    [
+      [-width / 2, -3.66],
+      [width / 2, -3.66],
+    ],
+    0.747,
+    1.519,
+    0x749046,
+    0.438
+  )
   for (let j = 0; j < count; j++) {
     const x = (j + 0.5 - count / 2) * pitch
-    g.trim(x, 1.442, -3.67, pitch + 0.008, 0.089 + 0.06 * (j % 3), 0.704, 0x668438)
     g.trim(x, 0.07, -2.157, 1.79, 0.111, 0.127, rubber)
     for (const s of [-1, 1]) g.trim(x + s * 0.62, 0.128, -2.157, 0.207, 0.061, 0.14, 0xf3ba3c)
     if (j > 0) g.frame(x + 0.59, -2.946, 0, () => charger(g, j === 1))
@@ -143,9 +119,8 @@ function bridgeLanding(g) {
 function bed(g, path, w, h, c) {
   const outline = (d) => [...offset(path, d), ...offset(path, -d).reverse()]
   g.prism('stone', outline(w / 2 + 0.092), 0.012, 0.139, 0xaca79c)
-  g.prism('garden', outline(w / 2), 0.142, h, c)
-  for (const d of [-w / 2, w / 2]) g.guard(...offset(path, d))
-  for (const p of [0, -1]) g.guard(offset(path, w / 2).at(p), offset(path, -w / 2).at(p))
+  g.surface('garden', outline(w / 2), 0.156, 0x736347)
+  clippedHedge(g, path, w, h + 0.156, c, 0.156, 0x69823f)
 }
 
 function plazaGrid(g) {
@@ -189,11 +164,7 @@ function southParking(g) {
   courtLight(g, ...atSouth(9.94, 55.86))
   for (const [i, line] of southHedges.entries()) {
     const half = i === 3 ? 0.539 : 0.85
-    const west = offset(line, half),
-      east = offset(line, -half)
-    g.prism('garden', [...west, ...east.toReversed()], 0.013, i === 3 ? 1.06 : 0.75, 0x496530)
-    g.guard(...west, ...east.toReversed(), west[0])
-    g.strip('garden', line, half * 1.86, i === 3 ? 1.076 : 0.766, 0x69803c)
+    clippedHedge(g, line, half * 2, i === 3 ? 1.06 : 0.75, 0x657d38, 0.012)
   }
 }
 
@@ -215,8 +186,8 @@ export function sixthForecourt(g) {
     g.group('牧海桥 · 东南桥台', () => bridgeLanding(g))
     g.group('六教 · 广场与绿篱', () => {
       plazaGrid(g)
-      bed(g, canalHedge, 1.42, 0.71, 0x635445)
-      bed(g, standHedge, 2.07, 0.72, 0x604938)
+      bed(g, canalHedge, 1.42, 0.71, 0x82714a)
+      bed(g, standHedge, 2.07, 0.72, 0x805249)
       courtLight(g, 20.11, -7.15)
       courtLight(g, 22.07, -0.28)
       courtLight(g, 0.9, 26.52)

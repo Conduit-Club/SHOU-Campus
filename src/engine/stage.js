@@ -169,8 +169,10 @@ export function mount(canvas, hooks, query) {
     return boot
   }
   function pause(value) {
+    // The overlay effect may confirm resume after the first indoor
+    // keydown. Only a change of state should cancel a held key or stick.
+    if (paused !== value) input.clear()
     paused = value
-    input.clear()
     nav?.suspend(paused || !!room || !!roomTask)
     world?.pause(paused || !!room || !!roomTask)
     invalid()

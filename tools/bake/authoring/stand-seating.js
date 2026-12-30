@@ -266,7 +266,7 @@ export function standEnds(g, { half, front }) {
       lip = s * (half + width)
     // Exclude the landing's vertical face from the chest-height slice.
     // The guards close its three outside edges, leaving the top step open.
-    g.tread(u, 0.06, front + depth / 2, width, deck - 0.06, depth, white)
+    g.tread(u, 0, front + depth / 2, width, deck, depth, white)
     g.trim(u, deck - 0.264, front - 0.23, width, 0.264, 0.46, white)
     g.trim(u, deck - 0.1, front - 0.242, width, 1.073, 0.159, white)
     g.guard([s * half, front], [lip, front], [lip, toe])

@@ -62,7 +62,7 @@ export function checkBoundaryPlan(layout, land) {
   checkNet('运动场围网 · wireMesh', sportsFences)
   checkNet(
     '设施边界 · pickets',
-    facilities.filter((p) => p.kind === 'utility')
+    facilities.filter((p) => p.kind === 'utility' || p.kind === 'fieldRail')
   )
   assert.equal(new Set(courts.map((c) => c.id)).size, 18)
   for (const { id, points } of courts) {
@@ -145,7 +145,9 @@ export function checkAccess(walker, layout) {
     assert.equal(walker.at(...points.at(-1)), null, id + ' end')
   }
   // Long steps through the middle of a panel used to pass between posts.
-  for (const { id, points } of barriers) {
+  for (const { id, points, kind } of barriers) {
+    // Begin outside the clipped crown, including pedestrian clearance.
+    const backoff = kind === 'hedge' ? 1.43 : 1
     let checked = false
     for (let i = 1; i < points.length && !checked; i++) {
       const a = points[i - 1],
@@ -156,12 +158,14 @@ export function checkAccess(walker, layout) {
         dz = (b[0] - a[0]) / d
       const point = [0.38, 0.5, 0.65, 0.23, 0.8, 0.12]
         .map((t) => mix2(a, b, t))
-        .find(([x, z]) => [1, -1].every((s) => walker.at(x + s * dx, z + s * dz, true) !== null))
+        .find(([x, z]) =>
+          [1, -1].every((s) => walker.at(x + s * dx * backoff, z + s * dz * backoff, true) !== null)
+        )
       if (!point) continue
       const [x, z] = point
       for (const s of [-1, 1]) {
-        walker.teleport(x + s * dx, z + s * dz, x, z)
-        walker.move(0, 1, 2.8)
+        walker.teleport(x + s * dx * backoff, z + s * dz * backoff, x, z)
+        walker.move(0, 1, 2.8 * backoff)
         assert(s * ((walker.pos.x - x) * dx + (walker.pos.z - z) * dz) > 0.32, id + ' tunneled at ' + [x, z])
       }
       checked = true
@@ -172,15 +176,54 @@ export function checkAccess(walker, layout) {
     through(sitePoint(p, 0, p.depth / 2 + 1.12), sitePoint(p, 0, -p.depth / 2 - 1.12), name)
   }
   for (const { x, z, id, width, landing, depth } of towerEntries) {
-    assert(Math.abs(x - (id === 25 ? -164.12 : -100.825)) < 0.01, 'North lobby alignment ' + id)
+    assert(Math.abs(x - (id === 25 ? -164.12 : -105.07)) < 0.01, 'North lobby alignment ' + id)
     for (const dx of [-0.9, 0, 0.9]) through([x + dx, z - 2.5], [x + dx, landing - 2.25], 'Tower ' + id)
     for (const s of [-1, 1]) {
       const end = x + s * (width / 2 - 1.5)
       assert.equal(walker.at(end, z + depth / 2), null, 'Walkable lobby wing ' + id)
       through([x, landing - 2.25], [end, landing - 2.25], 'Transverse passage ' + id)
+      if (id === 25) {
+        // At both ends, the rear platform must clear the full B2/B3
+        // threshold before the steps descend into the yard.
+        const edge = x + s * (12.155 + 2.06 + 0.36)
+        for (const v of [1.64, 2.25])
+          through([edge - s * 1.04, landing - v], [edge + s * 1.31, landing - v], 'Tower side steps ' + s)
+      }
     }
   }
-  for (const [name, p] of Object.entries(sideGates)) through(sitePoint(p, 0, -5), sitePoint(p, 0, 5), name)
+  for (const [name, p] of Object.entries(sideGates))
+    if (!p.closed) through(sitePoint(p, 0, -5), sitePoint(p, 0, 5), name)
+  const four = (u, v) => sitePoint(sideGates.four, u, v)
+  through(four(5.89, -4.6), four(5.89, 14.37), 'Gate 4 covered path')
+  through(four(3.21, 9.82), four(3.21, 15.43), 'Gate 4 pavement')
+  through(four(3.21, 15.43), four(6.63, 18.61), 'Gate 4 public corner')
+  through(four(6.63, 18.61), four(13.71, 22.12), 'Towards the shopping arcade')
+  // A closed fifth gate must stop an actual long step from either side,
+  // including at the junctions with both piers. The shop pavement stays open.
+  const five = (u, v) => sitePoint(sideGates.five, u, v)
+  for (const s of [-1, 1]) {
+    assert.equal(walker.at(...sitePoint(sideGates.two, s * 10.3, 0)), null, 'North gatehouse')
+    assert.equal(walker.at(...sitePoint(sideGates.three, s * 7.64, 0)), null, 'Fuxing gatehouse')
+    for (const gate of [sideGates.two, sideGates.three])
+      assert.equal(walker.at(...sitePoint(gate, s * 3.61, 0)), null, 'Divider')
+    through(
+      sitePoint(sideGates.three, s * 4.34, -4.33),
+      sitePoint(sideGates.three, s * 4.34, 4.33),
+      'Fuxing side lane'
+    )
+  }
+  for (let u = -5; u <= 9.8; u += 0.08)
+    assert.equal(walker.at(...five(u, 0)), null, 'Gate 5 pier or name wall leak at ' + u)
+  for (const u of [-3.24, -1.2, 0, 1.2, 3.24])
+    for (const sign of [-1, 1]) {
+      const start = five(u, sign * 4.3)
+      assert(walker.teleport(...start, ...five(u, 0)))
+      walker.move(0, 1, 9)
+      const d = len([walker.pos.x, walker.pos.z], five(u, 0))
+      assert(d > 0.38 && d < 0.68 && len(start, [walker.pos.x, walker.pos.z]) < 4, 'Gate 5 tunnel at ' + u)
+    }
+  through(five(-18.7, 5.98), five(-14.4, 5.98), 'Round shop entrance')
+  through(five(-13.46, 2.94), five(3.18, 2.94), 'Street side of Gate 5')
   for (const s of [-1, 1]) {
     through(sitePoint(gateOne, s * 11.04, -5), sitePoint(gateOne, s * 11.04, 1.47), 'Main entrance')
     through(sitePoint(gateOne, s * 11.04, 1.47), sitePoint(gateOne, s * 9.61, 9.18), 'Main pavement')

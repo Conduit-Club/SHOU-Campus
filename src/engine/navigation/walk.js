@@ -4,11 +4,29 @@ import { squareGrade } from './plaza.js'
 import { terraceHeight } from './terrace.js'
 import { bridgeProfiles } from './bridges.js'
 
+// Nearby handrails, gate islands and ground surfaces share the same
+// horizontal grid. Keep the overlapping floors in their original order.
+const size = 8,
+  stride = 4096
+const cell = (x, z) => Math.floor(z / size) * stride + Math.floor(x / size)
+function insert(cells, record, xmin, zmin, xmax, zmax) {
+  for (let j = Math.floor(zmin / size); j <= Math.floor(zmax / size); j++) {
+    for (let i = Math.floor(xmin / size); i <= Math.floor(xmax / size); i++) {
+      const key = j * stride + i
+      if (!cells.has(key)) cells.set(key, [])
+      cells.get(key).push(record)
+    }
+  }
+}
+function index(records) {
+  const cells = new Map()
+  for (const r of records) insert(cells, r, r.xmin, r.zmin, r.xmax, r.zmax)
+  return cells
+}
+
 // Intersections are exported as a separate line primitive, independent of render LOD.
 function collider() {
-  const cells = new Map(),
-    size = 8
-  const key = (x, z) => Math.floor(z / size) * 4096 + Math.floor(x / size)
+  const cells = new Map()
   let count = 0
   function segment(x, z, a, b) {
     const dx = a - x,
@@ -18,24 +36,17 @@ function collider() {
     const seg = [x, z, dx, dz, d2]
     count++
     const padding = 0.45
-    for (
-      let j = Math.floor((Math.min(z, b) - padding) / size);
-      j <= Math.floor((Math.max(z, b) + padding) / size);
-      j++
-    ) {
-      for (
-        let i = Math.floor((Math.min(x, a) - padding) / size);
-        i <= Math.floor((Math.max(x, a) + padding) / size);
-        i++
-      ) {
-        const idx = j * 4096 + i
-        if (!cells.has(idx)) cells.set(idx, [])
-        cells.get(idx).push(seg)
-      }
-    }
+    insert(
+      cells,
+      seg,
+      Math.min(x, a) - padding,
+      Math.min(z, b) - padding,
+      Math.max(x, a) + padding,
+      Math.max(z, b) + padding
+    )
   }
   function clash(x, z, r = 0.34) {
-    const segs = cells.get(key(x, z))
+    const segs = cells.get(cell(x, z))
     if (!segs) return false
     for (const [a, b, dx, dz, d2] of segs) {
       const u = x - a,
@@ -61,38 +72,43 @@ export function createWalker(world) {
   const fences = collider()
   for (const line of [...(atlas.barriers ?? []), ...(atlas.guards ?? [])])
     for (let i = 1; i < line.length; i++) fences.segment(...line[i - 1], ...line[i])
-  const gates = (atlas.gateBlocks ?? []).map((outline) => ({ pg: [outline], ...bounds(outline) }))
+  const gates = index((atlas.gateBlocks ?? []).map((outline) => ({ pg: [outline], ...bounds(outline) })))
   let block
   const regions = atlas.water.map((pg) => ({ pg, ...bounds(pg[0]) }))
   const wet = (x, z) => regions.some((b) => inPoly(x, z, b))
   const borders = atlas.buildings
     .filter((b) => !(b.base > 2))
     .flatMap((b) => (b.groundGeo ?? b.geo).map((pg) => ({ pg, ...bounds(pg[0]) })))
-  const landings = [...(atlas.landings ?? []), ...atlas.buildings.flatMap((b) => b.landings ?? [])].map(
-    ([top, outline]) => ({ top, pg: [outline], ...bounds(outline) })
+  // Horizontal surfaces store one height. A sloping plane stores the
+  // height at its first vertex and the rise per metre along X and Z.
+  function support([surface, outline, ...holes]) {
+    const pg = [outline, ...holes]
+    const extent = bounds(outline)
+    if (typeof surface === 'number') return { pg, ...extent, low: surface, high: surface, top: surface }
+    const [top, dx, dz] = surface,
+      [u, v] = outline[0]
+    const height = (x, z) => top + (x - u) * dx + (z - v) * dz
+    const ys = outline.map(([x, z]) => height(x, z))
+    return { pg, ...extent, low: Math.min(...ys), high: Math.max(...ys), height }
+  }
+  const landings = index(
+    [...(atlas.landings ?? []), ...atlas.buildings.flatMap((b) => b.landings ?? [])].map(support)
   )
   // Over an open ground-floor passage, X/Z alone cannot decide whether
-  // the visitor is upstairs. Use the last supported height, not the eye
-  // height, which lags the steps during smoothing.
-  const walkways = [...(atlas.walkways ?? []), ...atlas.buildings.flatMap((b) => b.walkways ?? [])].map(
-    ([top, outline, ...holes]) => ({ top, pg: [outline, ...holes], ...bounds(outline) })
+  // the visitor is upstairs. Match the last supported height, independent
+  // of the camera smoothing, to a floor in the same cell.
+  const walkways = index(
+    [...(atlas.walkways ?? []), ...atlas.buildings.flatMap((b) => b.walkways ?? [])].map(support)
   )
-  // A step through the seats only needs surfaces within reach of the
-  // previous foot height. Preselect nearby levels so an ordinary walk
-  // down a street does not iterate through every stair in both stands.
-  const levels = new Map()
   const reach = 0.22
-  for (const way of walkways) {
-    const first = Math.floor(way.top - reach),
-      last = Math.floor(way.top + reach)
-    for (let level = first; level <= last; level++) {
-      if (!levels.has(level)) levels.set(level, [])
-      levels.get(level).push(way)
-    }
-  }
   function elevated(x, z, previous) {
-    const near = levels.get(Math.floor(previous))
-    if (near) for (const way of near) if (Math.abs(previous - way.top) < reach && inPoly(x, z, way)) return way.top
+    const near = walkways.get(cell(x, z))
+    if (!near) return
+    for (const way of near) {
+      if (previous < way.low - reach || previous > way.high + reach || !inPoly(x, z, way)) continue
+      const top = way.top ?? way.height(x, z)
+      if (Math.abs(previous - top) < reach) return top
+    }
   }
   let feet = 0.083
   const approximate = new Set(atlas.assumed.map((b) => b[0]))
@@ -100,21 +116,34 @@ export function createWalker(world) {
     .concat(atlas.assumed)
     .flatMap(([id, h, k, ps]) => ps.map((pg) => ({ id, pg, ...bounds(pg[0]), inferred: approximate.has(id) })))
   const path = atlas.deck.map((pg) => ({ pg, ...bounds(pg[0]) }))
-  const theatre = atlas.buildings.find((b) => b.kind === 'theatre')?.site
-  const treads = (atlas.treads ?? []).map(([x, z, w, d, yaw, top, slope = 0, taper = 0]) => ({
-    x,
-    z,
-    // The same seam can round just outside both rotated rectangles.
-    // Overlap them by a micron so the higher tread wins at that edge.
-    halfW: w / 2 + 1e-6,
-    halfD: d / 2 + 1e-6,
-    radius: (w + d) / 2,
-    slope,
-    taper: taper / w,
-    c: cos(yaw),
-    s: sin(yaw),
-    top,
-  }))
+  const treads = index(
+    (atlas.treads ?? []).map(([x, z, w, d, yaw, top, slope = 0, taper = 0]) => {
+      // The same seam can round just outside both rotated rectangles.
+      // Overlap them by a micron so the higher tread wins at that edge.
+      const halfW = w / 2 + 1e-6,
+        halfD = d / 2 + 1e-6,
+        c = cos(yaw),
+        s = sin(yaw)
+      const depth = halfD + Math.max(0, -taper)
+      const dx = Math.abs(c) * halfW + Math.abs(s) * depth,
+        dz = Math.abs(s) * halfW + Math.abs(c) * depth
+      return {
+        x,
+        z,
+        halfW,
+        halfD,
+        slope,
+        taper: taper / w,
+        c,
+        s,
+        top,
+        xmin: x - dx,
+        xmax: x + dx,
+        zmin: z - dz,
+        zmax: z + dz,
+      }
+    })
+  )
   // Match the half-open intervals in the polygon test. At the common
   // edge of two lower landings a strict minimum would return street level.
   const inPoly = (x, z, b) => x >= b.xmin && x < b.xmax && z >= b.zmin && z < b.zmax && polyHit([x, z], b.pg)
@@ -127,7 +156,7 @@ export function createWalker(world) {
   const options = world.options,
     bump = new Map()
   function addDisc(x, z, r, kind) {
-    const k = Math.floor(x / 8) + 4096 * Math.floor(z / 8)
+    const k = cell(x, z)
     if (!bump.has(k)) bump.set(k, [])
     bump.get(k).push([x, z, r * r, kind])
   }
@@ -159,47 +188,41 @@ export function createWalker(world) {
     const level = elevated(x, z, previous)
     if (level !== undefined) return level
     if (x < -1550 || x > 1700 || z < -1400 || z > 1710) return null
-    if (fences.clash(x, z, 0.42) || gates.some((b) => inPoly(x, z, b))) return null
+    const code = cell(x, z)
+    if (fences.clash(x, z, 0.42) || gates.get(code)?.some((b) => inPoly(x, z, b))) return null
     const floor = deck(x, z)
     if (floor !== undefined) return floor
     if (wet(x, z) && !path.some((b) => inPoly(x, z, b)) && Math.hypot(x - 154, z + 112) > 20) return null
     if (block?.clash(x, z)) return null
     if ((entry || !block) && borders.some((b) => inPoly(x, z, b))) return null
     if (options.city && fringe.some((p) => (!p.inferred || options.extra) && inPoly(x, z, p))) return null
-    const code = Math.floor(x / 8) + 4096 * Math.floor(z / 8)
     for (let j = -1; j <= 1; j++)
       for (let k = -1; k <= 1; k++) {
-        const a = bump.get(code + 4096 * j + k)
+        const a = bump.get(code + stride * j + k)
         if (a && a.some(([u, v, r, key]) => options[key] && (x - u) ** 2 + (z - v) ** 2 < r)) return null
       }
     const terrace = terraceHeight(x, z)
     if (terrace !== undefined) return terrace
-    if (theatre && Math.abs(x - theatre.x) < 40 && Math.abs(z - theatre.z) < 40) {
-      const { yaw, steps } = theatre
-      const u = (x - theatre.x) * cos(yaw) - (z - theatre.z) * sin(yaw)
-      const v = (x - theatre.x) * sin(yaw) + (z - theatre.z) * cos(yaw) - 1
-      const radius = Math.hypot(u, v)
-      if (radius >= 30.6 && radius <= steps.radius && Math.abs(Math.atan2(u, v)) <= steps.halfAngle) {
-        const i = Math.min(steps.count, 1 + Math.floor((steps.radius - radius) / steps.run))
-        return 0.063 + i * steps.rise
-      }
-    }
     // A flight is modelled as stacked boxes. Select the highest tread
     // beneath the visitor, including the slanted dining hall entrances.
     // The library service stair descends below the plaza. Use ordinary
     // ground only if no authored tread or landing supports this point.
     let height = -Infinity
-    for (const landing of landings) if (inPoly(x, z, landing)) height = Math.max(height, landing.top)
-    for (const step of treads) {
-      const dx = x - step.x
-      if (Math.abs(dx) > step.radius) continue
-      const dz = z - step.z,
-        u = dx * step.c - dz * step.s
-      if (Math.abs(u) > step.halfW) continue
-      const v = dx * step.s + dz * step.c
-      if (v >= -step.halfD && v <= step.halfD - step.taper * (step.halfW - u))
-        height = Math.max(height, step.top + u * step.slope)
-    }
+    const nearby = landings.get(code)
+    if (nearby)
+      for (const plane of nearby)
+        if (inPoly(x, z, plane)) height = Math.max(height, plane.top ?? plane.height(x, z))
+    const steps = treads.get(code)
+    if (steps)
+      for (const step of steps) {
+        const dx = x - step.x,
+          dz = z - step.z,
+          u = dx * step.c - dz * step.s
+        if (Math.abs(u) > step.halfW) continue
+        const v = dx * step.s + dz * step.c
+        if (v >= -step.halfD && v <= step.halfD - step.taper * (step.halfW - u))
+          height = Math.max(height, step.top + u * step.slope)
+      }
     return height === -Infinity ? 0.083 + squareGrade(x, z) : height
   }
   function teleport(x, z, u, v, elevation = 3.1) {
@@ -223,7 +246,9 @@ export function createWalker(world) {
     feet = y
     pos.set(x, y + 1.68, z)
     yaw = Math.atan2(u - x, z - v)
-    pitch = clamp(Math.atan2(elevation - pos.y, Math.hypot(u - x, v - z)), 0.05, 1.02)
+    // A destination may face descending steps or a lower deck. Keep
+    // its focal point visible instead of forcing the eye above the horizon.
+    pitch = clamp(Math.atan2(elevation - pos.y, Math.hypot(u - x, v - z)), -0.56, 1.02)
     return true
   }
   function turn(a, b) {
@@ -235,14 +260,17 @@ export function createWalker(world) {
   }
   function nextFloor(x, z) {
     const h = at(x, z, false, feet)
-    // An upper gallery can only be entered or left by its stairs.
-    if (
-      h !== null &&
-      Math.abs(h - feet) > 0.35 &&
-      (elevated(pos.x, pos.z, feet) !== undefined || elevated(x, z, h) !== undefined)
-    )
-      return null
-    return h
+    // Only climb a single riser. This also protects exposed sides of
+    // podiums where the whole retaining face lies below the wall slice.
+    return h !== null && Math.abs(h - feet) <= 0.3 ? h : null
+  }
+  // Walking can stop on the first frame of a step. Let the camera
+  // finish settling at normal eye height while the keys are released.
+  function settle(dt) {
+    const y = feet + 1.68
+    if (pos.y === y) return false
+    pos.y = Math.abs(y - pos.y) < 0.001 ? y : y + (pos.y - y) * Math.exp(-27 * dt)
+    return true
   }
   function move(vx, vz, delta) {
     const steps = Math.max(1, Math.ceil(delta / 0.16)),
@@ -277,6 +305,7 @@ export function createWalker(world) {
     turn,
     north,
     move,
+    settle,
     apply,
     at,
     pos,

@@ -53,24 +53,60 @@ export class Kit extends Build {
     const [X, , Z] = this.world(x, 0, z)
     this.gateBlocks.push(shape(X, Z, w + 0.6, d + 0.6, this.rot))
   }
-  // The collision slice can miss an entire handrail, or just its lower
-  // end. Keep its path in the same frame as the sloped or stepped mesh.
-  guard(...points) {
-    this.guards.push(
-      points.map(([x, z]) => {
-        const [X, , Z] = this.world(x, 0, z)
-        return [X, Z]
-      })
-    )
-  }
-  // Use the actual slab for a curved tread or an irregular landing.
-  landing(material, ring, y, depth, color, top = material, topColor = color) {
-    const points = ring.map(([u, v]) => {
+  footprint(points) {
+    return points.map(([u, v]) => {
       const [x, , z] = this.world(u, 0, v)
       return [x, z]
     })
+  }
+  // The collision slice can miss an entire handrail, or just its lower
+  // end. Keep its path in the same frame as the sloped or stepped mesh.
+  guard(...points) {
+    this.guards.push(this.footprint(points))
+  }
+  // A closed perimeter stops a crossing, but a map visit can still
+  // start inside it. Reserve the solid footprint in either case.
+  blockArea(ring, rim = true) {
+    const points = this.footprint(ring)
+    this.gateBlocks.push(points)
+    if (rim) this.guards.push([...points, points[0]])
+  }
+  // Use the actual slab for a curved tread or an irregular landing.
+  landing(material, ring, y, depth, color, top = material, topColor = color) {
+    const points = this.footprint(ring)
     this.landings.push([this.world(0, y + depth, 0)[1], points])
     this.prism(material, ring, y, depth, color, top, topColor)
+  }
+  // A planar patch on a bank or lawn. Keep the outline and gradient
+  // in world coordinates, even when it is built in a rotated frame.
+  grade(material, points, color) {
+    if (points.length > 4) {
+      const plan = points.map(([x, , z]) => new T.Vector2(x, z))
+      for (const tri of T.ShapeUtils.triangulateShape(plan, []))
+        this.grade(
+          material,
+          tri.map((i) => points[i]),
+          color
+        )
+      return
+    }
+    const world = points.map((p) => this.world(...p))
+    const [[x, y, z], [a, b, c], [d, e, f]] = world
+    const det = (a - x) * (f - z) - (d - x) * (c - z)
+    if (Math.abs(det) < 1e-9) return
+    const dx = ((b - y) * (f - z) - (e - y) * (c - z)) / det
+    const dz = ((a - x) * (e - y) - (d - x) * (b - y)) / det
+    if (world.length === 4) {
+      const [u, top, v] = world[3]
+      if (Math.abs(y + dx * (u - x) + dz * (v - z) - top) > 0.0001) {
+        this.grade(material, points.slice(0, 3), color)
+        this.grade(material, [points[0], points[2], points[3]], color)
+        return
+      }
+    }
+    this.landings.push([[y, dx, dz], world.map(([u, , v]) => [u, v])])
+    const face = det < 0 ? points : points.toReversed()
+    this.face(material, face, typeof color === 'function' ? face.map(color) : color)
   }
   // Export the top surface from the very same local frame as the mesh.
   // Only tag entrance steps and landings, never benches or roof slabs.
@@ -108,11 +144,13 @@ export class Kit extends Build {
       ],
       color
     )
+    // Paving is above the lawn. Close the sides down to grade even
+    // where the ramp runs along the grass for only part of its length.
     for (const side of [b, a]) {
       const start = side === b ? b - taper : a
       const points = [
-        [x0, skirt ? left - skirt : 0.02, start],
-        [x1, skirt ? right - skirt : 0.02, side],
+        [x0, skirt ? left - skirt : 0, start],
+        [x1, skirt ? right - skirt : 0, side],
         [x1, right, side],
         [x0, left, start],
       ]

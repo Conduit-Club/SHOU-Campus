@@ -3,6 +3,7 @@ import { sides, windows } from './details.js'
 import { libraryScreen } from './library-lantern.js'
 import { C } from './materials.js'
 import { libraryDoors } from './library-doors.js'
+import { libraryBase } from './library-plan.js'
 import {
   southDoor,
   southGlass,
@@ -17,8 +18,22 @@ import {
 const sash = 0x444b50
 function stairs(g, levels) {
   for (const [u, v, w, d, y] of levels) {
-    g.box('stone', u, 0.044, v, w, y - 0.044, d, 0xaaa49e)
-    g.box('solid', u, y - 0.039, v + d / 2 + 0.006, w, 0.039, 0.014, 0xd1cbc0)
+    g.box('stone', u, -libraryBase, v, w, y + libraryBase, d, 0xaaa49e)
+    // Set the pale nosing flush with the riser. An overhanging box
+    // shortens the next tread by its full projection.
+    const front = v + d / 2,
+      x = u - w / 2
+    g.face(
+      'solid',
+      [
+        [x, y - 0.039, front + 0.001],
+        [x + w, y - 0.039, front + 0.001],
+        [x + w, y, front + 0.001],
+        [x, y, front + 0.001],
+      ],
+      0xd1cbc0
+    )
+    g.box('solid', u, y, front - 0.022, w, 0.002, 0.044, 0xd1cbc0)
   }
 }
 function tallLight(g, x, y, z, w, h, panes) {
@@ -63,7 +78,7 @@ function southPortal(g) {
 function southGallery(g) {
   stairs(g, porticoStairs.slice(0, -1))
   const top = galleryTop
-  g.prism('stone', galleryDeck, 0.053, top - 0.053, 0xaaa49e, 'pave', C.pave)
+  g.prism('stone', galleryDeck, -libraryBase, top + libraryBase, 0xaaa49e, 'pave', C.pave)
   g.line('solid', galleryDeck[4], galleryDeck[5], top - 0.039, 0.039, 0.014, 0xd1cbc0)
   g.box('stone', 0, 4.57, -1.36, 16.65, 0.32, 3.47, C.sand)
   // Return the end wall into the gallery and support the final bay.
@@ -71,6 +86,7 @@ function southGallery(g) {
 
   for (let j = -2; j <= 2; j++) {
     const x = j * 3.32
+    if (j % 2 === 0) g.box('light', x, 4.529, -1.19, 0.382, 0.045, 0.382, 0xffeecb)
     if (j === 0) libraryDoors(g, 0, top, -3.04, 2.53, 1, 2.88)
     else windows(g, x, top, -3, 3.25, 3.39, 2, { tone: C.teal, transom: 0.8, frame: sash, warm: 0 })
     tallLight(g, x, 5.73, 0.079, 1.98, 3.15, 1)

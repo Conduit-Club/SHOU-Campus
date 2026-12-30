@@ -1,6 +1,5 @@
 import { lerp, mix2, PI } from './geometry.js'
 import { course, condensers } from './architecture.js'
-import { hip } from './details.js'
 
 const stone = 0xd4cec4,
   ridge = 0xe5e3d9,
@@ -48,42 +47,42 @@ function roofLight(g, h, sections) {
 // Third canteen: an open service trench bends twice around the glazing.
 // Each pair of parallel curbs is joined by transverse members. The tiled
 // slopes terminate against the curbs instead of spanning the trench.
-function thirdRoof(g, h) {
+export function thirdRoof(g, h) {
   const light = [
-    [-36.74, -20.71, -406.52],
-    [-36.74, -14.15, -394.07],
-    [-36.74, -16.77, -389.14],
+    [-33.12, -18.16, -407.46],
+    [-33.12, -11.86, -395.84],
+    [-33.12, -13.98, -390.38],
   ]
   const courtyard = [
-    [-36.74, -406.52],
-    [-20.71, -406.52],
-    [-14.15, -394.07],
-    [-16.77, -389.14],
-    [-36.74, -389.14],
+    [-33.54, -407.93],
+    [-17.75, -407.93],
+    [-11.14, -395.82],
+    [-13.62, -389.94],
+    [-33.54, -389.94],
   ]
   const inner = [
-    [-38.64, -412.59],
-    [-17.53, -412.59],
-    [-6.75, -392.34],
-    [-10.69, -385.42],
-    [-34.06, -385.42],
+    [-35.43, -412.59],
+    [-14.54, -412.59],
+    [-4.62, -395.38],
+    [-10.08, -386.16],
+    [-31.36, -386.16],
   ]
   const outer = [
-    [-38.64, -415.94],
-    [-15.51, -415.94],
-    [-3.05, -392.41],
-    [-8.62, -382.19],
-    [-34.06, -382.19],
+    [-35.43, -415.71],
+    [-12.73, -415.71],
+    [0.13, -392.41],
+    [-6.03, -383.15],
+    [-31.36, -383.15],
   ]
   const wall = [
-    [-48.33, -425.58],
-    [-9.82, -425.19],
-    [7.53, -391.07],
-    [-2.19, -374.03],
-    [-36.76, -374.29],
+    [-42.04, -422.03],
+    [-9.17, -422.03],
+    [7.64, -391.66],
+    [-0.98, -377.41],
+    [-37.56, -377.41],
   ]
   const low = h + 0.52,
-    high = low + 2.47
+    high = 17.91
   course(g, wall, h - 0.03, 0.59, 0.48, ridge, false)
   course(g, wall, low - 0.18, 0.15, 0.91, stone, false)
   for (const ring of [inner, outer]) {
@@ -110,51 +109,39 @@ function thirdRoof(g, h) {
       g.beam('stone', bar(outer), bar(inner), 0.28, 0.32, ridge)
     }
   }
-  for (const i of [0, 4]) {
-    const row = [wall[i], outer[i], inner[i], courtyard[i]]
-    for (let j = 1; j < row.length; j++) {
-      const a = row[j - 1],
-        b = row[j]
-      g.face(
-        'stone',
-        [point(a, h), point(b, h), point(b, j === 3 ? low : high), point(a, j === 1 ? low : high)],
-        stone
-      )
-    }
+  // End hips above the west door turn back to the clerestory.
+  for (const [i, z] of [
+    [0, -406.08],
+    [4, -388.73],
+  ]) {
+    const x = wall[i][0]
+    const e = [x, z],
+      c = [courtyard[i][0], z]
+    const top = [point(outer[i], high), point(inner[i], high)]
+    const side = [point(wall[i], low), point(e, low), ...top.toReversed()]
+    const apron = [point(e, low), point(c, low), top[1]]
+    const corner = [point(c, low), point(courtyard[i], low), top[1]]
+    for (const face of [side, apron, corner]) g.face('tile', i ? face.reverse() : face, tile)
+    g.line('stone', outer[i], inner[i], h, high - h, 0.23, stone)
+    g.beam('metal', point(e, low), top[1], 0.17, 0.13, 0x757576)
+    course(g, [wall[i], e, c, courtyard[i]], h - 0.026, 0.56, 0.35, ridge, false)
   }
-  g.surface(
-    'tile',
-    [
-      [7.53, -391.07],
-      [16.06, -373.91],
-      [-2.19, -374.03],
-    ],
-    h + 0.07,
-    0x815e51
-  )
-  roofLight(g, h, light)
-  hip(g, -40.44, -367.67, 23.54, 13.1, h + 0.44, 1.9, 10.61, 0.2, tile)
-  condensers(g, -30.78, -414.24, h, 4)
-  condensers(g, -40.36, -397.94, h, 4, PI / 2)
-}
-
-export function diningLight(g, id, h) {
-  if (id === 4) return thirdRoof(g, h)
-  if (id === 17)
-    roofLight(g, h, [
-      [133.18, 149.15, 351.96],
-      [133.18, 149.15, 355.28],
-      [133.18, 148.27, 358.74],
-      [133.18, 146.29, 361.41],
-      [133.18, 143.18, 363.29],
-      [133.18, 139.51, 363.98],
-    ])
-  else
-    roofLight(g, h, [
-      [-108.43, -96.46, 359.44],
-      [-108.43, -96.46, 361.82],
-      [-107.39, -96.46, 365.26],
-      [-105.12, -96.46, 368.09],
-      [-101.31, -96.46, 370.15],
-    ])
+  const base = h + 0.16
+  g.prism('stone', courtyard, h, 1.97, 0x736d64, 'roof', 0x69686a)
+  roofLight(g, base + 1.63, light)
+  // Short raised vent panels sit in two rows along the crown.
+  for (const s of [-1, 1])
+    for (let i = 0; i < 8; i++) {
+      const x = -30.97 + i * 1.92,
+        z = -398.92 + s * 0.947
+      g.trim(x, 18.18, z, 1.44, 0.21, 1.39, 0x708082)
+      g.pane(x, 18.39, z, 1.25, 0.072, 1.21, 0x90aeb1)
+      for (const k of [-1, 1]) g.trim(x + k * 0.65, 18.39, z, 0.084, 0.092, 1.39, ridge)
+    }
+  for (const [x, z, n, angle] of [
+    [-27, -414.13, 4, 0],
+    [-4.42, -388.41, 3, 1.02],
+    [-35.28, -398.54, 3, PI / 2],
+  ])
+    condensers(g, x, z, h, n, angle)
 }

@@ -102,6 +102,7 @@ function baluster(g, kind, x, y, z, s, last) {
   const pillar = kind === 'granite'
   const shade = kind === 'timber' ? 0x838079 : kind === 'ochre' && !last ? gold : grey
   const w = last ? 0.49 : pillar ? 0.324 : kind === 'ochre' ? 0.16 : 0.223
+  if (last) g.gateBlock(x, z, w + 0.109, w + 0.127)
   const height = last ? 1.26 : pillar ? 1.152 : 1.105
   g.box('stone', x, y - 0.04, z, w, height, w + 0.02, shade)
   if (last || pillar) {

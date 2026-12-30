@@ -112,7 +112,7 @@ export function parapet(g, x, z, w, d, y, h = 0.6, col = C.stone, thickness = 0.
     g.box('metal', x + (s * (w - thickness)) / 2, y + h, z, thickness + 0.075, 0.09, d - 2 * thickness, C.alu)
   }
 }
-export function hip(g, x, z, w, d, y, rise, rw, rd, tone = C.tile, edges = true) {
+export function hip(g, x, z, w, d, y, rise, rw, rd, tone = C.tile, edges = true, closed = true) {
   const row = (a, b, h) =>
     [
       [-a, -b],
@@ -130,7 +130,7 @@ export function hip(g, x, z, w, d, y, rise, rw, rd, tone = C.tile, edges = true)
     if (edges) g.beam('metal', low[i], hi[i], 0.14, 0.13, C.zinc)
     if (edges) g.beam('metal', hi[i], hi[j], 0.16, 0.14, C.zinc)
   }
-  g.face('roof', hi, tone)
+  if (closed) g.face('roof', hi, tone)
 }
 export function skylight(g, x, z, w, d, y, h, nx = 7, nz = 7) {
   g.box('metal', x, y, z, w + 0.32, 0.28, d + 0.32, C.alu)
@@ -227,4 +227,42 @@ export function rails(g, a, b, y, high = 1.05, w = 0.05, col = C.alu, spacing = 
   const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / spacing))
   for (let j = 0; j <= n; j++) g.box('metal', lerp(a[0], b[0], j / n), y, lerp(a[1], b[1], j / n), w, high, w, col)
   for (const k of [0.32, 0.64, 1]) g.line('metal', a, b, y + high * k, k === 1 ? w : w * 0.52, w, col)
+}
+
+export function cycleStencil(g, height, color) {
+  const paint = (line, loop = false) => g.strip('paint', line, 0.062, height, color, loop)
+  for (const x of [-0.365, 0.365]) paint(arc(x, 0.216, 0.232, 0, TAU, 20).slice(0, -1), true)
+  paint(
+    [
+      [-0.365, 0.216],
+      [-0.13, -0.194],
+      [0.244, -0.194],
+      [0.02, 0.216],
+    ],
+    true
+  )
+  paint([
+    [0.02, 0.216],
+    [-0.17, -0.31],
+  ])
+  paint([
+    [-0.29, -0.31],
+    [-0.08, -0.31],
+  ])
+  paint([
+    [0.365, 0.216],
+    [0.198, -0.352],
+    [0.359, -0.352],
+  ])
+}
+
+export function courtLight(g, u, v) {
+  const post = 0x4a4741
+  g.cyl('metal', u, -0.025, v, 0.121, 0.373, post, 10, 0.091)
+  g.cyl('metal', u, 0.347, v, 0.072, 3.518, post, 10, 0.061)
+  for (const y of [3.13, 3.59, 3.805]) g.cyl('metal', u, y, v, 0.093, 0.061, 0xd8d5ca, 10)
+  g.cyl('metal', u, 3.831, v, 0.086, 0.206, post, 12, 0.354)
+  g.cyl('illuminated', u, 4.032, v, 0.35, 0.138, 0xfff1ca, 14, 0.391)
+  g.cyl('metal', u, 4.168, v, 0.408, 0.061, 0xd8d5ca, 14, 0.298)
+  g.gateBlock(u, v, 0.21, 0.21)
 }

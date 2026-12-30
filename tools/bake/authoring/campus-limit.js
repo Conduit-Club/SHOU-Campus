@@ -1,6 +1,6 @@
 import { loop } from './geometry.js'
-import { gateOne, sideGates, gateSix, fromJunction, fourthBooth } from './layout.js'
-import { thirdBooths } from './north-courts.js'
+import { gateOne, sideGates, gateSix, fromJunction, fourthBooth, fourthWall } from './layout.js'
+import { secondBooths, thirdBooths } from './north-courts.js'
 import { sitePoint } from './research-plan.js'
 
 // Each pair terminates inside the two outermost piers / guard rooms.
@@ -8,7 +8,7 @@ import { sitePoint } from './research-plan.js'
 const one = (s) => sitePoint(gateOne, s * (gateOne.pavilion + 10.64), 1.04)
 const { two, three, four, five } = sideGates
 const six = (s) => fromJunction(15.1 * s, gateSix.gate)
-const booth = (i, s) => sitePoint(three, thirdBooths[i][0] + s * (thirdBooths[i][1] / 2 - 0.08), 0)
+const booth = (site, [u, width]) => sitePoint(site, u + Math.sign(u) * (width / 2 - 0.08), 0)
 const edge = (id, points, kind = 'campus') => ({ id, kind, points })
 
 // Inferred from the roadside setback, the river banks and the existing
@@ -25,11 +25,10 @@ export const perimeter = [
     [108.71, -582.42],
     [83.72, -575.2],
     [14.45, -546.74],
-    [-28.43, -525.81],
-    sitePoint(two, -4.58, 0),
+    booth(two, secondBooths[0]),
   ]),
   edge('二至三号门', [
-    sitePoint(two, 4.58, 0),
+    booth(two, secondBooths[1]),
     [-68.51, -508.37],
     [-171.79, -460.56],
     [-243.32, -416.1],
@@ -37,10 +36,10 @@ export const perimeter = [
     [-389.66, -296.57],
     [-438.75, -251.12],
     [-390.47, -201.25],
-    booth(0, -1),
+    booth(three, thirdBooths[0]),
   ]),
   edge('三号门至明湖北岸', [
-    booth(1, 1),
+    booth(three, thirdBooths[1]),
     [-310.33, -142.63],
     [-274.52, -106.42],
     [-264.17, -80.26],
@@ -87,9 +86,10 @@ export const perimeter = [
   // Stay on the service side of the shared shopping street. The shop
   // fronts and the colonnade can be reached from Shangyuan Road.
   edge('共享区后街', [
-    sitePoint(four, 4.48, 0),
-    [187.78, 581.55],
-    [197.83, 571.36],
+    sitePoint(four, fourthWall.u, 0),
+    sitePoint(four, fourthWall.u, fourthWall.end),
+    sitePoint(four, 7.34, 17),
+    sitePoint(four, 14.67, 18.21),
     [198.48, 499.74],
     [222.03, 499.74],
     [312.09, 409.65],
@@ -99,6 +99,9 @@ export const perimeter = [
     [405.08, 318.2],
     sitePoint(five, -4.81, 0),
   ]),
+  // A real span in the permanently loaded fence layer. The adjoining
+  // masonry piers overlap the leaf ends and the short name wall.
+  edge('五号门常闭', [sitePoint(five, -4.43, 0), sitePoint(five, 4.43, 0)], 'closed'),
   edge('五至六号门', [
     sitePoint(five, 9.71, 0),
     sitePoint(five, 13.21, 0),

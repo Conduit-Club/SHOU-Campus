@@ -125,10 +125,31 @@ async function desktop(browser, url) {
   await p.click('[data-room=reading]')
   await waitRoom(p, 'reading')
   const a = await inspect(p)
+  // Reproduce the room effect confirming the closed overlay just
+  // after the visitor presses W. A real pause must still cancel input.
   await p.keyboard.down('w')
-  await delay(577)
-  await p.keyboard.up('w')
-  ok(Math.abs((await inspect(p)).camera[2] - a.camera[2]) > 0.18, 'move down an indoor aisle')
+  try {
+    await p.evaluate(() => window.campusDiagnostics.pause(false))
+    await p.waitForFunction((z) => z - window.campusDiagnostics.inspect().camera[2] >= 1, a.camera[2], {
+      timeout: 2500,
+    })
+    const stopped = await p.evaluate(() => {
+      const stage = window.campusDiagnostics
+      stage.pause(true)
+      stage.pause(false)
+      return stage.inspect().camera[2]
+    })
+    await p.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+    const moved = await inspect(p)
+    ok(
+      moved.view.room === 'reading' && a.camera[2] - moved.camera[2] >= 1,
+      'move down an indoor aisle',
+      moved.camera
+    )
+    ok(moved.camera[2] === stopped, 'pause clears the held indoor key')
+  } finally {
+    await p.keyboard.up('w')
+  }
   await p.mouse.move(449, 391)
   await p.mouse.down()
   await p.mouse.move(666, 475, { steps: 7 })
@@ -150,11 +171,28 @@ async function desktop(browser, url) {
   ok((await stats(p)).place === head.place, 'return to the original campus location')
   await btn(p, '查找地点').click()
   await artifact(p, 'places')
+  const waterside = p.locator('.place-tile:is([data-place=ship],[data-place=timber],[data-place=south]) img')
+  await waterside.last().scrollIntoViewIfNeeded()
+  const previews = await waterside.evaluateAll(async (list) =>
+    Promise.all(
+      list.map(async (img) => {
+        await img.decode()
+        return img.naturalWidth
+      })
+    )
+  )
+  ok(previews.length === 3 && previews.every((w) => w > 0), 'Waterside highlights have rendered thumbnails')
   const field = p.locator('input[aria-label=搜索]')
   await field.fill('近邻宝')
   ok((await p.locator('.place-item').count()) === 2, 'Both collection points are searchable')
   await field.fill('七道门')
   ok((await p.locator('.place-item').count()) === 7, 'historic gates are searchable')
+  for (const [i, id] of ['gate', 'two', 'three', 'four', 'five', 'junction'].entries()) {
+    await field.fill(i + 1 + '号门')
+    const entry = p.locator('.place-item [data-place=' + id + ']')
+    ok((await entry.count()) === 1, 'Numbered entrance ' + (i + 1))
+    if (id === 'five') ok((await entry.innerText()).includes('常闭'), 'Gate 5 indicates closure before selection')
+  }
   await field.fill('升旗台')
   const flags = await p
     .locator('.place-item [data-place]')
@@ -168,11 +206,104 @@ async function desktop(browser, url) {
     ['东体旗台', 'eastFlag'],
     ['国旗广场', 'plazaFlag'],
     ['下沉步道', 'plazaSteps'],
+    ['百年校训', 'motto'],
+    ['镜湖观景台', 'mottoDeck'],
+    ['常年关闭', 'five'],
+    ['环形广场', 'jingCourt'],
+    ['海资学院东门', 'marineEast'],
+    ['共享区中巷', 'sharedLane'],
+    ['共享区圆厅', 'sharedRound'],
+    ['南端骑楼', 'sharedSouth'],
+    ['22号楼侧坡', 'a22'],
+    ['第15小区东侧下沉楼梯', 'fourteenSteps'],
+    ['文科大楼西侧入口', 'humanitiesWest'],
+    ['文科大楼北门', 'humanitiesRear'],
+    ['信息工程大楼背院', 'infoYard'],
+    ['水生科研楼临河入口', 'aquaticNorth'],
+    ['元鼎楼', 'marine'],
+    ['水生生物博物馆', 'marine'],
+    ['鱼类标本馆', 'marine'],
+    ['行政楼后院入口', 'adminCourt'],
+    ['行政楼地下车库入口', 'adminRamp'],
+    ['海洋科技大楼南侧弯坡', 'oceanRamp'],
+    ['第三餐厅西侧石径', 'thirdWest'],
+    ['第三餐厅北侧送货坡道', 'thirdRamp'],
+    ['培训中心北侧坡道', 'trainingSlope'],
+    ['B001', 'b26'],
+    ['32号楼台阶', 'a32'],
+    ['35号楼架空层', 'a35'],
+    ['生活区物业管理办公室', 'a68'],
+    ['能源管理部', 'a76'],
+    ['充电车棚', 'aCharge'],
+    ['79号楼门洞', 'a79'],
+    ['一教桥下门', 'firstCourt'],
+    ['一教转角门', 'firstTurn'],
+    ['二教临水门', 'secondShore'],
+    ['二教折廊楼梯', 'secondStair'],
+    ['二教连廊下门', 'secondLink'],
+    ['二教蓝色广场', 'secondBlue'],
+    ['三教玻璃门厅', 'b23'],
+    ['四教玻璃门厅', 'b19'],
+    ['三教北翼入口', 'thirdArch'],
+    ['四教北翼入口', 'fourthArch'],
+    ['三教圆洞门', 'thirdMoon'],
+    ['三教连廊旁侧门', 'thirdSide'],
+    ['四教东侧坡道', 'fourthSide'],
+    ['一餐外梯', 'firstSteps'],
+    ['一餐东门', 'firstEast'],
+    ['临湖转角外梯', 'marineSteps'],
+    ['苏友楼西门', 'suyouWest'],
+    ['苏友楼南门', 'b5'],
+    ['苏友楼月洞', 'suyouMoon'],
+    ['苏友楼临湖窗', 'suyouNorth'],
+    ['北楼西端外梯', 'north16'],
+    ['渔政206登船梯', 'boarding'],
+    ['木弯桥', 'timber'],
+    ['西岸水湾栈道', 'westPond'],
+    ['亲水汀步', 'ford'],
+    ['贝壳广场', 'shell'],
+    ['水华路站', 'shuihua'],
     ['斑马线', 'crosswalk'],
-    ['气象观测场', 'b163'],
+    ['上海市立吴淞水产专科学校', 'heritage3'],
+    ['厦门水产学院', 'heritage5'],
+    ['饮水思源', 'founders'],
+    ['元鼎骨', 'fishBone'],
+    ['复校纪念石', 'reopening'],
+    ['渔歌', 'fishers'],
+    ['绞钢机', 'winch'],
+    ['六分仪', 'sextant'],
+    ['渔权即海权', 'seaRights'],
+    ['风华正茂', 'youth'],
+    ['走向世界', 'globe'],
+    ['雏鸟振翅', 'fledgling'],
+    ['公共实验楼A楼', 'b15'],
+    ['公共实验室东门', 'b15'],
+    ['公共实验楼西门', 'publicWest'],
+    ['公共实验楼南门', 'publicSouth'],
+    ['学海路廊下', 'publicPass'],
+    ['公共实验室东院', 'publicEastCourt'],
+    ['公共实验室西院', 'publicWestCourt'],
+    ['科教实训基地正门', 'b37'],
+    ['科研与实训', 'b38'],
+    ['实训内院', 'practiceCourt'],
+    ['实训拱门楼', 'b39'],
+    ['实训南楼', 'b40'],
+    ['实训东侧小楼', 'b55'],
+    ['河边红顶房', 'b186'],
+    ['实训北侧用房', 'b187'],
+    ['气象观测场', 'weatherField'],
+    ['百叶箱', 'weatherField'],
+    ['明湖东湾', 'mingBay'],
+    ['白栏杆', 'mingRail'],
+    ['图书馆南侧', 'mingRail'],
+    ['明湖圆台', 'mingPad'],
+    ['明湖汀步', 'mingPool'],
+    ['临水木道', 'mingPool'],
+    ['气象观测用房', 'b163'],
     ['邮局', 'b44'],
     ['水产与生命学院C楼', 'b56'],
     ['生命学院D楼', 'b56'],
+    ['国家水生动物病原库', 'b56'],
     ['水产与生命学院E楼', 'b21'],
     ['图书馆南门', 'librarySouth'],
     ['图文南翼柱廊', 'readingGallery'],
@@ -188,6 +319,23 @@ async function desktop(browser, url) {
     ['图文北门', 'libraryNorth'],
     ['校史馆外楼梯', 'archiveStair'],
     ['C楼月洞门', 'cMoon'],
+    ['骆肇荛', 'luo'],
+    ['水产与生命学院 A 楼', 'b33'],
+    ['水产学院北门', 'waterNorth'],
+    ['水产与生命学院Ａ楼北门', 'waterNorth'],
+    ['水产楼外梯', 'waterNorth'],
+    ['水产学院连廊', 'waterLink'],
+    ['水产与生命学院 B 楼内院', 'waterGarden'],
+    ['朱元鼎铜像', 'zhu'],
+    ['水产与生命学院 B 楼', 'b34'],
+    ['食品学院北楼', 'b20'],
+    ['食品学院A楼', 'b32'],
+    ['食品学院B楼', 'b35'],
+    ['食品学院 Ｂ 楼内院', 'foodGarden'],
+    ['食品学院 B 楼东门', 'foodEast'],
+    ['食院花架', 'foodGarden'],
+    ['食品学院东门', 'foodEast'],
+    ['食品学院C楼', 'b20'],
     ['本科生近邻宝', 'b2'],
     ['研究生近邻宝', 'b184'],
     ['B区快递', 'b184'],
@@ -213,6 +361,24 @@ async function desktop(browser, url) {
       query + ' resolves to ' + place
     )
   }
+  for (const q of ['公共实验室', '公共实验楼']) {
+    await field.fill(q)
+    const labHits = await p
+      .locator('.place-item [data-place]')
+      .evaluateAll((items) => items.map((el) => el.dataset.place).sort())
+    ok(
+      labHits.join() === 'b15,publicEastCourt,publicPass,publicSouth,publicWest,publicWestCourt',
+      q + ' finds both courts, the three entrances and gallery'
+    )
+  }
+  await field.fill('科教实训基地')
+  const practiceHits = await p
+    .locator('.place-item [data-place]')
+    .evaluateAll((items) => items.map((el) => el.dataset.place).sort())
+  ok(
+    practiceHits.join() === 'b186,b187,b37,b38,b39,b40,b55,practiceCourt',
+    '科教实训基地 lists all seven buildings and the rear courtyard'
+  )
   // Use the same padded codes as the gate signs and the entrance table.
   // Searching a single-digit court must also exclude its teen counterpart.
   const dormQueries = new Map()
@@ -476,6 +642,7 @@ async function mobile(browser, url) {
     ['west', 'orbit', 'sports'],
     ['flag', 'walk', 'sports'],
     ['crosswalk', 'walk', 'plaza'],
+    ['motto', 'walk', 'plaza'],
   ]) {
     // Start from the far model so the unload margin cannot hide a missing district.
     await p.evaluate(() => window.campusDiagnostics.choose('all', 'plan', true))
@@ -485,6 +652,15 @@ async function mobile(browser, url) {
       timeout: 30000,
     })
     const target = await inspect(p)
+    if (id === 'motto') {
+      const [x, , z] = target.camera
+      const { width, height } = p.viewportSize()
+      // Allow the four characters, including the edges of the outer two,
+      // to fit from the forecourt without backing into the ring road.
+      const halfWidth =
+        (((x - 329 + (-286 - z)) * Math.SQRT1_2 + 2.6) * Math.tan((target.fov * Math.PI) / 360) * width) / height
+      ok(halfWidth > 7 && target.fov <= 83, 'all four motto characters fit in portrait')
+    }
     ok(
       target.view.place === id && target.quality === 0 && !target.detail.proxies.includes(layer),
       'phone loads ' + layer + ' for ' + id + ' in economy mode'
@@ -502,6 +678,7 @@ async function mobile(browser, url) {
   ]) {
     await p.setViewportSize({ width, height })
     await delay(135)
+    if (width === 844) ok((await inspect(p)).fov === 67, 'landscape restores the outdoor walk lens')
     const boxes = await p.evaluate(() => {
       const names = ['.brand', '.desktop-modes', '.header-tools', '.station', '.dock', '.open-map', '.rail']
       const visible = names

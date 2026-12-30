@@ -2,7 +2,7 @@ import { PI } from './geometry.js'
 import { C } from './materials.js'
 import { keyGrid, windows, sides } from './details.js'
 import { libraryDoors } from './library-doors.js'
-import { readingDoor, readingStairs, readingGlass, readingHalf, readingPlan } from './library-plan.js'
+import { libraryBase, readingDoor, readingStairs, readingGlass, readingHalf, readingPlan } from './library-plan.js'
 import { sitePoint } from './research-plan.js'
 
 const back = -5.16
@@ -76,7 +76,7 @@ export function readingEntrance(g) {
       g.box('metal', 0, 3.94, 1.13, 6.42, 0.062, 2.53, C.alu)
       upperGlass(g)
       for (const [y, outline] of readingStairs)
-        g.prism('stone', outline, 0.067, y - 0.067, 0xb4afa6, 'pave', C.lightPave)
+        g.prism('stone', outline, -libraryBase, y + libraryBase, 0xb4afa6, 'pave', C.lightPave)
     })
     g.frame(-87.1, 6.11, -PI / 2, () => {
       windows(g, 0, 0.76, 0.082, 2.192, 3.561, 2, { tone: C.teal, transom: 0.76, warm: 0 })

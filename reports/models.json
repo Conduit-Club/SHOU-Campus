@@ -1,24 +1,24 @@
 {
-  "places": 134,
+  "places": 217,
   "frames": 11,
   "rooms": 91,
   "sites": 31,
   "cameras": 204,
   "bytes": {
-    "campus": 46231868,
+    "campus": 66913988,
     "rooms": 44270612
   },
   "files": [
     {
       "group": "campus",
       "id": "academics",
-      "bytes": 6919956,
-      "triangles": 648031,
-      "instances": 45281,
+      "bytes": 13505904,
+      "triangles": 1042867,
+      "instances": 64972,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "899c1ab6e3898c0b284dc999d8c95d2d2c241c036f57be5dd5c74fc3b3392e7a"
+      "sha256": "b1b2650ceb36e29c4db3fe9dfdf755b7c6556900c22b434f8311a93797b2a91b"
     },
     {
       "group": "rooms",
@@ -89,13 +89,13 @@
     {
       "group": "campus",
       "id": "blocks",
-      "bytes": 611264,
-      "triangles": 10926,
-      "instances": 748,
+      "bytes": 1148516,
+      "triangles": 36116,
+      "instances": 2813,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "82419751db6111b9c241790279bb6f80ca9d2c73c80c24b5d60c05ef2783d333"
+      "sha256": "818feb8ee27fb3fb825cb8e8abed6c43a77273c13d0cf3b57700fbe1e44bc0e2"
     },
     {
       "group": "rooms",
@@ -111,13 +111,13 @@
     {
       "group": "campus",
       "id": "bridges",
-      "bytes": 3482016,
-      "triangles": 90772,
-      "instances": 0,
+      "bytes": 3651520,
+      "triangles": 107140,
+      "instances": 1296,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "24b471cd9e5bea1402c3be52eefc4029155c74150ba5b2e68b8dd87d45cea24e"
+      "sha256": "f4f4e603a84cbf580e2630954ca995e52a903cc0ce1ca28de4e6ff2c25a853fd"
     },
     {
       "group": "rooms",
@@ -133,13 +133,13 @@
     {
       "group": "campus",
       "id": "canopy",
-      "bytes": 2432624,
-      "triangles": 16735286,
-      "instances": 73734,
+      "bytes": 2580740,
+      "triangles": 17290575,
+      "instances": 76329,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "4c764ad64e275c5d517943d4c3b9558f351bd4c40504a0e5cd0a952e2268475d"
+      "sha256": "2f736b451923b4063f8cb0ac21f47d7ce281c63b8f3a7367dcfaedcb260d34c1"
     },
     {
       "group": "rooms",
@@ -199,13 +199,13 @@
     {
       "group": "campus",
       "id": "collision",
-      "bytes": 1678388,
+      "bytes": 1850440,
       "triangles": 0,
       "instances": 0,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "62411d6f5fdc63dbdaeb5c4c9980eefa55584776454dff0c2570e690782ea85f"
+      "sha256": "4fbcdcb83704c13bb596d750c4ca738ea0c2ae7e7c1af6063c5b61e86fcbcaa4"
     },
     {
       "group": "rooms",
@@ -353,13 +353,13 @@
     {
       "group": "campus",
       "id": "district",
-      "bytes": 2654128,
-      "triangles": 261476,
-      "instances": 19294,
+      "bytes": 2659008,
+      "triangles": 263180,
+      "instances": 19436,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "d7b9d9033b9647e8c3b5bde706a839a8a3f1ce600fee9d242bea5b73b5c10632"
+      "sha256": "c682701837b8bdbaf7dfaa2629b698ad21eebcafc4d8561d2dc5262ef1766f82"
     },
     {
       "group": "rooms",
@@ -463,13 +463,13 @@
     {
       "group": "campus",
       "id": "foliage",
-      "bytes": 1197872,
-      "triangles": 299146,
-      "instances": 37374,
+      "bytes": 1271744,
+      "triangles": 309993,
+      "instances": 38624,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "6b1efa1b47dcb6b27bc276b86be08a4ecaa0533004c4898981ff6c067bc9516b"
+      "sha256": "f9c02f4bac80dd811d175b2539daf80978780ec24eee05335b0a7c1e1ddeb375"
     },
     {
       "group": "rooms",
@@ -628,13 +628,13 @@
     {
       "group": "campus",
       "id": "housing",
-      "bytes": 6893616,
-      "triangles": 813435,
-      "instances": 61253,
+      "bytes": 10264312,
+      "triangles": 1204921,
+      "instances": 86796,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "ac5a984683b616dd1f49cbb27b89f640b716c175b4daca7dbe9c44aae1c96e51"
+      "sha256": "9056c43842cad345a22fc3f8d7372f67031c488c2a3baadb7f2933d4e10b64b4"
     },
     {
       "group": "rooms",
@@ -694,24 +694,24 @@
     {
       "group": "campus",
       "id": "land",
-      "bytes": 2475456,
-      "triangles": 185239,
-      "instances": 10532,
+      "bytes": 2963060,
+      "triangles": 210175,
+      "instances": 10947,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "3ee4b2826b62f84c43e897a0cafd694eeaf8ccfaa9b4faa709f9d7afa7d786c1"
+      "sha256": "bab65a5f514f20242d4b5397557f07b009bd2c23236a1fb1945708d67b1bebd9"
     },
     {
       "group": "campus",
       "id": "landmark",
-      "bytes": 3999512,
-      "triangles": 129584,
+      "bytes": 4003836,
+      "triangles": 129674,
       "instances": 0,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "974f69fc24c93d8d9ff7989a3c381fc5ae87a9ebbe707cdf5245024545b5559f"
+      "sha256": "0e56c34a0139132ba8187f30ab23d4bc0793a75089b90c4b77e25023acadf69a"
     },
     {
       "group": "rooms",
@@ -749,13 +749,13 @@
     {
       "group": "campus",
       "id": "markings",
-      "bytes": 919624,
-      "triangles": 57832,
+      "bytes": 923992,
+      "triangles": 57853,
       "instances": 0,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "0fe73dba23a04f7a5e1eae194e0a169f8f65dcc053dcf70040d8931fc32c6591"
+      "sha256": "139a7b0540045f35ada7197f11b70b52db1596d51dbd3d257e55a7af37c1fb63"
     },
     {
       "group": "rooms",
@@ -804,13 +804,13 @@
     {
       "group": "campus",
       "id": "overview",
-      "bytes": 3649136,
-      "triangles": 168741,
+      "bytes": 3998888,
+      "triangles": 183420,
       "instances": 0,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "0fbecbb0017ee0db327465adfde45d7e907f8ceebec867e6dd4fc62fd14936c6"
+      "sha256": "0a9a4bcb7532ce8b47d2fc58929a7cf8bd0cedec358b1cf131c326a804e7ebfa"
     },
     {
       "group": "rooms",
@@ -826,13 +826,13 @@
     {
       "group": "campus",
       "id": "plaza",
-      "bytes": 5998624,
-      "triangles": 168124,
-      "instances": 4262,
+      "bytes": 14635332,
+      "triangles": 456816,
+      "instances": 11332,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "963cd93730f98f12b223539999c80d52ae4bf819f337bbbd61003690471b7e33"
+      "sha256": "2db85bf0b5cf3058d0c0a004b6c22851b875f405a7adffd9f8c79c9ea3240e15"
     },
     {
       "group": "rooms",
@@ -980,13 +980,13 @@
     {
       "group": "campus",
       "id": "sports",
-      "bytes": 2742044,
-      "triangles": 357254,
+      "bytes": 2747396,
+      "triangles": 357645,
       "instances": 19989,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "4c3e56e27d161084402c2b84beee86e90e98e2bc424ed80c34cba19c469de924"
+      "sha256": "14dcd20a4c7ece81ea43bc410053127e82d190d16c35fc01ff90e814800c99c2"
     },
     {
       "group": "rooms",
@@ -1002,13 +1002,13 @@
     {
       "group": "campus",
       "id": "street",
-      "bytes": 577608,
-      "triangles": 976120,
-      "instances": 9980,
+      "bytes": 709300,
+      "triangles": 1959500,
+      "instances": 11463,
       "cameras": 0,
       "errors": 0,
       "warnings": 0,
-      "sha256": "785aafb9b57d4cf324cc2d42b4de3bff3a19d52bddcb80620e422c87689d9c29"
+      "sha256": "39d9acd09b0949e477395839bdc40dee389011e98d121b35b6e42e1a492032d7"
     },
     {
       "group": "rooms",

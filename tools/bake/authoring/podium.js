@@ -6,7 +6,7 @@ import { stairLantern } from './library-lantern.js'
 import { westWindows } from './library-west.js'
 import { southEntrance } from './library-south.js'
 import { fanLights, podiumLights } from './library-roof.js'
-import { entry, mainStairs } from './library-plan.js'
+import { entry, libraryBase, mainStairs, readingLedge } from './library-plan.js'
 import { podiumPlan, podiumFoot } from './library-south-plan.js'
 export { entry }
 export const lobbyPoint = (u, v) => [
@@ -57,17 +57,20 @@ function entrance(g) {
       }
       for (const [i, { radius, top, rise, half, segments }] of mainStairs.entries()) {
         const last = radius === mainStairs.at(-1).radius
+        // The lowest riser has no tread under it. Carry it through the
+        // paving to campus datum, including the narrow dark front band.
+        const foot = i === 0 ? -libraryBase : top - rise
         band(
           last ? 'pave' : 'stone',
           23.82,
           radius - 0.053,
-          top - rise,
-          rise,
+          foot,
+          top - foot,
           last ? 0xbcb7af : 0x969593,
           half,
           segments
         )
-        band('solid', radius - 0.053, radius + 0.032, top - rise, rise - 0.04, 0x787774, half, segments)
+        band('solid', radius - 0.053, radius + 0.032, foot, top - foot - 0.04, 0x787774, half, segments)
         band('solid', radius - 0.053, radius + 0.032, top - 0.04, 0.04, C.lightPave, half, segments)
         // Narrow dark strips follow the columns across the lower tread,
         // intermediate landing and top platform.
@@ -123,6 +126,8 @@ function entrance(g) {
 }
 function lakeArc(g) {
   g.group('明湖 · 弧形玻璃阅览厅', () => {
+    const [x, z, w, d] = readingLedge
+    g.box('stone', x, 1.101, z, w, 0.145, d, C.sand)
     const k = PI / 2
     const band = (m, ri, ro, y, h, c, n = 48) => g.ring(m, 0, 0, ri, ro, 0, k, y, h, c, n)
     g.frame(11.45, 11.34, 0, () => {
@@ -162,7 +167,6 @@ function lakeArc(g) {
           g.box('stone', 0, 11.125, 32.96, 5.675, 0.294, 0.24, C.sand)
           if (a === 0) {
             g.box('solid', 0, 0.691, 33.041, 2.89, 0.436, 0.13, 0x45423d)
-            g.box('stone', 0, 1.101, 33.07, 3.106, 0.145, 0.567, C.sand)
             for (let row = 1; row < 3; row++)
               g.box('metal', 0, 5.61 + row * 1.448, 33.186, 4.93, 0.095, 0.121, 0x555f62)
           } else {

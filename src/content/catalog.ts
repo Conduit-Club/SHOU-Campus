@@ -9,6 +9,7 @@ export type Place = {
   walk: number[]
   pose: number[]
   words?: string
+  caption?: string
   photo?: string
   external?: boolean
   residenceNumbers?: number[]
@@ -44,7 +45,7 @@ export const isPlace = (id: string | null): id is string => !!id && Object.hasOw
 export const displayTitle = (p: Place) => (p.id === 'entrance' ? p.short : p.title)
 export const category = (p: Place) => {
   if (p.external) return '周边'
-  if (/校门|号门|湖|岛|桥|路|门 · |公园|船|广场|观景|果园|堤|示范园/.test(p.title)) return '景观'
+  if (/校门|号门|湖|岛|桥|路|门 · |公园|船|广场|观景|果园|堤|示范园|观测场/.test(p.title)) return '景观'
   if (/球场|体育|运动|操场|游泳|活动中心|文化中心|校史/.test(p.title)) return '场馆'
   if (/宿舍|生活|公寓|小区|餐厅|快递|共享/.test(p.title)) return '生活'
   return '教学'
@@ -75,6 +76,11 @@ const placeText = new Map(
     normalize([p.title, p.words, p.short, aliases(p.title), p.title.replace('餐厅', '食堂')].join('|')),
   ])
 )
+// A full college building name selects that wing even when a stop
+// inside its court or beside its door also contains the name.
+const facultyBlocks = new Map(
+  places.filter((p) => /学院\s*[A-Z]\s*楼$/.test(p.title)).map((p) => [normalize(p.title), p.id])
+)
 const roomText = new Map(
   rooms.map((p) => [
     p.id,
@@ -86,8 +92,9 @@ const roomText = new Map(
         p.scope,
         p.group,
         aliases(p.building),
+        p.place === 'marine' ? byId.marine.short : '',
         p.building.replace('餐厅', '食堂'),
-        p.id === 'specimens' ? '鲸鱼' : p.id === 'banyanCourt' ? '榕树天井' : '',
+        p.id === 'specimens' ? '鲸鱼 水生生物博物馆' : p.id === 'banyanCourt' ? '榕树天井' : '',
       ].join('|')
     ),
   ])
@@ -101,6 +108,8 @@ const roomCommunities = new Map(
 export function matchesPlace(p: Place, q: string) {
   const query = normalize(q)
   const court = community.exec(query)
+  const wing = facultyBlocks.get(query)
+  if (wing) return p.id === wing
   if (court) return p.title === '第' + Number(court[1]) + '小区'
   // A residence number identifies one community. Substring search would
   // otherwise make 4号楼 match 14号楼 and 40号楼 as well.

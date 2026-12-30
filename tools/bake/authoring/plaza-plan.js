@@ -1,7 +1,7 @@
-import { PI, arc, inside, offset } from './geometry.js'
+import { PI, arc, inside, offset, meshPoint, mix2 } from './geometry.js'
 import { courtBeds, courtPlanting, westOpening } from './library-west-plan.js'
 import { entry, librarySite, mainStairs } from './library-plan.js'
-import { atSouth, southStairs } from './library-south-plan.js'
+import { atSouth, southStairs, portico, porticoStairs } from './library-south-plan.js'
 import { square } from '../../../src/engine/navigation/plaza.js'
 import { rectangle, sitePoint } from './research-plan.js'
 
@@ -11,6 +11,7 @@ export const dedication = { x: 69.08, z: -29.08, yaw: -PI / 4 }
 export const stoneBed = rectangle([0, 0, 10.04, 3.28]).map((p) => sitePoint(dedication, ...p))
 // The wooden walk lies at the water's edge, outside the paved sectors.
 // It joins the west of the smaller circle just south of Banyue Bridge.
+export const linkWidth = 2.52
 export const lakeLink = [
   [105.75, -88.93],
   [129.53, -111.62],
@@ -135,16 +136,30 @@ const shoreCut = [...plazaArc(37.36, 150.8, 212.62, 46), ...inletArc(23.26)]
 const landing = plazaArc(37.81, 237.38, 237, 1)[0]
 const westCut = [...terraceEdge.filter(([, z], i) => !i || z > landing[1]), landing]
 // The land meets the landward edge of the sloping timber walk.
-export const landward = offset(lakeLink.slice(0, 2), 1.235)
-const bend = [landward[1], ...plazaArc(40.79, 156.78, 150.8, 7)]
-export const upperBank = [...bend, ...shoreCut, [58.63, -75.42], [60.82, -78.36]]
+const [linkStart, linkEnd] = offset(lakeLink.slice(0, 2), linkWidth / 2)
+// Leave the first 2.07 m in the circular deck. The same line defines
+// the dry-land cut, the retaining wall and the outside of the planks.
+export const landward = [mix2(linkStart, linkEnd, 0.063), linkEnd]
+const bend = [linkEnd, landward[0], ...plazaArc(40.79, 155.93, 150.8, 6)]
+// The old surveyed point lay INSIDE the outer rail. Turn the shore
+// away from the low timber walk before it rejoins the flat north bank.
+export const terraceReturn = [
+  [60.82, -78.36, 0, 60.82, -78.36],
+  [61.32, -79.04, -0.26, 60.86, -79.04],
+  [61.82, -79.61, -0.58, 60.69, -79.64],
+  [62.07, -80.12, -0.74, 60.43, -79.93],
+  [61.73, -80.94, -0.86, 60.02, -80.25],
+  [60.71, -81.5, -0.58, 59.09, -80.78],
+  [57.99, -81.68, 0, 57.99, -81.68],
+].map(([x, z, low, u, v]) => ({ p: meshPoint([x, z]), low, back: meshPoint([u, v]) }))
+export const upperBank = [...bend, ...shoreCut, [58.63, -75.42], terraceReturn[0].p]
 export const lawnCut = [
   ...bend,
   ...shoreCut,
   ...westCut.toReversed(),
   terraceFloor[0],
   [terraceSlope[0], terraceSlope[3]],
-  [60.82, terraceSlope[3]],
+  terraceReturn[0].back,
 ]
 // Unlike the broad square on the east, the west side of the archive
 // has a narrow winding lakeside path and a single spur to the moon gate.
@@ -245,11 +260,13 @@ export const southBeds = [
   [20.81, 62.46, 19.49, 11.83],
   [36.84, 62.46, 5.23, 11.83],
 ]
+// Both walls terminate at the corners of the first riser.
+const [, footZ, span, footD] = porticoStairs[0]
+const [face, axis] = sitePoint(librarySite, ...sitePoint(portico, 0, footZ + footD / 2))
+const longBedAtGallery = (a, b) => [(2.31 + face) / 2, (a + b) / 2, face - 2.31, b - a]
+export const galleryBeds = [longBedAtGallery(41.846, axis - span / 2), longBedAtGallery(axis + span / 2, 69.95)]
 export const gardenBeds = [
   ...southBeds,
-  [3.975, 64.03, 2.49, 11.84],
-  [3.89, 54.77, 2.29, 6.71],
-  [3.89, 45.15, 2.29, 6.56],
 
   [19.94, -27.45, 3.04, 31.79],
   [23.14, -38.66, 3.36, 9.37],
@@ -264,16 +281,16 @@ export const gardenBeds = [
 // the two splayed ends of the eight south entrance treads.
 const endCap = (side, step) => {
   const [, v, w, d] = step
-  return sitePoint(librarySite, ...atSouth(side * (w / 2 + 0.075), v + d / 2))
+  return sitePoint(librarySite, ...atSouth((side * w) / 2, v + d / 2))
 }
 export const portalBeds = [
   [
-    [5.04, 42.06],
+    [face, 42.06],
     [15.41, 42.06],
     endCap(-1, southStairs.at(-1)),
     endCap(-1, southStairs[0]),
     [16.23, 45.81],
-    [5.04, 45.11],
+    [face, 45.11],
   ],
   [
     [21.53, 36.91],
@@ -324,10 +341,8 @@ export const libraryTrees = [
     6,
     i % 3 === 1 ? 1.94 : 1.47,
   ]),
-  [13.16, 59.07, 0, 5.69, 0.86],
-  [19.18, 63.58, 0, 6.09, 0.84],
-  [24.69, 59.14, 0, 5.37, 0.85],
-  [26.74, 65.14, 0, 4.7, 0.87],
+  [14.494, 59.272, 0, 5.382, 0.691],
+  [26.811, 59.613, 0, 3.811, 0.664],
   [-29.35, 62.47, 0, 5.47, 0.89],
   [-31.49, 57.52, 6, 2.06],
   [-30.18, 58.13, 6, 1.51],
@@ -397,7 +412,6 @@ export const libraryTrees = [
     i === 1 ? 1.57 : 1.22 + (i % 3) * 0.115,
     1.12,
     i === 4 ? 0x72813e : 0x834448,
-    0.167,
   ]),
 ]
 const terraces = [terraceOpening, longBed]
@@ -408,6 +422,7 @@ const gardens = [
   ...stairOpenings,
   ...courtBeds.map(([a, b, c, d]) => rectangle([(a + c) / 2, (b + d) / 2, c - a, d - b])),
   rectangle([24.26, -23.54, 1.39, 16]),
+  ...galleryBeds.map(rectangle),
   ...gardenBeds.map(rectangle),
   ...xuehaiBeds.map(rectangle),
 ]

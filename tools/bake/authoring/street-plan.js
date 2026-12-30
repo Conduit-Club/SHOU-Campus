@@ -19,9 +19,12 @@ const stations = [
   // Western footways at the two ends of Life Sciences.
   [ringNW, -255.11, -143.12],
   [ringNW, -253.14, -97.56],
-  // Walk from the crescent to the gate. Leave the centre free.
-  [ringNW, 338.96, -309.31],
-  [ringNW, 350.89, -296.32],
+  // Crossings at the ends of the motto court and across the two
+  // approach roads. The centre of the crescent is clear.
+  [ringNW, 359.41, -285.23],
+  [ringNW, 324.52, -323.11],
+  [376414384, 354.45, -312.23],
+  [376546837, 321.93, -333.61],
   [ringSE, 280.52, 180.28],
   [ringNW, 167.36, -380.76],
   [376532632, 159.11, -370.86],
@@ -31,6 +34,8 @@ const stations = [
   [ringNW, 33.96, -347.67],
   [ringNW, 52.46, -357.42],
   [ringSW, 158.43, 286.92],
+  // The inner crossing aligns with the approach to the gym forecourt.
+  [376530497, 531.15, 136.48],
 ]
 function projection(e, x, z) {
   return Math.max(0, Math.min(1, ((x - e.x) * e.dx + (z - e.z) * e.dz) / e.d2))

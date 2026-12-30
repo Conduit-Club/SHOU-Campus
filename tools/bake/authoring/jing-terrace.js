@@ -1,4 +1,5 @@
 import { PI, TAU, sin, cos, arc, lerp } from './geometry.js'
+import { cycad } from './architecture.js'
 import { timberRim } from './jing-plan.js'
 import { shape } from './layout.js'
 import { jing, terrace, flights, rimLevel, accessLevel, arcLevel } from '../../../src/engine/navigation/terrace.js'
@@ -65,17 +66,37 @@ function outerWalk(g) {
 function beds(g) {
   g.ring('stone', 0, 0, 0, terrace.garden, 0, TAU, inner, 0.071, curb, 92)
   g.ring('garden', 0, 0, 0, terrace.garden - 0.14, 0, TAU, inner + 0.07, 0.078, 0x788342, 92)
-  for (const [r, amplitude, h, c] of [
-    [4.6, 0.38, 0.23, 0x526b35],
-    [3.07, 0.42, 0.42, 0x92a043],
-    [2.07, 0.12, 0.62, 0x4e6531],
+  // The central cycad rises from a soil disc, surrounded by two
+  // contrasting collars. Preserve the open ground between the crowns.
+  const base = inner + 0.148
+  g.ring('soil', 0, 0, 0, 1.84, 0, TAU, base - 0.01, 0.024, 0x716247, 60)
+  cycad(g, 0, base, 0, 1.77)
+  for (const [radius, amp, spread, h, n, tone, shade] of [
+    [4.02, 0.354, 1.12, 0.584, 7, 0x617c37, 0x40582b],
+    [2.25, 0.133, 0.512, 0.442, 5, 0x9fab45, 0x738436],
   ]) {
-    const ring = Array.from({ length: 88 }, (_, i) => {
-      const a = (TAU * i) / 88,
-        d = r + amplitude * cos(8 * a)
-      return [d * sin(a), d * cos(a)]
-    })
-    g.prism('garden', ring, inner + 0.128, h, 0x516331, 'garden', c)
+    function section(a) {
+      const wave = cos(n * a + 0.11)
+      const r = radius + amp * wave
+      const y = h + 0.027 * wave
+      return [
+        [-1, -0.03],
+        [-0.97, 0.62],
+        [-0.68, 0.92],
+        [0.11, 1],
+        [0.71, 0.9],
+        [0.98, 0.64],
+        [1, -0.03],
+      ].map(([t, l]) => point(r + t * spread, a, base + l * y))
+    }
+    let a = section(0)
+    for (let j = 1; j <= n * 12; j++) {
+      const b = section((j * TAU) / (n * 12))
+      for (let i = 1; i < a.length; i++) {
+        g.face('garden', [a[i], b[i], b[i - 1], a[i - 1]], i === 1 || i === a.length - 1 ? shade : tone)
+      }
+      a = b
+    }
   }
   for (const sign of sides) {
     // The two south ends of a bed run parallel to the stairs, not
@@ -85,7 +106,8 @@ function beds(g) {
         a = lerp(Math.asin(half / r), mouth, t)
       return point(r, sign * a, lerp(inner, rimLevel(a), p) + h)
     }
-    const sweep = (mat, tint, from, to, f) => band(g, mat, tint, sign > 0 ? from : to, sign > 0 ? to : from, 64, f)
+    const sweep = (mat, tint, from, to, f) =>
+      band(g, mat, tint, sign > 0 ? from : to, sign > 0 ? to : from, terrace.rimSegments, f)
     sweep('garden', 0x77834c, 0, 1, (t) => [profile(0, t, 0.074), profile(1, t, 0.074)])
     for (const p of [0, 1]) {
       const q = p === 0 ? 0.046 : 0.954
@@ -104,6 +126,7 @@ function beds(g) {
     for (const t of [0, 1]) {
       const p = profile(0, t),
         q = profile(1, t)
+      g.guard([p[0], p[2]], [q[0], q[2]])
       g.beam('stone', [p[0], p[1] + 0.118, p[2]], [q[0], q[1] + 0.118, q[2]], 0.38, 0.248, curb)
       for (const [x, y, z] of [p, q]) g.box('metal', x, y + 0.22, z, 0.36, 0.092, 0.36, metal)
     }
@@ -112,13 +135,13 @@ function beds(g) {
 
 function waterSteps(g) {
   // The two low flower beds leave three passages to the waterside.
-  const stepWidth = 0.418
-  for (let j = 0; j < 3; j++) {
-    const r = 16.54 - stepWidth * j,
+  const { stepWidth, stepCount, stepRadius } = terrace
+  for (let j = 0; j < stepCount; j++) {
+    const r = stepRadius - stepWidth * j,
       y = arcLevel(r - 0.01)
-    const start = j === 2 ? split - 0.014 : r - stepWidth
-    g.ring('stone', 0, 0, start, r, mouth, TAU - mouth, water - 0.036, y - water + 0.036, flag, 63)
-    g.ring('stone', 0, 0, r - 0.047, r, mouth, TAU - mouth, y, 0.006, curb, 63)
+    const start = j === stepCount - 1 ? split - 0.014 : r - stepWidth
+    g.ring('stone', 0, 0, start, r, mouth, TAU - mouth, water - 0.036, y - water + 0.036, flag, 96)
+    g.ring('stone', 0, 0, r - 0.047, r, mouth, TAU - mouth, y, 0.006, curb, 96)
   }
   for (const sign of sides) {
     const a = PI + sign * 0.341
@@ -134,7 +157,7 @@ function waterSteps(g) {
 }
 
 function stairs(g) {
-  g.cyl('paving', 0, 0.063, 0, split + 0.011, inner - 0.06, flag, 128)
+  g.cyl('paving', 0, 0.063, 0, split + 0.011, inner - 0.062, flag, 128)
   for (const [a, b, y] of flights) {
     g.box('stone', 0, 0.088, (a + b) / 2, 2 * half, y - 0.088, b - a + 0.002, 0xd3cebf)
     g.box('stone', 0, y, a + 0.034, 2 * half, 0.006, 0.068, curb)
@@ -145,6 +168,7 @@ function stairs(g) {
 
 // Blend the shoulders back down to the neighbouring lawns instead
 // of exposing a metre-high foundation along each edge of the entries.
+const avenueEdge = (109 - jing.x - jing.z) * Math.SQRT1_2 - 14.74
 function bank(g) {
   const start = Math.asin(side / edge),
     out = edge + 3.05
@@ -152,14 +176,33 @@ function bank(g) {
     const bankPoint = (t, outer) => {
       const r = outer ? out : edge - 0.02
       const a = lerp(outer ? Math.asin((side + 3.05) / out) : start, 1.42, t)
-      return point(r, s * a, outer ? -0.007 : rimLevel(a) * 0.88 - 0.039)
+      return point(r, s * a, outer ? 0.001 : rimLevel(a) * 0.88 - 0.039)
     }
-    band(g, 'grass', 0x99a970, s === 1 ? 0 : 1, s === 1 ? 1 : 0, 42, (t) => [
-      bankPoint(t, false),
-      bankPoint(t, true),
-    ])
-    const wing = [bankPoint(0, false), bankPoint(0, true), [s * 9.95, -0.007, end], [s * side, 0.019, end]]
-    g.face('grass', s < 0 ? wing : wing.reverse(), 0x99a970)
+    // The radial bank and the long flank share a mitred first edge.
+    // Interpolate the two falls separately, avoiding a crease across
+    // the long diagonal or a different walking plane on the other side.
+    function slope(n, section) {
+      let [a, b] = section(0)
+      for (let i = 1; i <= n; i++) {
+        const [c, d] = section(i / n)
+        g.grade('grass', [a, b, d, c], 0x99a970)
+        a = c
+        b = d
+      }
+    }
+    slope(42, (t) => [bankPoint(t, false), bankPoint(t, true)])
+    const [x, y, z] = bankPoint(0, false),
+      [, low, far] = bankPoint(0, true)
+    slope(14, (t) => {
+      // Stop the grade at the paving. A continuation hidden underneath
+      // the axis used to pull walkers below the stone at either shoulder.
+      const v = lerp(z, avenueEdge, t)
+      const high = t === 1 ? 0.083 : accessLevel(v) * 0.88 - 0.039
+      return [
+        [lerp(x, s * side, t), t === 0 ? y : high, v],
+        [s * (side + 3.05), low, lerp(far, avenueEdge, t)],
+      ]
+    })
   }
 }
 
@@ -174,7 +217,9 @@ function entries(g) {
       r = s > 0 ? side : -bed
     approach(l, r, landing, end, 0, flag)
     for (let v = landing + 0.89; v < end - 0.24; v += 1.72) approach(l, r, v, v + 0.21, 0.008, 0xd8d4c7)
-    g.guard([s * side, 19.96], [s * side, end - 1.8])
+    const width = 3.05
+    g.box('paving', s * (side + width / 2), 0.019, (avenueEdge + end) / 2, width, 0.064, end - avenueEdge, flag)
+    g.guard([s * side, 19.96], [s * side, end - 1.18])
     const wallFace = [
       [s * side, accessLevel(landing), landing],
       [s * side, accessLevel(end), end],
@@ -184,26 +229,20 @@ function entries(g) {
     g.face('stone', s > 0 ? wallFace : wallFace.reverse(), wall)
   }
   const pt = (x, v) => [x, accessLevel(v) + 0.17, v]
-  g.face('garden', [pt(-bed, landing), pt(-bed, end), pt(bed, end), pt(bed, landing)], 0x788541)
-  for (const [a, b] of [
-    [
-      [bed, landing],
-      [-bed, landing],
-    ],
-    [
-      [-bed, landing],
-      [-bed, end],
-    ],
-    [
-      [-bed, end],
-      [bed, end],
-    ],
-    [
-      [bed, end],
-      [bed, landing],
-    ],
-  ]) {
-    g.beam('garden', pt(...a), pt(...b), 0.23, 0.36, 0x527038)
+  const island = [
+    [-bed, landing],
+    [-bed, end],
+    [bed, end],
+    [bed, landing],
+  ]
+  g.face(
+    'garden',
+    island.map((p) => pt(...p)),
+    0x788541
+  )
+  g.guard(...island, island[0])
+  for (const [i, p] of island.entries()) {
+    g.beam('garden', pt(...p), pt(...island.at(i - 1)), 0.23, 0.36, 0x527038)
   }
 }
 

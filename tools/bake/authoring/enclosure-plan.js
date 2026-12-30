@@ -1,15 +1,31 @@
+import { insetDepth } from './court-room-plan.js'
+import { courtRoad, fenceSetback } from './living-courts-plan.js'
+import { fourteen } from './fourteen-plan.js'
 import { turnGate, southFence } from './track-bend-plan.js'
 import { perimeter } from './campus-limit.js'
 import { yardFences } from './workyards.js'
-import { inWeather } from './west-plan.js'
+import { fieldRail, weatherHedge } from './weather-plan.js'
 import { arc, PI, clamp } from './geometry.js'
 import { sitePoint } from './research-plan.js'
+import { twelve, twelveBays } from './twelve-plan.js'
 import { sideSteps } from './stand-rows.js'
-import { athletics, atlas, bounds, shape, stands, trackEdge, westFlag, westPool } from './layout.js'
+import {
+  athletics,
+  atlas,
+  bounds,
+  shape,
+  stands,
+  trackEdge,
+  unitThresholdWidth,
+  westFlag,
+  westPool,
+} from './layout.js'
 
 // Plans are open polylines. Do not close the last segment across a doorway.
 // The same endpoints feed the mesh, the walking grid and the map.
 export const courts = []
+// The planting at the outer door follows this same return fence.
+export const roomReturns = new Map()
 const byId = new Map(atlas.buildings.map((b) => [b.id, b]))
 
 // A fence returns to the outside corners of both occupied rooms. The
@@ -37,11 +53,12 @@ function apartmentCourt(id) {
   const mid = rest.filter((b) => b.passage)
   const south = extents(rest.filter((b) => !b.passage))
   const annexes = group.filter((b) => b.kind === 'annex').map((b) => extents([b]))
-  const fence = (points, leaf = false) => courts.push({ id: name, kind: 'court', points, leaf })
+  const graduate = id === 9 || id === 171
+  const fence = (points, leaf = false) => courts.push({ id: name, kind: 'court', points, leaf, graduate })
   const side = (r, s) => (s < 0 ? r.xmin + 0.19 : r.xmax - 0.19)
   const pin = (r, s, t) => [
-    side(r, s) - s * (id === 9 ? 0.97 : id === 171 || id === 57 ? 0.32 : 0),
-    t < 0 ? r.zmin + 2.15 : r.zmax - 2.15,
+    side(r, s) - s * (graduate ? 1.91 : id === 57 ? 0.32 : 0),
+    t < 0 ? r.zmin + (graduate ? 5.61 : 2.15) : r.zmax - 2.15,
   ]
   const wing = (s) => sitePoint(p, s * (p.width / 2 - 0.22), p.depth / 2 - 0.34)
   if (p.yaw === PI) {
@@ -62,7 +79,27 @@ function apartmentCourt(id) {
     const front = Math.sign(p.yaw)
     // The closed pair of iron leaves next to the glazed entrance has
     // no opening in the collision line. The other side has a low plinth.
-    fence([wing(front), pin(north, front, 1)], true)
+    if (id === 57) {
+      // Stay against the lodge face until we are clear of the
+      // projecting corner balcony. Return to the solid stair tower.
+      const [x, z] = sitePoint(p, p.width / 2 - 0.15, p.depth / 2 - 0.1)
+      const end = north.zmax - 3.64
+      fence(
+        [
+          [x, z],
+          [x, end],
+          [north.xmax - 0.47, end],
+        ],
+        true
+      )
+    } else if (graduate) {
+      // One narrow pair of iron leaves on the delivery apron. On
+      // either side, turn the fence back into the occupied rooms.
+      const start = wing(front)
+      const a = [start[0], p.z - 10.14],
+        b = [start[0], p.z - 15.61]
+      fence([start, a, b, pin(north, front, 1)], true)
+    } else fence([wing(front), pin(north, front, 1)], true)
     fence([wing(-front), pin(mid.length ? extents(mid) : south, front, -1)])
     const back = -front
     const a = pin(north, back, 1)
@@ -84,8 +121,28 @@ function apartmentCourt(id) {
         fence([[room.xmin + 0.39, room.zmax - 0.14], b])
       } else {
         fence([a, [x, room.zmin + 0.14]])
-        const u = x - back * room.w * 0.68
-        fence([[u, room.zmax - 0.14], [u + back * 2.57, b[1] - 6.41], [b[0], b[1] - 5.75], b])
+        if (id === 114 || id === 128) {
+          // The entrance by the through block is on the INSIDE of
+          // the compound. This return runs along the end wall.
+          fence([[x, room.zmax - 0.14], b])
+        } else if (id === 98 || id === 85 || id === 107 || id === 93) {
+          // In the single courts the same room has an outside door
+          // in the recessed half. Leave the lower landing outside.
+          const u = room.x + front * 5.807
+          const panel = [
+            [u, room.zmax - insetDepth - 0.14],
+            [u, room.zmax + 0.54],
+            [room.x + front * 4.17, room.zmax + 2.268],
+            [x - back * room.w * 0.533, b[1] - 6.41],
+            [b[0], b[1] - 5.75],
+            b,
+          ]
+          roomReturns.set(name, panel)
+          fence(panel)
+        } else {
+          const u = x - back * room.w * 0.68
+          fence([[u, room.zmax - 0.14], [u + back * 2.57, b[1] - 6.41], [b[0], b[1] - 5.75], b])
+        }
       }
       if (mid.length) {
         const middle = extents(mid)
@@ -103,7 +160,15 @@ function apartmentCourt(id) {
   if (id !== 57) {
     const left = pin(south, -1, 1)
     const right = pin(south, 1, 1)
-    const depth = { 69: 3.08, 76: 2.94, 146: 2.48, 9: 1.41, 171: 1.04 }
+    // The fence behind A035 follows the carriageway. A straight
+    // east-west return would pass through the northern parking row.
+    if (id === 159) {
+      fence([left, ...[left, right].map(([x]) => [x, courtRoad(x) - fenceSetback]), right])
+      return
+    }
+    // The two east-west streets sit outside the rear railing. Leave
+    // room for the covered row at 10 and for the lamps behind 8/11.
+    const depth = { 69: 3.08, 76: 2.94, 85: 2.16, 93: 2.15, 98: 2.16, 107: 2.15, 146: 2.48, 9: 2.961, 171: 2.961 }
     const z = south.zmax + (depth[id] ?? (mid.length ? 3.03 : 4.21))
     fence([
       left,
@@ -131,23 +196,70 @@ function towerEntrance(id, z, width, pavement, left, right, rear) {
   const landing = base.zmin
   const depth = landing - z - 3.46
   const wings = [-1, 1].map((s) => shape(x + (s * (width + gap)) / 4, z + depth / 2, (width - gap) / 2, depth))
-  return { id, x, z, width, gap, depth, wings, left, right, rear, pavement, landing, rise: b.lobbyRise ?? 0 }
+  // B2 and B3 are centred on the quarter points of the tower. Support
+  // both door sills before stepping down at the ends of the rear aisle.
+  const aisle = id === 25 ? Math.max(width, base.w / 2 + unitThresholdWidth + 2 * 0.36) : width
+  return {
+    id,
+    x,
+    z,
+    width,
+    gap,
+    depth,
+    wings,
+    left,
+    right,
+    rear,
+    pavement,
+    landing,
+    aisle,
+    rise: b.lobbyRise ?? 0,
+  }
 }
 export const towerEntries = [
-  towerEntrance(25, -410.92, 27.36, -412.39, -194.08, -133.28, -383.87),
-  towerEntrance(24, -453.43, 18.4, -460.24, -152.01, -68.82, -425.93),
+  towerEntrance(25, twelve.north, 27.36, twelve.street, -189.71, -138.53, twelve.rear),
+  towerEntrance(24, fourteen.north, fourteen.porch, -462.89, -149.31, -74.11, -428.87),
 ]
 for (const { id, x, z, width, left, right, rear } of towerEntries) {
+  if (id === 25) {
+    // Each return meets the lobby wall behind its covered cycle bay.
+    // The public side includes the ramp, both racks are inside.
+    const { fence } = twelve
+    const inner = twelveBays.start - 0.25
+    courts.push({
+      id: byId.get(id).name,
+      kind: 'court',
+      points: [
+        [x - inner, z + 0.14],
+        [x - inner, fence],
+        [x - 22.39, fence],
+        [left, z - 0.64],
+        [left, rear - 2.54],
+        [left + 2.49, rear],
+        [right, rear],
+        [right, fence + 2.88],
+        [right - 1.23, fence + 0.88],
+        [right - 3.14, fence],
+        [x + inner, fence],
+        [x + inner, z + 0.14],
+      ],
+    })
+    continue
+  }
   courts.push({
     id: byId.get(id).name,
     kind: 'court',
     points: [
       [x - width / 2 + 0.06, z + 0.22],
       [x - width / 2 - 0.38, z],
-      [left, z],
+      [x - 10.16, z],
+      [x - 11.21, z - 0.52],
+      [left, z - 0.52],
       [left, rear],
       [right, rear],
-      [right, z],
+      [right, z - 0.52],
+      [x + 11.21, z - 0.52],
+      [x + 10.51, z],
       [x + width / 2 + 0.38, z],
       [x + width / 2 - 0.06, z + 0.22],
     ],
@@ -175,8 +287,8 @@ housing(174, [
   [-205.12, -260.23],
   [-202.04, -263.05],
   [-198.18, -265.75],
-  [-198.18, -296.36],
-  [-240.31, -296.36],
+  [-198.18, -298.61],
+  [-249.06, -298.61],
   [-251.21, -298.12],
   [-257.46, -298.12],
 ])
@@ -348,27 +460,19 @@ const gridGate = [
   [-58.47, -467.55],
 ]
 export const facilities = [
-  ...[-1, 1].map((s) => ({
-    id: '气象观测场',
-    kind: 'hedge',
-    points: [
-      inWeather(-5.11 + s * 1.34, -8.92),
-      inWeather(-5.11 + s * 13.8, -8.92),
-      inWeather(-5.11 + s * 13.8, 34.4),
-      inWeather(-5.11 + s * 1.34, 34.4),
-    ],
-  })),
+  { id: '气象观测场', kind: 'hedge', points: weatherHedge },
+  { id: '观测场白栏', kind: 'fieldRail', points: fieldRail },
   {
     id: '35 kV 站',
     kind: 'utility',
     points: [
       gridGate[0],
-      [-97.22, -467.55],
-      [-97.22, -488.67],
+      [-98.43, -467.55],
+      [-98.43, -488.16],
       [-86.65, -493.67],
       [-79.13, -493.67],
-      [-44.17, -488.59],
-      [-37.52, -481.4],
+      [-43.2, -488.59],
+      [-37.52, -483.78],
       [-37.52, -467.55],
       gridGate[1],
     ],

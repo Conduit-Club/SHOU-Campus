@@ -1,19 +1,33 @@
 import * as T from 'three'
-import { Build, arc, tint, PI, TAU, D, rng, spaced, offset, cos, sin, len, inside } from './geometry.js'
+import { Build, arc, tint, PI, TAU, rng, spaced, offset, cos, sin, len, inside } from './geometry.js'
 import { Kit, atlas, bounds, polyHit, shape } from './fabric.js'
-import { C } from './materials.js'
 import { sides } from './details.js'
 import { gates } from './heritage.js'
+import { streetFurniture } from './avenue-furniture.js'
+import { onPromenade } from './avenue-plan.js'
 import { wet } from './terrain.js'
+import { inCourt, classroomSite, classroomLights } from './classroom-plan.js'
+import { makeGrove } from './trees.js'
 import { createWalker } from '../../../src/engine/navigation/walk.js'
 import { Population } from '../../../src/engine/rendering/instances.ts'
-import { sitePoint, ocean, atOcean } from './research-plan.js'
+import { rearBays } from './humanities-plan.js'
+import { oceanJunctions, westCycleCourts } from './ocean-court-plan.js'
+import { sitePoint, ocean, atOcean, atHumanities } from './research-plan.js'
+import { courtLevel } from './north-levels.js'
 import { squareGrade } from '../../../src/engine/navigation/plaza.js'
 import { terraceHeight } from '../../../src/engine/navigation/terrace.js'
-import { lifeCourt } from './west-plan.js'
+import { labCycles, waterCanopies } from './aquaculture-a-plan.js'
+import { waterCycles } from './aquaculture-plan.js'
+import { foodBays, foodKerb } from './food-b-plan.js'
+import { atEngineering, engineering, engineeringBays, engineeringBikes } from './engineering-plan.js'
+import { practiceBays, rackRuns, practiceLamps } from './practice-plan.js'
+import { lifeCourt, nutritionBays, nutritionKerb, inTraining } from './west-plan.js'
+import { lifeAxis } from './life-levels.js'
 import { inShelter } from './bridge-plan.js'
+import { yuan } from './yuan-plan.js'
 import { heightOnBridge } from './bridges.js'
 import {
+  dormPlans,
   atLodge,
   courtEight,
   onPlayingField,
@@ -24,21 +38,41 @@ import {
   stationBays,
   fromJunction,
   besideGate,
+  onFifthApron,
   sideGates,
   onSideCrossing,
   onCrossing,
   inTraffic,
   nearFootwayAxis,
 } from './layout.js'
-import { bays, edgeOfRoad, streetFrame, fromStreet } from './shangyuan-plan.js'
+import { graduateLights, atGraduateDoor } from './graduate-plan.js'
+import { fourteenBays, fourteenLights } from './fourteen-plan.js'
+import { atTwelve, twelve, twelveLights, twelveBays } from './twelve-plan.js'
+import { trainingBikes, training, atTraining, trainingLights } from './training-plan.js'
+import { shopCrossings } from './shangyuan-walk.js'
+import { bays, edgeOfRoad, streetFrame, fromStreet, toStreet } from './shangyuan-plan.js'
 import { centreDrive } from './activity-plan.js'
 import { bySouthBend } from './track-bend-plan.js'
 import { theatreParking } from './theatre-grounds.js'
+import { atApartmentDoor } from './dormitory-plan.js'
 import { onLibraryBed } from './plaza-plan.js'
 import { hallBays } from './service-plan.js'
+import { inNorthLawn, lawnHeight } from './jing-lawn-plan.js'
+import { streetLevel } from './street-level.js'
+import { lingyunSeats } from './quay-plan.js'
+import { lakeEntries, fiveRacks } from './lakefront-plan.js'
+import { gateKerb, gateParking } from './administration-plan.js'
+import { atCivic } from './research-plan.js'
+import { bayLamps, lampCentre } from './ming-bay-plan.js'
+import { axle, bicycle, electricBike, framePaint, bodyPaint, cycleFootprint, cycleFar } from './cycles.js'
+import { labLights } from './public-lab-plan.js'
+import { suBays } from './suyou-plan.js'
+import { courtCycleRows, courtParking, bayPitch, parkingSlope, streetPoint } from './living-courts-plan.js'
+import { northVergeLights } from './tenth-plan.js'
+import { bayGlobes } from './residence-bays-plan.js'
 import { atCycleRow, cycleRows, inBays, parkingRows } from './parking.js'
 import { nearBarrier, siteTrees } from './enclosure-plan.js'
-import { northFootway, thirdGate, fireAprons } from './north-courts.js'
+import { northFootway, thirdGate, fireAprons, stationClearance } from './north-courts.js'
 
 import { strip } from './paving.js'
 
@@ -118,39 +152,16 @@ function car(g, c, hatch, compact, rand) {
   g.box('solid', 0, 0.562, d - 0.034, 0.703, 0.096, 0.05, black)
   if (rand() > 0.45) g.box('skylight', 0, height + 0.007, center, 1.034, 0.012, 0.763, 0x243139)
 }
-function bicycle(g, tone) {
-  for (const z of [-0.534, 0.534])
-    g.frame(0, z, PI / 2, () => {
-      const a = arc(0, 0.325, 0.324, 0, TAU, 16).slice(0, -1),
-        b = arc(0, 0.325, 0.282, 0, TAU, 16).slice(0, -1)
-      g.wall('metal', a, [b], 0, 0.044, black)
-      for (let i = 0; i < 4; i++) g.beam('metal', [...a[i * 2], 0], [...a[i * 2 + 8], 0], 0.009, 0.009, C.alu)
-    })
-  const bar = (a, b, c = tone, w = 0.044) => g.beam('metal', [0, ...a], [0, ...b], w, w, c)
-  const seat = [0.844, -0.212],
-    pedal = [0.302, -0.019],
-    stem = [0.805, 0.351]
-  bar([0.32, -0.53], seat)
-  bar([0.32, -0.53], pedal)
-  bar(seat, pedal)
-  bar([0.66, -0.14], stem)
-  bar(stem, pedal)
-  bar([0.32, 0.53], [1.036, 0.28], metal)
-  g.box('metal', 0, 1.023, 0.26, 0.574, 0.034, 0.042, metal)
-  g.box('solid', 0, 0.844, -0.24, 0.19, 0.065, 0.266, black)
-  g.box('metal', 0, 0.684, -0.595, 0.178, 0.028, 0.386, metal)
-  g.box('metal', 0, 0.851, 0.548, 0.327, 0.222, 0.273, 0x6f746f)
-}
 function seat(g) {
   for (const s of sides) {
-    g.box('solid', s * 0.762, 0.08, 0, 0.11, 0.403, 0.556, metal)
+    g.box('solid', s * 0.762, -0.004, 0, 0.11, 0.487, 0.556, metal)
     g.beam('metal', [s * 0.77, 0.4, -0.241], [s * 0.77, 0.953, -0.36], 0.049, 0.052, metal)
   }
   for (let j = -2; j <= 2; j++) g.box('solid', 0, 0.476, j * 0.121, 2.07, 0.075, 0.105, 0x9c6644)
   for (let j = 0; j < 3; j++) g.box('solid', 0, 0.61 + 0.131 * j, -0.252 - j * 0.028, 2.07, 0.116, 0.05, 0xa36b41)
 }
 
-function bank(mats, src, instances, name) {
+function bank(mats, src, instances, name, paint) {
   const g = new Build(mats)
   src(g)
   const sub = g.finish(name)
@@ -164,10 +175,12 @@ function bank(mats, src, instances, name) {
   sub.traverse((m) => {
     if (!m.isMesh || instances.length === 0) return
     const mesh = new T.InstancedMesh(m.geometry, m.material, instances.length)
+    const color = paint && m.material.name === 'solid' ? new T.Color() : null
     for (let j = 0; j < instances.length; j++) {
       const [x, z, yaw, y = 0.08, k = 1] = instances[j]
       matrix.compose(pos.set(x, y, z), q.setFromAxisAngle(axis, yaw), scl.setScalar(k))
       mesh.setMatrixAt(j, matrix)
+      if (color) mesh.setColorAt(j, color.setHex(paint(instances[j])))
     }
     mesh.castShadow = true
     mesh.receiveShadow = true
@@ -206,13 +219,13 @@ function bus(g, c) {
     for (let j = -4; j <= 4; j++) g.box('metal', s * 1.246, 1.27, j * 1.16, 0.028, 1.42, 0.083, 0x303639)
     for (let j of sides)
       g.frame(1.16 * s, 3.31 * j, (s * PI) / 2, () =>
-        g.wall('solid', arc(0, 0.503, 0.5, 0, TAU, 13).slice(0, -1), [], 0.0, 0.265, black)
+        g.wall('solid', arc(0, 0.5, 0.5, 0, TAU, 16).slice(0, -1), [], 0.0, 0.265, black)
       )
   }
   g.box('solid', 0, 3.01, -1.61, 1.74, 0.3, 3.64, 0xc2c1b8)
 }
 function streetlamp(g) {
-  g.cyl('metal', 0, 0.035, 0, 0.147, 0.78, 0x383e43, 8, 0.112)
+  g.cyl('metal', 0, -0.006, 0, 0.147, 0.821, 0x383e43, 8, 0.112)
   g.cyl('metal', 0, 0.81, 0, 0.092, 6.1, 0x64686b, 7, 0.065)
   g.beam('metal', [0, 6.12, 0], [0, 7.15, 1.46], 0.106, 0.108, 0x64686b)
   g.box('solid', 0, 7.1, 1.68, 0.38, 0.142, 1.19, 0x777e80)
@@ -300,16 +313,21 @@ function paved(x, z) {
 // footprint for all materials and detail levels.
 const footprints = {
   车辆: [-1.55, -0.775, 0, 0.775, 1.55].map((z) => [0, z, 1.18]),
-  校园自行车: [-0.5, 0, 0.5].map((z) => [0, z, 0.47]),
+  校园自行车: cycleFootprint,
+  校园电动自行车: cycleFootprint,
   路椅: [-0.8, -0.4, 0, 0.4, 0.8].map((x) => [x, -0.03, 0.54]),
   道路照明: [[0, 0, 0.414]],
 }
 // The path across the drive to the pond and the first canteen's
 // western approach have no separate mapped footway over the apron.
 function lampClear(x, z, id) {
+  if (stationClearance(x, z, 0.5) || westCycleCourts.some((q) => inside([x, z], q))) return false
+  const [u, v] = toStreet([x, z])
+  if (Math.abs(v - edgeOfRoad(u) + 3.24) < 3.98 && shopCrossings.some((c) => Math.abs(u - c) < 2.57)) return false
   // No free-standing poles on the drains or under the hall.
+  if (id === 376577461 && Math.hypot(x - thirdGate.x, z - thirdGate.z) < 11) return false
   if (id === 376530524 && (bySouthBend(x, z) || inside([x, z], centreDrive))) return false
-  if (id === -2049 && z > -67.44 && z < 73.04) return false
+  if (id === -2049 && z > -67.44) return false
   if (inside([x, z], lifeCourt)) return false
   if (Math.abs(x + 68.1) < 1.55 && z > 654 && z < 674) return false
   if (z > 329 && z < 396 && Math.abs(x - (65.32 - 0.011 * (z - 365))) < 1.02) return false
@@ -327,6 +345,7 @@ function lampClear(x, z, id) {
     clear(x, z, 0.39) &&
     !onGateApproach(x, z, 1.1) &&
     !besideGate(x, z, 1.1) &&
+    !onFifthApron(x, z, 0.72) &&
     !onSideCrossing(x, z, 1.2) &&
     !onCrossing(x, z, 1.58) &&
     !atLodge(x, z, 0.78, 0.56) &&
@@ -340,11 +359,11 @@ function lampClear(x, z, id) {
 
 function pool(mats) {
   const root = new T.Group()
-  function place(src, records, name, reach = 140, coarse = null) {
+  function place(src, records, name, reach = 140, coarse = null, paint = null) {
     if (records.length === 0) return
 
     for (let j = 0; j < (coarse ? 2 : 1); j++) {
-      const set = bank(mats, j === 0 ? src : coarse, records, name)
+      const set = bank(mats, j === 0 ? src : coarse, records, name, paint)
       root.add(set)
       for (let mesh of set.children) {
         mesh.userData.lod = { family: 'street', level: j === 0 ? 1 : 0, reach }
@@ -380,7 +399,7 @@ function footing(layout, edges, forest, street) {
     })
 }
 
-export function streetLife({ mats, layout, edges, forest }) {
+export function streetLife({ mats, layout, edges, paving }) {
   const root = new T.Group(),
     g = new Kit(mats, 890)
   // Independent streams keep the street population stable when a bay
@@ -388,6 +407,7 @@ export function streetLife({ mats, layout, edges, forest }) {
   const r = rng(2750803882)
   const cars = Array.from({ length: 10 }, () => []),
     cycles = [],
+    electric = [],
     benches = [],
     people = Array.from({ length: 6 }, () => []),
     busStops = [],
@@ -416,45 +436,135 @@ export function streetLife({ mats, layout, edges, forest }) {
   }
   for (const { x, z, yaw, count, occupancy, covered, paved, unmarked, step: pitch, slant, skew } of parkingRows) {
     const fill = rng(3718 + Math.round(x * 1463 + z * 281))
-    g.frame(x, z, yaw, () => {
-      const w = pitch * count
-      const paint = (x, z, w, d) => shape(x, z, w, d).map(([u, v]) => [u + skew * v, v])
-      if (!unmarked)
-        g.surface('asphalt', paint(0, 0, w + 0.14, 5.58), 0.069, paved ? 0xb8b3a9 : slant ? 0xb2aaa2 : 0x918c84)
-      for (let j = 0; j <= count; j++) {
-        const u = pitch * (j - count * 0.5)
-        if (!unmarked) g.surface('paint', paint(u, 0, 0.088, 5.13), 0.078, 0xeee4cf)
-        if (covered && (j % 3 === 0 || j === count)) {
-          for (const s of sides) g.trim(u, 0.08, s * 2.25, 0.15, 3, 0.16, 0xa29b8e)
-          g.trim(u, 3.08, 0, 0.18, 0.15, 5.65, 0xa09d98)
+    g.frame(
+      x,
+      z,
+      yaw,
+      () => {
+        const w = pitch * count
+        const paint = (x, z, w, d) => shape(x, z, w, d).map(([u, v]) => [u + skew * v, v])
+        if (!unmarked)
+          g.surface('asphalt', paint(0, 0, w + 0.14, 5.58), 0.069, paved ? 0xb8b3a9 : slant ? 0xb2aaa2 : 0x918c84)
+        for (let j = 0; j <= count; j++) {
+          const u = pitch * (j - count * 0.5)
+          if (!unmarked) g.surface('paint', paint(u, 0, 0.088, 5.13), 0.078, 0xeee4cf)
+          if (covered && (j % 3 === 0 || j === count)) {
+            for (const s of sides) g.trim(u, 0.08, s * 2.25, 0.15, 3, 0.16, 0xa29b8e)
+            g.trim(u, 3.08, 0, 0.18, 0.15, 5.65, 0xa09d98)
+          }
+          if (j === count) continue
+          if (!unmarked) g.surface('paint', paint(u + pitch / 2, 2.51, pitch - 0.056, 0.09), 0.078, 0xf7eedc)
+          if (covered) {
+            for (const s of sides) g.pane(u + pitch / 2, 3.23, s * 1.41, pitch - 0.06, 0.105, 2.77, 0x283d56)
+            g.trim(u, 3.23, 0, 0.064, 0.098, 5.58, 0x999e9f)
+          }
+          if (fill() >= occupancy) continue
+          const [px, , pz] = g.world(u + pitch / 2 + 0.12 * (fill() - 0.5), 0, (fill() - 0.5) * 0.21)
+          add(px, pz, g.rot + slant + (fill() < 0.18 ? PI : 0) + (fill() - 0.5) * 0.048, 0.078, fill)
         }
-        if (j === count) continue
-        if (!unmarked) g.surface('paint', paint(u + pitch / 2, 2.51, pitch - 0.056, 0.09), 0.078, 0xf7eedc)
-        if (covered) {
-          for (const s of sides) g.pane(u + pitch / 2, 3.23, s * 1.41, pitch - 0.06, 0.105, 2.77, 0x283d56)
-          g.trim(u, 3.23, 0, 0.064, 0.098, 5.58, 0x999e9f)
-        }
-        if (fill() >= occupancy) continue
-        const [px, , pz] = g.world(u + pitch / 2 + 0.12 * (fill() - 0.5), 0, (fill() - 0.5) * 0.21)
-        add(px, pz, g.rot + slant + (fill() < 0.18 ? PI : 0) + (fill() - 0.5) * 0.048, 0.078, fill)
-      }
-    })
+      },
+      courtLevel(x, z)
+    )
   }
-  function hedge(x, z, w, d, c = 0x587036, y = 0.7, a = 0) {
-    g.trim(x, 0.05, z, w, y, d, c, a)
-    g.trim(x, y + 0.049, z, w * 0.996, 0.13, d * 0.96, tint(c, 1.14), a)
-  }
-  for (const { x, z, yaw, n, cover } of cycleRows) {
+  for (const { x, z, yaw, n, cover, lift, width, outlets } of cycleRows) {
     const rand = rng(4029914803 + Math.round(177 * x + 379 * z))
     const pale = cover === 'white'
     g.frame(x, z, yaw, () => {
+      if (outlets) {
+        for (let j = 0; j < outlets; j++) {
+          const u = width * ((j + 0.5) / outlets - 0.5)
+          const [a, , b] = g.world(u, 0, 0.133)
+          if (rand() < 0.394 && clear(a, b)) {
+            const rank = rand() < 0.78 ? electric : cycles
+            rank.push([a, b, g.rot + 0.125 * (rand() - 0.5), 0.073])
+          }
+        }
+        return
+      }
       for (let j = 0; j < n * 4; j++) {
         const [px, , pz] = g.world((j + 0.5 - n * 2) * 0.691, 0, 0.06 + rand() * 0.079)
         if (rand() < (pale ? 0.48 : 0.76) && clear(px, pz))
-          cycles.push([px, pz, g.rot + (rand() - 0.5) * 0.22, 0.081])
+          cycles.push([px, pz, g.rot + (rand() - 0.5) * 0.22, 0.081 + lift])
       }
     })
   }
+  // Parallel cars on the two sides of the north drive. The split
+  // in the near line leaves both paths open in front of the doors.
+  const officeCars = rng(22239)
+  for (const u of gateParking)
+    if (officeCars() < 0.53) add(...atCivic(u, gateKerb + 1.25), PI * 0.75, 0.078, officeCars)
+  // Only the west bay was occupied on the north approach in DJI_0221.
+  add(nutritionBays[0], nutritionKerb, -PI / 2, 0.078, rng(537))
+  const collegeCars = rng(362615)
+  for (const i of [0, 2, 4, 5, 6]) {
+    const x = foodBays[i]
+    add(x, foodKerb(x, 1.327), Math.atan2(142.52, 2.6), 0.078, collegeCars)
+  }
+  const practiceCars = rng(3841)
+  for (const i of [0, 1, 4]) add(...inTraining(-8.49, practiceBays[i]), PI / 4, 0.058, practiceCars)
+  for (const [start, end] of rackRuns)
+    for (let i = 0; i < 9; i++) {
+      if (i === 4 || (i === 1 && start < 30)) continue
+      const [x, z] = inTraining(71.31 + 0.092 * Math.cos(i * 5), start + ((end - start) * (i + 1)) / 10)
+      if (clear(x, z)) cycles.push([x, z, -PI / 4 + 0.123 * Math.cos(i * 4), 0.06])
+    }
+  // Short sections of the bicycle row follow the curve at the sides
+  // of the portico. Leave both the middle and the wing doors clear.
+  for (const side of sides)
+    for (let i = 0; i < (side > 0 ? 6 : 4); i++) {
+      const a = side * (0.68 + 0.112 * i)
+      const [x, z] = inTraining(57.06 + 8.93 * Math.cos(a), -30.43 + 8.93 * Math.sin(a))
+      if (clear(x, z)) cycles.push([x, z, -PI / 4 - a + 0.055 * Math.cos(i * 4), 0.06])
+    }
+  for (const [x, z, yaw, n, pitch] of [...waterCycles, ...labCycles])
+    for (let i = 0; i < n; i++) {
+      if (i === 4 && n > 8) continue
+      const u = x + (Math.abs(Math.cos(yaw)) > 0.5 ? i * pitch : 0.079 * Math.sin(i * 3))
+      const v = z + (Math.abs(Math.sin(yaw)) > 0.5 ? i * pitch : 0.083 * Math.sin(i * 3))
+      if (clear(u, v)) cycles.push([u, v, yaw + 0.16 * Math.cos(i * 4.2), 0.081])
+    }
+  for (const [a, b, z, d, bays] of waterCanopies) {
+    const span = (b - a - 0.61) / bays
+    for (let j = 0; j < bays; j++)
+      for (const s of sides) {
+        for (const k of [-1, 0, 1]) {
+          if ((j + 2 * k + 3 * s + bays) % 5 === 0) continue
+          const u = a + 0.305 + (j + 0.5) * span + k * 0.932
+          const v = z + s * (d / 2 - 1.051) + 0.044 * Math.sin(u)
+          if (clear(u, v)) cycles.push([u, v, s < 0 ? PI + 0.113 * Math.cos(u) : 0.132 * Math.cos(u), 0.079])
+        }
+      }
+  }
+  const labs = rng(341811)
+  for (const [v, indices] of [
+    [15.76, [2, 3]],
+    [31.81, [0, 2, 3]],
+  ])
+    for (const j of indices)
+      add(...atEngineering(engineeringBays[j], v), engineering.yaw + (v > 23 ? PI : 0), 0.078, labs)
+  add(...atEngineering(-28.83, 10.61), engineering.yaw + PI, 0.078, labs)
+  for (const [u, v, count] of engineeringBikes) {
+    for (let i = 0; i < count; i++) {
+      if (labs() < 0.18) continue
+      const [x, z] = atEngineering(u + 0.11 * Math.cos(i * 1.7), v + i * 0.89)
+      if (clear(x, z)) cycles.push([x, z, engineering.yaw + PI / 2 + 0.11 * Math.cos(i * 2), 0.081])
+    }
+  }
+  const libraryCars = rng(6092542)
+  for (const [u, v, count] of rearBays) {
+    for (let i = 0; i < count; i++) {
+      if (libraryCars() > 0.72) continue
+      const [x, z] = atHumanities(u + (i - (count - 1) / 2) * 6.162, v)
+      add(x, z, (Math.sign(v + 47.6) * PI) / 2, 0.078, libraryCars)
+    }
+  }
+  const lodges = rng(451193)
+  for (const { first, sign, cars } of courtParking)
+    for (const i of cars) {
+      const x = first + bayPitch * (i + 0.5)
+      add(...streetPoint(x, sign * 4.095), -parkingSlope + (sign * PI) / 2, 0.073, lodges)
+    }
+  for (const [x, z, yaw] of courtCycleRows) if (clear(x, z)) cycles.push([x, z, yaw, 0.083])
   const cover = []
   for (const [id, name, type, w, p, local, deck] of atlas.roads) {
     if (deck) continue
@@ -473,22 +583,35 @@ export function streetLife({ mats, layout, edges, forest }) {
             // Where the surveyed path runs through a row of lights,
             // move the pole to its outer edge or omit it in a tight corner.
             const scale = far ? 1.22 : 0.92
+            // Align the pole with the south edge of the third canteen
+            // forecourt. The default spacing put it in front of the doors.
+            let shift = 0
+            if (id === 376546848 && Math.hypot(x - 17.3, z + 391.45) < 2) shift = 9.16
+            if (id === 376546848 && Math.hypot(x - 0.86, z + 445.97) < 2) shift = -3.31
+            // Keep the corner outside the two roller shutters clear.
+            // Follow the kerb to the wide part of the service apron.
+            const byShutters = id === 376577462 && len([x, z], inTraining(106.1, 30.4)) < 1.3
+            if (byShutters) shift = -2.64
+            // The western bellmouth flares past the limit of the road
+            // centreline buffer. Keep the lamp on the upstream pavement.
+            if (id === 376530506 && inside([x, z], oceanJunctions[0])) shift = -4.93
             for (const step of [0, 0.43, 0.79, 1.08, 1.42]) {
-              const u = x - step * sin(yaw),
-                v = z - step * cos(yaw)
+              const u = x - step * sin(yaw) + shift * sin(angle),
+                v = z - step * cos(yaw) + shift * cos(angle)
               if ((step && !paved(u, v)) || !lampClear(u, v, id)) continue
               streetlights.push([u, v, yaw, 0.059, scale])
-              lamps.push([u + sin(yaw) * 1.74 * scale, v + cos(yaw) * 1.74 * scale, 0.059 + 7 * scale])
               break
             }
-            if (!far && r() < 0.52)
-              pick(people).push([
-                x + 0.51 * cos(yaw),
-                z - 0.51 * sin(yaw),
-                angle + PI * (r() < 0.5),
-                0.09,
-                0.95 + r() * 0.09,
-              ])
+            if (far || r() >= 0.52) return
+            const crowd = pick(people)
+            const heading = angle + PI * (r() < 0.5)
+            const height = 0.95 + r() * 0.09
+            if (byShutters) return
+            // One stream of foot traffic on the narrow approach, clear
+            // of the western junction and the bridge rail extensions.
+            if (id === -2049 && z > yuan.south) {
+              if (x > yuan.x) crowd.push([yuan.x + yuan.lane - 0.77, z + 1.57, heading, 0.09, height])
+            } else crowd.push([x + 0.51 * cos(yaw), z - 0.51 * sin(yaw), heading, 0.09, height])
           },
           5
         )
@@ -521,29 +644,34 @@ export function streetLife({ mats, layout, edges, forest }) {
       )
     }
   }
-  for (let s of sides) {
+  streetFurniture(benches, lamps)
+  for (const [x, z] of [...bayGlobes, ...northVergeLights]) lamps.push([x, z, 3.187])
+  for (const [x, z] of labLights) lamps.push([x, z, 3.642])
+  for (const [x, z] of bayLamps) lamps.push([x, z, lampCentre])
+  for (const s of sides) {
     spaced(
       offset(atlas.axis, s * 7),
       17.4,
       ([x, z], a) => {
         if (!clear(x, z)) return
+        // Keep the distribution along both outer walks independent of
+        // the fixtures on the central strip.
         const yaw = a + PI * 0.5 * s
+        const seat = r() < 0.39
+        if (r() > 0.43) pick(people).push([x - 3 * cos(a), z + 3 * sin(a), a + (r() - 0.5) * 0.55, 0.102])
+        if (onPromenade(x, z)) return
         g.trim(x, 0.05, z, 0.115, 4.1, 0.115, 0x373c3d)
         g.trim(x, 3.86, z, 1.62, 0.12, 0.128, 0x555658, yaw)
         for (let i of sides)
           g.unit('illuminated', x + i * 0.62 * cos(yaw), 3.99, z - i * 0.62 * sin(yaw), 0.25, 0.41, 0.25, 0xfbf6e9)
         lamps.push([x, z, 4.24])
-        if (r() < 0.39) benches.push([x + sin(a) * 3, z + cos(a) * 3, yaw, 0.09])
-        if (r() > 0.43) pick(people).push([x - 3 * cos(a), z + 3 * sin(a), a + (r() - 0.5) * 0.55, 0.102])
+        if (seat) benches.push([x + sin(a) * 1.91, z + cos(a) * 1.91, yaw, 0.09])
       },
       7.21
     )
   }
   // The former isolated seats in the grass had no path or landing.
-  for (const [x, z, a] of [
-    [-72, 115, -1],
-    [-199, 15, -1.43],
-  ]) {
+  for (const [x, z, a] of [...lingyunSeats, [-72, 115, -1], [-199, 15, -1.43]]) {
     if (clear(x, z)) benches.push([x, z, a, 0.08])
   }
   for (let i = 0; i < 36; i++) {
@@ -555,10 +683,9 @@ export function streetLife({ mats, layout, edges, forest }) {
       scale = 0.92 + r() * 0.16
     if (atlas.surfaces.plaza.some((p) => polyHit([x, z], p))) group.push([x, z, yaw, 0.12, scale])
   }
-  // Suyou has a short hedge along the back of its four parking bays.
-  // Keep both the drive and the slope to the door clear.
-  hedge(-17.85, 180.89, 10.69, 0.88, 0x587136, 0.66)
-  hedge(14.13, 185, 21.74, 2.1, 0x587136, 0.66)
+  // Keep the rear hedges on their own strips, well short of the
+  // west ramp and the turning space in front of the main door.
+  for (const [x, z, n] of suBays) g.trim(x, 0.036, z - 3.52, n * 2.62 + 0.252, 0.422, 0.956, 0x516738)
   // Shared bus bays and bike stands.
   for (const [start, count] of bays) {
     for (let i = 1; i < count - 1; i += 5) {
@@ -566,32 +693,109 @@ export function streetLife({ mats, layout, edges, forest }) {
       add(...fromStreet([u, edgeOfRoad(u) - 2.72]), streetFrame[2] - Math.atan2(2.21, 5.01), 0.096)
     }
   }
+  // Only the occupied ends of the classroom shelters, as in the
+  // September tour. Keep the two long blue footways in front free.
+  for (const [s, t, stations] of [
+    [1, -1, [32.52, 33.32, 34.98, 41.56, 45.84, 46.65]],
+    [1, 1, [36.56, 37.36, 38.16]],
+    [-1, 1, [44.813, 45.616, 47.19]],
+    [-1, -1, [32.54, 33.335]],
+  ]) {
+    for (const u of stations) {
+      const [x, z] = inCourt(s * u, t * 11.375)
+      if (clear(x, z)) cycles.push([x, z, classroomSite.yaw + (t < 0 ? PI : 0) + 0.052 * sin(u), 0.091])
+    }
+  }
+  // Short painted bay between the garden and the west walk.
+  for (const v of [3.657, 4.498, 5.353, 8.573, 13.647, 14.524, 15.374, 16.24]) {
+    const [x, z] = inCourt(-82.49, v)
+    if (clear(x, z)) cycles.push([x, z, classroomSite.yaw + PI / 2 + 0.058 * sin(v * 2.034), 0.078])
+  }
+  // Two discontinuous bicycle rows on the edge of the red paving
+  // in front of C/D. Leave the two ramps and the road mouth clear.
+  for (const s of sides)
+    for (const j of s < 0 ? [0, 1, 2, 4, 5, 10, 11, 12, 14, 15] : [0, 1, 4, 5, 6, 7, 8, 10, 11]) {
+      const x = -293.572 + 0.864 * j
+      const z = lifeAxis + s * (8.041 + 0.067 * sin(1.5 * j))
+      if (clear(x, z)) cycles.push([x, z, s * 0.064 + sin(5.67 * j) * 0.077, 0.083])
+    }
   // Loose bicycles on the building side of the large lawn in
   // DJI_0180. Leave the path from the lake and both side aisles clear.
   for (const x of [
     11.96, 12.86, 13.84, 14.78, 15.79, 18.63, 19.54, 20.53, 21.46, 22.29, 23.29, 25.85, 26.81, 27.71,
   ]) {
     const z = 55.29 + 0.126 * Math.cos(x * 4.31)
-    if (clear(x, z)) cycles.push([x, z, -0.108 + 0.153 * Math.sin(x * 2.64), 0.08])
+    const group = [14.78, 18.63, 20.53, 21.46, 23.29].includes(x) ? electric : cycles
+    if (clear(x, z)) group.push([x, z, -0.108 + 0.153 * Math.sin(x * 2.64), 0.08])
+  }
+  // In the overhead view the narrow bay is occupied on one side
+  // only. Keep the other side and the transverse grid open to walkers.
+  for (const z of [57.588, 59.413, 61.327, 63.237, 65.372, 67.386]) {
+    const x = 31.1 + 0.019 * sin(z * 3.23)
+    if (clear(x, z)) cycles.push([x, z, -0.397 + 0.026 * sin(2.71 * z), 0.022])
+  }
+  for (const x of [34.98, 35.87, 36.74, 37.65, 38.51]) {
+    const z = 69.391 + 0.025 * cos(x * 6.8)
+    if (clear(x, z)) cycles.push([x, z, PI + 0.066 * sin(4.7 * x), 0.022])
+  }
+  // Short open rows beside the central flower bed and the IT
+  // entrance, with clear breaks for both the stair and the ramp.
+  for (const { side, x, z: centre } of fiveRacks) {
+    for (const i of side > 0 ? [0, 1, 2, 4, 5, 8] : [0, 1, 3, 6, 7]) {
+      const z = centre - 3.5 + i * 0.867
+      if (clear(x, z)) cycles.push([x, z, side * 1.51 + 0.106 * Math.sin(i * 4.3), 0.091])
+    }
+    const entry = lakeEntries.get('it')
+    for (const i of side > 0 ? [4, 6, 7] : [0, 1, 2, 5, 7]) {
+      const [u, v] = sitePoint(entry, side * 4.19, 6.36 + i * 0.772)
+      if (clear(u, v)) cycles.push([u, v, entry.yaw + side * 1.48 + 0.104 * Math.cos(i * 5.2), 0.083])
+    }
   }
   // Open bicycle parking in DJI_0047. Leave the three steps and
   // the clear line to the centre pair of doors free of bikes.
   for (const [u, v, n] of [
-    [-34.87, 37.48, 8],
-    [-25.21, 37.48, 6],
-    [-12.21, 30.23, 5],
-    [-11.73, 36.43, 6],
+    [-38.19, 39.98, 7],
+    [-31.17, 39.98, 7],
+    [-14.17, 34.83, 6],
+    [-14.37, 40.04, 8],
+    [7.54, 34.84, 4],
   ]) {
     for (let i = 0; i < n; i++) {
       const [x, z] = atOcean(u + i * 0.91, v + 0.19 * Math.sin(3.7 * i))
-      if (clear(x, z)) cycles.push([x, z, ocean.yaw + 0.13 * Math.cos(i * 5), v > 37 ? 0.051 : 0.082])
+      if (clear(x, z)) cycles.push([x, z, ocean.yaw + 0.13 * Math.cos(i * 5), u < -20 ? 0.056 : 0.082])
+    }
+  }
+  for (const [u, v, n] of fourteenBays) {
+    for (let i = 0; i < n; i++) {
+      if ((i + 2 * n) % 5 === 2) continue
+      const x = u + (i - (n - 1) / 2) * 0.874,
+        z = v + 0.113 * Math.sin(7.97 * i)
+      if (clear(x, z)) cycles.push([x, z, 0.113 * Math.cos(i * 7.14), 0.074])
+    }
+  }
+  for (const [u, v] of practiceLamps) lamps.push([...inTraining(u, v), 3.01])
+  for (const [u, v, h] of classroomLights) lamps.push([...inCourt(u, v), h])
+  for (const p of graduateLights) lamps.push([...p, 4.12])
+  for (const p of fourteenLights) lamps.push([...p, 4.12])
+  for (const p of twelveLights) lamps.push([...atTwelve(...p), 4.12])
+  for (const s of sides)
+    for (const i of s < 0 ? [0, 2, 4, 5, 6, 8] : [0, 1, 3, 4, 7, 8]) {
+      const x = twelve.x + s * (10.727 + 0.847 * i),
+        z = twelveBays.edge + 1.705 + 0.043 * Math.sin(i * 4.2)
+      if (clear(x, z)) cycles.push([x, z, 0.097 * Math.cos(i * 3.51), 0.077])
+    }
+  for (const p of trainingLights) lamps.push([...atTraining(...p), 4.12])
+  for (const [u, v, n] of trainingBikes) {
+    for (let i = 0; i < n; i++) {
+      const [x, z] = atTraining(u + i * 0.88, v + 0.074 * Math.cos(4 * i))
+      if (clear(x, z)) cycles.push([x, z, training.yaw + 0.18 + 0.073 * Math.sin(i * 4), 0.083])
     }
   }
   // Short rows on the shop side of the footpath leave the staircase and
   // both ends of the central passage accessible.
   for (const [u, v, n] of [
     [-222, -19.7, 4],
-    [-90, -19.9, 5],
+    [-88.13, -19.58, 4],
     [-14, -21.14, 4],
     [31, -22.23, 5],
   ]) {
@@ -603,14 +807,14 @@ export function streetLife({ mats, layout, edges, forest }) {
   for (const [u, v] of [
     [-211, -24],
     [-143, -23],
-    [-109, -18],
-    [-94, -20],
-    [-73, -21],
+    [-109.32, -19.71],
+    [-96.73, -20.23],
+    [-71.34, -24.88],
     [-36, -19],
-    [-18, -24],
+    [-18, -26.23],
     [17, -21],
     [40, -23],
-    [63, -19],
+    [65.84, -17.68],
   ]) {
     const [x, z] = fromStreet([u, v])
     if (clear(x, z)) pick(people).push([x, z, streetFrame[2] + (PI / 2) * (r() < 0.5 ? 1 : -1), 0.09])
@@ -619,7 +823,6 @@ export function streetLife({ mats, layout, edges, forest }) {
     const [x, z] = fromJunction(s * 9.43, -35.6)
     const yaw = gateSix.yaw - (s * PI) / 2
     streetlights.push([x, z, yaw, 0.1, 0.92])
-    lamps.push([x + sin(yaw) * 1.65, z + cos(yaw) * 1.65, 6.57])
   }
   g.frame(...junction, gateSix.yaw, () => {
     for (const [u, v] of stationBays) {
@@ -627,21 +830,17 @@ export function streetLife({ mats, layout, edges, forest }) {
       busStops.push([x, z, g.rot - PI / 2, 0.09])
     }
   })
-  for (const [x, z, yaw] of [
-    [-438, -327, 43],
-    [500, -389, -24],
-  ]) {
-    g.frame(x, z, yaw * D, () => {
-      g.trim(0, 2.98, 0, 9.89, 0.24, 2.71, 0x626b73)
-      g.pane(0, 1, -0.66, 9.36, 1.94, 0.12, 0x738b8f)
-      for (let k = -1; k <= 1; k++) g.trim(4.45 * k, 0.06, -0.51, 0.13, 3, 0.15, 0x515159)
-      const [px, _, pz] = g.world(0, 0, 3.5)
-      busStops.push([px, pz, g.rot + PI * 0.5, 0.073])
-    })
-  }
   root.name = '校园生活'
   root.add(g.finish('停车带、花坛、灯座与站台'))
   theatreParking(add)
+  const { settle: placeOnSurface, onSoil } = streetLevel([...paving, root])
+  const settle = (records, ...args) =>
+    placeOnSurface(
+      records.map(([x, z, yaw, y, k]) => [x, z, yaw, y + courtLevel(x, z), k]),
+      ...args
+    )
+  const forest = makeGrove(siteTrees.map((row) => onSoil(row, Math.min(0, courtLevel(row[0], row[1])))))
+  const wheels = (x, z) => sides.flatMap((s) => sides.map((t) => [s * x, t * z]))
   const props = pool(mats)
   root.add(props.root)
   const paints = [
@@ -653,68 +852,92 @@ export function streetLife({ mats, layout, edges, forest }) {
       (g) => car(g, paints[i], i % 3 === 0, i % 2 === 0, r),
       // Clip after sampling so that changing a crossing cannot reshuffle
       // seeded street furniture and vehicles elsewhere in the district.
-      a.filter(
-        ([x, z, yaw, , scale]) =>
-          !onGateApproach(x, z, 2.75) &&
-          !besideGate(x, z, 3.2) &&
-          !Object.values(sideGates).some((gate) => {
-            const dx = x - gate.x,
-              dz = z - gate.z,
-              c = cos(gate.yaw),
-              s = sin(gate.yaw)
-            return Math.abs(dx * c - dz * s) < 5.3 && Math.abs(dx * s + dz * c) < 20.5
-          }) &&
-          !onSideCrossing(x, z, 2.73 * scale + 0.13) &&
-          !onCrossing(x, z, 2.73 * scale + 0.13) &&
-          !nearBarrier(x, z, 2.76) &&
-          Math.hypot(x - thirdGate.x, z - thirdGate.z) > 15 &&
-          fitsCar(x, z, yaw, scale, parkedBoxes)
+      settle(
+        a.filter(
+          ([x, z, yaw, , scale]) =>
+            !stationClearance(x, z, 2.57) &&
+            !onGateApproach(x, z, 2.75) &&
+            !besideGate(x, z, 3.2) &&
+            !onFifthApron(x, z, 2.6) &&
+            !Object.values(sideGates).some((gate) => {
+              const dx = x - gate.x,
+                dz = z - gate.z,
+                c = cos(gate.yaw),
+                s = sin(gate.yaw)
+              return Math.abs(dx * c - dz * s) < 5.3 && Math.abs(dx * s + dz * c) < 20.5
+            }) &&
+            !onSideCrossing(x, z, 2.73 * scale + 0.13) &&
+            !onCrossing(x, z, 2.73 * scale + 0.13) &&
+            !nearBarrier(x, z, 2.76) &&
+            Math.hypot(x - thirdGate.x, z - thirdGate.z) > 15 &&
+            fitsCar(x, z, yaw, scale, parkedBoxes)
+        ),
+        // A rigid vehicle cannot stand across an abrupt change
+        // in crossfall. Check all four contact points after grading.
+        i % 2 ? wheels(0.881, 1.45) : wheels(0.818, 1.19),
+        0,
+        0.027
       ),
       '车辆',
       145,
       (g) => {
+        for (const s of sides) g.box('solid', 0, 0, s * (i % 2 ? 1.45 : 1.19), 1.68, 0.27, 0.414, black)
         g.box('solid', 0, 0.13, 0, 1.79, 0.83, 4.34, paints[i])
         g.box('solid', 0, 0.96, -0.21, 1.61, 0.44, 2.65, 0x33424c)
         g.box('solid', 0, 1.4, -0.21, 1.53, 0.11, 2.49, paints[i])
       }
     )
   )
-  root.add(bank(mats, (g) => bus(g, 0x428a8e), busStops, '公交车'))
-  props.place(streetlamp, streetlights, '道路照明', 213, (g) => {
+  root.add(bank(mats, (g) => bus(g, 0x428a8e), settle(busStops, wheels(1.16, 3.31)), '公交车'))
+  const poles = settle(streetlights, [[0, 0]])
+  for (const [x, z, yaw, y, k] of poles) lamps.push([x + sin(yaw) * 1.74 * k, z + cos(yaw) * 1.74 * k, y + 7 * k])
+  props.place(streetlamp, poles, '道路照明', 213, (g) => {
     g.box('solid', 0, 0, 0, 0.154, 7.02, 0.154, 0x636560)
     g.box('light', 0, 6.95, 0.96, 0.24, 0.22, 2.05, 0xfbf4e6)
   })
   props.place(
     seat,
-    benches.filter(
-      ([x, z, yaw]) =>
-        !nearBarrier(x, z, 1.19) &&
-        !siteTrees.some(([u, v]) => Math.hypot(x - u, z - v) < 1.42) &&
-        footprints.路椅.every(([u, v, r]) => !nearFootwayAxis(...sitePoint({ x, z, yaw }, u, v), r + 0.47))
+    settle(
+      benches.filter(
+        ([x, z, yaw]) =>
+          !nearBarrier(x, z, 1.19) &&
+          !siteTrees.some(([u, v]) => Math.hypot(x - u, z - v) < 1.42) &&
+          footprints.路椅.every(([u, v, r]) => !nearFootwayAxis(...sitePoint({ x, z, yaw }, u, v), r + 0.47))
+      ),
+      sides.map((s) => [s * 0.762, 0])
     ),
     '路椅',
     132
   )
-  props.place(
-    (g) => bicycle(g, 0x307e89),
-    cycles.filter(([x, z]) => !nearBarrier(x, z, 1.13)),
-    '校园自行车',
-    82,
-    (g) => g.box('solid', 0, 0.18, 0, 0.32, 0.73, 1.58, 0x456466)
-  )
+  for (const [group, name, build, paint] of [
+    [cycles, '校园自行车', bicycle, framePaint],
+    [electric, '校园电动自行车', electricBike, bodyPaint],
+  ]) {
+    const parked = settle(
+      group.filter(([x, z]) => !nearBarrier(x, z, 1.13)),
+      sides.map((s) => [0, s * axle]),
+      -0.001,
+      0.0085
+    )
+    props.place(build, parked, name, 82, (g) => cycleFar(g, group === electric), paint)
+  }
   const supported = footing(layout, edges, forest, root)
-  for (let group of people) {
+  for (const group of people) {
     for (let i = group.length - 1; i >= 0; i--) {
       const [x, z] = group[i]
-      group[i][3] += squareGrade(x, z)
+      group[i][3] += squareGrade(x, z) + courtLevel(x, z)
+      if (inNorthLawn(x, z)) group[i][3] = lawnHeight([x, z]) + 0.031
       if (
         gates.some(([u, v]) => Math.hypot(x - u, z - v) < 7.13) ||
         nearBarrier(x, z, 0.59) ||
         atCycleRow(x, z, 0.48) ||
         !supported(group[i]) ||
+        atApartmentDoor(dormPlans, x, z) ||
+        atGraduateDoor(x, z) ||
         onLibraryBed(x, z) ||
         streetlights.some(([u, v]) => (x - u) ** 2 + (z - v) ** 2 < 0.8 ** 2) ||
         onGateApproach(x, z) ||
+        (inside([x, z], lifeCourt) && Math.abs(z - lifeAxis) < 1.94) ||
         inBays(x, z, 0.41) ||
         besideGate(x, z) ||
         !clear(x, z)
@@ -725,12 +948,19 @@ export function streetLife({ mats, layout, edges, forest }) {
   const outfits = [0x475569, 0xb6afa5, 0xd7b558, 0x855347, 0x557991, 0xe4dfc8]
   people.forEach((a, i) =>
     props.place(
-      (g) => pedestrian(g, outfits[i], 0x362a25, i % 4 === 0),
-      a,
+      // Both tiers pivot at the ankle. The soles in the detailed model
+      // start 30 mm above the original local origin.
+      (g) => g.frame(0, 0, 0, () => pedestrian(g, outfits[i], 0x362a25, i % 4 === 0), -0.06),
+      placeOnSurface(
+        a,
+        sides.map((s) => [0.13 * s, 0.19 * s + 0.032]),
+        0.03,
+        0.019
+      ).filter(supported),
       '行人',
       105,
       (g) => {
-        g.box('solid', 0, 0.08, 0, 0.33, 0.84, 0.25, 0x373f44)
+        g.box('solid', 0, -0.03, 0, 0.33, 0.95, 0.25, 0x373f44)
         g.box('solid', 0, 0.92, 0, 0.41, 0.72, 0.37, outfits[i])
       }
     )
@@ -738,12 +968,14 @@ export function streetLife({ mats, layout, edges, forest }) {
 
   return {
     root,
+    forest,
     lamps,
 
     parked,
     count: {
       cars: parkedBoxes.length,
       bicycles: cycles.length,
+      electricBikes: electric.length,
       people: people.flat().length,
       lamps: lamps.length,
     },

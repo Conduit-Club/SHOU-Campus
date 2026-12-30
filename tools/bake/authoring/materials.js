@@ -149,6 +149,54 @@ function grassMap(size = 1024) {
   }
   return texture(g, 14 * scale)
 }
+// A small tile for the close view of a clipped hedge. Laminae turn
+// in pairs, with one face in shade. Continue each spray across seams.
+function hedgeMap() {
+  const size = 256,
+    g = canvas(size),
+    rand = rng(5426)
+  const noise = noiseField(735, 8)
+  g.fillStyle = '#625d53'
+  g.fillRect(0, 0, size, size)
+  for (let i = 0; i < 1050; i++) {
+    const x = rand() * size,
+      y = rand() * size
+    const rot = rand() * Math.PI * 2
+    const tone = 130 + rand() * 82 + noise(x / 32, y / 32) * 60
+    const scale = 0.62 + rand() * 0.62
+    for (const dx of [0, x < size / 2 ? size : -size])
+      for (const dy of [0, y < size / 2 ? size : -size]) {
+        if ((dx && Math.abs(x - size / 2) < size / 2 - 27) || (dy && Math.abs(y - size / 2) < size / 2 - 27))
+          continue
+        g.save()
+        g.translate(x + dx, y + dy)
+        g.rotate(rot)
+        g.scale(scale, scale)
+        for (let j = 0; j < 4; j++) {
+          g.rotate(2.34)
+          const k = Math.floor(tone * (0.74 + 0.092 * j))
+          const side = (f) =>
+            'rgb(' + Math.round(k * f) + ',' + Math.round(k * f * 0.98) + ',' + Math.round(k * f * 0.89) + ')'
+          g.beginPath()
+          g.moveTo(0, 0)
+          g.quadraticCurveTo(6, -6, 13, 0)
+          g.quadraticCurveTo(6, 5, 0, 0)
+          g.fillStyle = side(0.62)
+          g.strokeStyle = '#544f47'
+          g.lineWidth = 0.7
+          g.stroke()
+          g.fill()
+          g.beginPath()
+          g.moveTo(0, 0)
+          g.quadraticCurveTo(6, -6, 13, 0)
+          g.fillStyle = side(1.08)
+          g.fill()
+        }
+        g.restore()
+      }
+  }
+  return texture(g, 1.85)
+}
 export const C = {
   sand: 0xe7d7c1,
   stone: 0xd7c4ac,
@@ -188,13 +236,17 @@ export function materials() {
     return (m[key] = b)
   }
   const brick = blockMap(512, 512, 8, 26, 2.1, 2.1, 159, 1.35, 27, 22, 0.5)
+  const ashlar = blockMap(512, 512, 4, 9, 2.71, 2.67, 129, 1.79, 24, 32, 0.5)
+  const slateBlocks = blockMap(256, 256, 6, 18, 1.12, 1.011, 144, 1.06, 94, 37, 0.5)
   const stone = blockMap(512, 512, 4, 5, 3.6, 3.6, 163, 1.25, 13, 14)
   const concrete = blockMap(512, 512, 2, 2, 5, 5, 202, 0.65, 14, 28)
   const brickPave = blockMap(512, 512, 6, 12, 3.6, 3.6, 133, 1.32, 32, 28, 0.5)
   const pave = blockMap(1024, 1024, 10, 20, 8, 8, 127, 1.6, 27, 26, 0.5)
   const slate = blockMap(512, 512, 12, 16, 3.6, 3.6, 132, 1.55, 36, 31)
   const roof = metalRoof()
+  mat('ashlar', { map: ashlar, bumpMap: ashlar, bumpScale: 0.059, roughness: 0.8 })
   mat('brick', { map: brick, bumpMap: brick, bumpScale: 0.078 })
+  mat('slateBlocks', { map: slateBlocks, bumpMap: slateBlocks, bumpScale: 0.029, roughness: 0.89 })
   mat('stone', { map: stone, bumpMap: stone, bumpScale: 0.055, roughness: 0.78 })
   mat('solid')
   mat('metal', { roughness: 0.43, metalness: 0.43 })
@@ -207,6 +259,7 @@ export function materials() {
   mat('light', { emissive: 0xffefd2, emissiveIntensity: 0.2 })
   mat('lightTall', { emissive: 0xffcd91, emissiveIntensity: 0.0 })
   mat('grass', { map: grassMap(), roughness: 1 })
+  mat('hedge', { map: hedgeMap(), roughness: 1 })
   // Small beds use a shorter repeat at the same texel density. This keeps
   // the full field texture out of the housing and teaching layers.
   mat('garden', { map: grassMap(512), roughness: 1 }).userData.noShadow = true

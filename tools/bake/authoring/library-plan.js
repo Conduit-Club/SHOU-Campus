@@ -43,11 +43,10 @@ export const readingPlan = [
 const world = ([u, v]) => [librarySite.x - v, librarySite.z + u]
 const corner = (x, z, r, a, b, steps = 24) => [[x, z], ...arc(x, z, r, a, b, steps)]
 const entrance = (radius) => corner(entry.x, entry.z, radius, -PI, -PI / 2)
-const readingBay = [
-  corner(11.45, 11.34, 30.05, 0, PI / 2),
-  rectangle([11.45, 36.55, 5.57, 15.53]),
-  rectangle([36.66, 11.34, 15.53, 5.57]),
-]
+// The low window ledge on the west end projects beyond the brick pier.
+export const readingLedge = [11.45, 44.41, 3.106, 0.567]
+export const readingSill = corner(11.45, 11.34, 30.05, 0, PI / 2, 48)
+const readingBay = [readingSill, rectangle([11.45, 36.55, 5.57, 15.53]), rectangle([36.66, 11.34, 15.53, 5.57])]
 const wings = [readingPlan, podiumPlan, ...readingBay]
 const history = rectangle([-20.62, 49.25, 22.82, 65.74])
 // Preserve the road beneath the span and the recess up to the glass
@@ -145,6 +144,13 @@ const gallery = [
   [archiveHead - 0.37, 16.53],
   [archiveHead - 0.37, inner + 0.39],
 ]
+// Stone bases below the archive windows project past the brick
+// returns, well below the height of the horizontal collision cut.
+export const archiveBases = [
+  [9.73, 80.09, 3.51, 4.38, 0.043, 0.54],
+  [6.97, 79.48, 3.68, 3.32, 0.046, 0.429],
+  [4.96, 80.09, 2.07, 3.91, 0.046, 0.42],
+]
 export const archiveStairs = [
   [0, 82.45, 8.48, 3.48, 0.22],
   [0, 80.47, 7.92, 6.23, 0.41],
@@ -159,7 +165,7 @@ export const libraryPlan = {
   landings: [
     ...mainStairs.map(({ radius, top, half, segments }) => [
       libraryBase + top,
-      corner(entry.x, entry.z, radius + 0.032, entry.angle - half, entry.angle + half).map(world),
+      corner(entry.x, entry.z, radius + 0.032, entry.angle - half, entry.angle + half, segments).map(world),
     ]),
     ...readingStairs.map(([y, outline]) => [libraryBase + y, outline.map(([u, v]) => world(atReading(u, v)))]),
     ...rectangularSteps(southDoor, southStairs),

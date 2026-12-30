@@ -1,4 +1,6 @@
 import { PI } from './geometry.js'
+import { twinCap } from './twelve-roof.js'
+import { twelve } from './twelve-plan.js'
 import { sides } from './details.js'
 
 const lime = 0xece8df,
@@ -20,22 +22,19 @@ function windowLight(g, x, y, z, w, h, colour = glass) {
 }
 
 function stairHead(g, x, h, top, step) {
-  const width = 6.23
-  const y0 = h - step * 3
-  g.trim(x, 0.081, -1.23, width, h - 0.081, 2.54, lime)
-  g.trim(x, y0, -2.44, width + 0.42, top - y0 - 0.31, 5.87, 0xe5e1d9)
-  g.trim(x, top - 0.39, -2.44, width + 0.57, 0.37, 6.01, blue)
-  g.trim(x, top - 0.018, -2.44, width + 0.61, 0.063, 6.05, 0xb9b9ad)
-  g.trim(x, top + 0.032, -2.44, width + 0.21, 0.044, 5.68, 0x717578)
-  // Horizontal joints serve the lower nine floors. A square inset
+  const width = 6.1
+  const y0 = h - step * 2
+  g.trim(x, 0.066, -2.33, width, h - 0.066, 4.73, lime)
+  g.trim(x, y0, -2.44, width + 0.42, top - y0 - 0.464, 5.87, 0xe5e1d9)
+  twinCap(g, x, -2.44, width + 0.42, 5.87, top - 0.05)
+  // Horizontal joints serve the lower ten floors. A square inset
   // with two crossing pairs of strips spans the upper blank wall.
   for (let k = 1; k <= 9; k++) {
     const y = k * step
     g.trim(x, y - 0.037, 0.061, width + 0.059, 0.112, 0.112, blue)
     for (const s of sides) g.trim(x + (s * width) / 2, y - 0.037, -1.167, 0.083, 0.112, 2.44, blue)
-    if (k < 9)
-      for (const s of sides)
-        windowLight(g, x + s * 1.91, y + 1.23, 0.088, 1.02, 1.17, k % 4 === 1 ? 0x435662 : 0x33434d)
+    for (const s of sides)
+      windowLight(g, x + s * 1.91, y + 1.23, 0.088, 1.02, 1.17, k % 4 === 1 ? 0x435662 : 0x33434d)
   }
   for (const y of [h + 0.31, h + 0.58, h + 2.2]) g.trim(x, y, 0.496, width + 0.43, 0.045, 0.052, sill)
   const mid = y0 + 4.39
@@ -44,12 +43,12 @@ function stairHead(g, x, h, top, step) {
   for (const s of sides) {
     g.trim(x + s * 0.84, mid - 1.61, 0.628, 0.09, 3.22, 0.111, blue)
     g.trim(x, mid + s * 0.77 - 0.044, 0.628, 3.27, 0.088, 0.109, blue)
-    g.pane(x + s * 3.341, h + 0.66, -2.62, 0.08, 1.22, 0.67, glass)
+    g.pane(x + s * 3.279, h + 0.66, -2.62, 0.08, 1.22, 0.67, glass)
   }
 }
 
 function returnWall(g, h, step) {
-  const half = 3.54
+  const half = 2.817
   g.trim(0, 0.079, -2.23, 2 * half, h - 0.088, 0.876, sill)
   for (const s of sides) {
     g.trim(s * half, 0.08, -1.28, 0.338, h + 0.32, 2.82, lime)
@@ -59,31 +58,31 @@ function returnWall(g, h, step) {
     const y = k * step
     g.trim(0, y, -1.23, half * 2 - 0.12, 0.298, 1.33, k === 1 ? 0x818080 : 0x484d4e)
     for (const s of sides) {
-      windowLight(g, s * 2.16, y + 1.08, -1.75, 1.29, 1.24)
+      windowLight(g, s * 1.82, y + 0.946, -1.75, 1.06, 1.14)
       if (k === 1) continue
       // Short condensate returns visible beside the two windows.
       const x = s * (k % 3 === 0 ? 0.64 : 0.87)
       g.trim(x, y + 1, -1.571, 0.42, 0.66, 0.412, 0xd6d5cb)
       g.trim(x, y + 1.19, -1.355, 0.319, 0.206, 0.053, 0x8d958f)
       g.trim(x, y + 0.621, -1.489, 0.047, 0.418, 0.049, frame)
-      g.trim(s * 1.87, y + 0.58, -1.49, 3.745 - 2 * Math.abs(x), 0.054, 0.066, frame)
-      g.trim(s * 2.95, y + 0.58, -1.49, 0.057, 0.54, 0.068, frame)
+      g.trim(s * 1.428, y + 0.58, -1.49, 2.89 - 2 * Math.abs(x), 0.054, 0.066, frame)
+      g.trim(s * 2.266, y + 0.58, -1.49, 0.057, 0.54, 0.068, frame)
     }
   }
 }
 
 function bays(g, side, outer, step, h) {
-  const a = outer ? 16.09 : 3.71,
-    b = outer ? 22.43 : 8.99
+  const a = outer ? 14.586 : 2.921,
+    b = outer ? 20.89 : 7.717
   const x = (side * (a + b)) / 2,
     n = outer ? 3 : 2
   const width = b - a,
     vertical = side * (outer ? b - 0.81 : a + 0.81)
-  g.trim(x, 0.079, -1.42, width + 0.033, h - 0.079, 2.48, lime)
+  g.trim(x, 0.079, -1.859, width + 0.033, h - 0.079, 3.36, lime)
   g.trim(vertical, 0.16, -0.091, 1.62, 10 * step - 0.16, 0.29, panel)
   g.trim(x, 0.098, -0.081, width + 0.021, step * 2 - 0.09, 0.289, panel)
   g.trim(x, 9 * step, -0.081, width + 0.021, step * 1.146, 0.289, panel)
-  const centres = outer ? [16.83, 18.46, 20.11] : [5.92, 7.67]
+  const centres = outer ? [15.412, 16.87, 18.41] : [5.475, 6.924]
   for (let k = 0; k < 12; k++) {
     const grey = k < 2 || k === 9
     const y = k * step
@@ -96,19 +95,23 @@ function bays(g, side, outer, step, h) {
   }
 }
 
-export function twinFront(g, w, d, h, top) {
+export function twinFront(g) {
+  const { d, eave: h, head: top } = twelve
   const step = h / 12
+  // The two service windows are more than three metres deeper
+  // than the regular bays. Keep their vertical slot open to the roof.
+  g.frame(0, -4.02, PI, () => returnWall(g, h, step))
   g.frame(0, -d / 2, PI, () => {
-    returnWall(g, h, step)
     for (const s of sides) {
-      stairHead(g, (s * w) / 4, h, top, step)
-      for (const outer of [true, false]) bays(g, s, outer, step, h)
+      stairHead(g, s * 11.1, h, top, step)
       // Deep slots beside the projecting cores leave an exposed slab
       // edge on each floor, right up to the cap below the tiles.
-      for (const u of [8.98, 15.71]) {
-        for (let k = 1; k <= 12; k++) g.trim(s * u, k * step - 0.14, -1.41, 1.42, 0.195, 2.316, lime)
+      for (const u of [7.915, 14.39]) {
+        for (let k = 1; k <= 12; k++) g.trim(s * u, k * step - 0.14, -3.184, 0.558, 0.195, 2.962, lime)
       }
-      for (let k = 0; k < 12; k++) windowLight(g, s * 23.18, k * step + 1.17, -1.581, 0.89, 1.21)
     }
+  })
+  g.frame(0, -5.466, PI, () => {
+    for (const s of sides) for (const outer of [true, false]) bays(g, s, outer, step, h)
   })
 }

@@ -1,13 +1,23 @@
-import { sitePoint } from './research-plan.js'
+import { driveWidth, viaBays } from './residence-bays-plan.js'
+import { graduateAxis, graduateCourts, courtAisle } from './graduate-plan.js'
+import { atEngineering, engineeringRoad } from './engineering-plan.js'
+import { westThroat } from './humanities-plan.js'
+import { sitePoint, atBiology } from './research-plan.js'
 import { northBank } from './ming-plan.js'
+import { fromWest, fromFifth, toBridge, toArch } from './jing-lawn-plan.js'
 import { atJing } from './jing-plan.js'
 import { roadApproach } from './bridge-plan.js'
 import source from '../assets/atlas.json' with { type: 'json' }
 import { arc, TAU, len } from './geometry.js'
-import { northFootway } from './north-courts.js'
-import { parkPaths, jetties } from './park-plan.js'
+import { northFootway, officeWalk } from './north-courts.js'
+import { parkPaths, jetties, ford } from './park-plan.js'
+import { timberAxis } from './quay-plan.js'
+import { twelve, twinAisle } from './twelve-plan.js'
+import { atTraining } from './training-plan.js'
+import { serviceLane } from './shangyuan-walk.js'
 import { poolWay } from './workyards.js'
 import { flagPaths } from './plaza-plan.js'
+import { boatPath, outerLane } from './west-track-plan.js'
 
 // Approach the open bridge end rather than running into a side parapet.
 function bridgePoint(id, u, v) {
@@ -45,6 +55,10 @@ function align([id, , , , path]) {
         bridgePoint('ta', -14.27, 7.52),
         bridgePoint('ta', -11.32, 7.22),
       ]
+    // Join the riverside path to the footway one slab beyond the
+    // north terminal pier. The old centreline ended at its base.
+    case 376546146:
+      return [...path.slice(0, -1), bridgePoint('west', 21.98, -10.26), bridgePoint('west', 21.8, -7.14)]
     case 376546155:
       return [bridgePoint('west', 19.64, -6.53), bridgePoint('west', 21.8, -7.14), ...path.slice(2)]
     // Carry all four pavements into the flared ends of the bridges.
@@ -70,38 +84,49 @@ function align([id, , , , path]) {
       ]
     case 618745152:
       return [path[0], [191.21, 576.13], [187.13, 580.14], [174.5, 580.13], path.at(-1)]
+    case 376530519:
+      // Run between the two rows of hedges, then rejoin each of the
+      // three existing street junctions at the surveyed intersection.
+      return viaBays(path)
     case 376530517:
       // Keep the service lane between the diagonal residence returns
       // and the rear wall of the shared street.
+      return [path[0], [361.36, 334.18], [359.92, 355.54], ...serviceLane, path.at(-1)]
+    // Square both paths with the full width of the ford before
+    // turning inland. The old curve left one corner of the stair
+    // in the grass and the opposite shoulder protruding past it.
+    case 1378255891:
       return [
-        path[0],
-        [361.36, 334.18],
-        [359.92, 355.54],
-        [355.21, 361.86],
-        [308.67, 407.29],
-        [220.53, 495.21],
+        ...path.slice(0, -2),
+        sitePoint(ford, -0.81, -9.88),
+        sitePoint(ford, -0.18, -8.04),
+        sitePoint(ford, 0, -ford.apron - 0.46),
         path.at(-1),
       ]
+    case 1378255910:
+      return [path[0], sitePoint(ford, 0, ford.apron + 0.46), ...path.slice(1)]
     case 1378255909:
       return [...path.slice(0, -2), sitePoint(jetties[0], 0, 55.85)]
+    case 1378255900:
+      return timberAxis
+    case 1378255897:
+    case 1378255899:
+      return [...path]
     case 1378255905:
       // The pond walk and the loop round court 16 have the same source
       // way ID. They meet on the street side of the western fence.
       if (len(path[0], path.at(-1)) < 0.1)
         return [
-          [-225.39, 451.29],
-          [-225.66, 497.42],
+          ...outerLane.slice(-3),
           [-224.29, 503.14],
           [-219.44, 506.24],
           [-151.32, 506.24],
-          ...path.slice(5, 11),
-          [-221.56, 429.09],
-          [-225.39, 433.87],
-          [-225.39, 451.29],
+          ...path.slice(5, 9),
+          ...outerLane.slice(0, -2),
         ]
       return [
-        [-225.39, 451.29],
-        ...path.slice(1, 5),
+        ...boatPath,
+        ...path.slice(3, 5),
         [-258.06, 478.22],
         [-246.84, 482.38],
         [-238.47, 490.96],
@@ -109,22 +134,23 @@ function align([id, , , , path]) {
         [-238.49, 513.11],
         [-245.17, 520.71],
         [-245.01, 533.54],
-        [-235.81, 545.82],
+        timberAxis[0],
       ]
     // Two pavements previously bypassed Gate 2 through the fence.
     case 1429654267:
       return [...path.slice(0, 6), [-43.27, -526.96], [-36.87, -514.5], ...path.slice(-2)]
     case 386824702:
-      return [...path.slice(0, -4), [-50.77, -528.72], [-42.09, -511.82], ...path.slice(-3)]
+      return [...officeWalk, ...path.slice(0, -4), [-50.77, -528.72], [-42.09, -511.82], ...path.slice(-3)]
     case 376532795:
       return [path[0], [205.52, 64.51], [185.83, 44.97], path.at(-1)]
     case 386836316:
       return [bridgePoint('ban', -20.43, 1.34), bridgePoint('ban', -18.28, 1.34)]
     // Approach the open arch on the east walk past the planted bed.
+    case 376532641:
+      return fromWest
     case 376532642:
       return [
-        ...path.slice(0, -2),
-        [161.37, -260.36],
+        ...fromFifth,
         [162.87, -264.81],
         [162.87, -273.52],
         [161.89, -275.2],
@@ -134,21 +160,9 @@ function align([id, , , , path]) {
       ]
     case 386836321:
       return [
-        path[0],
-        bridgePoint('ban', -21.92, -7.04),
+        ...toBridge,
         bridgePoint('ban', -20.43, 1.34),
-        bridgePoint('ban', -21.92, 7.04),
-        [101.45, -146.82],
-        [96.53, -145.45],
-        [90.14, -144.68],
-        [84.56, -145.02],
-        [77.39, -146.7],
-        [70.71, -149.96],
-        [63.42, -154.83],
-        [58.84, -159.48],
-        [53.92, -162.23],
-        [49.05, -163.26],
-        [43.53, -163.24],
+        ...toArch,
         [42.87, -164.37],
         [42.87, -168.12],
         [41.39, -170.28],
@@ -194,13 +208,7 @@ function align([id, , , , path]) {
     // Use one carriageway per street. The earlier sketch of Jincheng Rd
     // overlapped three side roads and duplicated the centre markings.
     case -2055:
-      return [
-        [-131.75, 398.6],
-        [60.06, 398.85],
-        [182.4, 399.62],
-        [300.89, 400.64],
-        [308.67, 407.29],
-      ]
+      return [[-131.75, 398.6], [60.06, 398.85], [182.4, 399.62], [300.89, 400.64], serviceLane[1]]
     // Jimei stops at the centre of the north-south carriageway.
     // Its rounded cap should not project into the opposite parking row.
     case 376530528:
@@ -240,44 +248,64 @@ function align([id, , , , path]) {
     case -2083:
       return null
     case 376532636:
-      return [path[0], [-28.02, -255.46], [-26.93, -246.1], [-21.12, -237.54], [-12.2, -230.3], ...path.slice(5)]
+      // A green courtyard separates the two blind ends at Engineering.
+      return [atEngineering(21.84, 23.48), ...path.slice(7)]
     // The lane in front of B12/B13 is internal to the 14th court.
-    case 376546853:
+    case 376546853: {
+      const { x } = graduateCourts[1]
       return [
-        [-233.16, -349.49],
-        [-267.67, -349.52],
-        [-280.81, -349.92],
+        [x + 25.27, graduateAxis + courtAisle.north],
+        [x + courtAisle.west, graduateAxis + courtAisle.north],
       ]
+    }
     case 376546862:
       return [...path.slice(0, 6), [-289.44, -311.07], [-286.75, -307.41], [-280.02, -306.94], [-152.3, -306.56]]
     case -2074:
+      // The western drive is a single road. Stop the north walk at
+      // the bend instead of retracing the entire centreline.
       return [
-        [-249.84, -302.29],
-        [-284.93, -302.43],
-        [-289.52, -309.62],
-        [-290.26, -366.71],
-        [-283.1, -380.19],
+        [-284.13, -373.83],
+        [-282.21, -378.51],
+        [-279.98, -380.19],
         [-199.03, -380.62],
       ]
+    case 376546844:
+      return [
+        path[0],
+        [-197.19, -413.17],
+        [-196.59, -415.41],
+        [-194.86, -416.84],
+        [-192.52, twelve.street],
+        [-147.04, twelve.street],
+        [-141.5, -416.88],
+        [-135.38, -415.63],
+        [-130.2, -415.05],
+        path.at(-1),
+      ]
     case -2075:
-      return [[-157.42, -415.13], [-157.42, -462.18], path.at(-1)]
-    // The northern branch of each loop runs beneath the lobby roof
-    // between the two front rooms and the residential doors.
+      return [[-157.42, twelve.street], [-157.42, -462.18], path.at(-1)]
+    case -2535:
+      return [
+        atTraining(45.65, -5.41),
+        atTraining(37.31, -5.48),
+        atTraining(26.51, -5.21),
+        atTraining(23.83, -5.21),
+      ]
+    // The south and east sides are lawn. The stair east of
+    // B014 opens onto the public drive outside the court.
     case -2533:
       return [
-        [-150.18, -449.68],
-        [-150.34, -427.79],
-        [-70.44, -427.3],
-        [-70.32, -449.68],
-        [-150.18, -449.68],
+        [-144.19, -451.36],
+        [-125.06, -451.36],
+        [-120.69, -449.66],
+        [-96.91, -449.66],
+        [-93.59, -451.36],
+        [-76.79, -451.36],
       ]
     case -2534:
       return [
-        [-192.65, -407.97],
-        [-192.65, -386.21],
-        [-135.46, -385.79],
-        [-135.46, -407.97],
-        [-192.65, -407.97],
+        [twelve.x - 18.91, twinAisle],
+        [twelve.x + 18.91, twinAisle],
       ]
     case 386834748:
       return [[-127.52, 398.61], [-127.41, 315.38], ...path.slice(2)]
@@ -287,8 +315,8 @@ function align([id, , , , path]) {
         [-47.88, 326.48],
         [-45.74, 332.48],
         [-34.17, 338.01],
-        [-34.01, 364.61],
-        [-45.48, 371.73],
+        [-34.01, 361.69],
+        [-48.41, 361.86],
         [-47.88, 377.71],
         [-47.88, 398.82],
       ]
@@ -313,9 +341,25 @@ function align([id, , , , path]) {
       return [
         [-38.71, -511.3],
         [-16.58, -522.27],
-        [1.12, -535.39],
-        [78.12, -562.55],
-        [101.87, -506.72],
+        // The canal drive passes inside the parking strip. Follow
+        // the bend around the laboratory instead of cutting the corner.
+        ...[
+          [-37.6, -26.38],
+          [-31.05, -26.54],
+          [-16.4, -26.54],
+          [1.8, -26.58],
+          [16.3, -27.07],
+          [32.52, -27.77],
+          [41.31, -28.09],
+          [45.18, -27.62],
+          [48.56, -25.13],
+          [50.52, -21.71],
+          [50.79, -17.13],
+          [50.79, 19.11],
+          [51.04, 23.77],
+          [52.84, 27.11],
+          [56.13, 29.49],
+        ].map((p) => atBiology(...p)),
         [107.86, -505.8],
         [179.62, -505.8],
         [183.46, -504.68],
@@ -326,17 +370,22 @@ function align([id, , , , path]) {
         [181.12, -379.43],
       ]
     case -2077:
-      // This lane ends at the bend between the science and library
-      // entrances. South of it is a line of parking, then the lawn.
-      return [
-        [107.86, -505.8],
-        [107.86, -500.45],
-        [107.86, -432.16],
-        [108.26, -422.45],
-        [110.22, -417.41],
-      ]
+      // A short spur off the rear drive. The through lane runs to
+      // its west beside the science building, not under the canopy.
+      return westThroat
     case -2078:
-      return [...path.slice(0, -1), [107.86, -500.45]]
+      return [
+        path[0],
+        ...[
+          [-55.16, 30.64],
+          [-46.52, 31.26],
+          [37.94, 31.26],
+          [42.87, 31.62],
+          [48.68, 32.98],
+          [54.19, 35.61],
+        ].map((p) => atBiology(...p)),
+        [107.86, -500.45],
+      ]
     case -2079:
       // Stop in the parking aisle. The track across the cultivation
       // plots to the office building is absent from the 2025 image.
@@ -352,6 +401,7 @@ function align([id, , , , path]) {
     case -2081:
       return [
         bridgePoint('ta', 13.64, -6.45),
+        bridgePoint('ta', 13.54, -10.61),
         [469.81, 23.94],
         [487.92, 12.11],
         [508.12, 11.39],
@@ -414,18 +464,22 @@ function align([id, , , , path]) {
       return path
   }
 }
-// This layer-1 footbridge belongs to the park, independently of whether
-// off-campus streets and their bridges are visible.
-export const parkBridge = source.roads.find(([id]) => id === 1378255890)
 function adjust(row) {
   const line = roadApproach(row[0], align(row))
   if (!line) return []
   if (line === row[4]) return [row]
   const [id, name, t, w, , local, deck, level] = row
   if (id === 376546851 || id === 376546856) return [[id, name, t, 3.27, line, local, deck, level]]
+  if (id === 1378255899 || id === 1378255897) return [[id, name, t, 3.96, line, local, deck, level]]
+  if (id === 1378255900) return [[id, name, t, 2.86, line, local, deck, level]]
+  if (id === -2533) return [[id, name, t, 1.36, line, local, deck, level]]
   if (id === -2058) return [[id, name, t, 1.38, line, local, deck, level]]
   if (id === 376532644) return [[id, name, t, 12.4, line, local, deck, level]]
-  const width = id === 376546853 ? 3.84 : id === 618745152 ? 1.96 : w
+  if (id === 376546844) return [[id, name, t, 4.47, line, local, deck, level]]
+  if (id === 376530519) return [[id, name, t, driveWidth, line, local, deck, level]]
+  if (id === 376530517) return [[id, name, t, 3.87, line, local, deck, level]]
+  if (id === 376546853) return [[id, name, 'path', 3.41, line, local, deck, level]]
+  const width = id === 618745152 ? 1.96 : w
   return [[id, name, t, width, line, local, deck, level]]
 }
 
@@ -434,6 +488,20 @@ function adjust(row) {
 // Lodges have a clear central passage even before collision edges arrive.
 export function campusPaths(rows, buildings, bounds, gardens) {
   const result = rows.flatMap(adjust)
+  result.push(engineeringRoad)
+  result.push([
+    -20740,
+    '',
+    'path',
+    2.82,
+    [
+      [-249.13, -302.29],
+      [-283.12, -302.43],
+      [-285.49, -303.13],
+      [-286.75, -307.41],
+    ],
+    1,
+  ])
   let serial = -3000
   const walk = (w, ...points) => result.push([--serial, '', 'path', w, points, 1])
   const cross = (x, a, b, w = 2.14) => walk(w, [x, a], [x, b])
@@ -465,8 +533,13 @@ export function campusPaths(rows, buildings, bounds, gardens) {
     const gate = bars.findIndex((b) => b.blocks.some((k) => k.kind === 'lodge'))
     // Keep the cross aisle beyond the return rail and the foot of
     // the three-step approach, even in the short gaps at A28 and A38.
-    limits[gate] = Math.max(limits[gate], bars[gate - 1].zmax + (id === 61 ? 2.32 : 2.53))
-    limits[gate + 1] = Math.min(limits[gate + 1], bars[gate + 1].zmin - 2.53)
+    limits[gate] = Math.max(limits[gate], bars[gate - 1].zmax + 2.87)
+    // The gap in court 3 is tighter at the lodge than at A18. Follow
+    // the skewed frontage, including the short paths to the three doors.
+    const [, front, far] = bars[gate - 1].blocks[0].geo[0][0]
+    const acrossNorth = (x) =>
+      id === 61 ? front[1] + ((x - front[0]) * (far[1] - front[1])) / (far[0] - front[0]) + 2.84 : limits[gate]
+    limits[gate + 1] = Math.min(limits[gate + 1], bars[gate + 1].zmin - 2.91)
     // Each paved aisle is between two rows. Stop before the railings at
     // either end. The north and south strips outside the rows are grass.
     for (let i = 1; i < bars.length; i++) {
@@ -483,10 +556,15 @@ export function campusPaths(rows, buildings, bounds, gardens) {
       } else {
         // Short southern row and clipped rear corner in courts 1/2.
         const short = (id === 69 || id === 76) && i === gate
-        const dock = i === gate + 1 ? 12.34 : 0
+        // Meet the last doorstep on the yard side of the angled
+        // return, while leaving the service entrance on the other side.
+        const dock =
+          i === gate + 1 ? ([114, 128].includes(id) ? 0 : [85, 93, 98, 107].includes(id) ? 8.96 : 12.34) : 0
         const west = short ? bars[i - 1].xmin + 2 : a
         const east = short ? bars[i - 1].xmax - 2 : b
-        along(z, west + (lodge.yaw > 0 ? dock : 0), east - (lodge.yaw < 0 ? dock : 0), id === 61 ? 1.72 : 1.94)
+        if (i === gate && id === 61) walk(1.72, [west, acrossNorth(west)], [east, acrossNorth(east)])
+        else
+          along(z, west + (lodge.yaw > 0 ? dock : 0), east - (lodge.yaw < 0 ? dock : 0), id === 61 ? 1.72 : 1.94)
       }
     }
     for (const [i, bar] of bars.entries()) {
@@ -498,7 +576,8 @@ export function campusPaths(rows, buildings, bounds, gardens) {
           cross(x, limits[i], limits[i + 1], 2.24)
         } else if (b.entryNorth) {
           if (zmin - limits[i] > 1.75) cross(x, limits[i], zmin - 1.43, 2.42)
-        } else if (limits[i + 1] - zmax > 1.75) cross(x, zmax + 1.43, limits[i + 1], 2.42)
+        } else if (limits[i + 1] - zmax > 1.75)
+          cross(x, zmax + 1.43, i + 1 === gate ? acrossNorth(x) : limits[i + 1], 2.42)
       }
     }
     if (lodge.yaw === Math.PI) {
@@ -523,34 +602,29 @@ export function campusPaths(rows, buildings, bounds, gardens) {
           sitePoint(lodge, 0, -29.1 - half)
         )
       }
-      cross(bed.x, limits[gate], bed.z - bed.width / 2 - 1.96)
+      cross(bed.x, acrossNorth(bed.x), bed.z - bed.width / 2 - 1.96)
       cross(bed.x, bed.z + bed.width / 2 + 1.96, limits[gate + 1])
     } else {
       const inner = sitePoint(lodge, 0, -lodge.depth / 2 - 2.12)
       walk(2.77, from, inner)
-      if (lodge.yaw !== Math.PI) cross(inner[0], limits[gate], limits[gate + 1])
+      if (lodge.yaw !== Math.PI) cross(inner[0], acrossNorth(inner[0]), limits[gate + 1])
     }
   }
   // North gatehouses, apartment forecourts and the two lawns in court 16.
-  const northAisles = new Map([
-    [9, -190.32],
-    [171, -264.27],
-  ])
+  const northAisles = new Map(graduateCourts.map(({ x, lodge }) => [lodge, x + courtAisle.centre]))
   for (const id of [9, 171, 57, 174, 166]) {
     const b = buildings.find((q) => q.id === id).plan
     const inside = northAisles.has(id) ? [northAisles.get(id), b.z] : sitePoint(b, 0, -b.depth / 2 - 1.98)
     walk(2.76, inside, sitePoint(b, 0, b.depth / 2 + b.apron))
   }
-  // Keep the transverse paths on the inside of both return fences.
-  along(-347.15, -212.61, -162.24)
-  for (const [a, b, c, d, width] of [
-    [-212.61, -163.64, -347.15, -328.23, 1.94],
-    [-280.81, -233.91, -349.68, -330.36, 2.14],
-  ]) {
-    along(d, a, b, width)
-    cross(a, c, d)
+  // The main crossing is west of the entrance. Leave the two western
+  // lawns unpaved up to the iron fence. Court 14 already has a north lane.
+  const { west, north, south, centre } = courtAisle
+  for (const { x, north: id } of graduateCourts) {
+    if (id !== 11) along(graduateAxis + north, x + west, x + 25.27, 3.41)
+    along(graduateAxis + south, x + west, x + 25.27, 1.84)
+    cross(x + centre, graduateAxis + north, graduateAxis + south, 5.07)
   }
-  for (const x of northAisles.values()) cross(x, -347.33, -329.22, 4.55)
   cross(-169.68, 456.54, 475.32, 2.41)
   for (const z of [456.54, 475.32]) along(z, -217.36, -169.68, 2.51)
   along(465.94, -169.68, -163.06, 2.64)

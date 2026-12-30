@@ -3,12 +3,14 @@ import { ShapeUtils, Vector2 } from 'three'
 import { offset, arc, TAU, len, inside } from './geometry.js'
 import { walkReturns } from './apron-edges.js'
 import { streetCorners } from './street-plan.js'
-import { oceanJunction } from './research-plan.js'
+import { aquaticDrive } from './aquatic-plan.js'
+import { oceanJunctions } from './ocean-court-plan.js'
 import { ribbon } from './faculty-plan.js'
-import { parkDecks } from './park-plan.js'
-import { parkBridge } from './paths.js'
+import { quayDecks } from './quay-plan.js'
+import { parkDecks, fordTop } from './park-plan.js'
 import { boardwalk, rimDeck } from './jing-plan.js'
 import { mingDecks } from './ming-plan.js'
+import { yuan } from './yuan-plan.js'
 
 // The atlas contains both road centrelines and the old merged pavement.
 // Rebuild only where the centrelines changed, including the footprint of
@@ -28,7 +30,9 @@ export function strip(line, radius) {
 }
 function sweep(rows, margin) {
   const shapes = []
-  if (rows.some(([id]) => id === -1780)) shapes.push([offset(oceanJunction, -margin, true).map(round)])
+  if (rows.some(([id]) => id === -2078)) shapes.push([offset(aquaticDrive, -margin, true).map(round)])
+  if (rows.some(([id]) => id === -1780))
+    for (const island of oceanJunctions) shapes.push([offset(island, -margin, true).map(round)])
   for (const [, , , width, line] of rows) {
     const radius = width / 2 + margin
     shapes.push(strip(line, radius))
@@ -118,20 +122,31 @@ export function paving(source, roads, buildings, water) {
       [
         [-54.28, -67.44],
         [-38.21, -67.44],
-        [-38.21, 73.04],
-        [-54.28, 73.04],
+        [-38.21, yuan.apron],
+        [-40.22, yuan.apron],
+        [-40.22, 197.1],
+        [-51.78, 197.1],
+        [-51.78, yuan.apron],
+        [-54.28, yuan.apron],
       ],
     ]
     layers[key] = opened(clipping.difference(layers[key], forecourt))
   }
-  const [, , , width, path] = parkBridge
+  layers.walk = opened(clipping.difference(layers.walk, [fordTop]))
   // The curved deck over the park channel supersedes the short chord
   // that extended into the planted shelf on both sides.
   const decks = source.surfaces.deck.filter(
-    ([ring]) => !ring.some(([x, z]) => Math.hypot(x + 153.98, z - 695.71) < 0.05)
+    ([ring]) =>
+      !ring.some(
+        ([x, z]) =>
+          Math.hypot(x + 153.98, z - 695.71) < 0.05 ||
+          (x === -197.21 && z === 616.92) ||
+          (x === -185.29 && z === 588.96) ||
+          (x === -229.23 && z === 586.67)
+      )
   )
   const timber = opened(clipping.union([rimDeck], ...boardwalk.map(([, , , w, line]) => [ribbon(line, w)])))
-  layers.deck = [...decks, [ribbon(path, width)], ...parkDecks, ...mingDecks, ...timber]
+  layers.deck = [...decks, ...quayDecks.map((ring) => [ring]), ...parkDecks, ...mingDecks, ...timber]
   return layers
 }
 
@@ -209,7 +224,10 @@ export function paveLayer(g, material, polygons, y, color) {
     for (const [a, b, c] of faces)
       g.face(
         material,
-        [a, c, b].map((i) => [points[i].x, y, points[i].y]),
+        [a, c, b].map((i) => {
+          const { x, y: z } = points[i]
+          return [x, typeof y === 'function' ? y(x, z) : y, z]
+        }),
         color
       )
   }

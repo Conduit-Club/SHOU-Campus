@@ -1,5 +1,6 @@
+import { northShore } from './jing-lawn-plan.js'
 import { jing } from '../../../src/engine/navigation/terrace.js'
-import { upperBank, lawnCut } from './plaza-plan.js'
+import { upperBank, lawnCut, terraceReturn } from './plaza-plan.js'
 import { PI, arc } from './geometry.js'
 import { sitePoint } from './research-plan.js'
 
@@ -51,8 +52,7 @@ export const boardwalk = [
 export const pierApproach = [boardwalk[0], [...boardwalk[1]]]
 pierApproach[1][4] = [boardwalk[1][4][0], atJing(50.32, -14.71)]
 
-export const banyue = { x: 125.3, z: -138, yaw: -PI / 4 }
-export const onBanyue = (u, v) => sitePoint(banyue, u, v)
+export { banyue, onBanyue } from './jing-lawn-plan.js'
 // Cut both the water and the inverse lawn mask from this same curve.
 // The survey used a few straight chords and left turf under the planks.
 export function shoreline(ring, lawn = false) {
@@ -65,23 +65,21 @@ export function shoreline(ring, lawn = false) {
   const old = forward ? ring : ring.toReversed()
   const [p, a, b] = [north, south, bank].map((i) => (forward ? i : ring.length - i - 1))
   if (south < 0 || bank < 0 || a < p + 2 || b <= a) throw Error('Missing shoreline anchors at Banyue Bridge')
-  const walk = [
-    ...old.slice(0, p),
-    onBanyue(-15.84, 6.84),
-    onBanyue(-18.398, 3.59),
-    onBanyue(-18.398, -0.98),
-    onBanyue(-15.84, -4.87),
-    onBanyue(-13.73, -7.74),
-    ...old.slice(p + 2, a + 1),
-    ...arc(jing.x, jing.z, 23.05, 0.821 * PI, 1.482 * PI, 46),
-    ...old.slice(b + 1),
-  ]
+  const walk = northShore(
+    [...old.slice(0, a + 1), ...arc(jing.x, jing.z, 23.05, 0.821 * PI, 1.482 * PI, 46), ...old.slice(b + 1)],
+    lawn
+  )
   // Use the same outer radius as the suspended promenade. The old
   // surveyed chords left slivers of lawn below the stone coping.
   const approach = walk.findIndex(([x, z]) => x === 104.44 && z === -89.11)
-  const corner = walk.findIndex(([x, z]) => x === 63.31 && z === -79.89)
+  const corner = walk.findIndex(([x, z]) => x === 57.99 && z === -81.68)
   if (approach < 0 || corner < approach) throw Error('Missing library bank anchors')
-  walk.splice(approach, corner - approach + 1, ...(lawn ? lawnCut : upperBank))
+  walk.splice(
+    approach,
+    corner - approach + 1,
+    ...(lawn ? lawnCut : upperBank),
+    ...terraceReturn.slice(1).map(({ p, back }) => (lawn ? back : p))
+  )
   return forward ? walk : walk.reverse()
 }
 

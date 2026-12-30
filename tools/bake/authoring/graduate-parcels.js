@@ -69,7 +69,7 @@ export function graduateParcels(g, b) {
         }
       }
       shopfront(g, opening - 0.12, 0.092, 0.19 - inset, 2.59, 1)
-      g.tread(0, 0.047, -inset / 2, opening, 0.055, inset + 0.16, 0xa29d8e, 'stone')
+      g.tread(0, 0, -inset / 2, opening, 0.102, inset + 0.16, 0xa29d8e, 'stone')
       g.trim(0, 2.689, 0.044 - inset / 2, opening + 0.173, 0.174, inset + 0.22, trim)
       g.trim(0, 2.62, 0.236, opening + 0.26, 0.58, 0.178, 0x335c65)
       signMaterial(g.mats, 'northParcel', '近邻宝', '#f5f4e8', 'Microsoft YaHei,sans-serif', 22)

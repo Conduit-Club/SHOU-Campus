@@ -101,7 +101,7 @@ export function squarePaving(g) {
     band(r + 0.59, 0.112, 0.096, 0xaaa191)
   }
   disc(1.83, 0.096, 0xece2cd)
-  band(37.26, 0.57, 0.087, 0xbaad9e)
+  band(37.26, 0.57, 0.084, 0xbaad9e)
   band(21.51, 0.34, 0.093, 0xded5c5)
   for (const outline of libraryBeds) {
     graded(g, 'garden', [outline], 0.13, 0x889851)

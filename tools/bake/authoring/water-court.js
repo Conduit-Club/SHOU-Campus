@@ -1,8 +1,16 @@
 import { PI, TAU, sin, cos, arc } from './geometry.js'
-import { course, cycad, shopfront } from './architecture.js'
+import { course, cycad, lowHedge } from './architecture.js'
 import { shape } from './fabric.js'
-import { sign, signMaterial } from './materials.js'
-import { deckHeight, monument, pond, pondOutline, secondFrame } from './first-plan.js'
+import {
+  deckHeight,
+  monument,
+  pond,
+  pondOutline,
+  secondFrame,
+  shortStair,
+  turnLevels,
+  plate,
+} from './first-plan.js'
 import { basinLevel } from './classroom-plan.js'
 import { entrySteps } from './entry-steps.js'
 
@@ -10,12 +18,11 @@ const platform = 0.66
 const grey = 0x585758,
   trim = 0xd7d4c9,
   dark = 0x3b4141,
-  glass = 0x425c6b,
   sides = [-1, 1]
 
 // Concentric ripples and a few gravity-shaped jets per nozzle. The
 // reflecting surface itself belongs to the common water pass.
-export function spray(g, x, z, height) {
+export function spray(g, x, z, height, jet = 'glass') {
   for (let i = 0; i < 3; i++)
     g.ring('glass', x, z, 0.56 + i * 0.35, 0.6 + i * 0.35, 0, TAU, basinLevel + 0.018, 0, 0x91acab, 20)
   for (let k = 0; k < 9; k++) {
@@ -26,9 +33,9 @@ export function spray(g, x, z, height) {
       basinLevel + (1 - t * t) * height * (0.86 + 0.14 * sin(k * 0.9)),
       z + r * t * sin(angle),
     ]
-    for (let j = 0; j < 4; j++) g.beam('glass', pt(j / 4), pt((j + 1) / 4), 0.051, 0.063, 0xcddee1)
+    for (let j = 0; j < 4; j++) g.beam(jet, pt(j / 4), pt((j + 1) / 4), 0.051, 0.063, 0xcddee1)
   }
-  g.cyl('glass', x, basinLevel, z, 0.079, height * 0.9, 0xc6d9de, 7, 0.044)
+  g.cyl(jet, x, basinLevel, z, 0.079, height * 0.9, 0xc6d9de, 7, 0.044)
 }
 
 // Small carved figure on the plinth. Horizontal sections allow the
@@ -152,7 +159,7 @@ function peninsula(g) {
   // projects farther south and also has an approach from either side.
   for (let j = 0; j < 4; j++) {
     const depth = 1.88 - j * 0.47
-    const step = (x, z, w, d) => g.tread(x, 0.08 + 0.145 * j, z, w, 0.145, d, trim, 'stone')
+    const step = (x, z, w, d) => g.tread(x, j ? 0.08 + 0.145 * j : 0, z, w, j ? 0.145 : 0.225, d, trim, 'stone')
     step(15.88, 58.06 + depth / 2, 4, depth)
     step(33.83, 59.7 + depth / 2, 6.54, depth)
     step(19.76 - depth / 2, 61.635, depth, 7.15)
@@ -326,58 +333,73 @@ export function islandStair(g) {
   g.guard([12.8, 50.87], [15.37, 50.87])
 }
 
-// The outdoor gallery terminates at the upper entrance of Building 2.
-// A glazed square stair and the long open flight are on opposite ends.
+// Ten steps face the quay. At the blade wall the stairs turn towards
+// the door, with a second level resting place under the open skylight.
 export function seminarEntrance(g) {
-  signMaterial(g.mats, 'hallTwo', '2', '#4d5052', 'Arial,sans-serif')
-  g.trim(31.32, 9.09, 27.12, 32, 1.52, 0.76, trim)
-  g.trim(31.5, 4.89, 27.29, 4.58, 4.69, 0.65, trim)
-  g.pane(31.63, 5.42, 27.66, 3.78, 3.24, 0.12, glass)
-  for (let i = -1; i <= 1; i++) g.trim(31.63 + i * 0.92, 5.42, 27.73, 0.075, 3.24, 0.116, dark)
-  g.trim(31.63, 7.62, 27.74, 3.83, 0.086, 0.122, dark)
-  for (const s of sides) g.trim(31.63 + 1.88 * s, deckHeight, 27.75, 0.097, 3.29, 0.118, dark)
-  g.trim(31.63, deckHeight, 27.69, 3.84, 0.08, 0.2, 0x737478)
-  g.trim(31.59, 9.31, 27.52, 1.14, 1.12, 0.11, 0xe3ded4)
-  sign(g, 'hallTwo', 31.59, 9.44, 27.61, 0.72, 0.83)
-  for (const u of [19.67, 26.39, 29.38, 33.73]) g.trim(u, 0.09, 28.52, 0.49, 4.95, 0.51, 0xaca29a)
-  for (let i = 0; i < 7; i++) g.trim(34.06 + i * 2.11, 8.84, 28.54, 0.19, 0.35, 3.56, trim)
-  g.pane(40.29, 9.14, 28.5, 12.89, 0.091, 3.61, 0x9caaa7)
-  for (let j = 0; j < 4; j++) g.trim(40.29, 8.88, 27.06 + j * 1.08, 12.96, 0.23, 0.14, trim)
-  for (const u of [45.52, 46.96]) g.trim(u, 0.08, 29.76, 0.39, 9.24, 0.47, trim)
-  g.trim(46.38, 9.19, 28.51, 2.34, 0.37, 3.68, trim)
-  for (let k = 1; k <= 3; k++) g.trim(38.67, 4.31 + k * 1.16, 27.16, 15.34, 0.09, 0.19, dark)
-  for (let i = 0; i <= 11; i++) g.trim(21.79 + 1.14 * i, 5.34, 29.67, 0.073, 1.16, 0.075, dark)
-  for (let j = 0; j < 3; j++) g.trim(28.08, 5.79 + j * 0.34, 29.67, 12.58, 0.054, 0.067, dark)
-  g.trim(31.61, 0.09, 27.49, 4.38, 4.8, 1.38, trim)
-  g.frame(31.61, 28.19, 0, () => shopfront(g, 3.64, 0.14, 0.073, 3.54, 7))
-  for (const s of sides) g.trim(31.63 + s * 0.17, 6.12, 27.83, 0.045, 0.58, 0.06, 0xe1ded2)
-  const mid = (deckHeight + 0.083) / 2
-  flight(g, 44.63, 39.99, 28.18, 0.083, mid, 16)
-  g.tread(39.495, mid - 0.39, 28.18, 0.99, 0.39, 2.9, trim)
+  const [lo, h1, h2, hi] = turnLevels
+  g.frame(45.86, 0, -PI / 2, () => flight(g, shortStair, 26.61, 0, lo, h1, 10))
+  g.tread(45.86, h1 - 0.397, 25.16, 2.9, 0.397, 2.9, trim)
+  landingRail(
+    g,
+    [
+      [44.41, 23.76],
+      [47.26, 23.76],
+      [47.26, 26.61],
+    ],
+    h1
+  )
+  g.trim(45.86, 0.067, 25.16, 1.194, h1 - 0.464, 1.402, grey)
+  flight(g, 44.41, 41.85, 25.16, h1, h2, 8)
+  g.tread(40.93, h2 - 0.36, 25.16, 1.84, 0.36, 2.9, trim)
   for (const s of sides) {
-    const v = 28.18 + s * 1.4
+    const z = 25.16 + s * 1.4
     landingRail(
       g,
       [
-        [39, v],
-        [39.99, v],
+        [41.85, z],
+        [40.01, z],
       ],
-      mid
+      h2
     )
-    g.trim(39.5, 0.07, v, 0.43, mid - 0.44, 0.29, 0xaca29a)
+    g.trim(40.93, 0.067, z, 0.502, h2 - 0.427, 0.253, grey)
   }
-  flight(g, 39, 34.36, 28.18, mid, deckHeight, 16)
-  g.frame(13.18, 22.15, 0, () => {
-    g.box('glass', 0, 0.11, 0, 5.81, 17.74, 5.61, 0x547787)
-    g.trim(2.97, 0.11, 0, 0.39, 9.53, 5.53, trim)
-    for (let k = 0; k < 4; k++)
-      g.frame(0, 0, (k * PI) / 2, () => {
-        const z = k % 2 ? 2.92 : 2.82
-        for (let i = -4; i <= 4; i++) g.trim(i * 0.7, 0.09, z, 0.071, 17.83, 0.12, dark)
-        for (let j = 0; j < 10; j++) g.trim(0, 0.1 + j * 1.976, z, 5.78, 0.075, 0.13, dark)
-        for (let j = 0; j < 4; j++) g.trim(0, 1.95 + j * 3.94, z, 5.76, 0.17, 0.12, 0x778e95)
-      })
-  })
+  flight(g, 40.01, 35.53, 25.16, h2, hi, 14)
+  // Ground-level movement under the balcony is independent of the
+  // upper guard. The walkable strip above is inset by the rail radius.
+  for (const ps of [
+    [
+      [21.79, 29.655],
+      [35.43, 29.655],
+      [35.43, 26.56],
+      [35.53, 26.56],
+    ],
+    [
+      [33.39, 23.76],
+      [35.53, 23.76],
+    ],
+  ]) {
+    for (const h of [0.31, 0.65, 0.99]) course(g, ps, hi + h, 0.06, 0.068, dark, false)
+    course(g, ps, hi - 0.06, 0.19, 0.22, trim, false)
+    for (let j = 1; j < ps.length; j++) {
+      const [x, z] = ps[j - 1],
+        [a, b] = ps[j]
+      const n = Math.ceil(Math.hypot(a - x, b - z) / 1.409)
+      for (let k = 0; k <= n; k++)
+        g.trim(x + (k * (a - x)) / n, hi, z + (k * (b - z)) / n, 0.071, 1.01, 0.073, dark)
+    }
+  }
+  const bed = plate(35.792, 26.781, 44.113, 31.091)
+  g.blockArea(bed)
+  course(g, bed, 0.061, 0.291, 0.167, trim)
+  g.prism('garden', bed, 0.043, 0.217, 0x657638)
+  for (const z of [27.206, 30.631]) lowHedge(g, 39.952, z, 8.046, 0.256)
+  for (const x of [36.237, 43.663]) lowHedge(g, x, 28.948, 2.76, 0.256, false, PI / 2)
+  for (const [x, z, s] of [
+    [37.029, 28.765, 1.44],
+    [39.673, 29.121, 1.666],
+    [42.453, 28.926, 1.295],
+  ])
+    cycad(g, x, 0.226, z, s)
 }
 
 // The garden at the short, west end of the pool is on the campus grid.
@@ -419,7 +441,7 @@ function westGarden(g) {
       [center + width / 2 + 0.26, shore - 0.25],
     ]) {
       const start = s < 0 && a > center ? a + 10.62 : a
-      g.guard([a, at], [b, at])
+      if (start > a) g.guard([a, at], [start, at])
       // The low retaining face and brick cap continue below the return.
       g.trim((a + b) / 2, 0.04, at + s * 0.166, b - a, 0.83, 0.34, grey)
       g.trim((a + b) / 2, 0.87, at + s * 0.166, b - a, 0.075, 0.368, trim)
@@ -427,7 +449,12 @@ function westGarden(g) {
       g.box('garden', (start + b) / 2, 0.93, at + s * 1.17, b - start - 0.16, 0.13, 1.46, 0x68753c)
       for (let j = 0; j < Math.floor((b - start) / 1.7); j++)
         cycad(g, start + 0.91 + j * 1.7, 1.01, at + s * 1.21, 0.71 + 0.08 * sin(j * 7))
-      g.guard([start, at], [start, at + s * 2], [b, at + s * 2], [b, at])
+      g.blockArea([
+        [start, at],
+        [start, at + s * 2],
+        [b, at + s * 2],
+        [b, at],
+      ])
     }
     for (const x of [90.19, 114.73]) {
       const v = at - s * 0.52
@@ -461,7 +488,13 @@ function westGarden(g) {
     )
     g.trim(0, top, 1.73, 0.115, 0.76, 0.12, dark)
     g.frame(0, 1.73, PI / 2, () => g.unit('metal', 0, top + 0.74, 0, 0.49, 0.056, 0.71, 0x836d4a, 0, 0.36))
-    g.guard([-1.75, 1.13], [-1.75, -1.13], [1.75, -1.13], [1.75, 1.13], [0, 1.84], [-1.75, 1.13])
+    g.blockArea([
+      [-1.75, 1.13],
+      [-1.75, -1.13],
+      [1.75, -1.13],
+      [1.75, 1.13],
+      [0, 1.84],
+    ])
   })
 }
 
@@ -475,6 +508,9 @@ export function teachingCourt(g) {
         [
           [-54.41, 46.74],
           [-34, 26.33],
+          [-28.91, 31.42],
+          [53.17, 31.42],
+          [53.17, 26.33],
           // Lap the diagonal walk towards Building 3, including
           // its splay at the turn beside the smaller basin.
           [56.84, 26.33],
@@ -486,7 +522,7 @@ export function teachingCourt(g) {
         0.067,
         0xc2bbaa
       )
-      g.surface('asphalt', shape(13.31, 33.09, 81.28, 6.79), 0.077, 0x918f8a)
+      g.surface('asphalt', shape(13.31, 33.913, 81.28, 5.144), 0.077, 0x918f8a)
       g.surface('paving', shape(58.59, 35.32, 6.97, 6.94), 0.081, 0xbdb6ab)
       g.trim(13.94, 0.08, 36.58, 78.53, 0.15, 0.47, trim)
       peninsula(g)

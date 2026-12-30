@@ -110,7 +110,8 @@ function trackPosts(g) {
 function track(g, east) {
   const { radius: r, straightHalf: L, lane: w, lanes } = athletics
   const oval = (r) => [...arc(0, L, r, -PI / 2, PI / 2, 52), ...arc(0, -L, r, PI / 2, PI * 1.5, 52)]
-  g.surface('paint', oval(trackEdge), 0.078, 0x9f4637)
+  const outside = oval(trackEdge)
+  g.surface('paint', outside, 0.078, 0x9f4637)
   g.surface('paint', oval(r), 0.084, east ? 0x9d4138 : 0xad5044)
   {
     const { start, end } = east ? athletics.eastSprint : athletics.sprint
@@ -224,8 +225,19 @@ function track(g, east) {
       g.trim(t * 3.66, 0.12, s * 53.59, 0.08, 0.082, 2.17, ivory)
       g.beam('metal', [t * 3.66, 2.55, s * 52.5], [t * 3.66, 0.13, s * 54.68], 0.06, 0.06, ivory)
     }
+    // The open mouth of the goal faces the pitch. Keep the back net
+    // and side braces solid at walking height on both fields.
+    for (const t of sides) g.guard([t * 3.66, 52.5 * s], [t * 3.66, 54.68 * s])
+    g.blockArea([
+      [-3.66, 53.59 * s],
+      [3.66, 53.59 * s],
+      [3.66, 54.68 * s],
+      [-3.66, 54.68 * s],
+    ])
     for (let i = -9; i <= 9; i++)
       g.beam('solid', [i * 0.4, 2.53, 52.5 * s], [i * 0.4, 0.12, 54.63 * s], 0.018, 0.018, ivory)
+    for (let j = 1; j <= 8; j++)
+      g.box('solid', 0, 2.53 - (2.41 * j) / 8, s * (52.5 + (2.13 * j) / 8), 7.22, 0.013, 0.013, ivory)
     g.trim(0, 2.51, s * 52.5, 7.45, 0.12, 0.117, ivory)
     if (!east)
       for (const j of sides) {
@@ -239,7 +251,7 @@ function track(g, east) {
     // Both end stairs meet a single, straight edge of red rubber.
     // Carry it past the numerals and all the way to the gate post.
     for (const s of sides) rect(g, -47.28, s * 68.76, 23.86, 7.65, 0.083, 0xa9473b)
-  } else westPerimeter(g)
+  } else westPerimeter(g, outside)
 }
 // The elevated red plinth has a short central stair on its south face.
 // The handrails wrap behind the poles, leaving the front unobstructed.
@@ -288,18 +300,20 @@ function flagPlatform(g) {
   )
 }
 
-function westPerimeter(g) {
+function westPerimeter(g, outside) {
   const { straightHalf: L } = athletics
-  const opening = Math.asin(westFlag.width / 2 / (trackEdge + 1.25))
+  const half = westFlag.width / 2
   const front = westFlag.z - athletics.west[1] + westFlag.depth / 2
-  // Short fan of paving between the centred opening and the curved run-off.
+  // Cut both ends on the actual chords of the rubber run-off. An
+  // independently tessellated arc leaves a thin green crescent.
+  const bend = outside.filter(([, z]) => z < -L)
+  const first = bend.findIndex(([x]) => x < half)
+  const [x0, z0] = bend[first - 1],
+    [x1, z1] = bend[first]
+  const join = z0 + ((z1 - z0) * (half - x0)) / (x1 - x0)
   g.surface(
     'paving',
-    [
-      [-westFlag.width / 2, front],
-      [westFlag.width / 2, front],
-      ...arc(0, -L, trackEdge + 0.04, PI - opening, PI + opening, 12),
-    ],
+    [[-half, front], [half, front], [half, join], ...bend.slice(first, -first), [-half, join]],
     0.085,
     0xb8b3a7
   )
@@ -319,6 +333,7 @@ function westPerimeter(g) {
         )
       }
       g.box('stone', 0, 0.67, -0.4, 5.8, 0.26, 1.16, 0x8b8076)
+      g.gateBlock(0, -0.4, 5.8, 1.16)
       for (const s of [-1, 0, 1]) {
         const h = s ? 12.1 : 13.4
         g.cyl('metal', s * 2.2, 0.93, -0.4, 0.145, h, 0xd4d6d5, 10, 0.061)
@@ -400,15 +415,16 @@ function southAnnex(g) {
     g.surface(
       'paving',
       [
-        [-358.575, 424.635],
-        [-324.085, 424.635],
+        [-358.575, 423.63],
+        [-324.085, 423.63],
         [-324.085, 486.93],
-        [-358.575, 452.105],
+        [-326.458, 484.783],
+        [-358.575, 452.0724],
       ],
       0.076,
       0xa28368
     )
-    for (let j = 0; j < 63; j++) rect(g, -341.33, 424.84 + j * 0.43, 34.48, 0.032, 0.079, 0x715945)
+    for (let j = -2; j < 63; j++) rect(g, -341.33, 424.84 + j * 0.43, 34.48, 0.032, 0.079, 0x715945)
     g.frame(x, z, 0, () => {
       g.box('stone', 0, 0.08, -end + 0.13, w, eaves, 0.26, wall)
       g.box('stone', 0, 0.08, end - 6.11, opening, eaves, 0.22, 0x495659)

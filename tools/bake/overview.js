@@ -17,6 +17,9 @@ const minArea = {
 // like a window mullion can erase a whole canopy or open the roof edge.
 function faceLimit(id, name, threshold) {
   if (name.startsWith('图文广场 · 国旗台 · ')) return 0.003
+  // The north lawn replaces an opening in the base turf. Every
+  // clipped piece is part of the ground, down to the waterline.
+  if (name.startsWith('镜湖 · 北岸草坡 · ')) return 0
   // Both terraces are real openings in the plaza. Preserve the small
   // triangles against the returns and over the submerged inlet.
   if (/^图文广场 · (临水台阶|错层花坛|镜湖岸栏) · (stone|paving)$/.test(name)) return 0.014

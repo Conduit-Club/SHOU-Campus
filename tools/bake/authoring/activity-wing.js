@@ -44,7 +44,7 @@ function southLobby(g, key) {
       g.trim(4.43 * s, 0.12, 0.203, 0.22, 3.62, 0.32, band)
       for (let j = 0; j < 5; j++) g.trim(s * (0.86 + j * 0.77), 0.16, 0.455, 0.54, 0.005, 0.126, metal)
     }
-    g.tread(0, 0.053, 0.54, 26.05, 0.103, 1.08, 0xc0bdb7)
+    g.tread(0, 0, 0.54, 26.05, 0.156, 1.08, 0xc0bdb7)
     g.trim(0, 3.72, 0.195, 26.05, 0.742, 0.289, metal)
     sign(g, key, 0, 3.757, 0.347, 5.49, 0.664)
     g.trim(0, 4.37, 0.32, 26.11, 0.142, 0.644, band)
@@ -100,7 +100,7 @@ function splitEntry(g) {
   }
   g.frame(337.525, 305.35, 0, () => {
     glazing(g, 11.87, rise, 2.97, 9)
-    g.tread(0, 0.046, 1.89, 12.45, rise - 0.046, 3.78, band, 'pavers')
+    g.tread(0, 0, 1.89, 12.45, rise, 3.78, band, 'pavers')
   })
   for (const x of [321.69, 356.26]) g.trim(x, 0.091, 307.28, 1.01, rise - 0.091, 3.95, band)
   for (const x of [321.57, 331.34, 343.68, 351.65, 356.41])

@@ -1,30 +1,38 @@
+import { suDoors, atSuyou } from './suyou-plan.js'
+import { avenueSelections } from './heritage.js'
 import { overview } from '../overview.js'
-import { heritage } from './heritage.js'
 import { landmarks } from './landmarks.js'
 import { nearby } from './neighbors.js'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { raisedBasins, basinLevel } from './classroom-plan.js'
+import { raisedBasins, basinLevel, inCourt, archDoor, lobbyAxis } from './classroom-plan.js'
 
+import { westBuildings, labMoon, westApproach, inTraining } from './west-plan.js'
+import { atStation, stationDoors, weatherHedge } from './weather-plan.js'
+import { rockPool, poolSurface, mingPlaces } from './ming-plan.js'
+import { sitePoint } from './research-plan.js'
 import { streetLife } from './street.js'
 
 import { makeLibrary } from './library.js'
-import { ribbon } from './faculty-plan.js'
-import { terraceFloor, inletFloor, bridgePassage, lakeLink, lowerRim } from './plaza-plan.js'
+import { dryYard } from './aquaculture-a-levels.js'
+import { canopyLamps, stairAxis, northWall } from './aquaculture-a-plan.js'
+import { archEast } from './aquaculture-plan.js'
+import { ribbon, porches } from './faculty-plan.js'
+import { atEngineering } from './engineering-plan.js'
+import { terraceFloor, inletFloor, bridgePassage, lakeLink, linkWidth, lowerRim } from './plaza-plan.js'
 import { librarySite, libraryBase } from './library-plan.js'
 import { atlas, makeSurfaceMats, facade } from './fabric.js'
 import { dryOpenings, gateOne } from './layout.js'
 import { campusOutline } from './campus-limit.js'
-import { siteTrees, barriers, poolWater } from './enclosure-plan.js'
+import { barriers, poolWater } from './enclosure-plan.js'
 import { walkEdges } from './collision.js'
 import { returnStair } from './first-plan.js'
-import { deckAccess } from './service-plan.js'
+import { deckAccess, deckPassages } from './vessel-plan.js'
 import { makeBarriers } from './barriers.js'
 import { makeBridges } from './bridges.js'
 
 import { makeInstitutes, makeLiving, makeContext } from './blocks.js'
 import { makeSports } from './sports.js'
-import { makeGrove } from './trees.js'
 import { makeCommons, makeTerrain, shadeGround } from './terrain.js'
 import { Build, spaced } from './geometry.js'
 
@@ -83,10 +91,14 @@ export function campus() {
     facade(mats, name, i)
 
   const ground = makeTerrain(mats)
-  // One water mesh, including the three shallow teaching courtyards.
+  // Share a single reflection pass between the lakes and the shallow pools.
   // Local XY becomes world X,-Z when the water is laid flat.
   const lakeLevel = -1.22
-  const courtShapes = raisedBasins.map((ring) => new T.Shape(ring.map(([x, z]) => new T.Vector2(x, -z))))
+  const mirrorPools = [
+    ...raisedBasins.map((ring) => ({ ring, level: basinLevel, near: 18, far: 49 })),
+    // The rock garden sits only a few metres from the main water.
+    { ring: rockPool, level: poolSurface, near: 3.5, far: 9.5 },
+  ]
   // Both library flights and the track aisle reach below lake level. Cut the reflection
   // to the same outlines as the stone paving and the grass.
   const lake = new T.Shape(
@@ -97,21 +109,24 @@ export function campus() {
       [-2575, 2525],
     ].map(([x, y]) => new T.Vector2(x, y))
   )
-  for (const opening of dryOpenings) lake.holes.push(new T.Path(opening.map(([x, z]) => new T.Vector2(x, -z))))
+  for (const opening of [...dryOpenings, dryYard])
+    lake.holes.push(new T.Path(opening.map(([x, z]) => new T.Vector2(x, -z))))
   const water = new T.Mesh(
     mergeGeometries([
       new T.ShapeGeometry(lake),
-      new T.ShapeGeometry(courtShapes).translate(0, 0, basinLevel - lakeLevel),
+      ...mirrorPools.map(({ ring, level }) => {
+        const shape = new T.Shape(ring.map(([x, z]) => new T.Vector2(x, -z)))
+        return new T.ShapeGeometry(shape).translate(0, 0, level - lakeLevel)
+      }),
     ]),
     new T.MeshStandardMaterial({ color: 0x276d7d, roughness: 0.24 })
   )
   water.name = '湖面'
   water.userData.role = 'water'
   water.userData.basins = {
-    level: basinLevel,
-    regions: raisedBasins.map((ring) => {
+    regions: mirrorPools.map(({ ring, level, near, far }) => {
       const { min, max } = new T.Box2().setFromPoints(ring.map(([x, z]) => new T.Vector2(x, z)))
-      return [min.x, min.y, max.x, max.y]
+      return [min.x, min.y, max.x, max.y, level, near, far]
     }),
   }
   water.position.y = lakeLevel
@@ -119,7 +134,8 @@ export function campus() {
 
   const bridges = makeBridges(mats)
   const plaza = makeCommons(mats)
-  plaza.add(landmarks(mats), heritage(mats))
+  const precincts = landmarks(mats)
+  plaza.add(precincts)
 
   const library = makeLibrary(mats)
   library.rotation.y = librarySite.yaw
@@ -133,8 +149,6 @@ export function campus() {
     extra = makeContext(mats, atlas.assumed, true)
   city.add(nearby(mats))
 
-  const forest = makeGrove(siteTrees)
-
   // Use one snapshot for the exported walk grid and for the placement
   // of people. A projecting sill is often absent from the roof outline.
   const collision = [library, institutes, living, sports, plaza]
@@ -142,12 +156,15 @@ export function campus() {
   const enclosures = makeBarriers(mats)
   // Fences already use continuous centre lines. Their low entrances
   // also contribute steps and cheek guards, independently of walkEdges.
-  const approaches = [...collision, enclosures]
+  const approaches = [...collision, precincts, enclosures, bridges]
   const { buildings, bridges: bridgeData, town, assumed } = atlas
   const layout = {
     buildings,
-    water: [...atlas.water, [poolWater]],
-    walkways: [bridgePassage],
+    water: [...atlas.water, [poolWater], [rockPool]],
+    weatherField: weatherHedge.slice(1, -1),
+    mingPlaces,
+    avenueSelections: avenueSelections(),
+    walkways: [bridgePassage, ...deckPassages()],
     bridges: bridgeData,
     town,
     assumed,
@@ -164,15 +181,65 @@ export function campus() {
       [inletFloor],
       [terraceFloor],
       [lowerRim],
-      [ribbon(lakeLink, 2.52)],
+      [ribbon(lakeLink, linkWidth)],
     ],
     treads: approaches.flatMap((m) => m.treads ?? []),
   }
-  const life = streetLife({ mats, layout, edges, forest }),
+  const life = streetLife({ mats, layout, edges, paving: [ground, bridges, ...collision, enclosures] }),
+    forest = life.forest,
     lights = life.lamps,
     props = life.root
 
-  const pools = [...lights]
+  const pools = lights.map(([x, z]) => [x, z])
+  for (const { frame, depth } of suDoors) pools.push([...atSuyou(frame, 0, depth - 0.17), 3.33, 0.71])
+  // The door canopies cast light onto the adjoining paving. There
+  // is no lamp post, so keep these points out of the halo batch.
+  for (const s of [-1, 1]) {
+    for (const [u, v] of [
+      [15.847, lobbyAxis],
+      [archDoor, -14.714],
+      [70.76, -0.194],
+      [56.059, -0.316],
+      [8.624, -25.991],
+    ]) {
+      pools.push(inCourt(s * u, v))
+    }
+  }
+  pools.push(inCourt(-79.694, 25.28))
+  for (const id of [20, 32, 33, 35, 42, 43])
+    for (const e of porches.get(id)) {
+      const wide = e.w > 5
+      pools.push([...sitePoint(e, 0, e.depth + 0.03), wide ? 6.21 : 3.51, wide ? 0.9 : 0.68])
+    }
+  pools.push(
+    [stairAxis, northWall - 1.05, 4.07, 0.83],
+    [-174.136, -171.487, 4.19, 0.77],
+    [-174.35, -182.121, 4.7, 0.61]
+  )
+  for (const [x, z] of canopyLamps) pools.push([x, z, 3.111, 0.59])
+  for (const door of stationDoors) pools.push([...atStation(...sitePoint(door, 0, 1.337)), 2.75, 0.563])
+  pools.push([...sitePoint(archEast, 0, 2.348), 6.24, 0.94])
+  for (const v of [17.95, 23.79, 29.63])
+    for (const u of [0.84, 6.14]) pools.push([...atEngineering(u, v), 4.45, 0.69])
+  for (const [u, v, r] of [
+    [60.7, -30.43, 5.81],
+    [62.6, -9.71, 2.84],
+    [62.6, -50.63, 2.84],
+    [47.9, -30.43, 3.28],
+    [61.95, 34.25, 3.26],
+    [105.7, 41.42, 2.84],
+    [-43.08, -21.03, 2.96],
+    [-8.14, 34.57, 3.38],
+    [-34.4, 49.71, 2.64],
+    [-23.24, 49.71, 2.64],
+  ])
+    pools.push([...inTraining(u, v), r, 0.64])
+  const lab = westBuildings.get(56).door
+  for (const u of [-6.89, 0, 6.89]) pools.push(sitePoint(lab, u, 5.24))
+  // A single downlight in the C gateway. Keep the lawn outside the screen dark.
+  pools.push([...sitePoint(labMoon, 0, 1.41), 3.02, 0.6])
+  const [, , doorX, doorZ] = westApproach(westBuildings.get(21))
+  pools.push([doorX, doorZ - 1.89, 5.16, 0.83])
   for (let [x, z, r, n] of [
     [92, -52, 28, 15],
     [154, -112, 13, 8],
@@ -182,10 +249,13 @@ export function campus() {
   ]) {
     for (let j = 0; j < n; j++) {
       const a = (j * Math.PI * 2) / n
-      pools.push([x + r * Math.sin(a), z + r * Math.cos(a), 1])
+      pools.push([x + r * Math.sin(a), z + r * Math.cos(a)])
     }
   }
-  pools.push([35, -3], [22, -31], [10, -43], [-4, -56], [-40, -63], [-58, 15], [-41, 23], [19, 60])
+  pools.push([35, -3], [22, -31], [10, -43], [-4, -56], [-40, -63], [-58, 15], [-41, 23])
+  // Light the stair and gallery from the ceiling, without a halo in
+  // the lawn between the two free-standing beds.
+  pools.push([1.937, 49.91, 4.24, 0.863], [1.53, 43.27, 3.271, 0.483], [1.53, 56.55, 3.271, 0.483])
 
   const boundary = siteBoundary()
   const crowns = new T.Group(),

@@ -40,11 +40,11 @@ function courtStairs(g) {
     [front, stair],
     [slopeEnd, stair],
   ]
-  g.landing('stone', slab, 0.033, westPlate - 0.033, 0xaca59c, 'pave', 0xbfb8af)
+  g.landing('stone', slab, 0, westPlate, 0xaca59c, 'pave', 0xbfb8af)
   for (let i = 0; i < count; i++) {
     const y = apron + (i + 1) * rise
     const x = lip + i * depth
-    if (i < count - 1) g.tread(x + depth / 2, 0.034, centre, depth, y - 0.034, flank - stair, 0xaaa299, 'stone')
+    if (i < count - 1) g.tread(x + depth / 2, 0, centre, depth, y, flank - stair, 0xaaa299, 'stone')
     g.trim(x + 0.016, y - 0.039, centre, 0.045, 0.04, flank - stair, 0xdbd6ce)
   }
   g.ramp(lip, slopeEnd, (slopeStart + stair) / 2, stair - slopeStart, apron, westPlate, 0xafaaa2, {

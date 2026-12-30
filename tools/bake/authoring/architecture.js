@@ -1,4 +1,4 @@
-import { PI, len, mix2, offset, sin, cos } from './geometry.js'
+import { arc, TAU, PI, len, mix2, offset, sin, cos } from './geometry.js'
 import { span } from './fabric.js'
 
 export function edges(g, points, visit, loop = true) {
@@ -103,6 +103,40 @@ export function splitRoof(g, axis, y, half = 6.5, slot = 1.55, rise = 2.04, colo
     }
   }
 }
+// A hipped perimeter around an open mechanical well. Both rings
+// follow shape() order with corresponding corners.
+export function openRoof(g, outer, inner, eave, low, high) {
+  const ivory = 0xece6dc,
+    stone = 0xd4cec4
+  const point = ([x, z], h) => [x, h, z]
+  course(g, outer, eave - 0.14, 0.72, 0.39, ivory)
+  course(g, outer, low - 0.16, 0.15, 0.68, stone)
+  course(g, inner, eave, high - eave, 0.22, 0xb4b1a8)
+  course(g, inner, high, 0.14, 0.34, ivory)
+  for (let i = 0; i < outer.length; i++) {
+    const j = (i + 1) % outer.length
+    const p = point(outer[i], low),
+      q = point(outer[j], low)
+    const u = point(inner[i], high),
+      v = point(inner[j], high)
+    g.face('tile', [p, q, v, u], 0x4b4e54)
+    g.beam('metal', p, u, 0.18, 0.14, 0x767973)
+  }
+}
+
+export function roundWindow(g, y, r) {
+  const stone = 0xe6dfd0,
+    cap = 0xc9c0b0,
+    glass = 0x344955,
+    frame = 0x505453
+  const rim = (d) => arc(0, y, d, 0, TAU, 32).slice(0, -1)
+  g.wall('stone', rim(r + 0.26), [rim(r - 0.06)], 0.239, 0.421, stone)
+  g.wall('metal', rim(r + 0.023), [rim(r - 0.116)], 0.304, 0.082, frame)
+  g.wall('pane', rim(r - 0.078), [], 0.124, 0.065, glass)
+  g.trim(0, y - 0.072, 0.245, 2 * r - 0.16, 0.144, 0.085, cap)
+  g.trim(0, y - r + 0.08, 0.245, 0.132, 2 * r - 0.16, 0.085, cap)
+}
+
 export function glazing(g, w, y, h, n, z = 0.08, lit = false) {
   const dark = 0x3e4446
   g.pane(0, y, z, w, h, 0.15, 0x29393d)

@@ -5,7 +5,7 @@ import { libraryDoors } from './library-doors.js'
 import { readingLights } from './library-roof.js'
 import { podium } from './podium.js'
 import { readingRoof, readingEntrance, readingWest } from './reading-entrance.js'
-import { archiveColumns, archiveStairs } from './library-plan.js'
+import { archiveBases, archiveColumns, archiveStairs, libraryBase } from './library-plan.js'
 import { sides, windows, parapet, moon } from './details.js'
 
 function historyHall(g) {
@@ -135,11 +135,10 @@ function historyHall(g) {
     })
     g.group('校史馆 · 月洞门', () => {
       for (const [u, v, w, d, top] of archiveStairs)
-        b('stone', u, 0.09, v, w, top - 0.09, d, top > 0.3 ? C.pave : C.lightPave)
+        b('stone', u, -libraryBase, v, w, top + libraryBase, d, top > 0.3 ? C.pave : C.lightPave)
       for (let s of sides) {
-        b('stone', s * 9.73, 0.043, 80.09, 3.51, 0.54, 4.38, C.stone)
-        b('stone', s * 6.97, 0.046, 79.48, 3.68, 0.429, 3.32, C.stone)
-        b('stone', s * 4.96, 0.046, 80.09, 2.07, 0.42, 3.91, C.stone)
+        for (const [x, z, w, d, y, h] of archiveBases)
+          b('stone', s * x, -libraryBase, z, w, y + h + libraryBase, d, C.stone)
         b('brick', s * 9.73, 0.37, 80.09, 3.36, 5.02, 4.27, C.brick)
         windows(g, s * 6.97, 0.44, 80.89, 3.67, 3.87, 3, { tone: C.teal, transom: 0.61 })
         b('stone', s * 7.54, 4.36, 81.56, 6.75, 0.22, 1.18, C.sand)

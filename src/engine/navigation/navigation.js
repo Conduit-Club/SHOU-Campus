@@ -8,6 +8,11 @@ const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches
 const V = (...p) => new T.Vector3(...p)
 const short = (a, b) => a + Math.atan2(sin(b - a), cos(b - a))
 const ease = (t) => t * t * (3 - 2 * t)
+// In portrait a fixed vertical angle can crop even the outer letters of
+// the motto wall. Aim for a 41° horizontal field of view on narrow phones,
+// keeping the normal 67° vertical lens elsewhere and limiting distortion.
+const walkFov = (ratio) => clamp((360 / PI) * Math.atan(Math.tan((41 * PI) / 360) / ratio), 67, 83)
+
 export function navigation(world, canvas) {
   const events = new AbortController()
   let paused = false
@@ -34,7 +39,7 @@ export function navigation(world, canvas) {
   const orbit = new T.PerspectiveCamera(43, aspect, 0.3, 6900)
   const plan = new T.OrthographicCamera(-900, 900, 900, -900, 1, 5800)
 
-  const floorCam = new T.PerspectiveCamera(67, aspect, 0.102, 3600)
+  const floorCam = new T.PerspectiveCamera(walkFov(aspect), aspect, 0.102, 3600)
   const photoCam = new T.PerspectiveCamera(44, 16 / 9, 0.36, 5500)
   const controls = new OrbitControls(orbit, canvas)
   const flat = new OrbitControls(plan, canvas)
@@ -157,6 +162,7 @@ export function navigation(world, canvas) {
         .multiplyScalar(fitFactor(aspect) / fitFactor(previousAspect))
         .add(target)
     }
+    floorCam.fov = walkFov(aspect)
     for (const cam of [orbit, floorCam, photoCam]) {
       cam.aspect = aspect
       cam.updateProjectionMatrix()
@@ -319,7 +325,10 @@ export function navigation(world, canvas) {
     let fx = (keypad.KeyD || keypad.ArrowRight ? 1 : 0) - (keypad.KeyA || keypad.ArrowLeft ? 1 : 0) + joy[0]
     let fz = (keypad.KeyW || keypad.ArrowUp ? 1 : 0) - (keypad.KeyS || keypad.ArrowDown ? 1 : 0) + joy[1]
     let fy = (keypad.KeyE ? 1 : 0) - (keypad.KeyQ ? 1 : 0)
-    if (!(fx || fz || fy) || mode === 'photo') return
+    if (!(fx || fz || fy) || mode === 'photo') {
+      if (mode === 'walk' && walker.settle(dt)) invalidate()
+      return
+    }
     const fast = keypad.ShiftLeft || keypad.ShiftRight
     halt()
     lastInteraction = performance.now()

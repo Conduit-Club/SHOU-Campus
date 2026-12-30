@@ -1,28 +1,36 @@
-import { PI, D, rng, tint } from './geometry.js'
-import { signMaterial, sign } from './materials.js'
+import { PI, D, rng, tint, arc } from './geometry.js'
+import { signMaterial } from './materials.js'
 import { Kit, atlas, bounds, shape, span, subdivision, polyHit } from './fabric.js'
 import { theatreSite, theatreWing, theatreCourt, theatreHall } from './layout.js'
 import { sixthGate } from './gate-six.js'
 import { firstGate } from './gate-one.js'
 import { theatreGlazing, theatreFront, theatreSign } from './theatre-entrance.js'
 import { minorEntrances } from './side-gates.js'
-import { course, glassDoors } from './architecture.js'
+import { thirdGateFrontage } from './gate-frontage.js'
+import { glassDoors } from './architecture.js'
+import { oceanAnnex } from './ocean-annex.js'
 import { researchBuildings } from './research.js'
 import { westLab } from './west-labs.js'
+import { westBuildings } from './west-plan.js'
 import { graduateParcels, lowSheds } from './graduate-parcels.js'
-import { parcelCentre, postOffice, serviceHut, stores, weatherLawn } from './service.js'
+import { parcelCentre, postOffice, serviceHut, stores } from './service.js'
+import { weatherStation } from './weather-station.js'
 import { workyards } from './workyards.js'
 import { administration } from './administration.js'
 import { lakeFaculties } from './faculties.js'
 import { northArc } from './lakefront.js'
-import { apartmentGrounds, transportOffice, phaseFourResidence, powerHouse } from './north-housing.js'
-import { thirdGate, thirdBooths } from './north-courts.js'
-import { hip as hipDeck } from './details.js'
+import { phaseFourResidence } from './phase-four.js'
+import { apartmentGrounds, transportOffice } from './north-housing.js'
+import { powerHouse } from './power-house.js'
 import { firstTeaching, secondTeaching } from './first.js'
 import { twinCourts } from './classrooms.js'
 import { courtyardRoom, courtyardLink, courtyardGardens, numberPlates, tracksideResidence } from './residence.js'
+import { tenthRecesses } from './tenth-recesses.js'
+import { southYards } from './south-yards.js'
+import { innerGrounds } from './living-courts.js'
 import { studentSection, studentGardens } from './dormitory.js'
-import { northApartments, trainingCentre } from './graduate.js'
+import { northApartments } from './graduate.js'
+import { trainingCentre } from './training-centre.js'
 import { sharedBuildings } from './shared.js'
 import { campusLife } from './campus-life.js'
 import { laboratories, suyou } from './laboratories.js'
@@ -141,34 +149,6 @@ function gateway(g) {
   signMaterial(g.mats, 'gateInk', '上海海洋大学', '#342d28', 'KaiTi, STKaiti, serif', 65)
   sixthGate(g)
   firstGate(g)
-  g.group('校门 3', () =>
-    g.frame(thirdGate.x, thirdGate.z, thirdGate.yaw, () => {
-      for (const [x, w] of thirdBooths) {
-        g.gateBlock(x, 0, w, 4.25)
-        g.box('stone', x, 0.08, 0, w, 1.15, 4.25, 0xb3ad9e)
-        g.pane(x, 1.23, 0, w - 0.38, 1.9, 3.92, glass)
-        for (const s of sides) {
-          for (const t of sides) g.trim(x + s * (w / 2 - 0.23), 1.23, t * 1.98, 0.46, 2, 0.33, edge)
-          for (let j = -1; j <= 1; j++) g.trim(x + j * w * 0.23, 1.22, s * 1.98, 0.12, 1.98, 0.21, 0x6f6e65)
-        }
-        g.trim(x, 3.09, 0, w + 0.77, 0.29, 4.83, stone)
-        g.trim(x, 3.38, 0, w + 0.32, 0.09, 4.51, slate)
-        g.surface('paving', shape(x, 0, w + 1.5, 6.12), 0.081, 0xc6c2b5)
-      }
-      g.trim(-9.54, 2.56, 2.22, 6.33, 0.91, 0.24, edge)
-      sign(g, 'gateInk', -9.54, 2.64, 2.36, 5.41, 0.76)
-      for (const s of sides) {
-        g.trim(3.55 * s, 0.08, 0, 0.39, 1.11, 0.43, 0x626967)
-        g.gateBlock(3.55 * s, 0, 0.39, 0.43)
-        g.gateBlock(3.63 * s, 0, 0.11, 4.39)
-        g.trim(3.55 * s, 1.19, 0, 0.29, 0.17, 0.31, 0xe0bb61)
-        for (const t of sides) {
-          g.trim(3.63 * s, 0.09, t * 2.14, 0.11, 0.94, 0.11, 0x90948c)
-          g.trim(3.63 * s, 0.92, t * 1.12, 0.075, 0.09, 2.16, 0xc1c4bf)
-        }
-      }
-    })
-  )
   minorEntrances(g)
 }
 function theatre(g) {
@@ -271,16 +251,13 @@ function theatre(g) {
       band('roof', 18.95, 31, 11.67, 0.94, 0x515a57)
       band('stone', 30.62, 31.82, 11.67, 1.26, 0xf3ebdb)
       const { count, radius, run, rise, halfAngle } = theatreSite.steps
-      for (let i = 0; i < count; i++)
-        band(
-          'stone',
-          30.6,
-          radius - i * run,
-          0.06 + i * rise,
-          rise + 0.003,
-          i % 2 ? 0xccc2b3 : 0xd7cfc0,
-          halfAngle
-        )
+      // Match the chord ends of each stone tread, including both tips
+      // of the fan. A circular test overhangs the cut at mid-chord.
+      const inside = arc(0, 1, 30.6, halfAngle, -halfAngle, 45)
+      for (let i = 0; i < count; i++) {
+        const outline = [...arc(0, 1, radius - i * run, -halfAngle, halfAngle, 45), ...inside]
+        g.landing('stone', outline, 0.06 + i * rise, rise + 0.003, i % 2 ? 0xccc2b3 : 0xd7cfc0)
+      }
       theatreSign(g)
     })
   })
@@ -299,11 +276,11 @@ export function makeInstitutes(mats) {
   return g.finish('教学科研 · 主校园')
 }
 function dormitory(g, b, beds) {
-  if (b.id === 26) return trainingCentre(g, b)
+  if (b.id === 26) return trainingCentre(g)
   if (b.kind === 'grad') return northApartments(g, b)
   if (b.id === 58 || b.id === 59) return tracksideResidence(g, b)
   if (b.kind === 'newdorm') return phaseFourResidence(g, b)
-  studentSection(g, b, bounds(b.geo[0][0]), beds)
+  studentSection(g, b, beds)
 }
 export function makeLiving(mats) {
   const g = new Kit(mats, 286)
@@ -311,6 +288,9 @@ export function makeLiving(mats) {
   sharedBuildings(g, atlas.buildings)
   workyards(g)
   courtyardGardens(g)
+  innerGrounds(g)
+  southYards(g)
+  tenthRecesses(g)
   apartmentGrounds(g)
   numberPlates(g, atlas.buildings)
   for (const b of atlas.buildings) {
@@ -321,36 +301,15 @@ export function makeLiving(mats) {
     if (['dining', 'union', 'fieldhouse'].includes(b.kind)) g.group(b.name, () => campusLife(g, b))
     if (b.id === 161) powerHouse(g, b)
     else if (b.id === 162) transportOffice(g, b)
-    else if (b.id === 163) {
-      weatherLawn(g)
-      const { x, z, w, d } = bounds(b.geo[0][0])
-      g.group(b.name, () =>
-        g.frame(x, z, 0, () => {
-          const ring = shape(0, 0, w, d)
-          subdivision(g, 'stoneBays', ring, 0.06, 4.62, 0xc2beb2, 3.31, 1)
-          surround(g, 0, 0, w, d, 0.07, 0.44, 0.36, base)
-          g.trim(0, 4.6, 0, w + 1.04, 0.33, d + 1.01, edge)
-          hipDeck(g, 0, 0, w + 1.06, d + 1.03, 4.93, 1.35, 0.23, d - 0.26, 0xb9c6bf)
-          for (const s of [-1, 1]) g.trim(1.68 * s, 0.08, d / 2 + 0.19, 0.34, 3.14, 0.59, limestone)
-          glassDoors(g, 3.04, 0.081, d / 2 + 0.32, 3.13)
-          g.trim(0, 3.21, d / 2 + 1.01, 4.51, 0.27, 2.19, limestone)
-          g.surface('paving', shape(0, 18.2, 4, 15.6), 0.08, 0xc6bdb2)
-        })
-      )
-    } else if (b.id === 2) g.group(b.name, () => parcelCentre(g, b))
+    else if (b.id === 163) weatherStation(g, b)
+    else if (b.id === 2) g.group(b.name, () => parcelCentre(g, b))
     else if (b.id === 44) g.group(b.name, () => postOffice(g, b))
     else if (b.id === 184) g.group(b.name, () => graduateParcels(g, b))
     else if (b.id === 185) g.group(b.name, () => lowSheds(g))
     else if (b.id === 170) g.group(b.name, () => stores(g))
     else if (b.id === 169) g.group(b.name, () => serviceHut(g))
-    else if (b.id === 183)
-      g.group(b.name, () => {
-        const [[shed]] = b.geo
-        g.prism('stone', shed, 0.05, b.h - 0.33, 0xb4ab9a, 'roof', 0x8a8174)
-        course(g, shed, 0.06, 0.37, 0.27, 0x877f74)
-        course(g, shed, b.h - 0.28, 0.28, 0.27, 0xdbd3c2)
-      })
-    else if (b.kind === 'research') {
+    else if (b.id === 183) oceanAnnex(g, b)
+    else if (westBuildings.has(b.id)) {
       westLab(g, b)
     } else if (b.kind === 'service') {
       g.group(b.name, () =>
@@ -375,6 +334,10 @@ export function makeContext(mats, city, approx = false) {
   const roofNoise = rng(394310101)
   for (const [id, height, kind, parts] of city) {
     if (id === 730093772) continue
+    if (kind === 'gateFrontage') {
+      thirdGateFrontage(g)
+      continue
+    }
     const r = seed(),
       industrial = kind === 'warehouse' || kind === 'industrial' || height < 8
     for (const [ring, ...holes] of parts) {

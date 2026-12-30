@@ -1,11 +1,22 @@
 import assert from 'node:assert/strict'
 import { checkAccess, checkBoundaryPlan } from './enclosures.mjs'
-import { checkCourtyards, checkDoorPlates, checkLodgeRoofs } from './housing.mjs'
+import { courtLevel, courtRise, phasePlot } from '../tools/bake/authoring/north-levels.js'
+import {
+  apartmentDoor,
+  apartmentSteps,
+  residenceRamps,
+  checkCourtyards,
+  checkDoorPlates,
+  checkLodgeRoofs,
+} from './housing.mjs'
+import { checkCycles } from './cycles.mjs'
 import { checkCrowns } from './planting.mjs'
+import { atTraining } from '../tools/bake/authoring/training-plan.js'
+import { atFirst } from '../tools/bake/authoring/first-dining-plan.js'
 import { checkForecourts } from './forecourts.mjs'
 import { checkEntrances, checkEntranceMeshes } from './entrances.mjs'
 import { barriers, siteTrees } from '../tools/bake/authoring/enclosure-plan.js'
-import { BufferAttribute, Matrix4, Quaternion, Vector3 } from 'three'
+import { BufferAttribute, Matrix4, Quaternion, Vector3, PerspectiveCamera } from 'three'
 import { Population } from '../src/engine/rendering/instances.ts'
 import { Document, NodeIO } from '@gltf-transform/core'
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
@@ -15,17 +26,25 @@ import layout from '../public/navigation/footprints.json' with { type: 'json' }
 import locations from '../src/content/places.json' with { type: 'json' }
 import { createWalker } from '../src/engine/navigation/walk.js'
 import { polyHit } from '../src/engine/math.js'
-import { thirdGate, northFootway, apartmentGreen, fireAprons } from '../tools/bake/authoring/north-courts.js'
+import {
+  thirdGate,
+  gateFrontage,
+  northFootway,
+  apartmentGreen,
+  fireAprons,
+} from '../tools/bake/authoring/north-courts.js'
 import { inlet, plazaFlag } from '../tools/bake/authoring/plaza-plan.js'
 import { sitePoint, biology, ocean } from '../tools/bake/authoring/research-plan.js'
 import { facultyEntries, facultyLinks } from '../tools/bake/authoring/faculty-plan.js'
-import { galleryFive, rearLink, lakeEntries } from '../tools/bake/authoring/lakefront-plan.js'
-import { inCourt, basins, raisedBasins, basinLevel } from '../tools/bake/authoring/classroom-plan.js'
+import { galleryFive, rearDoor, lakeEntries } from '../tools/bake/authoring/lakefront-plan.js'
+import { rockPool, poolSurface } from '../tools/bake/authoring/ming-plan.js'
+import { inCourt, basins, raisedBasins, basinLevel, doorLeaf } from '../tools/bake/authoring/classroom-plan.js'
 import { atPond, monument, westPorch } from '../tools/bake/authoring/first-plan.js'
 import { centreDrive } from '../tools/bake/authoring/activity-plan.js'
 import { inGym, sportsSite } from '../tools/bake/authoring/gym-plan.js'
-import { westBuildings, westApproach, inWeather } from '../tools/bake/authoring/west-plan.js'
-import { parkBridge } from '../tools/bake/authoring/paths.js'
+import { westBuildings, westApproach, inTraining } from '../tools/bake/authoring/west-plan.js'
+import { ford } from '../tools/bake/authoring/park-plan.js'
+import { northLevels, northOutline } from '../tools/bake/authoring/jing-lawn-plan.js'
 import { strip } from '../tools/bake/authoring/paving.js'
 import { yards } from '../tools/bake/authoring/workyards.js'
 import { hallBays, hallPortal, inQuay } from '../tools/bake/authoring/service-plan.js'
@@ -49,6 +68,8 @@ import {
   gateOne,
   sideGates,
   sideCrossings,
+  ganlanBars,
+  onSideCrossing,
   theatreLot,
   atlas,
   bounds,
@@ -96,7 +117,7 @@ import {
     }, 0)
     assert(ring === shell ? area < 0 : area > 0, 'GeoJSON boundary orientation')
   }
-  const joined = footprintLayer(planAudit(layout.buildings.filter((b) => [27, 45].includes(b.id))).rows())
+  const joined = footprintLayer(planAudit(layout.buildings.filter((b) => [27, 29, 45].includes(b.id))).rows())
   for (const { geometry } of joined.features) {
     assert.equal(geometry.coordinates.length, 1, 'Rotated wings should meet')
     assert.equal(geometry.coordinates[0].length, 1, 'A wall seam is not a courtyard')
@@ -217,8 +238,8 @@ for (const [lawn, approach] of [
     [-186.9, -336.84],
   ],
   [
-    [-272, -338],
-    [-258.4, -339.2],
+    [-278.41, -338],
+    [-258.4, -336.84],
   ],
 ])
   for (const layer of ['plaza', 'walk']) {
@@ -329,6 +350,7 @@ for (const node of street.filter((n) => n.getName() === '车辆 · solid')) {
     cars[level].push([x, z, yaw, scale])
     assert(!onPlayingField(x, z, 2.75), 'Vehicle on a sports surface at ' + [x, z])
     assert(!onGateApproach(x, z, 2.75), 'Vehicle in the approach to Gate 6')
+    assert(!onSideCrossing(x, z, 2.73 * scale + 0.13), 'Vehicle over a gate crossing at ' + [x, z])
     assert(
       !gardens.some((p) => Math.abs(x - p.x) < p.depth / 2 + 2.75 && Math.abs(z - p.z) < p.width / 2 + 2.75),
       'Parking in a student courtyard'
@@ -376,19 +398,39 @@ for (const { x, z, yaw, width, depth } of cycleRows) {
   checkRectangle(x, z, yaw, width / 2, depth / 2, racks)
   racks.push(barrier(shape(x, z, width, depth, yaw), 'bicycle shelter'))
 }
+checkCycles(street)
 const bikes = [[], []]
-for (const node of street.filter((n) => n.getName() === '校园自行车 · solid')) {
+for (const node of street.filter((n) => /^校园(电动)?自行车 · solid$/.test(n.getName()))) {
   const { level } = node.getExtras().lod
-  for (const [x, z, yaw] of instancesOf(node, level ? 0 : 3)) {
-    bikes[level].push([x, z, yaw])
+  const paint = node.getExtension('EXT_mesh_gpu_instancing').getAttribute('_COLOR_0')
+  const parked = instancesOf(node, level ? 0 : 3)
+  assert.equal(paint?.getCount(), parked.length, 'Missing cycle enamel in ' + node.getName())
+  const palette = new Set()
+  for (const [index, [x, z, yaw]] of parked.entries()) {
+    const color = paint.getElement(index, [])
+    palette.add(color.join())
+    bikes[level].push([x, z, yaw, node.getName(), color])
     if (!level) checkRectangle(x, z, yaw, 0.29, 0.86, lanesAndBuildings)
   }
+  assert(palette.size > 1, 'Single finish on ' + node.getName())
 }
-assert(bikes[0].length > 0)
-assert.deepEqual(bikes[0], bikes[1], 'Bike positions must match at both distances')
+const electric = bikes[0].filter((v) => v[3].includes('电动')).length
+const underRoofs = bikes[0].filter(([x, z]) => x > -113 && x < -72 && z > 538 && z < 554)
+const charging = underRoofs.filter((v) => v[3].includes('电动')).length
+assert.equal(electric - charging, 5, 'Electric bikes by the library')
+assert(charging > 15, 'Empty canopies at courts 9 and 10')
+assert.equal(
+  cycleRows.reduce((n, r) => n + r.outlets, 0),
+  100,
+  'Charge points between 9 and 10'
+)
+assert(bikes[0].length > electric)
+assert.deepEqual(bikes[0], bikes[1], 'Bike positions and colours must match at both distances')
 for (const [x, z] of bikes[0]) assert.equal(walker.at(x, z), null, 'Walked through bicycle')
-checkCrowns(await meshes('canopy'), layout.buildings)
-for (const node of await meshes('foliage')) {
+const treesNear = await meshes('canopy')
+const treesFar = await meshes('foliage')
+checkCrowns(treesNear, layout.buildings)
+for (const node of treesFar) {
   if (node.getExtras().lod?.level !== 0 || node.getName().includes('灌木')) continue
   const instances = node.getExtension('EXT_mesh_gpu_instancing')
   const p = instances.getAttribute('TRANSLATION'),
@@ -482,8 +524,8 @@ function shopWalks() {
   }
   for (let v = -13; v >= -50; v -= 0.25) pass(...fromStreet([-70.12, v]), 'Arcade passage')
 }
-const ramps = layout.treads.filter((row) => row[6] && row[3] === 1.085)
-assert.equal(ramps.length, 26, 'One side ramp per stepped A row')
+const ramps = residenceRamps(layout)
+assert.equal(ramps.length, 25, 'Side ramps on the A rows except the walled stair at A032')
 function dormWalks() {
   let count = 0
   for (const b of layout.buildings.filter((b) => b.eaves)) {
@@ -516,15 +558,28 @@ function dormWalks() {
         }
         continue
       }
-      for (let k = 0; k < 3; k++) {
-        const y = pass(cx, z + sign * (d / 2 + 1.924 - 0.34 * k), b.name + ' stair ' + b.id)
-        assert(Math.abs(y - (0.17 + k * 0.13)) < 0.002, 'Dorm entrance level ' + b.id)
+      if (b.kind === 'dorm') {
+        const door = apartmentDoor(b)
+        for (const dx of [-0.86, 0, 0.86])
+          for (const [v, h] of apartmentSteps(b)) {
+            const y = pass(...sitePoint(door, dx, v), b.name + ' A' + b.number + ' stairs')
+            assert(Math.abs(y - h) < 0.002, 'A' + b.number + ' riser at ' + v)
+          }
+        continue
       }
+      const landing = sign < 0 ? 1.313 - 1.272 : 1.428
+      const rise = sign < 0 ? 0.6 : 0.56
+      for (const dx of [-0.81, 0, 0.81])
+        for (let k = 0; k < 4; k++) {
+          const v = landing + 0.322 * (2.5 - k)
+          const y = pass(cx + dx, z + sign * (d / 2 + v), b.name + ' stair ' + b.id)
+          assert(Math.abs(y - (0.083 + ((k + 1) * rise) / 4)) < 0.002, 'Graduate entrance ' + [b.id, dx, k, y])
+        }
     }
   }
   assert.equal(count, 82)
-  // The two graduate residences and six taller blocks have level
-  // approaches. Both doors of a phase IV unit step up onto a sill.
+  // The two doors of each phase IV residence sit on a raised site.
+  // Check the 4.70 m apron, intermediate tread and 5.00 m threshold.
   for (const b of layout.buildings.filter(
     (b) => !b.eaves && (b.kind === 'newdorm' || (b.kind === 'grad' && b.northUnits))
   )) {
@@ -540,7 +595,17 @@ function dormWalks() {
           [x + b.rearOffset, 1],
         ]) {
           pass(px, z + s * (d / 2 + 2.25), b.name + ' secondary approach')
-          assert(Math.abs(pass(px, z + s * (d / 2 + 1.72), b.name + ' sill') - 0.167) < 0.002)
+          const front = s < 0 ? 2.86 : 2.19
+          for (const dx of [-0.83, 0, 0.83])
+            for (const [dz, level] of [
+              [front + 0.66, 0.383],
+              [front + 0.175, 0.533],
+              [1.72, 0.683],
+            ])
+              assert(
+                Math.abs(pass(px + dx, z + s * (d / 2 + dz), b.name + ' sill') - level) < 0.002,
+                'B' + b.northUnits[0] + ' tread ' + [s, dx, dz]
+              )
         }
       }
       count++
@@ -548,19 +613,163 @@ function dormWalks() {
   }
   assert.equal(count, 93)
   for (const [x, z, w, , yaw] of ramps) {
-    for (let t = 0; t <= 1; t += 0.0625) {
-      const y = pass(x - (w / 2 + t * 1.56) * Math.cos(yaw), z, 'Turn onto entrance landing')
-      assert(Math.abs(y - 0.43) < 0.002, 'Slope does not join the top landing')
+    const at = (u, v) => sitePoint({ x, z, yaw }, u, v)
+    for (const side of [-0.252, 0, 0.252]) {
+      for (let t = 0; t <= 1; t += 0.0625) {
+        const y = pass(...at(-w / 2 - t * 1.56, side), 'Turn onto entrance landing')
+        assert(Math.abs(y - 0.43) < 0.002, 'Slope does not join the top landing')
+      }
+      for (let i = 0; i < 32; i++) {
+        const t = (i + 0.5) / 32
+        const y = pass(...at((t - 0.5) * w, side), 'Residence ramp')
+        assert(Math.abs(y - (0.43 - 0.347 * t)) < 0.002, 'Discontinuous ramp surface')
+      }
     }
-    for (let i = 0; i < 32; i++) {
-      const t = (i + 0.5) / 32,
-        u = (t - 0.5) * w
-      const y = pass(x + u * Math.cos(yaw), z - u * Math.sin(yaw), 'Residence ramp')
-      assert(Math.abs(y - (0.43 - 0.347 * t)) < 0.002, 'Discontinuous ramp surface')
+  }
+}
+function checkViewpoints() {
+  const camera = new PerspectiveCamera()
+  // From each saved view, walk straight ahead, then release the key.
+  // A valid target alone can still put the first step on a barrier or
+  // have the camera settle on the wrong level at the end of a ramp.
+  const runs = {
+    b7: [22.57, 0.643],
+    b8: [22.57, 0.643],
+    lifeB: [21.19, 0.643],
+    fourteenSteps: [11.76, -1.757],
+    b24: [14.18, 0.803],
+    b25: [14.75, 0.503],
+    b26: [14.28, 0.965],
+    new: [28.52, 0.383],
+    humanitiesWest: [12.48, 0.503],
+    humanitiesRear: [12.88, 0.503],
+    infoYard: [21.66, 0.383],
+    marine: [35.23, 0.583],
+    aquaticNorth: [5.57, 0.583],
+    north: [15.49, 0.503],
+    oceanRamp: [15.78, -1.042],
+    thirdWest: [12.39, 0.543],
+    thirdRamp: [23.49, 0.543],
+    trainingSlope: [7.36, 0.483],
+    sharedRound: [6.1, 0.211],
+    sharedLane: [10.71, 0.491],
+    sharedSouth: [4.02, 0.491],
+    a22: [7.09, 0.43],
+    a32: [9.02, 0.643],
+    a35: [22.28, 0.113],
+    a68: [3.09, 0.363],
+    a76: [5.47, 0.363],
+    aCharge: [12.14, 0.083],
+    a79: [19.91, 0.083],
+    b14: [15.49, 1.063],
+    firstCourt: [11.801, 1.623],
+    firstTurn: [12.124, 1.063],
+    b13: [21.625, 0.783],
+    secondShore: [11.64, 1.063],
+    secondStair: [9.46, 0.083 + (10 * (5.35 - 0.083)) / 32],
+    secondLink: [17.464, 1.063],
+    b19: [19.12, 0.923],
+    b23: [19.12, 0.923],
+    thirdArch: [13.267, 0.783],
+    fourthArch: [13.267, 0.783],
+    thirdSide: [13.374, 0.643],
+    fourthSide: [13.374, 0.643],
+    thirdMoon: [6.76, 0.083],
+    firstSteps: [16.59, 4.643],
+    firstEast: [6.33, 0.503],
+    marineSteps: [5.69, 0.083],
+    marineEast: [26.11, 1.343],
+    north16: [12.14, 0.643],
+    boarding: [5.7, 1.909],
+    westPond: [10.8, -0.211],
+    shuihua: [18.9, 0.343],
+  }
+  for (const id of [
+    'boarding',
+    'timber',
+    'westPond',
+    'ford',
+    'shell',
+    'south',
+    'jingCourt',
+    'b7',
+    'b8',
+    'lifeB',
+    'fourteenSteps',
+    'b24',
+    'b25',
+    'b26',
+    'new',
+    'humanitiesWest',
+    'humanitiesRear',
+    'infoYard',
+    'marine',
+    'aquaticNorth',
+    'north',
+    'oceanRamp',
+    'thirdWest',
+    'thirdRamp',
+    'trainingSlope',
+    'sharedRound',
+    'sharedLane',
+    'sharedSouth',
+    'a22',
+    'a32',
+    'a35',
+    'a68',
+    'a76',
+    'aCharge',
+    'a79',
+    'b13',
+    'b14',
+    'firstCourt',
+    'firstTurn',
+    'secondShore',
+    'secondStair',
+    'secondLink',
+    'b19',
+    'b23',
+    'thirdArch',
+    'fourthArch',
+    'thirdSide',
+    'fourthSide',
+    'thirdMoon',
+    'firstSteps',
+    'firstEast',
+    'marineSteps',
+    'marineEast',
+    'suyouWest',
+    'mingRail',
+    'mingBay',
+    'north16',
+    'shuihua',
+  ]) {
+    const { walk } = locations.places.find((p) => p.id === id)
+    assert(walker.teleport(...walk), id + ' arrival')
+    const [x, z, u, v, h] = walk
+    assert(Math.hypot(walker.pos.x - x, walker.pos.z - z) < 0.001, id + ' arrival shifted')
+    const aim = walker.apply(camera).clone().sub(walker.pos).normalize()
+    const toward = new Vector3(u, h, v).sub(walker.pos).normalize()
+    assert(aim.distanceTo(toward) < 0.001, id + ' walk target above or below grade')
+    if (runs[id]) {
+      const [distance, level] = runs[id]
+      const t = distance / Math.hypot(u - x, v - z)
+      walker.move(0, 1, distance)
+      for (let i = 0; i < 23; i++) walker.settle(1 / 60)
+      assert(
+        Math.hypot(walker.pos.x - x - t * (u - x), walker.pos.z - z - t * (v - z)) < 0.002,
+        id + ' route blocked'
+      )
+      assert(Math.abs(walker.pos.y - 1.68 - level) < 0.002, id + ' wrong arrival height')
+    }
+    if (id === 'shell') {
+      assert(Math.abs(pass(x, z, 'Shell landing') + 0.432) < 0.002)
+      assert(Math.abs(pass(u, v, 'Shell plaza') - 0.084) < 0.002)
     }
   }
 }
 function passages() {
+  checkViewpoints()
   for (let x = 192; x < 263; x += 0.1) pass(x, 391.87, 'Bike aisle at court 3')
   checkAccess(walker, layout)
   shopWalks()
@@ -569,20 +778,13 @@ function passages() {
       pass(trackAnnex.x + u, trackAnnex.z + v, 'Approach beneath the southwest roof')
   for (const side of [-2.5, 0, 2.5]) {
     let y = 0.083
-    for (let x = westPorch.x - 4.2; x < westPorch.door - 0.5; x += 0.1) {
+    for (let x = westPorch.x - 4.2; x < westPorch.door - 0.83; x += 0.1) {
       const top = pass(x, westPorch.z + side, 'Second teaching building west arch')
       assert(top >= y && top - y <= 0.161, 'Uneven rise at the moon gate')
       y = top
     }
-    assert(Math.abs(y - 0.53) < 0.001, 'Missing west porch landing')
+    assert(Math.abs(y - 0.783) < 0.001, 'Missing west porch landing')
   }
-  for (const [a, b] of [
-    [-13.7, 4.7],
-    [24.32, 36],
-  ])
-    for (let v = a; v <= b; v += 0.15) pass(...inWeather(-5.11, v), 'Weather lawn opening')
-  for (const u of [-9.61, -0.18])
-    for (let v = 4.73; v < 24.32; v += 0.15) pass(...inWeather(u, v), 'Weather instrument aisle')
   dormWalks()
   checkCourtyards(walker, layout)
   checkEntrances(walker, layout)
@@ -606,15 +808,18 @@ function passages() {
     }
   }
   for (const dx of [-0.6, 0, 0.6])
-    spaced(offset(parkBridge[4], dx), 0.13, ([x, z]) => pass(x, z, 'South park footbridge'))
+    spaced(offset(ford.path, dx), 0.13, ([x, z]) => pass(x, z, 'South park stepping stones'))
   for (const bay of hallBays) {
     const gate = hallPortal(bay)
     for (let u = -1.5; u <= 1.5; u += 0.5)
       for (let v = 1.07; v <= (bay.edge === 0 ? 6.47 : 2.15); v += 0.21)
         pass(...sitePoint(gate, u, v), 'Badminton hall shutter')
   }
+  for (const u of [-0.54, 0, 0.54])
+    for (let v = -16.43; v <= 16.43; v += 0.19) pass(...inQuay(u, v), 'Dragon boat shelter')
   for (const side of [-1, 1])
-    for (let v = 9.16; v <= 16.43; v += 0.19) pass(...inQuay(0, side * v), 'Dragon boat shelter')
+    for (const u of [1.61, 3.28, 9.18, 12.37])
+      assert.equal(walker.at(...inQuay(side * u, 3.27)), null, 'Dragon boat racks')
   for (let x = 76; x < 87.9; x += 0.18) pass(x, 685.32, 'Open sorting shelter')
   for (const [id, site] of westBuildings) {
     const [u, v, x, z] = westApproach(site)
@@ -638,7 +843,21 @@ function passages() {
     assert.equal(walker.at(...inGym(u, v)), null, 'Pool railing, wall or cabinet ' + [u, v])
   for (const s of [-1, 1]) {
     for (let v = -57.8; v <= 66; v += 0.19) pass(...inCourt(s * 4.84, v), 'Teaching arch')
-    for (let u = 4.88; u <= 59; u += 0.25) pass(...inCourt(u * s, 8.25), 'Teaching garden')
+    for (let u = 4.88; u <= 56.52; u += 0.25) pass(...inCourt(u * s, 8.25), 'Teaching garden')
+    for (let u = 4.88; u <= 27.82; u += 0.25) pass(...inCourt(u * s, 0), 'Between teaching court beds')
+    const lobby = (u, v) => inCourt(s * u, v)
+    for (const dz of [-0.55, 0, 0.55])
+      for (let u = 4.84; u <= 27.62; u += 0.11) pass(...lobby(u, 30.54 + dz), 'Teaching lobby from the avenue')
+    for (const side of [-1, 1]) {
+      assert.equal(walker.at(...lobby(20.02, 30.54 + side * 3.52)), null, 'Fixed teaching lobby glazing')
+      assert.equal(walker.at(...lobby(19.43, 30.54 + side * doorLeaf)), null, 'Open glass door leaf')
+    }
+    for (const p of [
+      [24.18, 23.98],
+      [24.18, 40.36],
+      [28.34, 30.54],
+    ])
+      assert.equal(walker.at(...lobby(...p)), null, 'Teaching lobby perimeter ' + p)
   }
   for (const [x, z] of basins) assert.equal(walker.at(...inCourt(x, z)), null, 'Teaching courtyard water')
   for (const [x, z] of [
@@ -722,11 +941,11 @@ function passages() {
       else pass(...p, 'Building 5 to Jing Lake')
     }
     // The service aisle ends at the west doors of the rear hall.
-    for (let u = -13; u < -8; u += 0.15) pass(...sitePoint(rearLink, u, s * 2.45), 'Rear porch')
+    for (let v = 4.52; v < 10.3; v += 0.15) pass(...sitePoint(rearDoor, s * 3.74, v), 'Rear porch')
     // When the collision mesh is ready, the walls themselves block
     // movement. Interiors of sealed buildings have no filled volume.
-    for (const u of [-6.68, 6.68])
-      assert.equal(walker.at(...sitePoint(rearLink, u, s * 2.45)), null, 'Rear hall wall')
+    for (const v of [-0.11, -13.55])
+      assert.equal(walker.at(...sitePoint(rearDoor, s * 2.45, v)), null, 'Rear hall wall')
   }
   for (const { id, axis, d } of facultyLinks) {
     for (let u = -d / 2 - 1; u <= d / 2 + 1; u += 0.19) {
@@ -736,15 +955,27 @@ function passages() {
   }
   for (const [id, gate] of Object.entries(sideGates)) {
     for (const u of [-2.86, 0, 2.86])
-      for (let v = -16; v <= 18; v += 0.25) pass(...sitePoint(gate, u, v), id + ' entry')
+      for (let v = -16; v <= 18; v += 0.25) {
+        const p = sitePoint(gate, u, v)
+        if (gate.closed && Math.abs(v) < 0.42) assert.equal(walker.at(...p), null, id + ' closed')
+        else pass(...p, id + ' entry')
+      }
     const [x, z, tx, tz] = locations.places.find((p) => p.id === id).walk
-    for (let i = 0; i <= 100; i++) pass(...mix2([x, z], [tx, tz], i / 100), id + ' arrival')
+    const end = gate.closed ? sitePoint(gate, 0, 0.55) : [tx, tz]
+    for (let i = 0; i <= 100; i++) pass(...mix2([x, z], end, i / 100), id + ' arrival')
   }
   for (const [id, { width, v, length }] of Object.entries(sideCrossings)) {
     for (const side of [-1, 0, 1])
       for (let u = -width / 2; u <= width / 2; u += 0.25)
         pass(...sitePoint(sideGates[id], u, v + side * (length / 2 - 0.45)), id + ' crossing')
   }
+  for (const { u: x, v: z, width, length, angle: yaw = 0 } of ganlanBars)
+    for (const side of [-1, 0, 1])
+      for (let u = -width / 2; u <= width / 2; u += 0.25)
+        pass(
+          ...sitePoint(sideGates.two, ...sitePoint({ x, z, yaw }, u, side * (length / 2 - 0.45))),
+          'Ganlan crossing'
+        )
   for (const u of [-4.32, 0, 4.32])
     for (let v = -9; v <= 14; v += 0.2) pass(...sitePoint(thirdGate, u, v), 'Gate 3 approach')
   let doorPaths = 0
@@ -922,6 +1153,7 @@ assert(
   'Outdoor pool should align with the northern pavilion'
 )
 const land = await meshes('land')
+const plaza = await meshes('plaza')
 checkBoundaryPlan(layout, land)
 // Compare the *exported* terrain against signed ring areas, independent
 // of the triangulator. An oversized face used to pave over the west bank.
@@ -934,6 +1166,48 @@ function ringArea(ring) {
   }
   return Math.abs(twice) / 2
 }
+// A thin missing triangle along a change in grade can be invisible to
+// the area budget. Only the waterline and the level rim may be open.
+function checkNorthMesh() {
+  const shoreline = new Set([...northLevels.keys()].map((p) => p.join()))
+  const edges = new Map()
+  let area = 0,
+    walk = 0
+  for (const node of plaza) {
+    if (!/^镜湖 · 北岸草坡 · (paving|lawn|soil)$/.test(node.getName())) continue
+    for (const part of node.getMesh().listPrimitives()) {
+      const positions = part.getAttribute('POSITION'),
+        indices = part.getIndices().getArray()
+      for (let i = 0; i < indices.length; i += 3) {
+        const tri = [0, 1, 2].map((j) => positions.getElement(indices[i + j], []))
+        const [[x, y, z], [a, h, b], [u, k, v]] = tri
+        const det = (a - x) * (v - z) - (u - x) * (b - z)
+        assert(det < 0, 'Inverted bank face ' + tri)
+        area -= det / 2
+        if (node.getName().endsWith(' · paving')) {
+          const grade =
+            Math.hypot((h - y) * (v - z) - (k - y) * (b - z), (a - x) * (k - y) - (u - x) * (h - y)) /
+            Math.abs(det)
+          assert(grade < 0.045, 'Steep facet on the lake walk ' + [grade, x, z])
+          walk -= det / 2
+        }
+        for (let j = 0; j < 3; j++) {
+          const [x, y, z] = tri[j],
+            [u, h, v] = tri[(j + 1) % 3]
+          const ends = [[x, z].join(), [u, v].join()].sort()
+          const key = ends.join('|')
+          if (edges.has(key)) edges.delete(key)
+          else edges.set(key, Math.min(y, h) >= -0.001 || ends.every((s) => shoreline.has(s)))
+        }
+      }
+    }
+  }
+  for (const [key, rim] of edges) assert(rim, 'Unmatched internal bank edge ' + key)
+  assert(Math.abs(area - ringArea(northOutline)) < 0.05, 'North bank coverage ' + area)
+  assert(walk > 660, 'Missing north walks')
+  return walk
+}
+const gradedWalk = checkNorthMesh()
 for (const [key, y, material] of [
   ['walk', 0.031, 'paving'],
   ['lip', 0.038, 'paving'],
@@ -945,14 +1219,14 @@ for (const [key, y, material] of [
     (sum, [outer, ...holes]) => sum + ringArea(outer) - holes.reduce((n, h) => n + ringArea(h), 0),
     0
   )
-  let actual = 0
+  let actual = key === 'walk' ? gradedWalk : 0
   for (const node of land.filter((n) => n.getName().endsWith('道路与街坊 · ' + material))) {
     for (const part of node.getMesh().listPrimitives()) {
       const positions = part.getAttribute('POSITION'),
         indices = part.getIndices().getArray()
       for (let k = 0; k < indices.length; k += 3) {
         const [x, h, z] = positions.getElement(indices[k], [])
-        if (Math.abs(h - y) > 0.0001) continue
+        if (Math.abs(h - courtLevel(x, z) - y) > 0.0001) continue
         const [u, , v] = positions.getElement(indices[k + 1], []),
           [a, , b] = positions.getElement(indices[k + 2], [])
         actual += Math.abs((u - x) * (b - z) - (v - z) * (a - x)) / 2
@@ -964,7 +1238,9 @@ for (const [key, y, material] of [
 }
 const water = land.find((n) => n.getExtras()?.role === 'water')
 const surface = water.getMesh().listPrimitives()[0].getAttribute('POSITION')
-assert.equal(water.getExtras().basins.regions.length, raisedBasins.length)
+const mirrorRegions = water.getExtras().basins.regions
+const poolRings = [...raisedBasins, rockPool]
+assert.equal(mirrorRegions.length, poolRings.length)
 // Below the eighth step the deck is lower than the water sheet. A
 // waterproof opening has to survive packing as well as triangulation.
 const lakeIndices = water.getMesh().listPrimitives()[0].getIndices().getArray()
@@ -972,6 +1248,30 @@ for (let j = 0; j < lakeIndices.length; j += 3) {
   const face = [0, 1, 2].map((i) => surface.getElement(lakeIndices[j + i], []))
   if (face[0][2] > 0.1) continue
   const pg = [face.map(([x, v]) => [x, -v])]
+  if (
+    pg[0].some(([x]) => x < -145) &&
+    pg[0].some(([x]) => x > -193) &&
+    pg[0].some(([, z]) => z < -212) &&
+    pg[0].some(([, z]) => z > -235)
+  ) {
+    for (let x = -190.72; x < -148.563; x += 0.363)
+      for (let z = -219.42; z < -213.16; z += 0.431)
+        assert(!polyHit([x, z], pg), 'Lake under the Life A canopy ' + [x, z])
+    for (let x = -183.08; x < -177.3; x += 0.518)
+      for (let z = -232.16; z < -219.22; z += 0.466)
+        assert(!polyHit([x, z], pg), 'Lake across the car park ' + [x, z])
+  }
+  if (
+    pg[0].some(([x]) => x < -63.5) &&
+    pg[0].some(([x]) => x > -73.1) &&
+    pg[0].some(([, z]) => z < -436) &&
+    pg[0].some(([, z]) => z > -446.1)
+  ) {
+    for (let x = -72.84; x < -63.68; x += 0.296)
+      for (let z = -445.87; z < -436.05; z += 0.286)
+        if (z < -443.72 || x > -65.88 || (x < -70.68 && z < -442.81))
+          assert(!polyHit([x, z], pg), 'Water across the B014 east stair ' + [x, z])
+  }
   for (const x of [402.27, 403.25, 404.98, 405.62])
     for (let z = 138.85; z < 250.35; z += 0.87)
       assert(!polyHit([x, z], pg), 'Water across the lower stand aisle at ' + [x, z])
@@ -984,15 +1284,20 @@ for (let j = 0; j < lakeIndices.length; j += 3) {
     for (const z of [31.76, 32.63, 33.49])
       assert(!polyHit([x, z], pg), 'Water over the west stairwell at ' + [x, z])
 }
-for (const ring of raisedBasins)
+for (const [j, ring] of poolRings.entries()) {
+  const [left, north, right, south, level, near, far] = mirrorRegions[j]
+  assert.equal(level, ring === rockPool ? poolSurface : basinLevel)
+  assert(near > 1.7 && far > near)
   for (const [x, z] of ring) {
+    assert(x >= left && x <= right && z >= north && z <= south)
     let gap = Infinity
     for (let i = 0; i < surface.getCount(); i++) {
       const [u, v, h] = surface.getElement(i, [])
-      gap = Math.min(gap, Math.hypot(x - u, z + v, h - 1.22 - basinLevel))
+      gap = Math.min(gap, Math.hypot(x - u, z + v, h - 1.22 - level))
     }
     assert(gap < 0.06, 'Raised water mesh is misaligned with the bank')
   }
+}
 const ribs = sports
   .filter((n) => n.getName().includes('金属肋条'))
   .reduce((n, mesh) => n + mesh.getExtension('EXT_mesh_gpu_instancing').getAttribute('TRANSLATION').getCount(), 0)
@@ -1145,6 +1450,7 @@ for (const [id, floors, label, key] of [
   points(academics, new RegExp(label + ' · ' + key + '$'))
   const high = Math.max(...points(academics, new RegExp('^' + label + ' · ')).map((p) => p[1]))
   assert(Math.abs(high - b.h) < 0.35, label + ' top at ' + high)
+  if (id === 27) assert(Math.abs(high - 54.6) < 0.002, 'Ocean roof capping')
 }
 for (const [id, site] of [
   [27, ocean],
@@ -1160,15 +1466,20 @@ assert.equal(phaseFour.length, 4)
 assert(phaseFour.every((b) => b.f === 10 && b.h === 42.6 && b.northUnits.length === 1))
 points(academics, /苏友楼.* · suyou/)
 const labSign = points(academics, /公共实验室.* · labName/)
-// Check the sightline over the projecting canopy from the walking viewpoint.
+assert(
+  labSign.every(([, y, z]) => z > 276.8 && y > 5.7 && y < 7.51),
+  'South gate lettering'
+)
 const labEye = locations.places.find((p) => p.id === 'b15').walk
-for (const [x, y] of labSign) {
+// The circular mark is over the east entrance, the five characters
+// identifying the building are on the three-bay road portal.
+for (const [x, y] of points(academics, /公共实验室.* · labEntry/)) {
   const eye = 1.68 + pass(labEye[0], labEye[1], '公共实验室')
-  assert(eye + ((y - eye) * (labEye[0] - 33.665)) / (labEye[0] - x) > 4.8, 'Lab sign hidden by canopy')
+  assert(eye + ((y - eye) * (labEye[0] - 34.32)) / (labEye[0] - x) > 4.96, 'Lab mark hidden by canopy')
 }
-for (let i = 0; i < 5; i++) {
-  const y = pass(34.9 - i * 0.345, 237.45, '公共实验室入口')
-  assert(Math.abs(y - (0.233 + i * 0.14)) < 0.001, 'Laboratory steps do not match their mesh')
+for (let i = 0; i < 4; i++) {
+  const y = pass(33.89 - i * 0.359, 237.45, '公共实验室入口')
+  assert(Math.abs(y - (0.223 + i * 0.14)) < 0.001, 'Laboratory steps do not match their mesh')
 }
 assert(points(academics, /跨学海路连楼/).every(([, y]) => y >= 5))
 const heights = points(academics, /第一教学楼/).map((p) => p[1])
@@ -1176,14 +1487,33 @@ const vault = points(academics, /三教与四教 · 拱廊 · stone$/)
 const underside = Math.min(...vault.map(([, y]) => y))
 assert(underside > 4.9 && underside < 5.2, 'Teaching arch soffit')
 for (const number of [19, 23]) points(academics, new RegExp('庭院 · classNumber' + number))
-const civicHall = points(academics, /行政楼 · 弧形附楼 · roof$/)
+// Both ends of the quadrant now have a taller return. Measure
+// the curved roof itself from its local centre, not the tower caps.
+const annex = points(academics, /行政楼 · 弧形附楼 · tile$/)
+for (const [x, y, z] of annex) {
+  const u = (x - z - 715) * Math.SQRT1_2 + 16.64,
+    v = (x + z + 89) * Math.SQRT1_2 + 0.11
+  assert(
+    u < 0.01 && v < 0.01 && Math.abs(Math.hypot(u, v) - (y < 8 ? 18.14 : 15.07)) < 0.02,
+    'Administration quadrant radius'
+  )
+}
+const endRoof = points(academics, /行政楼 · 沪城环路 · roof$/).filter(([, y]) => y > 38)
 assert(
-  civicHall.every(([x, y, z]) => x < 305 && y < 13 && z < -381),
-  'Administration rear annex'
+  endRoof.length > 0 && endRoof.every(([x, y, z]) => x < 323 && z > -357 && Math.abs(y - 40.11) < 0.01),
+  'Administration tower'
 )
-const endRoof = points(academics, /行政楼 · 沪城环路 · roof$/).filter(([, y]) => y > 34)
-assert(endRoof.length > 0 && endRoof.every(([x, , z]) => x < 323 && z > -357), 'Administration tower')
-points(academics, /行政楼 · 沪城环路 · adminName$/)
+const title = points(academics, /行政楼 · 旗杆前厅 · adminName$/)
+assert(
+  title.every(
+    ([x, y, z]) =>
+      Math.abs((x - z - 715) * Math.SQRT1_2 + 30.47) < 0.04 &&
+      y > 7.47 &&
+      y < 8.67 &&
+      Math.abs((x + z + 89) * Math.SQRT1_2 - 16.15) < 2.44
+  ),
+  'Administration entrance fascia'
+)
 const arcRoof = points(academics, /第五教学楼 · 镜湖弧形翼楼 · tile$/)
 assert(
   arcRoof.every(([x]) => Math.abs(x - galleryFive.x) > 10.7),
@@ -1193,12 +1523,18 @@ assert(
   arcRoof.some(([, , z]) => z < -337),
   'Missing rear teaching range'
 )
-assert(points(academics, /信息学院 · 东端方塔 · roof/).every(([x, y, z]) => x > 217 && y > 27 && z > -269))
+const towerRoof = points(academics, /信息学院 · 东端方塔 · tile$/)
+assert(towerRoof.every(([x, y, z]) => x > 220 && x < 235 && y > 23.6 && y < 25.4 && z > -267 && z < -252))
+assert(Math.abs(Math.max(...towerRoof.map(([, y]) => y)) - 25.24) < 0.01, 'Open stair tower crown')
+assert(
+  arcRoof.every(([, y]) => y > 18.1 && y < 21.37),
+  'Roof over teaching wings'
+)
 points(academics, /第五教学楼 · 穿楼廊道 · lakeFive/)
-assert(Math.max(...heights) > 18 && Math.max(...heights) < 19, 'Unexpected height on Building 1')
+assert(Math.abs(Math.max(...heights) - 26.261) < 0.046, 'Unexpected height on Building 1')
 const roof = points(academics, /第一教学楼 · 折翼与采光井 · tile/)
 assert(
-  roof.every(([, y]) => y < 19),
+  roof.every(([, y]) => y > 18.2 && y < 21.47) && roof.some(([, y]) => y > 21.44),
   'Bad roof joint on Building 1'
 )
 const canopy = points(academics, /海剧场 · skylight/)
@@ -1213,12 +1549,13 @@ assert(Math.abs(hallRoof.w - 52.1) < 0.1 && Math.abs(hallRoof.d - 30.7) < 0.1, '
 // A triangular ring drawn over an intact roof used to look convincing
 // at ground level. Test the exported roof triangles over both courtyards.
 const theatreTiles = academics.find((n) => n.getName().endsWith('海剧场 · roof')).getMesh()
-function roofCovers(x, z, mesh = theatreTiles) {
+function roofCovers(x, z, mesh = theatreTiles, height) {
   for (const part of mesh.listPrimitives()) {
     const p = part.getAttribute('POSITION'),
       idx = part.getIndices()?.getArray()
     for (let i = 0; i < (idx?.length ?? p.getCount()); i += 3) {
       const triangle = [0, 1, 2].map((j) => p.getElement(idx?.[i + j] ?? i + j, []))
+      if (height !== undefined && !triangle.every(([, y]) => Math.abs(y - height) < 0.01)) continue
       const side = triangle.map(([a, , b], k) => {
         const [c, , d] = triangle[(k + 1) % 3]
         return (x - a) * (d - b) - (z - b) * (c - a)
@@ -1232,6 +1569,19 @@ for (const s of [-1, 1]) {
   assert(roofCovers(theatre.x, theatre.z + 36 * s), 'Missing theatre wing')
   assert(!roofCovers(theatre.x, theatre.z + 26 * s), 'Sealed theatre lightwell')
 }
+// These are three exposed decks, not three overlapping lids. The
+// arch and its stair tower must remain distinct even in plan view.
+const marinePaving = academics.find((n) => n.getName() === '海洋生物资源与管理学院 · 镜湖北岸 · pavers').getMesh()
+for (const [x, z, h] of [
+  [26.3, -162.1, 10.96],
+  [27.12, -151.22, 14.45],
+  [-15.04, -137.33, 14.45],
+  [19.42, -149.72, 18.09],
+]) {
+  for (const check of [10.96, 14.45, 18.09])
+    assert.equal(roofCovers(x, z, marinePaving, check), check <= h, 'Marine balcony ' + [x, z, check])
+}
+for (const h of [10.96, 14.45, 18.09]) assert(!roofCovers(1.92, -140.55, marinePaving, h), 'Sealed Marine court')
 const lotCars = cars[0].filter(([x, z]) => Math.hypot(x - theatreLot[0], z - theatreLot[1]) < 30)
 assert.equal(lotCars.length, 12)
 for (const [x, z] of lotCars) {
@@ -1251,7 +1601,6 @@ assert.equal(heightsAtSteps.size, 9)
 for (let i = -8; i <= 8; i += 0.5) {
   for (const s of [-1, 1]) pass(junction[0] + i, junction[1] + s * i, 'Gate 6 junction')
 }
-const plaza = await meshes('plaza')
 // Test the actual exported posts and pedestals against both ends
 // and all four corners of the cars. Count charging screens separately
 // from the supports, which are shared between bays.
@@ -1286,6 +1635,34 @@ assert(points(plaza, /六号门 · .* · asphalt/).every(([, y]) => y < 0.15))
 // a label cannot satisfy these survey checks.
 const project = ([x, , z]) => toJunction(x, z)
 const gateRoof = bounds(points(academics, /校门 6 · roof$/).map(project))
+// Check each outside and inside inscription, not just the two
+// towers in aggregate. The numeral and both characters stack vertically.
+const numerals = points(academics, /校门 6 · gateSix$/)
+for (const side of [-1, 1])
+  for (const face of [-1, 1]) {
+    const sign = numerals
+      .filter((p) => {
+        const [u, v] = project(p)
+        return u * side > 0 && (v - gateSix.gate) * face > 0
+      })
+      .map((p) => [project(p)[0], p[1]])
+    assert(sign.length, 'Missing Gate 6 number')
+    const b = bounds(sign)
+    assert(Math.abs(b.x - side * 5.72) < 0.08 && b.d > 1.64 && b.w < 0.81, 'Gate 6 pier lettering')
+  }
+const nameStone = bounds(points(academics, /三号门 · thirdName$/).map(([x, y]) => [x, y]))
+assert(nameStone.d > 3.2 && nameStone.w < 0.52, 'Vertical lettering on Gate 3 stone')
+const row = layout.assumed.find(([, , kind]) => kind === 'gateFrontage')
+assert.equal(row?.[3].length, 5, 'Gables opposite Gate 3')
+const gables = points(await meshes('blocks'), /三号门外 · 临街楼群 · roof$/)
+for (const [u, v] of gateFrontage) {
+  const [x, z] = sitePoint(thirdGate, u, v)
+  assert.equal(walker.at(x, z), null, 'Walked into a Gate 3 frontage block')
+  assert(
+    gables.some(([a, y, b]) => y > 17 && Math.hypot(x - a, z - b) < 24.1),
+    'Missing ridge at ' + u
+  )
+}
 const mainGateRoof = points(academics, /沪城环路 · 一号门 · roof$/).map(([x, , z]) => [
   (gateOne.x - x + (gateOne.z - z)) * Math.SQRT1_2,
   (x - gateOne.x + (gateOne.z - z)) * Math.SQRT1_2,
@@ -1299,6 +1676,16 @@ for (const s of [-1, 1]) {
 }
 const inscription = bounds(points(academics, /沪城环路 · 一号门 · campusName/).map(([x, , z]) => [x, z]))
 assert(Math.hypot(inscription.x - 409.84, inscription.z + 369.21) < 0.15, 'Gate 1 wall')
+// Seen from the main entrance, 勤 is on the right, 實 on the left.
+for (const [i, k] of [3, 1, -1, -3].entries()) {
+  const letter = bounds(
+    points(plaza, new RegExp('勤朴忠实 · motto' + i + '$')).map(([x, , z]) => [
+      (329 - x - 286 - z) * Math.SQRT1_2,
+      (x - 329 - z - 286) * Math.SQRT1_2,
+    ])
+  )
+  assert(Math.abs(letter.x - 12.245 * Math.sin(k * 0.18)) < 0.05, 'Motto reading order ' + i)
+}
 const zebra = points(plaza, /六号门 · 四向人行横道 · paint$/).map(project)
 const approach = bounds(zebra.filter(([, v]) => v < -20))
 const exitDistance = approach.zmin - gateRoof.z
@@ -1335,10 +1722,126 @@ for (const [u, v, w, d] of [
 }
 console.log('Gate 6 to near edge of crosswalk (m)', +exitDistance.toFixed(2))
 const houses = await meshes('housing')
+// Follow each open channel between the north and south roof planes.
+// The panels in front of B001 must all sit on the south slope.
+const tilesOf = (name) => houses.find((n) => n.getName() === name + ' · tile').getMesh()
+// Follow the two roof edges along the centre of the training building.
+// Only the open slot and the mechanical wells expose the flat roof below.
+for (const [id, gaps, slopes] of [
+  [
+    37,
+    [
+      [45, -50],
+      [45, -11],
+      [54, -30],
+      [54, -40],
+    ],
+    [
+      [36, -51],
+      [45, -58],
+      [50, -30],
+      [51, -16.51],
+      [59, -31],
+      [42, -3],
+    ],
+  ],
+  [
+    39,
+    [
+      [27, 34],
+      [46, 34],
+    ],
+    [
+      [15, 34],
+      [32, 25],
+      [42, 42],
+      [58, 32],
+    ],
+  ],
+  [
+    40,
+    [
+      [-30, 34],
+      [-18, 33],
+    ],
+    [
+      [-13, 35],
+      [-50, 36],
+      [-31, 45],
+      [-29, 22],
+    ],
+  ],
+]) {
+  const name = atlas.buildings.find((b) => b.id === id).name
+  const roof = tilesOf(name + ' · 西区 ' + id)
+  for (const p of gaps) assert(!roofCovers(...inTraining(...p), roof), 'Sealed ventilation slot ' + id + ' ' + p)
+  for (const p of slopes) assert(roofCovers(...inTraining(...p), roof), 'Missing eaves ' + id + ' ' + p)
+}
+const trainingRoof = tilesOf('研究生交流与培训中心')
+for (let i = 0; i < 7; i++) {
+  const x = -13.172 + i * 3.237
+  assert(!roofCovers(...atTraining(x, -1.623), trainingRoof), 'B001 sealed roof slot ' + i)
+  for (const v of [-6.36, 5.525])
+    assert(roofCovers(...atTraining(x, v), trainingRoof), 'Missing training slope ' + [i, v])
+}
+const collectors = points(houses, /^研究生交流与培训中心 · glass$/)
+assert.equal(collectors.length, 18 * 3 * 4, 'B001 collector array')
+for (const [x, y, z] of collectors)
+  assert(y > 19.94 && roofCovers(x, z, trainingRoof), 'Unsupported collector ' + [x, y, z])
+for (const [name, x, z, stations, levels] of [
+  ['第12小区', -164.12, -396.88, [-13.74, -4.63, 0, 4.63, 13.74], [35.48, 37.88, 39.12]],
+  ['第15小区', -110.325, -439.655, [-27.68, -12.44, -5.68, 3.29, 13.11, 28.73], [36.551, 39.454, 39.954]],
+]) {
+  const roof = tilesOf(name)
+  const heights = points(houses, new RegExp('^' + name + ' · tile$')).map(([, y]) => y)
+  for (const h of levels)
+    assert(
+      heights.some((y) => Math.abs(y - h) < 0.002),
+      name + ' pitch at ' + h
+    )
+  for (const u of stations) {
+    assert(!roofCovers(x + u, z, roof), name + ' covered valley ' + u)
+    for (const v of [-2.11, 4.36]) assert(roofCovers(x + u, z + v, roof), name + ' missing slope ' + [u, v])
+  }
+}
+// Three six-storey roofs have exposed triangular supports. Only
+// the tall north range has continuous tiles above its balconies.
+for (const [name, x, north] of [
+  ['第13小区', -187.67, -359.36],
+  ['第14小区', -258.07, -359.57],
+]) {
+  const tiles = tilesOf(name)
+  for (const z of [north, -320.19]) {
+    const tall = z === -359.57
+    for (const s of [-1, 1]) {
+      for (const u of [6.13, 10.02, 14.81, 18.39]) {
+        assert.equal(roofCovers(x + s * u, z + 3.54, tiles), tall, name + ' south pitch ' + [s, u, z])
+        assert(roofCovers(x + s * u, z - 3.41, tiles), name + ' north pitch ' + [s, u, z])
+      }
+      for (const u of [21.71, 23.21, 25.67]) {
+        assert(!roofCovers(x + s * u, z - 0.73, tiles), name + ' covered end room ' + [s, u, z])
+        assert(roofCovers(x + s * u, z + 4.81, tiles), name + ' missing end hip ' + [s, u, z])
+      }
+    }
+    assert(roofCovers(x, z + 3.53, tiles) && !roofCovers(x, z + 0.12, tiles), name + ' centre ridge ' + z)
+  }
+}
+const firstTiles = houses.find((n) => n.getName() === '第一餐厅 · tile').getMesh()
+for (const [x, z, run] of [
+  [-13.58, -18.77, 7],
+  [-8.03, 27.8, 7.4],
+  [39.97, -9.08, 6.35],
+]) {
+  assert(!roofCovers(...atFirst(x, z), firstTiles), 'Sealed dining lightwell ' + [x, z])
+  for (const side of [-1, 1])
+    assert(roofCovers(...atFirst(x, z + side * run), firstTiles), 'Missing pitched roof ' + [x, z, side])
+}
+const highFirst = points(houses, /^第一餐厅 · roof$/).reduce((a, [, y]) => Math.max(a, y), 0)
+assert(Math.abs(highFirst - 21.12) < 0.01, 'First hall lantern roof')
 const vessel = points(plaza, /^中国渔政206 .* · roof$/)
 const hullBounds = bounds(vessel.map(([x, , z]) => [x, z]))
 assert(Math.abs(hullBounds.w - 7.2) < 0.005 && Math.abs(hullBounds.d - 41) < 0.005, 'Vessel overall dimensions')
-checkEntranceMeshes(walker, layout, [...academics, ...sports, ...houses, ...plaza])
+checkEntranceMeshes(walker, layout, [...academics, ...sports, ...houses, ...plaza, ...land])
 // The 60 m designation refers to the coping, independent of the
 // much smaller fittings on top. Check the two sets of vertices in
 // the exported building, after the tower's vertical transform.
@@ -1352,7 +1855,8 @@ checkForecourts(
   locations.places,
   layout,
   street,
-  await meshes('markings')
+  await meshes('markings'),
+  [...treesNear, ...treesFar]
 )
 const hallTiles = houses.find((n) => n.getName().endsWith('风雨操场 · roof')).getMesh()
 for (const [x, z] of [
@@ -1385,8 +1889,8 @@ for (const id of [46, 47, 48, 49]) {
     [19.76, 9],
   ]) {
     const heights = facade.filter(([u, , v]) => Math.hypot(u - x - dx, v - z - dz) < 0.4).map(([, y]) => y)
-    assert(Math.abs(Math.min(...heights) - 3.62) < 0.05, 'Missing first balcony at ' + id)
-    assert(Math.abs(Math.max(...heights) - 34.22) < 0.05, 'Open top floor at ' + id)
+    assert(Math.abs(Math.min(...heights) - 4.583) < 0.05, 'Missing first balcony at ' + id)
+    assert(Math.abs(Math.max(...heights) - 39.683) < 0.05, 'Open top floor at ' + id)
   }
 }
 for (const b of links) points(houses, new RegExp(b.name + ' · 架空连廊 · paving'))
@@ -1394,16 +1898,35 @@ assert.equal(houses.filter((n) => /宿管楼 · brick$/.test(n.getName())).lengt
 checkLodgeRoofs(houses, layout)
 for (const b of lodges)
   for (const [, y] of points(houses, new RegExp('^' + b.name + ' · 宿管楼 · ')))
-    assert(y <= b.h + 0.01, 'Walls exceed lodge roof at ' + b.name)
+    assert(y <= b.h + (phasePlot(b.id) ? courtRise : 0) + 0.01, 'Walls exceed lodge roof at ' + b.name)
 const green = apartmentGreen
 checkRectangle(green.x, green.z, 0, green.w / 2, green.d / 2, roadside)
 for (const [a, b, z, d] of fireAprons) checkRectangle((a + b) / 2, z, 0, (b - a) / 2, d / 2, roadside)
 const play = points(houses, /第18小区 · 活动场 · paint$/)
 const courtBounds = bounds(play.map(([x, , z]) => [x, z]))
 assert(Math.abs(courtBounds.w - 8.88) < 0.03 && Math.abs(courtBounds.d - 30.38) < 0.03)
-for (const [, y] of points(houses, /宿管楼 · brick$/)) assert(y <= 4.421, 'Wall taller than the entrance parapet')
-for (const i of [1, 2, 3, 4])
-  for (const part of ['tile', 'display']) points(houses, new RegExp('共享区' + i + '号楼 · ' + part))
+// Grey brick pilasters on the raised entrances of 13 and 14 extend up to
+// their own coping. Elsewhere the original 4.42 m parapet still applies.
+for (const lodge of lodges) {
+  const brick = points(houses, new RegExp('^' + lodge.name + ' · 宿管楼 · brick$'))
+  const high = Math.max(...brick.map(([, y]) => y))
+  if (lodge.id === 9 || lodge.id === 171) assert(Math.abs(high - 4.623) < 0.002, 'Brick pilaster ' + lodge.name)
+  else assert(high <= 4.421, 'Wall taller than the entrance parapet at ' + lodge.name)
+}
+for (const [wing, ...levels] of [
+  ['南端折角楼', 15.4, 17.96, 18.58, 21.45],
+  ['中段南翼', 12.59, 15.49, 15.8],
+  ['中段北翼', 12.59, 15.49, 15.8],
+  ['北端圆厅', 13.06, 17.02],
+]) {
+  points(houses, new RegExp('共享区' + wing + ' · display'))
+  const tiles = points(houses, new RegExp('共享区' + wing + ' · tile$'))
+  for (const level of levels)
+    assert(
+      tiles.some(([, y]) => Math.abs(y - level) < 0.002),
+      wing + ' roof at ' + level
+    )
+}
 for (const id of [4, 6, 16, 17, 160]) points(houses, new RegExp(' · entry' + id + '$'))
 console.log(
   'Campus exterior OK — ' +
@@ -1423,8 +1946,10 @@ console.log(
     ' east sprint lanes, ' +
     cars[0].length +
     ' vehicles, ' +
-    bikes[0].length +
-    ' bicycles and ' +
+    (bikes[0].length - electric) +
+    ' bicycles, ' +
+    electric +
+    ' electric bicycles and ' +
     pedestrians[0].length +
     ' pedestrians in both distance tiers'
 )

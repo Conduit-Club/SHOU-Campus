@@ -64,10 +64,10 @@ export function shortGallery({ half, front, rear, curve, world, seating }) {
     [-2.41, rear(0) - 1.59],
     [2.41, rear(0) - 1.59],
     point(2.41, 0.59),
-    point(landing + 0.027, 0.59),
-    point(landing + 0.027, width - 0.54),
-    point(-landing - 0.027, width - 0.54),
-    point(-landing - 0.027, 0.59),
+    point(landing, 0.59),
+    point(landing, width - 0.54),
+    point(-landing, width - 0.54),
+    point(-landing, 0.59),
     point(-2.41, 0.59),
   ])
   return { shell, rim, edge, wall, deck, walkways, groundGeo: [[shell.map(world)]] }

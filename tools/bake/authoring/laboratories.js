@@ -1,8 +1,15 @@
 import { PI, arc } from './geometry.js'
-import { groups, shape, span, bounds } from './fabric.js'
-import { hip } from './details.js'
-import { condensers, course, parapet, planter, shopfront, lowHedge } from './architecture.js'
+import { groups, shape, span } from './fabric.js'
+import { suDoors } from './suyou-plan.js'
+import { suyouYard } from './suyou-yard.js'
+import { suyouPodium } from './suyou-north.js'
+import { condensers, course, parapet } from './architecture.js'
 import { sign, signMaterial } from './materials.js'
+import { labEnds } from './public-lab-plan.js'
+import { labLink } from './public-lab-link.js'
+import { labYard } from './public-lab-yard.js'
+import { labDoors, outerPorch } from './public-lab-front.js'
+import { endTower, insideDoor, serviceWell, stairWindows } from './public-lab-details.js'
 import { entrySteps } from './entry-steps.js'
 
 const sides = [-1, 1],
@@ -10,7 +17,6 @@ const sides = [-1, 1],
   stone = 0xd2ccc0,
   base = 0xa79e8e
 const wall = 0x726d69,
-  slate = 0x515154,
   iron = 0x444647,
   sash = 0x343c40
 const level = 4.39,
@@ -64,7 +70,7 @@ function curtain(g, w, y, h, z = 0) {
 }
 
 // Setback white top floor, folded metal eaves and the roof light well.
-function upper(g, x, z, w, d, yaw = 0, high = 20.38) {
+function upper(g, x, z, w, d, yaw = 0, high = 20.38, suyou = false) {
   g.frame(x, z, yaw, () => {
     g.box('stone', 0, terrace - 0.07, 0, w, eaves - terrace + 0.08, d, chalk)
     for (const [W, D, a] of [
@@ -73,10 +79,19 @@ function upper(g, x, z, w, d, yaw = 0, high = 20.38) {
     ])
       for (const s of sides) {
         g.frame(0, 0, a + (s < 0 ? PI : 0), () => {
-          const n = Math.round((W - 0.82) / 4)
+          const n = suyou ? (a === 0 ? 7 : 5) : Math.round((W - 0.82) / 4)
           for (let i = 0; i < n; i++) {
             const u = (W - 0.82) * ((i + 0.5) / n - 0.5),
               l = (W - 0.82) / n - 1.07
+            if (suyou && (i === 0 || i === n - 1)) {
+              // Five openings along the lake. The last bay at each
+              // end has four vents. The east return has three.
+              for (const side of sides)
+                for (const y of [14.877, 15.856]) {
+                  g.pane(u + 0.523 * side, y, D / 2 + 0.041, 0.441, 0.452, 0.116, 0x535755)
+                }
+              continue
+            }
             g.pane(u, 14.11, D / 2 + 0.022, l, 2.58, 0.23, 0x37494f)
             for (const t of sides) g.trim(u + (t * l) / 6, 14.12, D / 2 + 0.15, 0.062, 2.54, 0.06, sash)
             g.trim(u, 16.06, D / 2 + 0.15, l, 0.074, 0.062, sash)
@@ -98,13 +113,7 @@ function upper(g, x, z, w, d, yaw = 0, high = 20.38) {
             g.trim(0, eaves - 0.113 * i, D / 2 + 0.56 + 0.19 * i, W + 1.11 + i * 0.35, 0.052, 0.073, 0xbabfbe)
         })
       }
-    const rw = Math.max(4.2, w - 13),
-      rd = Math.max(3.54, d - 13)
-    hip(g, 0, 0, w + 1.05, d + 1.05, eaves, high - eaves - 0.26, rw, rd, slate)
-    g.pane(0, high - 0.23, 0, rw, 0.07, rd, 0x7f8f93)
-    const n = Math.ceil(rw / 2.59)
-    for (let i = 0; i <= n; i++) g.trim(rw * (i / n - 0.5), high - 0.19, 0, 0.16, 0.19, rd + 0.18, chalk)
-    for (const s of [-1, 0, 1]) g.trim(0, high - 0.17, (s * rd) / 2, rw, 0.16, 0.14, 0xdfdcd3)
+    serviceWell(g, w, d, high)
   })
 }
 
@@ -153,23 +162,74 @@ function moonGate(g) {
   sign(g, 'suyou', 0, 6.05, 2.398, 3.27, 1.14)
   // A continuous stone sill and window behind the screen; no through
   // door or paved shortcut across the grass on this elevation.
-  g.trim(0, 0.047, 0.12, 5.71, 1.41, 0.39, stone)
-  g.trim(0, 1.44, 0.18, 2.98, 0.16, 0.56, chalk)
-  curtain(g, 2.64, 1.59, 11.76, 0.17)
-  for (const y of [4.39, 8.79, 12.99]) g.trim(0, y, 0.209, 2.83, 0.342, 0.38, iron)
-  g.surface('lawn', shape(0, 3.36, 16.7, 6.64), 0.041, 0x849753)
+  g.box('stone', 0, 0.056, 0.163, 3.041, 1.362, 0.476, base)
+  g.trim(0, 1.417, 0.201, 3.172, 0.171, 0.571, chalk)
+  g.pane(0, 1.557, 0.071, 2.094, 11.876, 0.139, 0x2e383b)
+  for (let j = 0; j < 7; j++) {
+    for (const s of sides)
+      g.pane(s * 0.49, 1.632 + j * 1.667, 0.161, 0.891, 1.561, 0.054, j === 5 ? 0x5c6c6e : 0x465455)
+  }
+  for (const y of [4.17, 8.647, 12.821]) g.trim(0, y, 0.286, 2.123, 0.329, 0.56, iron)
+  g.trim(0, 12.996, 0.426, 2.219, 0.367, 0.902, stone)
+}
+
+// The grille and the sill are visible through the opening. The screen
+// stands in the lawn in front of the stair glazing, with no door steps.
+function lakeEnd(g) {
+  const width = 8.682
+  // Step the roof line three times, with a lower cap above the narrow
+  // central reveal. The corner walls turn onto the open roof as well.
+  for (const s of sides) {
+    const w = width - 4.587
+    g.box('brick', s * (width - w / 2), 1.17, 0.201, w, 13.833, 0.502, wall)
+    g.trim(s * (width - w / 2), 15.003, 0.224, w + 0.091, 0.216, 0.663, stone)
+    for (const u of [width - 0.13, 4.711]) {
+      g.trim(s * u, 13.58, -0.829, 0.251, 1.447, 2.387, wall)
+      g.trim(s * u, 15.008, -0.839, 0.409, 0.193, 2.491, stone)
+    }
+    g.trim(s * (width - w / 2), 13.58, -2.096, w, 1.441, 0.176, wall)
+    g.trim(s * (width - w / 2), 15.008, -2.096, w + 0.122, 0.193, 0.319, stone)
+    const x = s * 7.435
+    g.pane(x, 9.08, 0.487, 0.813, 2.817, 0.14, sash)
+    for (const y of [9.94, 10.927]) g.trim(x, y, 0.586, 0.829, 0.084, 0.101, iron)
+    for (const y of [3.049, 5.565]) {
+      g.trim(s * 5.862, y - 0.083, 0.487, 0.91, 1.043, 0.123, stone)
+      g.pane(s * 5.862, y, 0.557, 0.754, 0.861, 0.137, 0x38464a)
+    }
+    g.box('brick', s * 2.809, 0.761, 0.379, 3.565, 12.998, 0.751, wall)
+    g.trim(s * 2.809, 13.759, 0.13, 3.709, 0.208, 1.474, stone)
+    g.trim(s * 2.809, 13.967, 0.203, 3.636, 0.087, 1.478, chalk)
+    const u = s * 3.044
+    g.trim(u, 6.91, 0.861, 1.187, 5.048, 0.286, sash)
+    for (let j = 0; j < 3; j++) {
+      g.pane(u, 6.99 + j * 1.632, 1.013, 1.036, 1.535, 0.093, j === 2 && s < 0 ? 0x38484d : 0x6d8082)
+    }
+    g.trim(u, 6.896, 1.047, 1.433, 0.196, 0.417, stone)
+    g.trim(u, 11.911, 1.016, 1.416, 0.36, 0.485, chalk)
+    g.trim(s * 1.114, 13.58, -0.244, 0.237, 0.455, 1.787, wall)
+    g.trim(s * 1.114, 13.964, -0.244, 0.307, 0.116, 1.891, chalk)
+  }
+  g.trim(0, 13.58, -1.079, 2.329, 0.431, 0.244, wall)
+  g.trim(0, 13.963, -1.11, 2.465, 0.116, 0.37, stone)
+  moonGate(g)
 }
 
 function suyouPorch(g, west) {
-  const width = west ? 3.76 : 5.83,
-    top = 0.683,
-    depth = west ? 3.56 : 2.8
+  const { width, depth } = suDoors[west ? 0 : 1],
+    top = 0.683
   g.trim(0, 0.052, 0.19, width + 0.98, 4.13, 0.49, wall)
-  shopfront(g, width - 0.42, top, 0.562, 2.88, 3, true)
+  labDoors(g, width - 0.381, top, 0.546, 2.884)
+  g.trim(0, 3.533, 0.617, width - 0.276, 0.166, 0.609, iron)
+  // Glazing bars bear on the two lintels. Short steel ties carry
+  // the projecting corners back to the wall above each jamb.
   for (const s of sides) {
     g.trim((s * width) / 2, top, 0.66, 0.38, 3.17, 1.14, stone)
     g.trim((s * width) / 2, top, 0.94, 0.414, 0.45, 0.69, base)
     g.trim((s * width) / 2, 3.56, depth / 2, 0.26, 0.33, depth, iron)
+    const u = (s * width) / 2
+    g.trim(u, 4.91, 0.281, 0.195, 0.353, 0.416, iron)
+    g.beam('metal', [u, 5.088, 0.474], [u, 3.889, depth - 0.198], 0.063, 0.063, iron)
+    g.trim(u, 3.886, depth - 0.217, 0.164, 0.133, 0.222, iron)
     g.unit('illuminated', s * (width / 2 - 0.34), 3.58, depth / 2, 0.19, 0.07, 0.88, 0xf0ddb4)
   }
   g.pane(0, 3.76, depth / 2, width + 0.92, 0.13, depth + 0.32, 0x819999)
@@ -187,38 +247,27 @@ function suyouPorch(g, west) {
   if (west) {
     // The narrow approach crosses the belt of trees beside the west road.
     g.surface('paving', shape(0, 9.66, 3.74, 11.02), 0.078, 0xbdb7a7)
-    for (const s of sides) g.trim(s * 1.88, 0.045, (15.17 + foot) / 2, 0.132, 0.11, 15.17 - foot, stone)
+    for (const s of sides) {
+      const start = s === 1 ? 6.967 : foot
+      g.trim(s * 1.88, 0.045, (15.17 + start) / 2, 0.132, 0.11, 15.17 - start, stone)
+    }
+    g.surface('paving', shape(3.161, 4.344, 3.606, 5.17), 0.077, 0xbdb7a7)
   } else {
-    g.surface('paving', shape(-4.38, 4.39, 16.34, 5.54), 0.079, 0xc0b9ac)
-    g.surface('paving', shape(0, 8.98, 7.97, 3.66), 0.079, 0xc0b9ac)
+    // Finish at the turning apron. The old wide patch overlaid the
+    // paint at the ends of the first two parking spaces.
+    g.surface('paving', shape(-0.36, 5.229, 10.616, 10.398), 0.079, 0xc0b9ac)
+    g.surface('paving', shape(-9.342, 2.182, 7.516, 3.614), 0.078, 0xc0b9ac)
+    for (const s of sides) g.surface('stone', shape(s * 3.344, 7.23, 0.157, 6.299), 0.082, stone)
   }
 }
 export function suyou(g) {
   signMaterial(g.mats, 'suyou', '苏友楼', '#faf7ea')
   const site = groups[5].geo[0][0]
   g.group('苏友楼 · 临湖楼翼与月洞门', () => {
-    podium(g, site)
-    upper(g, -11.79, 166.38, 30.54, 17.87, -0.0227, 20.07)
+    suyouPodium(g, site)
+    upper(g, -11.79, 166.38, 30.54, 17.87, -0.0227, 20.07, true)
     const on = (i, fn) => span(g, site[(i + 1) % site.length], site[i], fn)
-    on(0, (w) => {
-      bays(g, w - 1.32, 11, (x) => x < -10.9 || (x < -1 && x > -7))
-      g.frame(-4.1, 0, 0, () => curtain(g, 3.85, 0.91, 7.26, 0.14))
-      g.frame(-12.27, 0, 0, () => curtain(g, 2.53, 0.94, 11.88, 0.16))
-      g.frame(-18.65, 0, 0, () => bay(g, 0, 3.71, 1))
-    })
-    on(1, (w) => {
-      for (const s of sides) {
-        g.trim(s * (w / 2 - 2.34), 0.69, 0.13, 4.43, 13.44, 0.49, wall)
-        for (let j = 0; j < 3; j++) g.pane(s * (w / 2 - 2.12), 1.3 + j * level, 0.39, 0.62, 1.72, 0.12, 0x41565c)
-        g.box('brick', s * 3.39, 0.48, 0.19, 3.21, 13.47, 0.56, wall)
-        g.trim(s * 3.39, 13.95, 0.29, 3.34, 0.19, 0.91, stone)
-        g.trim(s * 3.39, 14.14, 0.14, 3.36, 0.084, 1.21, chalk)
-        g.trim(s * 3.39, 7.01, 0.49, 1.14, 5.18, 0.22, sash)
-        g.trim(s * 3.39, 12.19, 0.55, 1.46, 0.31, 0.32, chalk)
-        for (const y of [8.62, 10.78]) g.trim(s * 3.39, y, 0.612, 1.14, 0.105, 0.074, iron)
-      }
-      moonGate(g)
-    })
+    on(1, () => lakeEnd(g))
     on(2, (w) => bays(g, w - 1.1, 3))
     on(4, (w) => {
       bays(g, w - 1.25, 7, (x) => Math.abs(x) < 2.2 || x > 7)
@@ -233,188 +282,92 @@ export function suyou(g) {
       curtain(g, 2.62, 4.57, 8.24, 0.15)
       suyouPorch(g, true)
     })
-    parapet(g, shape(11.16, 165.42, 13.22, 16.17), terrace, 0x8a837a, 0.27, 0.52)
-    condensers(g, 6.9, 166.72, terrace, 2, -PI / 2)
-    // The transverse path joins the lake walk and the laboratory forecourt.
-    g.surface('paving', shape(44.57, 211.96, 5.33, 151.78), 0.083, 0xc1bdb0)
-    g.surface('paving', shape(39.65, 165.44, 10.96, 13.91), 0.089, 0xc9c3b7)
+    g.frame(10.58, 165.26, -0.02275, () => {
+      // Only the edges have parapets. Place the equipment against the
+      // fourth-floor return so the flat centre of the roof stays clear.
+      parapet(g, shape(-0.39, 0, 13.14, 16.86), terrace, wall, 0.246, 0.519)
+      condensers(g, -5.71, 1.134, terrace, 1, -PI / 2, 1.26)
+      condensers(g, -5.72, -6.478, terrace, 1, -PI / 2, 1.313)
+    })
+  })
+  suyouYard(g)
+}
+
+function outerFacade(g, site) {
+  const { side, entry, outer } = site
+  g.frame(outer, entry, (side * PI) / 2, () => {
+    curtain(g, 28.51, 0.598, 11.74, 0.131)
+    g.trim(0, 12.34, 0.26, 28.69, 0.293, 0.51, stone)
     for (const s of sides) {
-      planter(g, 36.6, 165.44 + s * 8.16, 6.09, 1.24)
-      g.trim(39.68, 0.088, 165.44 + s * 5.38, 10.76, 0.012, 0.31, 0x8f887f)
+      g.trim(s * 13.21, 0.74, 0.39, 1.89, 11.91, 0.604, wall)
+      for (let j = 0; j < 4; j++) g.trim(s * (12.31 + j * 0.396), 0.79, 0.74, 0.072, 11.63, 0.358, sash)
     }
+    outerPorch(g, side === 1)
+  })
+  for (const t of sides) {
+    const z = t < 0 ? 216.925 : 258.16
+    g.frame(outer + 1.19 * side, z, (side * PI) / 2, () => {
+      stairWindows(g)
+      for (const s of sides) g.trim(s * 5.77, 0.136, 0.119, 0.57, 13.18, 0.294, wall)
+    })
+    endTower(g, site, t)
+  }
+}
+
+function arms(g, site) {
+  const { side, returnWall, north, forecourt, outer, limit, end } = site
+  for (const t of sides) {
+    const at = t < 0 ? end : limit
+    const a = outer - side * 7.62,
+      z = t < 0 ? 201.16 : 274.5,
+      inner = t < 0 ? north : 255.5
+    const w = Math.abs(at - a)
+    const finish = outer - side * 17.34
+    const width = Math.abs(at - finish) - 3.71
+    upper(g, (finish + at + side * 2.44) / 2, t < 0 ? 213.19 : 265, width, 17.51, 0, 20.08)
+    g.frame((at + a) / 2, z, t === 1 ? 0 : PI, () => {
+      // White surrounds pair the two upper windows, then break for the
+      // first-floor sill. At the stair end the last bay has a sunshade.
+      const count = Math.round((w - 7.88) / 4.505)
+      const pitch = (w - 8.07) / count
+      const sign = side * t
+      for (let j = 0; j < count; j++) bay(g, sign * ((j + 0.5) * pitch - w / 2 + 0.28), pitch, j)
+      for (let j = 0; j < 2; j++) {
+        const u = sign * (w / 2 - 1.92 - j * 3.29)
+        for (const y of [1.19, 5.61]) {
+          g.trim(u, y - 0.22, 0.128, 2.64, 3.21, 0.24, chalk)
+          g.pane(u, y, 0.265, 2.13, 2.57, 0.177, sash)
+          g.trim(u, y + 1.86, 0.378, 2.27, 0.065, 0.075, iron)
+          g.trim(u, y, 0.371, 0.075, 2.54, 0.077, iron)
+        }
+      }
+      const u = sign * (w / 2 - 3.37)
+      g.trim(u, 9.94, 0.111, 5.94, 2.34, 0.234, stone)
+      g.pane(u, 10.06, 0.285, 5.61, 2.08, 0.153, 0x41565c)
+      for (let j = 0; j < 5; j++) g.trim(u, 10.06 + j * 0.481, 0.565, 5.89, 0.085, 0.71, 0x989e9c)
+      for (const a of sides) g.trim(u + a * 2.83, 9.99, 0.791, 0.083, 2.17, 0.089, iron)
+    })
+    const l = Math.abs(returnWall - at)
+    g.frame((returnWall + at) / 2, inner, t === 1 ? PI : 0, () => bays(g, l - 0.91, Math.round(l / 4.43)))
+    if (t < 0) g.frame(end, (201.16 + north) / 2, (-side * PI) / 2, () => bays(g, north - 202.71, 5))
+  }
+  const width = 255.5 - north
+  g.frame(returnWall, forecourt, (-side * PI) / 2, () => {
+    bays(g, width - 0.94, 6, (x) => Math.abs(x) < 4.17)
+    curtain(g, 7.75, 0.51, 12.17, 0.154)
+    insideDoor(g)
   })
 }
 
-function labEntrance(g) {
-  curtain(g, 29.36, 0.89, 11.76, 0.2)
-  for (const s of sides) {
-    g.trim(s * 14.73, 0.26, 0.42, 0.53, 12.61, 0.93, wall)
-    for (let j = 0; j < 4; j++) g.trim(s * (12.78 + j * 0.49), 0.78, 0.47, 0.072, 11.91, 0.44, sash)
-    g.box('stone', s * 7.52, 0.79, 0.86, 5.59, 7.98, 1.28, 0xf4eddd)
-    for (let j = 0; j < (s < 0 ? 3 : 1); j++) g.pane(s * (6.29 + j * 1.19), 4.63, 1.52, 0.46, 2.73, 0.19, 0x524d48)
-    g.trim(s * 4.88, 0.78, 2.13, 0.56, 3.45, 1.57, stone)
-    planter(g, s * 8.87, 3.76, 4.9, 1.76)
-  }
-  g.box('stone', 0, 4.12, 0.86, 9.57, 4.65, 1.28, 0xf4eddd)
-  g.pane(0, 6.16, 1.58, 7.81, 1.16, 0.21, 0x474b4c)
-  g.trim(0, 4.04, 2.49, 11.32, 0.67, 4.35, 0xb4b3ae)
-  g.pane(0, 4.7, 2.48, 11.21, 0.1, 4.18, 0x697778)
-  sign(g, 'labName', 0, 6.34, 1.702, 5.28, 0.82)
-  shopfront(g, 9.39, 0.79, 0.65, 3.33, 2, true)
-  for (let i = 0; i < 5; i++)
-    g.tread(0, 0.09 + i * 0.14, 3.1 - i * 0.17, 12.17 - i * 0.31, 0.143, 5.8 - i * 0.35, stone)
-  g.surface('paving', shape(0, 10.98, 12.14, 10.46), 0.094, 0xbbb4a8)
-  for (const s of sides) planter(g, s * 7.22, 9.85, 7.04, 1.07, 0x5a7043, PI / 2)
-}
-
-// Two returns beside the through road, not a pair of dead ends at
-// the overhang. In the MC section the hedge beds run north-south.
-function labApron(g) {
-  // Vantor 2025 and the ground layer of the save show two routes
-  // around a planted centre opposite Suyou. Leave the cross aisle open.
-  const lawn = [
-    [-52.94, 197.13],
-    [-55.04, 198.19],
-    [-55.54, 200.43],
-    [-55.89, 227.56],
-    [-55.28, 230.48],
-    [-53.43, 232.03],
-    [-50.71, 232.86],
-    [-46.12, 232.86],
-    [-43.36, 231.88],
-    [-41.61, 230.05],
-    [-41.31, 227.48],
-    [-40.85, 200.14],
-    [-41.67, 198.19],
-    [-43.43, 197.13],
-  ]
-  g.surface('garden', lawn, 0.082, 0x82924d)
-  course(g, lawn, 0.047, 0.127, 0.31, 0xbcb3a4)
-  for (const s of sides) {
-    lowHedge(g, -48.49 + s * 6.31, 214.77, 28.09, 0.104, false, PI / 2 - 0.014)
-    lowHedge(g, -48.33 + s * 3.39, 198.33, 5.29, 0.105)
-  }
-
-  for (const s of sides) {
-    const centre = -48.76 + 5.87 * s
-    g.box('stone', centre, 0.019, 283.62, 2.44, 0.241, 13.43, 0xa39885)
-    g.box('garden', centre, 0.254, 283.62, 2.19, 0.06, 13.18, 0x718149)
-    for (const side of sides) lowHedge(g, centre + side * 0.67, 283.62, 12.93, 0.303, false, PI / 2)
-    g.gateBlock(centre, 283.62, 2.44, 13.43)
-    const x = -48.76 + 9.28 * s
-    g.surface('pavers', shape(x, 283.19, 4.36, 16.75), 0.069, 0xb59a86)
-    for (let j = 0; j < 8; j++) g.trim(x, 0.067, 275.52 + 2.1 * j, 4.36, 0.016, 0.141, 0xd2bda5)
-  }
-}
-function bridge(g) {
-  const b = groups[173]
-  const { x, z, w, d } = bounds(b.geo[0][0])
-  g.group('公共实验室 · 跨学海路连楼', () =>
-    g.frame(x, z, 0, () => {
-      g.box('brick', 0, b.base, 0, w, b.h - b.base - 0.39, d, 0x787269)
-      g.trim(0, b.base, 0, w + 0.08, 0.41, d + 0.25, stone)
-      g.trim(0, b.h - 0.51, 0, w, 0.28, d + 0.6, stone)
-      g.trim(0, b.h - 0.23, 0, w, 0.08, d, 0x807d78)
-      for (const s of sides) {
-        g.frame(0, (s * d) / 2, s === 1 ? 0 : PI, () => {
-          for (const y of [5.97, 10.14]) {
-            curtain(g, w - 3.12, y, 2.69, 0.13)
-            g.trim(0, y - 0.23, 0.15, w - 2.69, 0.23, 0.62, chalk)
-          }
-          g.trim(0, 13.48, 0, w, 0.31, 0.31, chalk)
-          g.trim(0, 4.98, -2.16, 2.67, 0.08, 0.35, chalk)
-          for (let j = -1; j <= 1; j++) g.unit('illuminated', j * 3.83, 4.95, -3.86, 1.91, 0.11, 0.29, 0xffedcd)
-        })
-      }
-      g.trim(0, 5.11, d / 2 + 1.31, 17.12, 0.37, 2.24, 0xb2b0aa)
-      g.pane(0, 5.48, d / 2 + 1.31, 17.07, 0.09, 2.21, 0x718083)
-      for (let i = -4; i <= 4; i++) g.trim(i * 2.11, 5.53, d / 2 + 1.31, 0.13, 0.075, 2.21, stone)
-    })
-  )
-}
-
 export function laboratories(g) {
-  signMaterial(g.mats, 'labName', '公共实验室', '#f0e9d6', 'Microsoft YaHei, sans-serif', 7)
-  const [west, east] = groups[15].geo
-  for (const s of sides) {
-    // Mirror around the inner road, using the surveyed outline for each
-    // podium. The two end wings have different widths on the two sides.
-    const outer = s < 0 ? -120.5 : 29,
-      centre = s < 0 ? -109.94 : 18
-    g.group('公共实验室 · ' + (s < 0 ? '西翼' : '东翼'), () => {
-      const ring = (s < 0 ? west : east)[0]
-      podium(g, ring)
-      upper(g, centre, 237.85, 34.4, 18.9, (s * PI) / 2)
-      g.frame(outer, 237.45, (s * PI) / 2, () => {
-        for (const t of sides) {
-          g.frame(t * 21.83, 0, 0, () => bays(g, 13.8, 3))
-          const x = t * 32.57
-          g.trim(x, 0.83, 0.18, 8.73, 15.97, 1.19, wall)
-          g.trim(x, 16.79, 0.19, 8.93, 0.31, 1.36, stone)
-          for (let k = 0; k < 3; k++) {
-            g.pane(x + t * 1.93, 1.53 + k * 4.45, 0.8, 0.73, 1.52, 0.17, 0x46595b)
-            g.trim(x + t * 1.93, 1.43 + k * 4.45, 0.89, 0.97, 0.11, 0.27, base)
-          }
-          g.pane(x - t * 1.63, 12.82, 0.87, 2.44, 2.1, 0.17, 0x374950)
-          g.trim(x - t * 1.63, 12.68, 0.94, 2.67, 0.19, 0.29, stone)
-        }
-        if (s > 0) labEntrance(g)
-        else bays(g, 29.48, 7)
-      })
-      for (const t of sides) {
-        const [end, start] = t > 0 ? (s < 0 ? [-55.5, -99.5] : [-42.5, 7]) : s < 0 ? [-62.5, -99.5] : [-35, 7]
-        const width = Math.abs(start - end)
-        const z = t > 0 ? 265 : 213
-        upper(g, (start + end) / 2, z, width - 0.86, 17.51, 0, 20.08)
-        const outside = t > 0 ? 274.5 : 201
-        const inside = t > 0 ? 255.5 : s < 0 ? 225 : 227
-        g.frame((start + end) / 2, outside, t === 1 ? 0 : PI, () =>
-          bays(g, width - 0.94, Math.round(width / 4.22))
-        )
-        g.frame((start + end) / 2, inside, t === 1 ? PI : 0, () => bays(g, width - 0.81, Math.round(width / 4.33)))
-        const x = centre - s * 4.53
-        g.frame(x, outside, t === 1 ? 0 : PI, () => bays(g, 10.72, 2))
-        const q = t > 0 ? 269.32 : 205.95
-        g.frame(centre + s * 6, q, 0, () => {
-          g.box('brick', 0, 0.89, 0, 9.26, 15.71, 10.54, 0x76716c)
-          g.trim(0, 16.58, 0, 9.57, 0.29, 10.89, stone)
-          parapet(g, shape(0, 0, 9.16, 10.45), 16.73, wall, 0.24, 0.68)
-          g.frame(0, t * 5.27, t === 1 ? 0 : PI, () => {
-            curtain(g, 5.76, 1.12, 10.87, 0.12)
-            g.pane(0, 13.46, 0.08, 2.48, 1.84, 0.16, 0x455b60)
-            g.trim(0, 13.31, 0.12, 2.73, 0.15, 0.19, stone)
-          })
-        })
-        condensers(g, centre - s * 3.47, q, terrace, 2, 0)
-        if (t < 0) g.frame(end, z, (-s * PI) / 2, () => bays(g, 21.2, 5))
-      }
-      g.frame(s < 0 ? -99.5 : 7, s < 0 ? 240.25 : 241.25, (-s * PI) / 2, () => {
-        bays(g, 27.3, 6, (x) => Math.abs(x) < 4.3)
-        curtain(g, 7.24, 0.93, 11.91, 0.13)
-        shopfront(g, 6.13, 0.12, 0.51, 3.37, 3, true)
-        g.trim(0, 3.49, 1.24, 6.86, 0.24, 2.31, chalk)
-      })
-      // The two returns run past the ends of the north beds. The
-      // wider court to the south reaches further into the centre.
-      const z = s < 0 ? 240.25 : 241.25
-      const from = s < 0 ? -99.51 : -44.29
-      const to = s < 0 ? -52.59 : 7.01
-      g.surface('paving', shape((from + to) / 2, z, to - from, 5.44), 0.034, 0xb7a994)
-      for (const k of sides) {
-        const end = k < 0 ? (s < 0 ? -63.03 : -34.01) : s < 0 ? -57.31 : -36.69
-        const start = s < 0 ? -91.09 : -2.91
-        const x = (start + end) / 2,
-          w = Math.abs(end - start)
-        const edge = z + k * 3.23,
-          back = k < 0 ? 228.09 : 253.13
-        g.surface('garden', shape(x, (edge + back) / 2, w, Math.abs(back - edge)), 0.092, 0x78954b)
-        for (const row of [edge + k * 0.49, back - k * 0.49]) {
-          lowHedge(g, x, row, w - 1, 0.097)
-          g.gateBlock(x, row, w - 1, 0.692)
-        }
-      }
+  for (const [i, site] of labEnds.entries()) {
+    g.group('公共实验室 · ' + (site.side < 0 ? '西翼' : '东翼'), () => {
+      podium(g, groups[15].geo[i][0])
+      upper(g, (site.outer + site.returnWall) / 2, 237.85, 34.4, 18.9, (site.side * PI) / 2, 20.38)
+      outerFacade(g, site)
+      arms(g, site)
     })
   }
-  g.group('公共实验室 · 南侧门前步道', () => labApron(g))
-  bridge(g)
+  labYard(g)
+  labLink(g)
 }

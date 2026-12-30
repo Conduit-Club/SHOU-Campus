@@ -19,6 +19,9 @@ export function walkEdges(objects) {
       // The stair sides have explicit guards. Each annular tread is a
       // landing, so its riser must not produce a wall across the flight.
       if (obj.name === '东看台 · 弧形楼梯 · stone') return
+      // The lower court drops by 1.40 m, so its vaulted canopy
+      // crosses the world cut. Each upright already has a gateBlock.
+      if (obj.name.startsWith('水产与生命学院 · 自行车棚 · ')) return
       const geom = obj.geometry
       if (!geom.boundingBox) geom.computeBoundingBox()
       const pos = geom.attributes.position,

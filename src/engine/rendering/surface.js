@@ -19,6 +19,7 @@ export function surfaceOptions(model, time) {
       if (key === 'hot') mat.emissiveIntensity = night ? 2 : twilight ? 1 : 0
       if (key === 'illuminated') mat.emissiveIntensity = night ? 3.3 : twilight ? 2 : 0.02
       if (key === 'light') mat.emissiveIntensity = twilight ? 2.05 : 0.09
+      if (key === 'gateInscriptions') mat.emissiveIntensity = night ? 0.128 : twilight ? 0.052 : 0
       if (key === 'lightTall') mat.emissiveIntensity = twilight ? 2.6 : 0
     }
 }

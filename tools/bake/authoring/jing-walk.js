@@ -2,6 +2,9 @@ import clipping from 'polygon-clipping'
 import { PI, TAU, arc, offset, len } from './geometry.js'
 import { atlas, span, shape } from './fabric.js'
 import { opened, strip } from './paving.js'
+import { northMargin } from './jing-margin.js'
+import { northLawn } from './jing-lawn.js'
+import { jingMeadow } from './layout.js'
 import { jing, gardenWalks, boardwalk, banyue } from './jing-plan.js'
 import { bridgeSquare } from './jing-terrace.js'
 import { lakeLink, eastSlope } from './plaza-plan.js'
@@ -56,12 +59,16 @@ function bridgeEnds(g) {
     railing(g, arc(jing.x, jing.z, 23.22, a * PI, b * PI, Math.ceil(44 * (b - a))), true)
   // The raised pale stone coping is open on both approach paths.
   g.frame(banyue.x, banyue.z, banyue.yaw, () => {
-    g.box('stone', -21.82, -0.41, 0, 6.92, 0.507, 14.64, 0xbab4a6)
-    g.box('pavers', -21.82, 0.096, 0, 6.66, 0.011, 14.21, 0xa59e94)
-    g.trim(-20.66, 0.093, 5.77, 0.115, 3.23, 0.115, 0x4b504b)
-    g.cyl('metal', -20.66, 3.31, 5.77, 0.142, 0.19, 0x565955, 12, 0.422)
-    g.cyl('illuminated', -20.66, 3.5, 5.77, 0.438, 0.106, 0xfff0d2, 16)
-    g.gateBlock(-20.66, 5.77, 0.135, 0.135)
+    g.tread(-21.82, -0.41, 0, 6.92, 0.507, 14.64, 0xbab4a6, 'stone')
+    g.tread(-21.82, 0.096, 0, 6.66, 0.011, 14.21, 0xa59e94, 'pavers')
+    // The lamp stands by the end of the rail, clear of the west
+    // approach. At the centre of the platform it pinched that turn.
+    const lampX = -19.49,
+      lampZ = 4.26
+    g.trim(lampX, 0.107, lampZ, 0.115, 3.203, 0.115, 0x4b504b)
+    g.cyl('metal', lampX, 3.31, lampZ, 0.142, 0.19, 0x565955, 12, 0.422)
+    g.cyl('illuminated', lampX, 3.5, lampZ, 0.438, 0.106, 0xfff0d2, 16)
+    g.gateBlock(lampX, lampZ, 0.135, 0.135)
     for (const [u, v, w, d] of [
       [-25.02, 0, 0.54, 14.55],
       [-18.74, -4.01, 0.68, 6.45],
@@ -141,10 +148,16 @@ function gardens(g) {
     strip(atlas.roads.find(([id]) => id === 376532644)[4], 6.4),
   ]
   const beds = opened(clipping.difference(clipping.union(...outlines(0.49)), ...keepOpen))
-  for (const [ring, ...holes] of beds) g.prism('garden', ring, 0.022, 0.333, 0x566c33, 'garden', 0x7c904d, holes)
+  for (const [ring, ...holes] of beds) {
+    g.prism('garden', ring, 0.022, 0.333, 0x566c33, 'garden', 0x7c904d, holes)
+    if (!holes.length) g.blockArea(ring)
+    else for (const loop of [ring, ...holes]) g.guard(...loop, loop[0])
+  }
 }
 
 export function jingWalk(g) {
+  g.group('镜湖 · 北岸草坡', () => northLawn(g, jingMeadow))
+  g.group('镜湖 · 北岸散石', () => northMargin(g, jingMeadow))
   g.group('半月桥 · 南岸小广场', () => bridgeSquare(g))
   g.group('半月桥 · 石台与临水护栏', () => bridgeEnds(g))
   g.group('镜湖 · 滨水栈道与观景台', () => lakeside(g))

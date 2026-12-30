@@ -1,7 +1,7 @@
 import { square } from '../../../src/engine/navigation/plaza.js'
 import { offset, len, mix2, D } from './geometry.js'
 import { shape, span } from './fabric.js'
-import { lowerRim, plazaArc, lakeLink, landward } from './plaza-plan.js'
+import { lowerRim, plazaArc, lakeLink, linkWidth, landward } from './plaza-plan.js'
 
 const wood = 0x926854
 const dark = 0x57392c
@@ -34,7 +34,7 @@ export function lakesideBoards(g) {
   }
   const upper = 0.104
   span(g, a, b, (width) => {
-    g.ramp(-width / 2, width / 2, 0, 2.52, low, upper, wood, { material: 'pavers', skirt: 0.165 })
+    g.ramp(-width / 2, width / 2, 0, linkWidth, low, upper, wood, { material: 'pavers', skirt: 0.165 })
     const n = Math.round(width / 0.355)
     for (let j = 0; j < n; j++) {
       const t = j / n
@@ -44,18 +44,19 @@ export function lakesideBoards(g) {
           g.trim(width * (t - 0.5), -1.51, z, 0.15, 1.49 + low + (upper - low) * t, 0.15, dark)
     }
   })
-  g.strip('pavers', [b, c], 2.52, upper, wood)
+  const half = linkWidth / 2
+  const extension = [...offset([b, c], half), ...offset([b, c], -half).reverse()]
+  g.landing('solid', extension, upper - 0.165, 0.165, dark, 'pavers', wood)
   // Only close the outside of the kink. A square plate here would
   // overhang the last metre of the incline.
-  const corner = [offset([a, b], -1.26)[1], offset(lakeLink, -1.26)[1], offset([b, c], -1.26)[0]]
-  g.surface('pavers', [b, ...corner], upper, wood)
+  const corner = [offset([a, b], -half)[1], offset(lakeLink, -half)[1], offset([b, c], -half)[0]]
+  g.landing('solid', [b, ...corner], upper - 0.165, 0.165, dark, 'pavers', wood)
   g.surface('pavers', shape(...b, 0.32, 2.53, Math.atan2(a[1] - b[1], b[0] - a[0])), upper + 0.003, wood)
   timberRail(g, plazaArc(40.72, 150.83, 156.89, 3))
   timberRail(g, plazaArc(40.72, 160.49, 234.9, 34))
   // A narrow retaining face follows the boards all the way to the
   // small plaza. No sliver of water between the walk and the lawn.
-  const [[x, z], [u, v]] = landward
-  const p = mix2([x, z], [u, v], 0.059)
+  const [p, [u, v]] = landward
   g.face(
     'bank',
     [
@@ -66,7 +67,7 @@ export function lakesideBoards(g) {
     ],
     0x83765d
   )
-  g.guard(p, mix2([x, z], [u, v], 0.642))
+  g.guard(p, mix2(p, [u, v], 0.618))
   const [start, end] = offset(lakeLink, -1.16)
   const n = Math.ceil(len(start, end) / 1.64)
   const phases = Array.from({ length: n + 1 }, (_, i) => 0.027 + (0.973 * i) / n)

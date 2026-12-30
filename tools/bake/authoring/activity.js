@@ -25,7 +25,7 @@ function returnRamp(g) {
   const grade = 0.083,
     mid = 0.476,
     end = 17.72
-  g.tread(half, 0.049, (turn + end) / 2, inner - outer, mid - 0.049, end - turn, apron, 'stone')
+  g.tread(half, 0, (turn + end) / 2, inner - outer, mid, end - turn, apron, 'stone')
   g.frame(0, 0, -PI / 2, () => {
     for (const [u, v, h] of [
       [(half + inner) / 2, mainFront, landingTop],
@@ -61,7 +61,7 @@ function grandStair(g) {
       [end, b],
       [seam - b, b],
     ]
-    g.landing('stone', ring, 0.036, y - 0.036, 0x8b857e, 'pavers', j ? 0xcac6bd : apron)
+    g.landing('stone', ring, 0, y, 0x8b857e, 'pavers', j ? 0xcac6bd : apron)
     const w = end - seam + b,
       u = end - w / 2
     g.trim(u, y - 0.052, b + 0.008, w, 0.051, 0.02, 0xebe6df)
@@ -70,7 +70,7 @@ function grandStair(g) {
   for (const u of [-20, -16, -12, -8, -4, 0, 4, 8, 12]) g.trim(u, landingTop, 5.2, 0.018, 0.004, 1.9, 0x827e76)
   g.beam('stone', [12.975, landingTop + 0.07, mainFront], [12.975, 0.226, 8.12], 0.166, 0.166, trim)
   g.guard([12.975, mainFront], [12.975, 8.12])
-  g.tread(13.895, 0.048, (mainFront + 8.12) / 2, 1.97, landingTop - 0.048, 8.12 - mainFront, apron, 'pavers')
+  g.tread(13.895, 0, (mainFront + 8.12) / 2, 1.97, landingTop, 8.12 - mainFront, apron, 'pavers')
   rail(g, [13, landingTop, 8.06], [14.88, landingTop, 8.06], 2)
   rail(g, [13, landingTop, mainFront], [13, landingTop, 8.06], 2)
   returnRamp(g)
@@ -109,7 +109,7 @@ function portico(g) {
       [left, 4.16],
     ]
     g.prism('stone', wall, top, 3.68, stone)
-    g.guard(...wall, wall[0])
+    g.blockArea(wall)
     g.trim((left + right) / 2, top + 0.006, 4.17, right - left, 0.35, 0.042, trim)
     g.trim(side * 13.73, top + 1.27, 4.175, 0.57, 0.98, 0.08, 0xb8a88f)
     for (let i = 0; i < 7; i++) g.trim(side * 13.73, top + 1.4 + i * 0.086, 4.219, 0.36, 0.022, 0.011, 0x70665b)

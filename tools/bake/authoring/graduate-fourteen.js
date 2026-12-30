@@ -1,6 +1,9 @@
+import { fourteenSouth, fourteenEnds } from './fourteen-south.js'
+import { fourteen as block } from './fourteen-plan.js'
 import { PI } from './geometry.js'
 import { sides } from './details.js'
 
+const greyBase = 0x888987
 const shell = 0xf0ece3,
   cap = 0xe1ded5,
   charcoal = 0x4b4d50,
@@ -14,7 +17,7 @@ function roof(g, w, d, h, top) {
   const end = w / 2 + 0.47,
     edge = d / 2 + 0.72,
     slot = 0.69,
-    ridge = h + 2.71,
+    ridge = h + 3.643,
     eave = h + 0.24
   const joint = w / 6,
     gap = (w / 3 - 0.4) / 7 + 0.2
@@ -37,7 +40,7 @@ function roof(g, w, d, h, top) {
       ]
       if (sign < 0) points.reverse()
       g.face(
-        'roof',
+        'tile',
         points,
         0x565357,
         points.flatMap(([x, , z]) => [x, z])
@@ -54,7 +57,7 @@ function roof(g, w, d, h, top) {
         ]
         if (x * sign > 0) tri.reverse()
         g.face(
-          'roof',
+          'tile',
           tri,
           0x514e51,
           tri.flatMap(([x, , z]) => [x, z])
@@ -88,7 +91,7 @@ function roof(g, w, d, h, top) {
       g.trim(x + t * 0.82, top - 0.82, 0, 0.16, 0.29, 3.91, cap)
     }
     g.trim(x, top - 0.85, 0, 4.88, 0.38, 0.167, shell)
-    g.trim(x, y - 2.81, 0, 4.75, 2.82, 3.88, cap)
+    g.trim(x - s * 0.412, h - 0.015, 0, 4.75, y - h + 0.033, 3.88, cap)
   }
 }
 
@@ -103,7 +106,7 @@ function windowBay(g, x, y, z, w, h) {
 // recessed roof wells stand proud of the north slope. The glazed hoods
 // are inside the railings and do not create new entrances to the court.
 function stair(g, x, side, h, top) {
-  const dy = h / 11,
+  const dy = (h - block.upper) / 11,
     wall = 0.094
   g.trim(x, 0.074, -2.99, 7.04, top - 0.41, 6.14, shell)
   g.trim(x, top - 0.35, -2.99, 7.12, 0.12, 6.22, charcoal)
@@ -114,40 +117,50 @@ function stair(g, x, side, h, top) {
   g.trim(x - side * 2.32, top - 0.29, -4.63, 0.16, 0.27, 2.91, cap)
   g.trim(x - side * 1.15, top - 0.29, -3.26, 2.42, 0.27, 0.14, cap)
   for (let k = 0; k <= 11; k++) {
-    const y = dy * k
+    const y = block.upper + dy * k
     g.trim(x, y + 0.09, wall, 7.02, 0.048, 0.056, 0xb3b1af)
     if (k) windowBay(g, x - side * 0.63, y + 1.09, wall, 2.11, 1.16)
     for (const t of [0, 0.5]) windowBay(g, x + side * 2.31, y + 0.57 + dy * t, wall, 1.29, 0.64)
   }
   const door = x - side * 0.62
-  g.trim(door, 0.08, 0.143, 3.29, 2.84, 0.28, trim)
-  g.pane(door, 0.18, 0.293, 3.08, 2.57, 0.086, pane)
-  for (const offset of [-1.07, 0, 1.07]) g.trim(door + offset, 0.16, 0.36, 0.063, 2.61, 0.062, charcoal)
-  g.trim(door, 2.31, 0.36, 3.12, 0.086, 0.088, trim)
-  for (const s of sides) g.trim(door + s * 0.168, 1.03, 0.418, 0.043, 0.56, 0.077, cap)
-  g.tread(door, 0.071, 0.56, 3.42, 0.113, 0.98, cap, 'stone')
-  g.pane(door, 3.03, 1.31, 4.23, 0.096, 2.66, 0x69818a)
-  for (const dz of [0.11, 1.38, 2.61]) g.trim(door, 3.013, dz, 4.34, 0.167, 0.091, trim)
-  for (let j = -2; j <= 2; j++) g.trim(door + j * 1.05, 3.01, 1.31, 0.068, 0.171, 2.66, trim)
-  for (const s of sides)
-    g.beam('metal', [door + s * 1.83, 3.117, 2.39], [door + s * 1.83, 3.89, 0.034], 0.055, 0.055, charcoal)
+  g.frame(
+    0,
+    0,
+    0,
+    () => {
+      g.trim(door, 0.08, 0.143, 3.29, 2.84, 0.28, trim)
+      g.pane(door, 0.18, 0.293, 3.08, 2.57, 0.086, pane)
+      for (const offset of [-1.07, 0, 1.07]) g.trim(door + offset, 0.16, 0.36, 0.063, 2.61, 0.062, charcoal)
+      g.trim(door, 2.31, 0.36, 3.12, 0.086, 0.088, trim)
+      for (const s of sides) g.trim(door + s * 0.168, 1.03, 0.418, 0.043, 0.56, 0.077, cap)
+      g.tread(door, 0, 0.56, 3.42, 0.184, 0.98, cap, 'stone')
+      g.pane(door, 3.03, 1.31, 4.23, 0.096, 2.66, 0x69818a)
+      for (const dz of [0.11, 1.38, 2.61]) g.trim(door, 3.013, dz, 4.34, 0.167, 0.091, trim)
+      for (let j = -2; j <= 2; j++) g.trim(door + j * 1.05, 3.01, 1.31, 0.068, 0.171, 2.66, trim)
+      for (const s of sides)
+        g.beam('metal', [door + s * 1.83, 3.117, 2.39], [door + s * 1.83, 3.89, 0.034], 0.055, 0.055, charcoal)
+    },
+    block.rise
+  )
 }
 
 function balconies(g, a, b, n, h, entry) {
   const pitch = (b - a) / n,
-    dy = h / 11
+    dy = (h - block.upper) / 11
+  g.trim((a + b) / 2, 0.05, -1.06, b - a, block.upper - 0.049, 2.38, greyBase)
   for (let i = 0; i <= n; i++) {
     const x = a + i * pitch
     const low = entry && Math.abs(entry - x) < 1.94 ? 3.15 : 0.08
-    g.trim(x, low, -1.1, i === 0 || i === n ? 0.43 : 0.356, h - low, 2.37, i === 0 || i === n ? shell : charcoal)
+    if (n !== 2 || Math.abs(x) < 34)
+      g.trim(x, low, -1.1, i === 0 || i === n ? 0.43 : 0.356, h - low, 2.37, i === 0 || i === n ? shell : charcoal)
     if (i === n) continue
     const u = x + pitch / 2
     for (let k = 0; k < 11; k++) {
       if (k === 0 && entry && Math.abs(u - entry) < pitch / 2 + 1.96) {
-        g.trim(u, 0.08, -1.1, pitch, 3.23, 2.24, shell)
+        g.trim(u, 0.08, -1.1, pitch, 4.073, 2.24, shell)
         continue
       }
-      const y = k * dy + 0.078
+      const y = k * dy + block.upper
       g.trim(u, y, -1.05, pitch, 0.237, 2.55, cap)
       g.trim(u, y + 0.224, -1.92, pitch - 0.29, dy - 0.21, 0.49, 0xb3ada1)
       g.pane(u, y + 0.26, -1.621, pitch - 0.87, 2.36, 0.136, (i + k) % 4 ? 0x485759 : 0x576366)
@@ -161,15 +174,16 @@ function balconies(g, a, b, n, h, entry) {
 }
 
 export function fourteen(g, b, w, d, h) {
-  const centre = 20.71,
+  const centre = block.sideDoor + 0.62,
     end = w / 2
   roof(g, w, d, h, b.h)
   g.frame(0, -d / 2, PI, () => {
-    for (const u of [-centre, 0, centre]) stair(g, u, u < 0 ? -1 : 1, h, b.h)
+    for (const u of [-centre, 0, centre]) stair(g, u, u <= 0 ? -1 : 1, h, b.h)
     for (const s of sides) {
       const front = s * (centre + 4.84)
-      g.trim(front, 0.078, -1.16, 2.69, h - 0.078, 2.36, shell)
-      for (let k = 0; k < 11; k++) windowBay(g, front, (k * h) / 11 + 1.1, 0.038, 0.96, 1.26)
+      g.trim(front, 0.04, -1.16, 2.69, h - 0.04, 2.36, shell)
+      for (let k = 0; k < 11; k++)
+        windowBay(g, front, block.upper + (k * (h - block.upper)) / 11 + 1.1, 0.038, 0.96, 1.26)
       const outer = [s * (centre + 6.12), s * (end - 0.12)]
       const inner = [s * 3.58, s * (centre - 3.58)]
       if (s < 0) {
@@ -180,12 +194,6 @@ export function fourteen(g, b, w, d, h) {
       balconies(g, ...inner, 4, h, s < 0 ? -b.entryOffset : undefined)
     }
   })
-  for (const s of sides) {
-    g.frame(s * end, 0, (s * PI) / 2, () => {
-      g.trim(0, 0.078, -0.48, d - 4.06, h - 0.07, 1.1, shell)
-      for (const t of sides) g.trim(t * 1.97, 0.082, 0.173, 0.31, h - 0.08, 0.54, shell)
-      for (let k = 0; k < 11; k++) windowBay(g, 0, (k * h) / 11 + 1.17, 0.096, 0.94, 1.31)
-      for (let i = 0; i < 4; i++) g.trim(0, h + 0.92 + i * 0.35, 0.064, 3.44, 0.16, 0.26, charcoal)
-    })
-  }
+  fourteenSouth(g, w, d, h)
+  fourteenEnds(g, w, d, h)
 }

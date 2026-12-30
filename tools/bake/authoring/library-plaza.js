@@ -1,11 +1,21 @@
 import { MeshStandardMaterial } from 'three'
-import { PI, cos, sin, len, offset } from './geometry.js'
+import { PI, cos, sin, len, offset, arc, D } from './geometry.js'
 import { shape, atlas, polyHit } from './fabric.js'
+import { libraryCourt } from './library-court.js'
 import { westForecourt } from './library-west.js'
 import { siteTrees } from './enclosure-plan.js'
+import { onPromenade } from './avenue-plan.js'
 import { canvas, texture, sign } from './materials.js'
 import { archiveStair } from './archive-stair.js'
-import { readingReturn } from './library-plan.js'
+import {
+  archiveBases,
+  entry,
+  librarySite,
+  readingReturn,
+  readingLedge,
+  readingSill,
+  mainStairs,
+} from './library-plan.js'
 import { squarePaving } from './plaza-grade.js'
 import { plazaBank } from './plaza-bank.js'
 import { lowHedge } from './architecture.js'
@@ -22,12 +32,12 @@ import {
   eastBed,
 } from './plaza-plan.js'
 
-// The four rows have different phases along the avenue. Use the surviving
-// trunks, including the omissions at crossings, rather than a fifth grid.
+// Only the short approach before the twin spans retains four staggered
+// rows. The seven gates have their own planted edges and tree pits.
 export function avenueWells(g) {
   const lanes = ['walk', 'minor', 'asphalt', 'deck'].flatMap((k) => atlas.surfaces[k])
   for (const [x, z, kind] of siteTrees) {
-    if (kind > 1 || x < 45 || x > 384 || z > 295 || z < -274) continue
+    if (kind > 1 || x < 45 || x > 384 || z > 295 || z < -274 || onPromenade(x, z)) continue
     const p = [x, z]
     if (!atlas.surfaces.axis.some((poly) => polyHit(p, poly))) continue
     for (let i = 1; i < atlas.axis.length; i++) {
@@ -74,7 +84,7 @@ function inscription(g) {
   g.frame(x, z, yaw, () => {
     // DJI_0178: a broad first step surrounds the yellow-edged
     // presentation platform. Retain a clear strip in front of the lamps.
-    g.tread(0, 0.08, 1.76, 15.34, 0.154, 11.62, 0xb4aea4, 'paving')
+    g.tread(0, 0, 1.76, 15.34, 0.234, 11.62, 0xb4aea4, 'paving')
     g.tread(0, 0.234, 2.188, 10.25, 0.139, 7.826, 0xc4bfb4, 'paving')
     g.strip(
       'paint',
@@ -229,6 +239,7 @@ function lowerEntrance(g) {
     [21.58, -11.69],
   ]
   g.prism('stone', flank, 0.017, 0.566, 0xb7af9f, 'garden', 0x707e45)
+  g.blockArea(flank, false)
   g.guard(...flank.slice(2, 5))
 }
 
@@ -251,7 +262,7 @@ function readingRamp(g) {
     [x, back],
     [level, back],
   ]
-  g.landing('stone', landing, 0.051, top - 0.051, stone, 'paving', stone)
+  g.landing('stone', landing, 0, top, stone, 'paving', stone)
   const corner = [
     [start, front],
     [level, front],
@@ -297,6 +308,9 @@ function readingRamp(g) {
 
 function wingGardens(g) {
   for (const [x, z, w, d] of southBeds) {
+    // The two border courses are inlaid. Bring the apron up to them
+    // so the front and rear wheels rest on the same plane.
+    g.surface('paving', shape(x, z - 0.317, w + 3.08, d + 3.774), 0.069, 0xc6bfae)
     g.strip('pavers', shape(x, z, w + 2.53, d + 2.59), 0.24, 0.074, 0x918577, true)
     g.strip('stone', shape(x, z, w + 2.98, d + 3.04), 0.1, 0.077, 0xeee4d1, true)
   }
@@ -333,26 +347,17 @@ function wingGardens(g) {
     g.strip('stone', bed, 0.145, 0.144, 0xcac5b2, true)
     g.gateBlock(x, z, w, d)
   }
-  for (const x of [15.82, 21.16, 26.49]) lowHedge(g, x, 57.14, 5.14, 0.14)
-  lowHedge(g, 38.72, 62.46, 10.74, 0.14, false, PI / 2)
-  lowHedge(g, 4.64, 64.09, 11.34, 0.14, false, PI / 2)
-  for (const z of [54.84, 45.01]) lowHedge(g, 4.54, z, 6.29, 0.14, false, PI / 2)
-  for (const bed of portalBeds) {
-    g.prism('stone', bed, 0.038, 0.124, 0xc1b6a4, 'garden', 0x808f42)
-    g.strip('stone', bed, 0.148, 0.189, 0xd0c7b7, true)
-    g.guard(...bed, bed[0])
-  }
-  lowHedge(g, 9.58, 44.53, 9.27, 0.16, false, -0.061)
-  lowHedge(g, 15.53, 44.03, 2.35, 0.16, false, -0.574)
-  lowHedge(g, 22.87, 35.08, 5.51, 0.16, false, PI / 2)
-  lowHedge(g, 27.37, 30.84, 8.66, 0.16, false, 0.073)
+  const stairwell = portalBeds[2]
+  g.prism('stone', stairwell, 0.038, 0.124, 0xc1b6a4, 'garden', 0x808f42)
+  g.strip('stone', stairwell, 0.148, 0.189, 0xd0c7b7, true)
+  g.blockArea(stairwell)
   for (const z of [-38.81, -31.31, -23.81, -16.31]) lowHedge(g, 20.75, z, 7.46, 0.14, false, PI / 2)
   for (const x of [21.92, 22.73, 23.54, 24.35]) lowHedge(g, x, -38.62, 8.46, 0.14, false, PI / 2)
   g.prism('stone', eastBed, 0.018, 0.438, 0xb9b3a4, 'garden', 0x77904e)
   g.strip('stone', eastBed, 0.18, 0.48, 0xc6bdac, true)
   g.gateBlock(45.71, 12.19, 6.23, 5.16)
   lowHedge(g, 42.04, 32.65, 4.51, 0.14, false, PI / 2)
-  g.guard(...eastBed, eastBed[0])
+  g.blockArea(eastBed)
   g.gateBlock(44.54, 32.61, 6.35, 5.12)
   g.gateBlock(49.59, 28.11, 3.72, 4.04)
   for (const z of [-20.15, -29.85, -39.55, -49.25]) lowHedge(g, -33.12, z, 9.64, 0.14, false, PI / 2)
@@ -462,7 +467,35 @@ function xuehai(g) {
     }
   }
 }
+// The landmark mesh lives in a rotated local frame. The solid brick
+// piers continue to the stone plinth beyond the ends of the stair fan.
+function lobbyReturns(g) {
+  const { half, radius } = mainStairs.at(-1)
+  g.frame(librarySite.x, librarySite.z, librarySite.yaw, () => {
+    g.guard(...readingSill.slice(1))
+    g.blockArea(shape(...readingLedge))
+    for (const s of [-1, 1]) {
+      for (const [x, z, w, d] of archiveBases) g.blockArea(shape(-20.62 + s * x, z, w, d))
+      // At the sill the round opening is narrower than at eye level.
+      g.blockArea(shape(-20.62 + s * 2.76, 81.89, 2.82, 0.74))
+    }
+    g.frame(entry.x, entry.z, entry.angle, () => {
+      for (const s of [-1, 1]) {
+        g.blockArea([
+          ...arc(0, 0, 26.26, s * 17 * D, s * 32.1 * D, 16),
+          ...arc(0, 0, 26.5, s * 32.1 * D, s * 45 * D, 10),
+          ...arc(0, 0, 24, s * 45 * D, s * 17 * D, 20),
+        ])
+        const edge = (r) => [r * sin(s * half), r * cos(half)]
+        g.guard(edge(26.48), edge(radius + 2.62))
+        for (const u of [4.78, 8.78]) g.gateBlock(s * u, Math.sqrt(27.2 ** 2 - u ** 2), 0.88, 0.88)
+      }
+    })
+  })
+}
 export function libraryPlaza(g) {
+  lobbyReturns(g)
+  libraryCourt(g)
   g.group('图文信息中心 · 学海路地坪', () => xuehai(g))
   westForecourt(g)
   g.group('校史馆 · 露台外楼梯', () => archiveStair(g))

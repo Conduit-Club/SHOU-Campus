@@ -1,8 +1,10 @@
 import { marineBay } from './faculty-plan.js'
-import { PI, TAU, cos, sin } from './geometry.js'
-import { shape, span } from './fabric.js'
+import { PI } from './geometry.js'
+import { highFront } from './marine-roof.js'
+import { span } from './fabric.js'
 import { glassDoors, parapet } from './architecture.js'
-import { sides, dish } from './details.js'
+import { stairWest, stairSouth } from './marine-plan.js'
+import { sides } from './details.js'
 
 const stone = 0xd5cfc1,
   sill = 0xaca597,
@@ -75,8 +77,17 @@ function roundBay(g) {
 // The inner wall faces the courtyard, behind the east arch and the
 // outside corner screen. Five window bays stop short of the round bay.
 function eastWall(g) {
-  const inner = shape(15.65, -142.71, 6.52, 20.7)
-  g.prism('stone', inner, 15.47, 2.62, stone, 'roof', 0x9a968e)
+  const inner = [
+    [12.39, -133.34],
+    [8.95, -129.34],
+    ...highFront,
+    [stairWest, stairSouth],
+    [stairWest, -165.02],
+    [11.62, -165.02],
+    [11.62, -151.52],
+    [12.39, -151.52],
+  ]
+  g.prism('brick', inner, 14.39, 3.7, 0x857d77, 'pavers', 0xc4bbae)
   parapet(g, inner, 18.09, 0x928e84, 0.21, 0.42)
   g.frame(12.39, -142.49, -PI / 2, () => {
     for (let j = -2; j <= 2; j++) {
@@ -100,9 +111,8 @@ function eastWall(g) {
 function westLanding(g) {
   g.frame(-10.6, -142.52, PI / 2, () => {
     const h = 0.443
-    g.tread(-0.12, 0.055, 1.24, 18.04, h - 0.055, 2.48, 0xc0b5a2, 'pavers')
-    for (let i = 0; i < 2; i++)
-      g.tread(0, 0.066, 2.67 + i * 0.38, 4.68, h - 0.066 - (i + 1) * 0.12, 0.38, 0xb7ae9f, 'stone')
+    g.tread(-0.12, 0, 1.24, 18.04, h, 2.48, 0xc0b5a2, 'pavers')
+    for (let i = 0; i < 2; i++) g.tread(0, 0, 2.67 + i * 0.38, 4.68, h - (i + 1) * 0.12, 0.38, 0xb7ae9f, 'stone')
     glassDoors(g, 4.68, h, 0.26, 3.68, 2)
     // Align mullions with the portico behind the shelter, including
     // the narrower side window in the last bay approaching the corner.
@@ -149,54 +159,4 @@ export function marineCourt(g) {
   westLanding(g)
   eastWall(g)
   glazedShelter(g)
-}
-
-// White radome and offset dish above the east wing, visible above the
-// courtyard from the west. Both sit on the higher of the two roof levels.
-function radome(g) {
-  const r = 1.84,
-    n = 24,
-    m = 14
-  g.cyl('metal', 0, 0, 0, 1.34, 0.55, sill, 20)
-  const normal = (i, j) => {
-    const a = (TAU * i) / n,
-      b = -0.98 + ((PI / 2 + 0.98) * j) / m
-    return [sin(a) * cos(b), sin(b), cos(a) * cos(b)]
-  }
-  for (let j = 0; j < m; j++)
-    for (let i = 0; i < n; i++) {
-      const ns = [normal(i, j), normal(i + 1, j), normal(i + 1, j + 1)]
-      if (j < m - 1) ns.push(normal(i, j + 1))
-      g.face(
-        'metal',
-        ns.map(([x, y, z]) => [r * x, 1.95 + r * y, r * z]),
-        0xe7e4db,
-        null,
-        ns
-      )
-    }
-}
-
-export function marineRoof(g) {
-  g.frame(15.04, -142.57, 0, () => radome(g), 18.09)
-  g.frame(15.46, -136.19, -0.66, () => dish(g, 2.09), 18.09)
-  g.frame(15.49, -151.01, -0.84, () => dish(g, 0.7), 18.09)
-  // The lower service run follows the chamfer. Keep the sightline
-  // between the antenna plinth and the outer row of high windows.
-  const wall = [
-    [24.17, -168.41],
-    [24.17, -124.86],
-    [17.29, -117.93],
-    [9.58, -117.93],
-  ]
-  for (let i = 1; i < wall.length; i++)
-    span(g, wall[i - 1], wall[i], (l) => {
-      const n = Math.max(1, Math.round(l / 4.61))
-      g.trim(0, 17.88, 0, l + 1.03, 0.37, 1.19, stone)
-      for (let j = 0; j < n; j++) g.trim(l * (j / n - 0.5), 15.68, 0, 0.23, 2.26, 1.14, sill)
-    })
-  for (const z of [-148.09, -145.63, -143.09, -140.41, -137.91, -135.21]) {
-    g.trim(20.91, 15.68, z, 1.33, 1.26, 1.96, sill)
-    g.cyl('metal', 20.91, 16.94, z, 0.53, 0.14, trim, 12)
-  }
 }

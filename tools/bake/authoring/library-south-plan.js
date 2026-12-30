@@ -28,9 +28,11 @@ export const southStairs = Array.from({ length: 8 }, (_, i) => {
 })
 export const portico = { x: 23.91, z: 2.28, yaw: PI }
 export const eastReturn = { x: 3.89, z: -32.14, yaw: PI / 2 }
-export const porticoStairs = Array.from({ length: 7 }, (_, i) => {
-  const front = 2.21 - i * 0.317
-  return [0, (front - 2.98) / 2, 2.816, front + 2.98, 0.213 + i * 0.14]
+// Eight pale leading edges in the two close oblique views. Keep the
+// top landing in the gallery and gain one tread at the lower end.
+export const porticoStairs = Array.from({ length: 8 }, (_, i) => {
+  const front = 2.429 - i * 0.303
+  return [0, (front - 2.98) / 2, 2.816, front + 2.98, 0.213 + i * 0.12]
 })
 // The last step and the gallery are one slab. Sharing the outline
 // keeps the floor continuous even on a diagonal across the jambs.
